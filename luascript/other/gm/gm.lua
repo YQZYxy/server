@@ -149,7 +149,4 @@ end
 -- 注册示例 GM 指令
 M.RegisterCommand("help", "显示帮助", M.Cmd_Help)
 
-LOG_INFO("Gm 加载完成")
-
-
 return M

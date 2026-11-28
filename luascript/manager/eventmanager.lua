@@ -117,6 +117,4 @@ function M.ClearAllListeners()
 	LOG_INFO("已清除所有事件监听器")
 end
 
-LOG_INFO("EventManager 加载完成")
-
 return M

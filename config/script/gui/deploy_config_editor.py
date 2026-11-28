@@ -3,8 +3,8 @@
 """部署配置图形编辑器.
 
 一个独立窗口同时编辑部署目录中的配置副本:
-    baseconfig.json   基础配置
-    crossconfig.json  实例清单
+    serverbaseconfig.json  公共配置
+    serverlistconfig.json   分区清单
 
 字段定义和校验规则在 core/deploy_config.py, 命令行向导与这里共用.
 """
@@ -14,15 +14,16 @@ from tkinter import messagebox, ttk
 
 from ..core.deploy_config import (
     BASE_TABS,
-    CROSS_GENERAL_FIELDS,
-    NODE_FIELDS,
+    SERVER_LIST_FIELDS,
+    NodeFields,
     DeployConfigStore,
+    GetNodes,
     GetValue,
     NodeSummary,
     SetValue,
 )
 from ..core.errors import ConfigError
-from ..core.platform_utils import ApplyDarkTitleBar
+from ..core.platform_utils import ApplyDarkTitleBar, CenterWindow
 from ..core.theme import ThemeListbox
 from .widgets import Checkbox
 
@@ -103,7 +104,12 @@ class FieldBinding(object):
                     if self.m_multi_variables[item_value].get()
                 ]
             elif field.kind == "int":
-                value = int(self.m_variable.get().strip())
+                text = self.m_variable.get().strip()
+                # 允许 0 的字段 (如 rpc) 留空按 0 处理, 表示不启用
+                if text == "" and field.m_minimum == 0:
+                    value = 0
+                else:
+                    value = int(text)
             elif field.kind == "int_list":
                 text = self.m_variable.get().strip()
                 if text in ("", "-", "none", "空"):
@@ -120,7 +126,8 @@ class FieldBinding(object):
 class DeployConfigEditor(object):
     """部署配置独立窗口"""
 
-    def __init__(self, parent, context, theme, console, on_saved=None, on_closed=None):
+    def __init__(self, parent, context, theme, console, on_saved=None, on_closed=None,
+                 embedded=False):
         self.m_parent = parent
         self.m_context = context
         self.m_theme = theme
@@ -136,38 +143,49 @@ class DeployConfigEditor(object):
         self.m_node_index = None
         self.m_suppress_changes = False
         self.m_dirty = False
+        self.m_embedded = bool(embedded)
 
-        self.m_window = tk.Toplevel(parent)
-        self.m_window.title("部署配置 - baseconfig / crossconfig")
-        screen_width = parent.winfo_screenwidth()
-        screen_height = parent.winfo_screenheight()
-        width = min(1080, max(900, screen_width - 60))
-        height = min(760, max(600, screen_height - 100))
-        left = max(0, (screen_width - width) // 2)
-        top = max(0, (screen_height - height) // 3)
-        self.m_window.geometry("%dx%d+%d+%d" % (width, height, left, top))
-        self.m_window.minsize(min(900, width), min(600, height))
-        self.m_window.configure(background=theme["window_bg"])
-        ApplyDarkTitleBar(self.m_window, bool(theme.get("dark")))
-        self.m_window.bind(
-            "<Map>",
-            lambda _event: ApplyDarkTitleBar(self.m_window, bool(self.m_theme.get("dark"))),
-            add="+",
-        )
-        self.m_window.transient(parent)
-        self.m_window.protocol("WM_DELETE_WINDOW", self.Close)
+        if self.m_embedded:
+            # 嵌入主界面右侧: 直接在给定容器里构建
+            self.m_window = parent
+            self.m_dialog_parent = parent.winfo_toplevel()
+        else:
+            self.m_window = tk.Toplevel(parent)
+            self.m_dialog_parent = self.m_window
+            self.m_window.title("部署配置 - 公共配置 / 分区清单")
+            screen_width = parent.winfo_screenwidth()
+            screen_height = parent.winfo_screenheight()
+            width = min(1080, max(900, screen_width - 60))
+            height = min(760, max(600, screen_height - 100))
+            left = max(0, (screen_width - width) // 2)
+            top = max(0, (screen_height - height) // 2)
+            self.m_window.geometry("%dx%d+%d+%d" % (width, height, left, top))
+            self.m_window.minsize(min(900, width), min(600, height))
+            self.m_window.configure(background=theme["window_bg"])
+
+            def on_map(_event):
+                ApplyDarkTitleBar(self.m_window, bool(theme.get("dark")))
+                # 刷新标题栏会把窗口位置退回, 居中必须放在它后面
+                self.m_window.update_idletasks()
+                CenterWindow(self.m_window)
+
+            self.m_window.bind("<Map>", on_map, add="+")
+            self.m_window.transient(parent)
+            self.m_window.protocol("WM_DELETE_WINDOW", self.Close)
 
         self.BuildUi()
         try:
             self.LoadAll()
         except Exception:
-            try:
-                self.m_window.destroy()
-            except tk.TclError:
-                pass
+            if not self.m_embedded:
+                try:
+                    self.m_window.destroy()
+                except tk.TclError:
+                    pass
             raise
-        self.m_window.grab_set()
-        self.m_window.focus_force()
+        if not self.m_embedded:
+            self.m_window.grab_set()
+            self.m_window.focus_force()
 
     @property
     def theme(self):
@@ -185,19 +203,28 @@ class DeployConfigEditor(object):
         outer = self.m_ttk.Frame(self.m_window, padding=8)
         outer.pack(fill="both", expand=True)
 
+        # 操作条先占位: 窗口变矮时由内容区收缩, 按钮始终可见
+        self.m_bar = self.m_ttk.Frame(outer)
+        self.m_bar.pack(side="bottom", fill="x", pady=(8, 0))
+        self.m_status = self.m_ttk.Label(
+            self.m_bar, text="", foreground=self.m_theme["muted"]
+        )
+        self.m_status.pack(side="left")
+        self.m_ttk.Button(self.m_bar, text="关闭", command=self.Close).pack(side="right")
+        self.m_ttk.Button(self.m_bar, text="保存", command=self.Save).pack(
+            side="right", padx=(0, 8)
+        )
+        self.m_ttk.Button(self.m_bar, text="校验", command=self.Validate).pack(
+            side="right", padx=(0, 8)
+        )
+        self.m_ttk.Button(self.m_bar, text="重新加载", command=self.Reload).pack(
+            side="right", padx=(0, 8)
+        )
+
         self.m_notebook = self.m_ttk.Notebook(outer)
         self.m_notebook.pack(fill="both", expand=True)
         self.BuildBaseTab()
         self.BuildCrossTab()
-
-        bar = self.m_ttk.Frame(outer)
-        bar.pack(fill="x", pady=(8, 0))
-        self.m_status = self.m_ttk.Label(bar, text="", foreground=self.m_theme["muted"])
-        self.m_status.pack(side="left")
-        self.m_ttk.Button(bar, text="关闭", command=self.Close).pack(side="right")
-        self.m_ttk.Button(bar, text="保存", command=self.Save).pack(side="right", padx=(0, 8))
-        self.m_ttk.Button(bar, text="校验", command=self.Validate).pack(side="right", padx=(0, 8))
-        self.m_ttk.Button(bar, text="重新加载", command=self.Reload).pack(side="right", padx=(0, 8))
 
     def BuildBaseTab(self):
         tab = self.m_ttk.Frame(self.m_notebook, padding=8)
@@ -212,7 +239,7 @@ class DeployConfigEditor(object):
 
     def BuildCrossTab(self):
         tab = self.m_ttk.Frame(self.m_notebook, padding=8)
-        self.m_notebook.add(tab, text="实例清单")
+        self.m_notebook.add(tab, text="分区清单")
         inner = self.m_ttk.Notebook(tab)
         inner.pack(fill="both", expand=True)
 
@@ -220,7 +247,7 @@ class DeployConfigEditor(object):
         inner.add(general_tab, text="部署选项")
         general = self.m_ttk.LabelFrame(general_tab, text="基础连接与部署策略", padding=8)
         general.pack(fill="x")
-        self.m_cross_bindings.extend(self.BuildFields(general, CROSS_GENERAL_FIELDS))
+        self.m_cross_bindings.extend(self.BuildFields(general, SERVER_LIST_FIELDS))
 
         nodes_tab = self.m_ttk.Frame(inner, padding=8)
         inner.add(nodes_tab, text="实例节点")
@@ -248,7 +275,10 @@ class DeployConfigEditor(object):
 
         right = self.m_ttk.LabelFrame(nodes, text="节点参数", padding=8)
         right.pack(side="left", fill="both", expand=True, padx=(10, 0))
-        self.m_node_bindings.extend(self.BuildFields(right, NODE_FIELDS))
+        # 节点字段按角色动态生成: 中心服只有 RPC 端口, 其余节点含各服务端口
+        self.m_node_form = self.m_ttk.Frame(right)
+        self.m_node_form.pack(fill="both", expand=True)
+        self.m_node_role = None
 
     def BuildFields(self, parent, fields):
         """按字段定义生成一行行表单"""
@@ -290,8 +320,10 @@ class DeployConfigEditor(object):
             return
         index = max(0, min(index, len(nodes) - 1))
         self.m_node_index = index
+        role = self.m_store.GetNodeRole(index)
         self.m_suppress_changes = True
         try:
+            self.RebuildNodeFields(role)
             node = nodes[index]
             for binding in self.m_node_bindings:
                 binding.Load(node)
@@ -300,6 +332,16 @@ class DeployConfigEditor(object):
         self.m_node_list.selection_clear(0, "end")
         self.m_node_list.selection_set(index)
         self.m_node_list.see(index)
+
+    def RebuildNodeFields(self, role):
+        """按节点角色重建右侧表单, 避免中心服出现无关端口字段"""
+        if role == self.m_node_role and self.m_node_bindings:
+            return
+        for child in self.m_node_form.winfo_children():
+            child.destroy()
+        self.m_node_bindings = []
+        self.m_node_role = role
+        self.m_node_bindings.extend(self.BuildFields(self.m_node_form, NodeFields(role)))
 
     def RefreshNodeList(self, select_index=0):
         """刷新实例列表"""
@@ -312,10 +354,8 @@ class DeployConfigEditor(object):
             self.m_node_list.selection_set(select_index)
 
     def GetNodes(self):
-        nodes = GetValue(self.m_store.cross, "nodes")
-        if not isinstance(nodes, list):
-            raise ConfigError("crossconfig.nodes 必须是数组")
-        return nodes
+        """读取实例节点数组"""
+        return GetNodes(self.m_store)
 
     def OnNodeSelected(self, _event=None):
         """切换节点前先提交当前节点"""
@@ -463,7 +503,7 @@ class DeployConfigEditor(object):
 
     def ShowError(self, message):
         self.m_console.Error("[部署配置] %s" % message)
-        messagebox.showerror("部署配置", message, parent=self.m_window)
+        messagebox.showerror("部署配置", message, parent=self.m_dialog_parent)
 
     def ShowErrors(self, errors):
         text = "\n".join(errors[:20])
@@ -472,10 +512,16 @@ class DeployConfigEditor(object):
         self.m_console.Error("[部署配置] 校验失败 %d 项:" % len(errors))
         for error in errors:
             self.m_console.Error("  - %s" % error)
-        messagebox.showerror("配置校验失败", text, parent=self.m_window)
+        messagebox.showerror("配置校验失败", text, parent=self.m_dialog_parent)
 
     def Focus(self):
-        """把已打开的窗口提到前面"""
+        """把已打开的编辑器提到前面"""
+        if self.m_embedded:
+            try:
+                self.m_window.focus_set()
+            except tk.TclError:
+                pass
+            return
         try:
             self.m_window.deiconify()
             self.m_window.lift()
@@ -483,20 +529,30 @@ class DeployConfigEditor(object):
         except tk.TclError:
             pass
 
+    def Detach(self):
+        """断开宿主回调, 供宿主切换模块时静默收起"""
+        self.m_on_closed = None
+        self.m_dirty = False
+
     def Close(self):
         if self.m_dirty and not messagebox.askyesno(
-            "关闭", "有未保存修改, 确定关闭吗?", parent=self.m_window
+            "关闭", "有未保存修改, 确定关闭吗?", parent=self.m_dialog_parent
         ):
             return
-        try:
-            self.m_window.grab_release()
-        except tk.TclError:
-            pass
-        self.m_window.destroy()
+        if not self.m_embedded:
+            try:
+                self.m_window.grab_release()
+            except tk.TclError:
+                pass
+            self.m_window.destroy()
+        # 嵌入模式由宿主销毁控件并恢复布局
         if self.m_on_closed is not None:
             self.m_on_closed(self)
 
 
-def OpenDeployConfigEditor(parent, context, theme, console, on_saved=None, on_closed=None):
-    """创建并打开部署配置编辑器"""
-    return DeployConfigEditor(parent, context, theme, console, on_saved, on_closed)
+def OpenDeployConfigEditor(parent, context, theme, console, on_saved=None, on_closed=None,
+                           embedded=False):
+    """创建部署配置编辑器 (embedded=True 时嵌入给定容器)"""
+    return DeployConfigEditor(
+        parent, context, theme, console, on_saved, on_closed, embedded
+    )

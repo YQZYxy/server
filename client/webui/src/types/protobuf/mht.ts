@@ -28,13 +28,13 @@ export const MHT = {
   MHT_INIT_MULTIPLE_ROLE_DATA_S: 1007,  // 初始化角色信息返回 PINITROLEDATA_C
   MHT_CHAT_DB_C: 1008,  // 聊天数据库请求
   MHT_CHAT_DB_S: 1009,  // 聊天数据库返回
-  MHT_BATTLE_SERVER_REGISTER: 10001,  // UE服注册
-  MHT_BATTLE_SERVER_HEARTBEAT: 10002,  // UE服心跳
-  MHT_BATTLE_SERVER_COMMAND: 10003,  // UE服cmd
-  MHT_BATTLE_SERVER_STATUS: 10004,  // UE服状态
-  MHT_BATTLE_SERVER_REGISTER_TOKEN_AND_ROLE_DATA: 10005,  // 向战UE服注册角色信息
-  MHT_BATTLE_SAVE_ROLE_DATA: 10006,  // UE服保存角色信息
-  MHT_BATTLE_KICK_OUT_ROLE: 10007,  // UE服踢出玩家
+  MHT_UE_SERVER_REGISTER: 10001,  // UE服注册
+  MHT_UE_SERVER_HEARTBEAT: 10002,  // UE服心跳
+  MHT_UE_SERVER_COMMAND: 10003,  // UE服cmd
+  MHT_UE_SERVER_STATUS: 10004,  // UE服状态
+  MHT_UE_SERVER_REGISTER_TOKEN_AND_ROLE_DATA: 10005,  // 向战UE服注册角色信息
+  MHT_UE_SAVE_ROLE_DATA: 10006,  // UE服保存角色信息
+  MHT_UE_KICK_OUT_ROLE: 10007,  // UE服踢出玩家
   MHT_MMO_ENTER_SCENE_CS: 20001,  // 进入场景请求
   MHT_MMO_LEAVE_SCENE_CS: 20002,  // 离开场景请求
   MHT_MMO_MOVE_CS: 20003,  // 移动请求
@@ -47,15 +47,15 @@ export const MHT = {
   MHT_MMO_DAMAGE_SC: 20010,  // 伤害同步
   MHT_MMO_ROLE_STATE_SC: 20011,  // 角色状态同步
   MHT_CROSS_ENTER_CS: 20012,  // 客户端 -> 归属服: 申请进入跨服玩法
-  MHT_CROSS_ENTER_SC: 20013,  // 归属服 -> 客户端: 跨服进场票据(场景服地址与令牌)
-  MHT_CROSS_AUTH_CS: 20014,  // 客户端 -> 场景服: 跨服会话认证
-  MHT_CROSS_AUTH_SC: 20015,  // 场景服 -> 客户端: 跨服会话认证结果
+  MHT_CROSS_ENTER_SC: 20013,  // 归属服 -> 客户端: 跨服进场票据(跨服地址与令牌)
+  MHT_CROSS_AUTH_CS: 20014,  // 客户端 -> 跨服: 会话认证
+  MHT_CROSS_AUTH_SC: 20015,  // 跨服 -> 客户端: 跨服会话认证结果
   MHT_LOGIN_CS: 30001,  // 角色登录请求
   MHT_LOGIN_SC: 30002,  // 角色登录返回
   MHT_GM_CS: 30003,  // GM指令请求
   MHT_GM_SC: 30004,  // GM指令返回
-  MHT_BATTLE_SERVER_CS: 30005,  // ue战斗服请求
-  MHT_BATTLE_SERVER_SC: 30006,  // ue战斗服返回
+  MHT_UE_SERVER_CS: 30005,  // ue请求
+  MHT_UE_SERVER_SC: 30006,  // ue返回
   MHT_USER_HEARTBEAT: 30007,  // 角色心跳
   MHT_SYNC_ROLE_INFO_REQ_CS: 30008,  // 角色数据请求
   MHT_SYNC_ROLE_INFO_RET_SC: 30009,  // 角色登录返回
@@ -103,13 +103,13 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   1007: 'P_InitMultipleRoleData_S',
   1008: 'P_ChatDb_C',
   1009: 'P_ChatDb_S',
-  10001: 'P_BattleServerRegister',
-  10002: 'P_BattleServerHeartbeat',
-  10003: 'P_BattleServerCommand',
-  10004: 'P_BattleServerStatus',
-  10005: 'P_BattleServerRegisterTokenAndRoleData',
-  10006: 'P_BattleServerSaveRoleData',
-  10007: 'P_BattleServerKickOutRole',
+  10001: 'P_UeServerRegister',
+  10002: 'P_UeServerHeartbeat',
+  10003: 'P_UeServerCommand',
+  10004: 'P_UeServerStatus',
+  10005: 'P_UeServerRegisterTokenAndRoleData',
+  10006: 'P_UeServerSaveRoleData',
+  10007: 'P_UeServerKickOutRole',
   20001: 'P_MmoEnterScene_CS',
   20002: 'P_MmoLeaveScene_CS',
   20003: 'P_MmoMove_CS',
@@ -129,8 +129,8 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   30002: 'P_LoginReq_SC',
   30003: 'P_GM_CS',
   30004: 'P_GM_SC',
-  30005: 'P_BattleServer_CS',
-  30006: 'P_BattleServer_SC',
+  30005: 'P_UeServer_CS',
+  30006: 'P_UeServer_SC',
   30007: 'P_UserHeartbeat',
   30008: 'P_SyncRoleInfoReq_CS',
   30009: 'P_SyncRoleInfoRet_SC',

@@ -13,12 +13,12 @@
     python auto.py --module validate_config --option instance=s1
     python auto.py --module svn_update
     python auto.py --module hot_update --option instances=s1,s2 --option content=lua,config
-    python auto.py --config path/to/config.json
+    python auto.py --config path/to/scriptconfig.json
 
 新增模块只需要修改 config/script/modules/__init__.py, 入口菜单会自动出现.
 
-仓库里的 config/script/config.json, config/baseconfig.json, config/crossconfig.json
-只作为默认模板: 启动时先确定部署目录(未设置时交互选择), 再复制到该目录,
+仓库里的脚本配置、服务器公共配置与实例清单只作为默认模板:
+启动时先确定部署目录(未设置时交互选择), 再复制到该目录, 之后读写都针对副本.
 """
 
 import argparse
@@ -35,8 +35,14 @@ from config.script.core.console import ConfigureStdio, Console  # noqa: E402
 from config.script.core.context import Context  # noqa: E402
 from config.script.core.errors import ConfigError, ScriptError  # noqa: E402
 from config.script.core.menu import MenuRunner  # noqa: E402
-from config.script.core.platform_utils import IS_WINDOWS, IsGuiAvailable  # noqa: E402
+from config.script.core.platform_utils import (  # noqa: E402
+    ConfigureLogWindow,
+    EnableDpiAwareness,
+    IS_WINDOWS,
+    IsGuiAvailable,
+)
 from config.script.core.settings import (  # noqa: E402
+    AUTO_CONFIG_FILE_NAME,
     ApplyDeployDir,
     PromptDeployDir,
     Settings,
@@ -51,7 +57,10 @@ def ParseArgs(argv=None):
         prog="auto.py",
         description="服务器脚本工具统一入口",
     )
-    parser.add_argument("--config", default="", help="配置文件路径, 默认 config/script/config.json")
+    parser.add_argument(
+        "--config", default="",
+        help="脚本配置文件路径, 默认 config/script/%s" % AUTO_CONFIG_FILE_NAME,
+    )
     parser.add_argument("--deploy-dir", default="", help="部署目录, 例如 debug / release / bin")
     parser.add_argument("--cli", action="store_true", help="强制命令行模式")
     parser.add_argument("--gui", action="store_true", help="强制 GUI 模式 (仅 Windows)")
@@ -161,7 +170,8 @@ def RunMain(args):
     settings = PrepareSettings(args, console, gui_ready)
     if settings is None:
         return 0
-    context = Context(settings, console, True, os.path.abspath(__file__))
+    # GUI 真正启动时模块跑在窗口线程里, 不能当成命令行模式
+    context = Context(settings, console, not gui_ready, os.path.abspath(__file__))
 
     runner = MenuRunner(context, modules)
 
@@ -181,7 +191,11 @@ def RunMain(args):
 
 
 def main(argv=None):
+    # 必须在任何 Tk 窗口之前设置, 否则 Tk 会自己定下 DPI 级别
+    EnableDpiAwareness()
     ConfigureStdio()
+    # 日志窗口子进程: 立即设置标题并调大缓冲区, 避免启动日志被刷掉
+    ConfigureLogWindow()
     args = None
     try:
         args = ParseArgs(argv)

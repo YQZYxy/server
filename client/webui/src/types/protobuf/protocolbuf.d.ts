@@ -509,6 +509,387 @@ export namespace PB_ArenaUserData {
 }
 
 /**
+ * Properties of a PB_MessageHead.
+ * @deprecated Use PB_MessageHead.$Properties instead.
+ */
+export interface IPB_MessageHead extends PB_MessageHead.$Properties {
+}
+
+/** Represents a PB_MessageHead. */
+export class PB_MessageHead {
+
+    /**
+     * Constructs a new PB_MessageHead.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MessageHead.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MessageHead msg_type. */
+    msg_type?: (number|null);
+
+    /** PB_MessageHead param. */
+    param: number[];
+
+    /** PB_MessageHead token. */
+    token?: (string|null);
+
+    /**
+     * Creates a new PB_MessageHead instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MessageHead instance
+     */
+    static create(properties: PB_MessageHead.$Shape): PB_MessageHead & PB_MessageHead.$Shape;
+    static create(properties?: PB_MessageHead.$Properties): PB_MessageHead;
+
+    /**
+     * Encodes the specified PB_MessageHead message. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
+     * @param message PB_MessageHead message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MessageHead.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Encodes the specified PB_MessageHead message, length delimited. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
+     * @param message PB_MessageHead message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encodeDelimited(message: PB_MessageHead.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MessageHead message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MessageHead & PB_MessageHead.$Shape;
+
+    /**
+     * Decodes a PB_MessageHead message from the specified reader or buffer, length delimited.
+     * @param reader Reader or buffer to decode from
+     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_MessageHead & PB_MessageHead.$Shape;
+
+    /**
+     * Verifies a PB_MessageHead message.
+     * @param message Plain object to verify
+     * @returns `null` if valid, otherwise the reason why it is not
+     */
+    static verify(message: { [k: string]: any }): (string|null);
+
+    /**
+     * Creates a PB_MessageHead message from a plain object. Also converts values to their respective internal types.
+     * @param object Plain object
+     * @returns PB_MessageHead
+     */
+    static fromObject(object: { [k: string]: any }): PB_MessageHead;
+
+    /**
+     * Creates a plain object from a PB_MessageHead message. Also converts values to other types if specified.
+     * @param message PB_MessageHead
+     * @param [options] Conversion options
+     * @returns Plain object
+     */
+    static toObject(message: PB_MessageHead, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+    /**
+     * Converts this PB_MessageHead to JSON.
+     * @returns JSON object
+     */
+    toJSON(): { [k: string]: any };
+
+    /**
+     * Gets the type url for PB_MessageHead
+     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns The type url
+     */
+    static getTypeUrl(prefix?: string): string;
+}
+
+export namespace PB_MessageHead {
+
+    /** Properties of a PB_MessageHead. */
+    interface $Properties {
+
+        /** PB_MessageHead msg_type */
+        msg_type?: (number|null);
+
+        /** PB_MessageHead param */
+        param?: (number[]|null);
+
+        /** PB_MessageHead token */
+        token?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MessageHead. */
+    type $Shape = PB_MessageHead.$Properties;
+}
+
+/**
+ * Properties of a PB_Vector3.
+ * @deprecated Use PB_Vector3.$Properties instead.
+ */
+export interface IPB_Vector3 extends PB_Vector3.$Properties {
+}
+
+/** Represents a PB_Vector3. */
+export class PB_Vector3 {
+
+    /**
+     * Constructs a new PB_Vector3.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_Vector3.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_Vector3 x. */
+    x?: (number|null);
+
+    /** PB_Vector3 y. */
+    y?: (number|null);
+
+    /** PB_Vector3 z. */
+    z?: (number|null);
+
+    /**
+     * Creates a new PB_Vector3 instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_Vector3 instance
+     */
+    static create(properties: PB_Vector3.$Shape): PB_Vector3 & PB_Vector3.$Shape;
+    static create(properties?: PB_Vector3.$Properties): PB_Vector3;
+
+    /**
+     * Encodes the specified PB_Vector3 message. Does not implicitly {@link PB_Vector3.verify|verify} messages.
+     * @param message PB_Vector3 message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_Vector3.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Encodes the specified PB_Vector3 message, length delimited. Does not implicitly {@link PB_Vector3.verify|verify} messages.
+     * @param message PB_Vector3 message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encodeDelimited(message: PB_Vector3.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_Vector3 message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_Vector3 & PB_Vector3.$Shape;
+
+    /**
+     * Decodes a PB_Vector3 message from the specified reader or buffer, length delimited.
+     * @param reader Reader or buffer to decode from
+     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_Vector3 & PB_Vector3.$Shape;
+
+    /**
+     * Verifies a PB_Vector3 message.
+     * @param message Plain object to verify
+     * @returns `null` if valid, otherwise the reason why it is not
+     */
+    static verify(message: { [k: string]: any }): (string|null);
+
+    /**
+     * Creates a PB_Vector3 message from a plain object. Also converts values to their respective internal types.
+     * @param object Plain object
+     * @returns PB_Vector3
+     */
+    static fromObject(object: { [k: string]: any }): PB_Vector3;
+
+    /**
+     * Creates a plain object from a PB_Vector3 message. Also converts values to other types if specified.
+     * @param message PB_Vector3
+     * @param [options] Conversion options
+     * @returns Plain object
+     */
+    static toObject(message: PB_Vector3, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+    /**
+     * Converts this PB_Vector3 to JSON.
+     * @returns JSON object
+     */
+    toJSON(): { [k: string]: any };
+
+    /**
+     * Gets the type url for PB_Vector3
+     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns The type url
+     */
+    static getTypeUrl(prefix?: string): string;
+}
+
+export namespace PB_Vector3 {
+
+    /** Properties of a PB_Vector3. */
+    interface $Properties {
+
+        /** PB_Vector3 x */
+        x?: (number|null);
+
+        /** PB_Vector3 y */
+        y?: (number|null);
+
+        /** PB_Vector3 z */
+        z?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_Vector3. */
+    type $Shape = PB_Vector3.$Properties;
+}
+
+/**
+ * Properties of a PB_ScenePos.
+ * @deprecated Use PB_ScenePos.$Properties instead.
+ */
+export interface IPB_ScenePos extends PB_ScenePos.$Properties {
+}
+
+/** Represents a PB_ScenePos. */
+export class PB_ScenePos {
+
+    /**
+     * Constructs a new PB_ScenePos.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_ScenePos.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_ScenePos scene_id. */
+    scene_id?: (number|null);
+
+    /** PB_ScenePos pos. */
+    pos?: (PB_Vector3.$Properties|null);
+
+    /**
+     * Creates a new PB_ScenePos instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_ScenePos instance
+     */
+    static create(properties: PB_ScenePos.$Shape): PB_ScenePos & PB_ScenePos.$Shape;
+    static create(properties?: PB_ScenePos.$Properties): PB_ScenePos;
+
+    /**
+     * Encodes the specified PB_ScenePos message. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
+     * @param message PB_ScenePos message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_ScenePos.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Encodes the specified PB_ScenePos message, length delimited. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
+     * @param message PB_ScenePos message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encodeDelimited(message: PB_ScenePos.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_ScenePos message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_ScenePos & PB_ScenePos.$Shape;
+
+    /**
+     * Decodes a PB_ScenePos message from the specified reader or buffer, length delimited.
+     * @param reader Reader or buffer to decode from
+     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_ScenePos & PB_ScenePos.$Shape;
+
+    /**
+     * Verifies a PB_ScenePos message.
+     * @param message Plain object to verify
+     * @returns `null` if valid, otherwise the reason why it is not
+     */
+    static verify(message: { [k: string]: any }): (string|null);
+
+    /**
+     * Creates a PB_ScenePos message from a plain object. Also converts values to their respective internal types.
+     * @param object Plain object
+     * @returns PB_ScenePos
+     */
+    static fromObject(object: { [k: string]: any }): PB_ScenePos;
+
+    /**
+     * Creates a plain object from a PB_ScenePos message. Also converts values to other types if specified.
+     * @param message PB_ScenePos
+     * @param [options] Conversion options
+     * @returns Plain object
+     */
+    static toObject(message: PB_ScenePos, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+    /**
+     * Converts this PB_ScenePos to JSON.
+     * @returns JSON object
+     */
+    toJSON(): { [k: string]: any };
+
+    /**
+     * Gets the type url for PB_ScenePos
+     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns The type url
+     */
+    static getTypeUrl(prefix?: string): string;
+}
+
+export namespace PB_ScenePos {
+
+    /** Properties of a PB_ScenePos. */
+    interface $Properties {
+
+        /** PB_ScenePos scene_id */
+        scene_id?: (number|null);
+
+        /** PB_ScenePos pos */
+        pos?: (PB_Vector3.$Properties|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_ScenePos. */
+    type $Shape = PB_ScenePos.$Properties;
+}
+
+/**
  * Properties of a PB_ActivityState.
  * @deprecated Use PB_ActivityState.$Properties instead.
  */
@@ -2759,387 +3140,6 @@ export namespace PB_ArenaRankNode {
 
     /** Shape of a PB_ArenaRankNode. */
     type $Shape = PB_ArenaRankNode.$Properties;
-}
-
-/**
- * Properties of a PB_Vector3.
- * @deprecated Use PB_Vector3.$Properties instead.
- */
-export interface IPB_Vector3 extends PB_Vector3.$Properties {
-}
-
-/** Represents a PB_Vector3. */
-export class PB_Vector3 {
-
-    /**
-     * Constructs a new PB_Vector3.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: PB_Vector3.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** PB_Vector3 x. */
-    x?: (number|null);
-
-    /** PB_Vector3 y. */
-    y?: (number|null);
-
-    /** PB_Vector3 z. */
-    z?: (number|null);
-
-    /**
-     * Creates a new PB_Vector3 instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns PB_Vector3 instance
-     */
-    static create(properties: PB_Vector3.$Shape): PB_Vector3 & PB_Vector3.$Shape;
-    static create(properties?: PB_Vector3.$Properties): PB_Vector3;
-
-    /**
-     * Encodes the specified PB_Vector3 message. Does not implicitly {@link PB_Vector3.verify|verify} messages.
-     * @param message PB_Vector3 message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: PB_Vector3.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Encodes the specified PB_Vector3 message, length delimited. Does not implicitly {@link PB_Vector3.verify|verify} messages.
-     * @param message PB_Vector3 message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encodeDelimited(message: PB_Vector3.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a PB_Vector3 message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_Vector3 & PB_Vector3.$Shape;
-
-    /**
-     * Decodes a PB_Vector3 message from the specified reader or buffer, length delimited.
-     * @param reader Reader or buffer to decode from
-     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_Vector3 & PB_Vector3.$Shape;
-
-    /**
-     * Verifies a PB_Vector3 message.
-     * @param message Plain object to verify
-     * @returns `null` if valid, otherwise the reason why it is not
-     */
-    static verify(message: { [k: string]: any }): (string|null);
-
-    /**
-     * Creates a PB_Vector3 message from a plain object. Also converts values to their respective internal types.
-     * @param object Plain object
-     * @returns PB_Vector3
-     */
-    static fromObject(object: { [k: string]: any }): PB_Vector3;
-
-    /**
-     * Creates a plain object from a PB_Vector3 message. Also converts values to other types if specified.
-     * @param message PB_Vector3
-     * @param [options] Conversion options
-     * @returns Plain object
-     */
-    static toObject(message: PB_Vector3, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-    /**
-     * Converts this PB_Vector3 to JSON.
-     * @returns JSON object
-     */
-    toJSON(): { [k: string]: any };
-
-    /**
-     * Gets the type url for PB_Vector3
-     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns The type url
-     */
-    static getTypeUrl(prefix?: string): string;
-}
-
-export namespace PB_Vector3 {
-
-    /** Properties of a PB_Vector3. */
-    interface $Properties {
-
-        /** PB_Vector3 x */
-        x?: (number|null);
-
-        /** PB_Vector3 y */
-        y?: (number|null);
-
-        /** PB_Vector3 z */
-        z?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a PB_Vector3. */
-    type $Shape = PB_Vector3.$Properties;
-}
-
-/**
- * Properties of a PB_ScenePos.
- * @deprecated Use PB_ScenePos.$Properties instead.
- */
-export interface IPB_ScenePos extends PB_ScenePos.$Properties {
-}
-
-/** Represents a PB_ScenePos. */
-export class PB_ScenePos {
-
-    /**
-     * Constructs a new PB_ScenePos.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: PB_ScenePos.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** PB_ScenePos scene_id. */
-    scene_id?: (number|null);
-
-    /** PB_ScenePos pos. */
-    pos?: (PB_Vector3.$Properties|null);
-
-    /**
-     * Creates a new PB_ScenePos instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns PB_ScenePos instance
-     */
-    static create(properties: PB_ScenePos.$Shape): PB_ScenePos & PB_ScenePos.$Shape;
-    static create(properties?: PB_ScenePos.$Properties): PB_ScenePos;
-
-    /**
-     * Encodes the specified PB_ScenePos message. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
-     * @param message PB_ScenePos message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: PB_ScenePos.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Encodes the specified PB_ScenePos message, length delimited. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
-     * @param message PB_ScenePos message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encodeDelimited(message: PB_ScenePos.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a PB_ScenePos message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_ScenePos & PB_ScenePos.$Shape;
-
-    /**
-     * Decodes a PB_ScenePos message from the specified reader or buffer, length delimited.
-     * @param reader Reader or buffer to decode from
-     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_ScenePos & PB_ScenePos.$Shape;
-
-    /**
-     * Verifies a PB_ScenePos message.
-     * @param message Plain object to verify
-     * @returns `null` if valid, otherwise the reason why it is not
-     */
-    static verify(message: { [k: string]: any }): (string|null);
-
-    /**
-     * Creates a PB_ScenePos message from a plain object. Also converts values to their respective internal types.
-     * @param object Plain object
-     * @returns PB_ScenePos
-     */
-    static fromObject(object: { [k: string]: any }): PB_ScenePos;
-
-    /**
-     * Creates a plain object from a PB_ScenePos message. Also converts values to other types if specified.
-     * @param message PB_ScenePos
-     * @param [options] Conversion options
-     * @returns Plain object
-     */
-    static toObject(message: PB_ScenePos, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-    /**
-     * Converts this PB_ScenePos to JSON.
-     * @returns JSON object
-     */
-    toJSON(): { [k: string]: any };
-
-    /**
-     * Gets the type url for PB_ScenePos
-     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns The type url
-     */
-    static getTypeUrl(prefix?: string): string;
-}
-
-export namespace PB_ScenePos {
-
-    /** Properties of a PB_ScenePos. */
-    interface $Properties {
-
-        /** PB_ScenePos scene_id */
-        scene_id?: (number|null);
-
-        /** PB_ScenePos pos */
-        pos?: (PB_Vector3.$Properties|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a PB_ScenePos. */
-    type $Shape = PB_ScenePos.$Properties;
-}
-
-/**
- * Properties of a PB_MessageHead.
- * @deprecated Use PB_MessageHead.$Properties instead.
- */
-export interface IPB_MessageHead extends PB_MessageHead.$Properties {
-}
-
-/** Represents a PB_MessageHead. */
-export class PB_MessageHead {
-
-    /**
-     * Constructs a new PB_MessageHead.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: PB_MessageHead.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** PB_MessageHead msg_type. */
-    msg_type?: (number|null);
-
-    /** PB_MessageHead param. */
-    param: number[];
-
-    /** PB_MessageHead token. */
-    token?: (string|null);
-
-    /**
-     * Creates a new PB_MessageHead instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns PB_MessageHead instance
-     */
-    static create(properties: PB_MessageHead.$Shape): PB_MessageHead & PB_MessageHead.$Shape;
-    static create(properties?: PB_MessageHead.$Properties): PB_MessageHead;
-
-    /**
-     * Encodes the specified PB_MessageHead message. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
-     * @param message PB_MessageHead message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: PB_MessageHead.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Encodes the specified PB_MessageHead message, length delimited. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
-     * @param message PB_MessageHead message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encodeDelimited(message: PB_MessageHead.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a PB_MessageHead message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MessageHead & PB_MessageHead.$Shape;
-
-    /**
-     * Decodes a PB_MessageHead message from the specified reader or buffer, length delimited.
-     * @param reader Reader or buffer to decode from
-     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): PB_MessageHead & PB_MessageHead.$Shape;
-
-    /**
-     * Verifies a PB_MessageHead message.
-     * @param message Plain object to verify
-     * @returns `null` if valid, otherwise the reason why it is not
-     */
-    static verify(message: { [k: string]: any }): (string|null);
-
-    /**
-     * Creates a PB_MessageHead message from a plain object. Also converts values to their respective internal types.
-     * @param object Plain object
-     * @returns PB_MessageHead
-     */
-    static fromObject(object: { [k: string]: any }): PB_MessageHead;
-
-    /**
-     * Creates a plain object from a PB_MessageHead message. Also converts values to other types if specified.
-     * @param message PB_MessageHead
-     * @param [options] Conversion options
-     * @returns Plain object
-     */
-    static toObject(message: PB_MessageHead, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-    /**
-     * Converts this PB_MessageHead to JSON.
-     * @returns JSON object
-     */
-    toJSON(): { [k: string]: any };
-
-    /**
-     * Gets the type url for PB_MessageHead
-     * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns The type url
-     */
-    static getTypeUrl(prefix?: string): string;
-}
-
-export namespace PB_MessageHead {
-
-    /** Properties of a PB_MessageHead. */
-    interface $Properties {
-
-        /** PB_MessageHead msg_type */
-        msg_type?: (number|null);
-
-        /** PB_MessageHead param */
-        param?: (number[]|null);
-
-        /** PB_MessageHead token */
-        token?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a PB_MessageHead. */
-    type $Shape = PB_MessageHead.$Properties;
 }
 
 /**
@@ -10626,900 +10626,900 @@ export namespace P_ChatDb_S {
 }
 
 /**
- * Properties of a P_BattleServerRegister.
- * @deprecated Use P_BattleServerRegister.$Properties instead.
+ * Properties of a P_UeServerRegister.
+ * @deprecated Use P_UeServerRegister.$Properties instead.
  */
-export interface IP_BattleServerRegister extends P_BattleServerRegister.$Properties {
+export interface IP_UeServerRegister extends P_UeServerRegister.$Properties {
 }
 
-/** Represents a P_BattleServerRegister. */
-export class P_BattleServerRegister {
+/** Represents a P_UeServerRegister. */
+export class P_UeServerRegister {
 
     /**
-     * Constructs a new P_BattleServerRegister.
+     * Constructs a new P_UeServerRegister.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerRegister.$Properties);
+    constructor(properties?: P_UeServerRegister.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerRegister ue_id. */
+    /** P_UeServerRegister ue_id. */
     ue_id?: (number|null);
 
-    /** P_BattleServerRegister ip. */
+    /** P_UeServerRegister ip. */
     ip?: (string|null);
 
-    /** P_BattleServerRegister port. */
+    /** P_UeServerRegister port. */
     port?: (number|null);
 
-    /** P_BattleServerRegister weight. */
+    /** P_UeServerRegister weight. */
     weight?: (number|null);
 
     /**
-     * Creates a new P_BattleServerRegister instance using the specified properties.
+     * Creates a new P_UeServerRegister instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerRegister instance
+     * @returns P_UeServerRegister instance
      */
-    static create(properties: P_BattleServerRegister.$Shape): P_BattleServerRegister & P_BattleServerRegister.$Shape;
-    static create(properties?: P_BattleServerRegister.$Properties): P_BattleServerRegister;
+    static create(properties: P_UeServerRegister.$Shape): P_UeServerRegister & P_UeServerRegister.$Shape;
+    static create(properties?: P_UeServerRegister.$Properties): P_UeServerRegister;
 
     /**
-     * Encodes the specified P_BattleServerRegister message. Does not implicitly {@link P_BattleServerRegister.verify|verify} messages.
-     * @param message P_BattleServerRegister message or plain object to encode
+     * Encodes the specified P_UeServerRegister message. Does not implicitly {@link P_UeServerRegister.verify|verify} messages.
+     * @param message P_UeServerRegister message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerRegister.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerRegister.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerRegister message, length delimited. Does not implicitly {@link P_BattleServerRegister.verify|verify} messages.
-     * @param message P_BattleServerRegister message or plain object to encode
+     * Encodes the specified P_UeServerRegister message, length delimited. Does not implicitly {@link P_UeServerRegister.verify|verify} messages.
+     * @param message P_UeServerRegister message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerRegister.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerRegister.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerRegister message from the specified reader or buffer.
+     * Decodes a P_UeServerRegister message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerRegister & P_BattleServerRegister.$Shape} P_BattleServerRegister
+     * @returns {P_UeServerRegister & P_UeServerRegister.$Shape} P_UeServerRegister
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerRegister & P_BattleServerRegister.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerRegister & P_UeServerRegister.$Shape;
 
     /**
-     * Decodes a P_BattleServerRegister message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerRegister message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerRegister & P_BattleServerRegister.$Shape} P_BattleServerRegister
+     * @returns {P_UeServerRegister & P_UeServerRegister.$Shape} P_UeServerRegister
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerRegister & P_BattleServerRegister.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerRegister & P_UeServerRegister.$Shape;
 
     /**
-     * Verifies a P_BattleServerRegister message.
+     * Verifies a P_UeServerRegister message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerRegister message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerRegister message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerRegister
+     * @returns P_UeServerRegister
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerRegister;
+    static fromObject(object: { [k: string]: any }): P_UeServerRegister;
 
     /**
-     * Creates a plain object from a P_BattleServerRegister message. Also converts values to other types if specified.
-     * @param message P_BattleServerRegister
+     * Creates a plain object from a P_UeServerRegister message. Also converts values to other types if specified.
+     * @param message P_UeServerRegister
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerRegister, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerRegister, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerRegister to JSON.
+     * Converts this P_UeServerRegister to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerRegister
+     * Gets the type url for P_UeServerRegister
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerRegister {
+export namespace P_UeServerRegister {
 
-    /** Properties of a P_BattleServerRegister. */
+    /** Properties of a P_UeServerRegister. */
     interface $Properties {
 
-        /** P_BattleServerRegister ue_id */
+        /** P_UeServerRegister ue_id */
         ue_id?: (number|null);
 
-        /** P_BattleServerRegister ip */
+        /** P_UeServerRegister ip */
         ip?: (string|null);
 
-        /** P_BattleServerRegister port */
+        /** P_UeServerRegister port */
         port?: (number|null);
 
-        /** P_BattleServerRegister weight */
+        /** P_UeServerRegister weight */
         weight?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerRegister. */
-    type $Shape = P_BattleServerRegister.$Properties;
+    /** Shape of a P_UeServerRegister. */
+    type $Shape = P_UeServerRegister.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerHeartbeat.
- * @deprecated Use P_BattleServerHeartbeat.$Properties instead.
+ * Properties of a P_UeServerHeartbeat.
+ * @deprecated Use P_UeServerHeartbeat.$Properties instead.
  */
-export interface IP_BattleServerHeartbeat extends P_BattleServerHeartbeat.$Properties {
+export interface IP_UeServerHeartbeat extends P_UeServerHeartbeat.$Properties {
 }
 
-/** Represents a P_BattleServerHeartbeat. */
-export class P_BattleServerHeartbeat {
+/** Represents a P_UeServerHeartbeat. */
+export class P_UeServerHeartbeat {
 
     /**
-     * Constructs a new P_BattleServerHeartbeat.
+     * Constructs a new P_UeServerHeartbeat.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerHeartbeat.$Properties);
+    constructor(properties?: P_UeServerHeartbeat.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerHeartbeat ue_id. */
+    /** P_UeServerHeartbeat ue_id. */
     ue_id?: (number|null);
 
-    /** P_BattleServerHeartbeat player_count. */
+    /** P_UeServerHeartbeat player_count. */
     player_count?: (number|null);
 
-    /** P_BattleServerHeartbeat cpu_usage. */
+    /** P_UeServerHeartbeat cpu_usage. */
     cpu_usage?: (number|null);
 
     /**
-     * Creates a new P_BattleServerHeartbeat instance using the specified properties.
+     * Creates a new P_UeServerHeartbeat instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerHeartbeat instance
+     * @returns P_UeServerHeartbeat instance
      */
-    static create(properties: P_BattleServerHeartbeat.$Shape): P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape;
-    static create(properties?: P_BattleServerHeartbeat.$Properties): P_BattleServerHeartbeat;
+    static create(properties: P_UeServerHeartbeat.$Shape): P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape;
+    static create(properties?: P_UeServerHeartbeat.$Properties): P_UeServerHeartbeat;
 
     /**
-     * Encodes the specified P_BattleServerHeartbeat message. Does not implicitly {@link P_BattleServerHeartbeat.verify|verify} messages.
-     * @param message P_BattleServerHeartbeat message or plain object to encode
+     * Encodes the specified P_UeServerHeartbeat message. Does not implicitly {@link P_UeServerHeartbeat.verify|verify} messages.
+     * @param message P_UeServerHeartbeat message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerHeartbeat message, length delimited. Does not implicitly {@link P_BattleServerHeartbeat.verify|verify} messages.
-     * @param message P_BattleServerHeartbeat message or plain object to encode
+     * Encodes the specified P_UeServerHeartbeat message, length delimited. Does not implicitly {@link P_UeServerHeartbeat.verify|verify} messages.
+     * @param message P_UeServerHeartbeat message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerHeartbeat message from the specified reader or buffer.
+     * Decodes a P_UeServerHeartbeat message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape} P_BattleServerHeartbeat
+     * @returns {P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape} P_UeServerHeartbeat
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape;
 
     /**
-     * Decodes a P_BattleServerHeartbeat message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerHeartbeat message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape} P_BattleServerHeartbeat
+     * @returns {P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape} P_UeServerHeartbeat
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape;
 
     /**
-     * Verifies a P_BattleServerHeartbeat message.
+     * Verifies a P_UeServerHeartbeat message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerHeartbeat message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerHeartbeat message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerHeartbeat
+     * @returns P_UeServerHeartbeat
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerHeartbeat;
+    static fromObject(object: { [k: string]: any }): P_UeServerHeartbeat;
 
     /**
-     * Creates a plain object from a P_BattleServerHeartbeat message. Also converts values to other types if specified.
-     * @param message P_BattleServerHeartbeat
+     * Creates a plain object from a P_UeServerHeartbeat message. Also converts values to other types if specified.
+     * @param message P_UeServerHeartbeat
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerHeartbeat, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerHeartbeat, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerHeartbeat to JSON.
+     * Converts this P_UeServerHeartbeat to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerHeartbeat
+     * Gets the type url for P_UeServerHeartbeat
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerHeartbeat {
+export namespace P_UeServerHeartbeat {
 
-    /** Properties of a P_BattleServerHeartbeat. */
+    /** Properties of a P_UeServerHeartbeat. */
     interface $Properties {
 
-        /** P_BattleServerHeartbeat ue_id */
+        /** P_UeServerHeartbeat ue_id */
         ue_id?: (number|null);
 
-        /** P_BattleServerHeartbeat player_count */
+        /** P_UeServerHeartbeat player_count */
         player_count?: (number|null);
 
-        /** P_BattleServerHeartbeat cpu_usage */
+        /** P_UeServerHeartbeat cpu_usage */
         cpu_usage?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerHeartbeat. */
-    type $Shape = P_BattleServerHeartbeat.$Properties;
+    /** Shape of a P_UeServerHeartbeat. */
+    type $Shape = P_UeServerHeartbeat.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerCommand.
- * @deprecated Use P_BattleServerCommand.$Properties instead.
+ * Properties of a P_UeServerCommand.
+ * @deprecated Use P_UeServerCommand.$Properties instead.
  */
-export interface IP_BattleServerCommand extends P_BattleServerCommand.$Properties {
+export interface IP_UeServerCommand extends P_UeServerCommand.$Properties {
 }
 
-/** Represents a P_BattleServerCommand. */
-export class P_BattleServerCommand {
+/** Represents a P_UeServerCommand. */
+export class P_UeServerCommand {
 
     /**
-     * Constructs a new P_BattleServerCommand.
+     * Constructs a new P_UeServerCommand.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerCommand.$Properties);
+    constructor(properties?: P_UeServerCommand.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerCommand ue_id. */
+    /** P_UeServerCommand ue_id. */
     ue_id?: (number|null);
 
-    /** P_BattleServerCommand command. */
+    /** P_UeServerCommand command. */
     command?: (string|null);
 
     /**
-     * Creates a new P_BattleServerCommand instance using the specified properties.
+     * Creates a new P_UeServerCommand instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerCommand instance
+     * @returns P_UeServerCommand instance
      */
-    static create(properties: P_BattleServerCommand.$Shape): P_BattleServerCommand & P_BattleServerCommand.$Shape;
-    static create(properties?: P_BattleServerCommand.$Properties): P_BattleServerCommand;
+    static create(properties: P_UeServerCommand.$Shape): P_UeServerCommand & P_UeServerCommand.$Shape;
+    static create(properties?: P_UeServerCommand.$Properties): P_UeServerCommand;
 
     /**
-     * Encodes the specified P_BattleServerCommand message. Does not implicitly {@link P_BattleServerCommand.verify|verify} messages.
-     * @param message P_BattleServerCommand message or plain object to encode
+     * Encodes the specified P_UeServerCommand message. Does not implicitly {@link P_UeServerCommand.verify|verify} messages.
+     * @param message P_UeServerCommand message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerCommand.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerCommand.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerCommand message, length delimited. Does not implicitly {@link P_BattleServerCommand.verify|verify} messages.
-     * @param message P_BattleServerCommand message or plain object to encode
+     * Encodes the specified P_UeServerCommand message, length delimited. Does not implicitly {@link P_UeServerCommand.verify|verify} messages.
+     * @param message P_UeServerCommand message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerCommand.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerCommand.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerCommand message from the specified reader or buffer.
+     * Decodes a P_UeServerCommand message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerCommand & P_BattleServerCommand.$Shape} P_BattleServerCommand
+     * @returns {P_UeServerCommand & P_UeServerCommand.$Shape} P_UeServerCommand
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerCommand & P_BattleServerCommand.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerCommand & P_UeServerCommand.$Shape;
 
     /**
-     * Decodes a P_BattleServerCommand message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerCommand message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerCommand & P_BattleServerCommand.$Shape} P_BattleServerCommand
+     * @returns {P_UeServerCommand & P_UeServerCommand.$Shape} P_UeServerCommand
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerCommand & P_BattleServerCommand.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerCommand & P_UeServerCommand.$Shape;
 
     /**
-     * Verifies a P_BattleServerCommand message.
+     * Verifies a P_UeServerCommand message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerCommand message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerCommand message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerCommand
+     * @returns P_UeServerCommand
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerCommand;
+    static fromObject(object: { [k: string]: any }): P_UeServerCommand;
 
     /**
-     * Creates a plain object from a P_BattleServerCommand message. Also converts values to other types if specified.
-     * @param message P_BattleServerCommand
+     * Creates a plain object from a P_UeServerCommand message. Also converts values to other types if specified.
+     * @param message P_UeServerCommand
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerCommand, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerCommand, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerCommand to JSON.
+     * Converts this P_UeServerCommand to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerCommand
+     * Gets the type url for P_UeServerCommand
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerCommand {
+export namespace P_UeServerCommand {
 
-    /** Properties of a P_BattleServerCommand. */
+    /** Properties of a P_UeServerCommand. */
     interface $Properties {
 
-        /** P_BattleServerCommand ue_id */
+        /** P_UeServerCommand ue_id */
         ue_id?: (number|null);
 
-        /** P_BattleServerCommand command */
+        /** P_UeServerCommand command */
         command?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerCommand. */
-    type $Shape = P_BattleServerCommand.$Properties;
+    /** Shape of a P_UeServerCommand. */
+    type $Shape = P_UeServerCommand.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerStatus.
- * @deprecated Use P_BattleServerStatus.$Properties instead.
+ * Properties of a P_UeServerStatus.
+ * @deprecated Use P_UeServerStatus.$Properties instead.
  */
-export interface IP_BattleServerStatus extends P_BattleServerStatus.$Properties {
+export interface IP_UeServerStatus extends P_UeServerStatus.$Properties {
 }
 
-/** Represents a P_BattleServerStatus. */
-export class P_BattleServerStatus {
+/** Represents a P_UeServerStatus. */
+export class P_UeServerStatus {
 
     /**
-     * Constructs a new P_BattleServerStatus.
+     * Constructs a new P_UeServerStatus.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerStatus.$Properties);
+    constructor(properties?: P_UeServerStatus.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerStatus ue_id. */
+    /** P_UeServerStatus ue_id. */
     ue_id?: (number|null);
 
-    /** P_BattleServerStatus alive. */
+    /** P_UeServerStatus alive. */
     alive?: (boolean|null);
 
-    /** P_BattleServerStatus player_count. */
+    /** P_UeServerStatus player_count. */
     player_count?: (number|null);
 
-    /** P_BattleServerStatus cpu_usage. */
+    /** P_UeServerStatus cpu_usage. */
     cpu_usage?: (number|null);
 
     /**
-     * Creates a new P_BattleServerStatus instance using the specified properties.
+     * Creates a new P_UeServerStatus instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerStatus instance
+     * @returns P_UeServerStatus instance
      */
-    static create(properties: P_BattleServerStatus.$Shape): P_BattleServerStatus & P_BattleServerStatus.$Shape;
-    static create(properties?: P_BattleServerStatus.$Properties): P_BattleServerStatus;
+    static create(properties: P_UeServerStatus.$Shape): P_UeServerStatus & P_UeServerStatus.$Shape;
+    static create(properties?: P_UeServerStatus.$Properties): P_UeServerStatus;
 
     /**
-     * Encodes the specified P_BattleServerStatus message. Does not implicitly {@link P_BattleServerStatus.verify|verify} messages.
-     * @param message P_BattleServerStatus message or plain object to encode
+     * Encodes the specified P_UeServerStatus message. Does not implicitly {@link P_UeServerStatus.verify|verify} messages.
+     * @param message P_UeServerStatus message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerStatus.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerStatus.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerStatus message, length delimited. Does not implicitly {@link P_BattleServerStatus.verify|verify} messages.
-     * @param message P_BattleServerStatus message or plain object to encode
+     * Encodes the specified P_UeServerStatus message, length delimited. Does not implicitly {@link P_UeServerStatus.verify|verify} messages.
+     * @param message P_UeServerStatus message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerStatus.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerStatus.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerStatus message from the specified reader or buffer.
+     * Decodes a P_UeServerStatus message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerStatus & P_BattleServerStatus.$Shape} P_BattleServerStatus
+     * @returns {P_UeServerStatus & P_UeServerStatus.$Shape} P_UeServerStatus
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerStatus & P_BattleServerStatus.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerStatus & P_UeServerStatus.$Shape;
 
     /**
-     * Decodes a P_BattleServerStatus message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerStatus message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerStatus & P_BattleServerStatus.$Shape} P_BattleServerStatus
+     * @returns {P_UeServerStatus & P_UeServerStatus.$Shape} P_UeServerStatus
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerStatus & P_BattleServerStatus.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerStatus & P_UeServerStatus.$Shape;
 
     /**
-     * Verifies a P_BattleServerStatus message.
+     * Verifies a P_UeServerStatus message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerStatus message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerStatus message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerStatus
+     * @returns P_UeServerStatus
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerStatus;
+    static fromObject(object: { [k: string]: any }): P_UeServerStatus;
 
     /**
-     * Creates a plain object from a P_BattleServerStatus message. Also converts values to other types if specified.
-     * @param message P_BattleServerStatus
+     * Creates a plain object from a P_UeServerStatus message. Also converts values to other types if specified.
+     * @param message P_UeServerStatus
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerStatus to JSON.
+     * Converts this P_UeServerStatus to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerStatus
+     * Gets the type url for P_UeServerStatus
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerStatus {
+export namespace P_UeServerStatus {
 
-    /** Properties of a P_BattleServerStatus. */
+    /** Properties of a P_UeServerStatus. */
     interface $Properties {
 
-        /** P_BattleServerStatus ue_id */
+        /** P_UeServerStatus ue_id */
         ue_id?: (number|null);
 
-        /** P_BattleServerStatus alive */
+        /** P_UeServerStatus alive */
         alive?: (boolean|null);
 
-        /** P_BattleServerStatus player_count */
+        /** P_UeServerStatus player_count */
         player_count?: (number|null);
 
-        /** P_BattleServerStatus cpu_usage */
+        /** P_UeServerStatus cpu_usage */
         cpu_usage?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerStatus. */
-    type $Shape = P_BattleServerStatus.$Properties;
+    /** Shape of a P_UeServerStatus. */
+    type $Shape = P_UeServerStatus.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerRegisterTokenAndRoleData.
- * @deprecated Use P_BattleServerRegisterTokenAndRoleData.$Properties instead.
+ * Properties of a P_UeServerRegisterTokenAndRoleData.
+ * @deprecated Use P_UeServerRegisterTokenAndRoleData.$Properties instead.
  */
-export interface IP_BattleServerRegisterTokenAndRoleData extends P_BattleServerRegisterTokenAndRoleData.$Properties {
+export interface IP_UeServerRegisterTokenAndRoleData extends P_UeServerRegisterTokenAndRoleData.$Properties {
 }
 
-/** Represents a P_BattleServerRegisterTokenAndRoleData. */
-export class P_BattleServerRegisterTokenAndRoleData {
+/** Represents a P_UeServerRegisterTokenAndRoleData. */
+export class P_UeServerRegisterTokenAndRoleData {
 
     /**
-     * Constructs a new P_BattleServerRegisterTokenAndRoleData.
+     * Constructs a new P_UeServerRegisterTokenAndRoleData.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerRegisterTokenAndRoleData.$Properties);
+    constructor(properties?: P_UeServerRegisterTokenAndRoleData.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerRegisterTokenAndRoleData ue_id. */
+    /** P_UeServerRegisterTokenAndRoleData ue_id. */
     ue_id?: (number|null);
 
-    /** P_BattleServerRegisterTokenAndRoleData role_data. */
+    /** P_UeServerRegisterTokenAndRoleData role_data. */
     role_data?: (PB_RoleData.$Properties|null);
 
-    /** P_BattleServerRegisterTokenAndRoleData token. */
+    /** P_UeServerRegisterTokenAndRoleData token. */
     token?: (string|null);
 
     /**
-     * Creates a new P_BattleServerRegisterTokenAndRoleData instance using the specified properties.
+     * Creates a new P_UeServerRegisterTokenAndRoleData instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerRegisterTokenAndRoleData instance
+     * @returns P_UeServerRegisterTokenAndRoleData instance
      */
-    static create(properties: P_BattleServerRegisterTokenAndRoleData.$Shape): P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape;
-    static create(properties?: P_BattleServerRegisterTokenAndRoleData.$Properties): P_BattleServerRegisterTokenAndRoleData;
+    static create(properties: P_UeServerRegisterTokenAndRoleData.$Shape): P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape;
+    static create(properties?: P_UeServerRegisterTokenAndRoleData.$Properties): P_UeServerRegisterTokenAndRoleData;
 
     /**
-     * Encodes the specified P_BattleServerRegisterTokenAndRoleData message. Does not implicitly {@link P_BattleServerRegisterTokenAndRoleData.verify|verify} messages.
-     * @param message P_BattleServerRegisterTokenAndRoleData message or plain object to encode
+     * Encodes the specified P_UeServerRegisterTokenAndRoleData message. Does not implicitly {@link P_UeServerRegisterTokenAndRoleData.verify|verify} messages.
+     * @param message P_UeServerRegisterTokenAndRoleData message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerRegisterTokenAndRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerRegisterTokenAndRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerRegisterTokenAndRoleData message, length delimited. Does not implicitly {@link P_BattleServerRegisterTokenAndRoleData.verify|verify} messages.
-     * @param message P_BattleServerRegisterTokenAndRoleData message or plain object to encode
+     * Encodes the specified P_UeServerRegisterTokenAndRoleData message, length delimited. Does not implicitly {@link P_UeServerRegisterTokenAndRoleData.verify|verify} messages.
+     * @param message P_UeServerRegisterTokenAndRoleData message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerRegisterTokenAndRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerRegisterTokenAndRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerRegisterTokenAndRoleData message from the specified reader or buffer.
+     * Decodes a P_UeServerRegisterTokenAndRoleData message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape} P_BattleServerRegisterTokenAndRoleData
+     * @returns {P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape} P_UeServerRegisterTokenAndRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape;
 
     /**
-     * Decodes a P_BattleServerRegisterTokenAndRoleData message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerRegisterTokenAndRoleData message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape} P_BattleServerRegisterTokenAndRoleData
+     * @returns {P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape} P_UeServerRegisterTokenAndRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape;
 
     /**
-     * Verifies a P_BattleServerRegisterTokenAndRoleData message.
+     * Verifies a P_UeServerRegisterTokenAndRoleData message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerRegisterTokenAndRoleData message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerRegisterTokenAndRoleData message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerRegisterTokenAndRoleData
+     * @returns P_UeServerRegisterTokenAndRoleData
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerRegisterTokenAndRoleData;
+    static fromObject(object: { [k: string]: any }): P_UeServerRegisterTokenAndRoleData;
 
     /**
-     * Creates a plain object from a P_BattleServerRegisterTokenAndRoleData message. Also converts values to other types if specified.
-     * @param message P_BattleServerRegisterTokenAndRoleData
+     * Creates a plain object from a P_UeServerRegisterTokenAndRoleData message. Also converts values to other types if specified.
+     * @param message P_UeServerRegisterTokenAndRoleData
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerRegisterTokenAndRoleData, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerRegisterTokenAndRoleData, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerRegisterTokenAndRoleData to JSON.
+     * Converts this P_UeServerRegisterTokenAndRoleData to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerRegisterTokenAndRoleData
+     * Gets the type url for P_UeServerRegisterTokenAndRoleData
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerRegisterTokenAndRoleData {
+export namespace P_UeServerRegisterTokenAndRoleData {
 
-    /** Properties of a P_BattleServerRegisterTokenAndRoleData. */
+    /** Properties of a P_UeServerRegisterTokenAndRoleData. */
     interface $Properties {
 
-        /** P_BattleServerRegisterTokenAndRoleData ue_id */
+        /** P_UeServerRegisterTokenAndRoleData ue_id */
         ue_id?: (number|null);
 
-        /** P_BattleServerRegisterTokenAndRoleData role_data */
+        /** P_UeServerRegisterTokenAndRoleData role_data */
         role_data?: (PB_RoleData.$Properties|null);
 
-        /** P_BattleServerRegisterTokenAndRoleData token */
+        /** P_UeServerRegisterTokenAndRoleData token */
         token?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerRegisterTokenAndRoleData. */
-    type $Shape = P_BattleServerRegisterTokenAndRoleData.$Properties;
+    /** Shape of a P_UeServerRegisterTokenAndRoleData. */
+    type $Shape = P_UeServerRegisterTokenAndRoleData.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerSaveRoleData.
- * @deprecated Use P_BattleServerSaveRoleData.$Properties instead.
+ * Properties of a P_UeServerSaveRoleData.
+ * @deprecated Use P_UeServerSaveRoleData.$Properties instead.
  */
-export interface IP_BattleServerSaveRoleData extends P_BattleServerSaveRoleData.$Properties {
+export interface IP_UeServerSaveRoleData extends P_UeServerSaveRoleData.$Properties {
 }
 
-/** Represents a P_BattleServerSaveRoleData. */
-export class P_BattleServerSaveRoleData {
+/** Represents a P_UeServerSaveRoleData. */
+export class P_UeServerSaveRoleData {
 
     /**
-     * Constructs a new P_BattleServerSaveRoleData.
+     * Constructs a new P_UeServerSaveRoleData.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerSaveRoleData.$Properties);
+    constructor(properties?: P_UeServerSaveRoleData.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerSaveRoleData role_data. */
+    /** P_UeServerSaveRoleData role_data. */
     role_data?: (PB_RoleData.$Properties|null);
 
-    /** P_BattleServerSaveRoleData token. */
+    /** P_UeServerSaveRoleData token. */
     token?: (string|null);
 
     /**
-     * Creates a new P_BattleServerSaveRoleData instance using the specified properties.
+     * Creates a new P_UeServerSaveRoleData instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerSaveRoleData instance
+     * @returns P_UeServerSaveRoleData instance
      */
-    static create(properties: P_BattleServerSaveRoleData.$Shape): P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape;
-    static create(properties?: P_BattleServerSaveRoleData.$Properties): P_BattleServerSaveRoleData;
+    static create(properties: P_UeServerSaveRoleData.$Shape): P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape;
+    static create(properties?: P_UeServerSaveRoleData.$Properties): P_UeServerSaveRoleData;
 
     /**
-     * Encodes the specified P_BattleServerSaveRoleData message. Does not implicitly {@link P_BattleServerSaveRoleData.verify|verify} messages.
-     * @param message P_BattleServerSaveRoleData message or plain object to encode
+     * Encodes the specified P_UeServerSaveRoleData message. Does not implicitly {@link P_UeServerSaveRoleData.verify|verify} messages.
+     * @param message P_UeServerSaveRoleData message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerSaveRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerSaveRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerSaveRoleData message, length delimited. Does not implicitly {@link P_BattleServerSaveRoleData.verify|verify} messages.
-     * @param message P_BattleServerSaveRoleData message or plain object to encode
+     * Encodes the specified P_UeServerSaveRoleData message, length delimited. Does not implicitly {@link P_UeServerSaveRoleData.verify|verify} messages.
+     * @param message P_UeServerSaveRoleData message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerSaveRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerSaveRoleData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerSaveRoleData message from the specified reader or buffer.
+     * Decodes a P_UeServerSaveRoleData message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape} P_BattleServerSaveRoleData
+     * @returns {P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape} P_UeServerSaveRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape;
 
     /**
-     * Decodes a P_BattleServerSaveRoleData message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerSaveRoleData message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape} P_BattleServerSaveRoleData
+     * @returns {P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape} P_UeServerSaveRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape;
 
     /**
-     * Verifies a P_BattleServerSaveRoleData message.
+     * Verifies a P_UeServerSaveRoleData message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerSaveRoleData message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerSaveRoleData message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerSaveRoleData
+     * @returns P_UeServerSaveRoleData
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerSaveRoleData;
+    static fromObject(object: { [k: string]: any }): P_UeServerSaveRoleData;
 
     /**
-     * Creates a plain object from a P_BattleServerSaveRoleData message. Also converts values to other types if specified.
-     * @param message P_BattleServerSaveRoleData
+     * Creates a plain object from a P_UeServerSaveRoleData message. Also converts values to other types if specified.
+     * @param message P_UeServerSaveRoleData
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerSaveRoleData, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerSaveRoleData, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerSaveRoleData to JSON.
+     * Converts this P_UeServerSaveRoleData to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerSaveRoleData
+     * Gets the type url for P_UeServerSaveRoleData
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerSaveRoleData {
+export namespace P_UeServerSaveRoleData {
 
-    /** Properties of a P_BattleServerSaveRoleData. */
+    /** Properties of a P_UeServerSaveRoleData. */
     interface $Properties {
 
-        /** P_BattleServerSaveRoleData role_data */
+        /** P_UeServerSaveRoleData role_data */
         role_data?: (PB_RoleData.$Properties|null);
 
-        /** P_BattleServerSaveRoleData token */
+        /** P_UeServerSaveRoleData token */
         token?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerSaveRoleData. */
-    type $Shape = P_BattleServerSaveRoleData.$Properties;
+    /** Shape of a P_UeServerSaveRoleData. */
+    type $Shape = P_UeServerSaveRoleData.$Properties;
 }
 
 /**
- * Properties of a P_BattleServerKickOutRole.
- * @deprecated Use P_BattleServerKickOutRole.$Properties instead.
+ * Properties of a P_UeServerKickOutRole.
+ * @deprecated Use P_UeServerKickOutRole.$Properties instead.
  */
-export interface IP_BattleServerKickOutRole extends P_BattleServerKickOutRole.$Properties {
+export interface IP_UeServerKickOutRole extends P_UeServerKickOutRole.$Properties {
 }
 
-/** Represents a P_BattleServerKickOutRole. */
-export class P_BattleServerKickOutRole {
+/** Represents a P_UeServerKickOutRole. */
+export class P_UeServerKickOutRole {
 
     /**
-     * Constructs a new P_BattleServerKickOutRole.
+     * Constructs a new P_UeServerKickOutRole.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServerKickOutRole.$Properties);
+    constructor(properties?: P_UeServerKickOutRole.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServerKickOutRole uid. */
+    /** P_UeServerKickOutRole uid. */
     uid?: (number|null);
 
-    /** P_BattleServerKickOutRole token. */
+    /** P_UeServerKickOutRole token. */
     token?: (string|null);
 
     /**
-     * Creates a new P_BattleServerKickOutRole instance using the specified properties.
+     * Creates a new P_UeServerKickOutRole instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServerKickOutRole instance
+     * @returns P_UeServerKickOutRole instance
      */
-    static create(properties: P_BattleServerKickOutRole.$Shape): P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape;
-    static create(properties?: P_BattleServerKickOutRole.$Properties): P_BattleServerKickOutRole;
+    static create(properties: P_UeServerKickOutRole.$Shape): P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape;
+    static create(properties?: P_UeServerKickOutRole.$Properties): P_UeServerKickOutRole;
 
     /**
-     * Encodes the specified P_BattleServerKickOutRole message. Does not implicitly {@link P_BattleServerKickOutRole.verify|verify} messages.
-     * @param message P_BattleServerKickOutRole message or plain object to encode
+     * Encodes the specified P_UeServerKickOutRole message. Does not implicitly {@link P_UeServerKickOutRole.verify|verify} messages.
+     * @param message P_UeServerKickOutRole message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServerKickOutRole.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServerKickOutRole.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServerKickOutRole message, length delimited. Does not implicitly {@link P_BattleServerKickOutRole.verify|verify} messages.
-     * @param message P_BattleServerKickOutRole message or plain object to encode
+     * Encodes the specified P_UeServerKickOutRole message, length delimited. Does not implicitly {@link P_UeServerKickOutRole.verify|verify} messages.
+     * @param message P_UeServerKickOutRole message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServerKickOutRole.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServerKickOutRole.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServerKickOutRole message from the specified reader or buffer.
+     * Decodes a P_UeServerKickOutRole message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape} P_BattleServerKickOutRole
+     * @returns {P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape} P_UeServerKickOutRole
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape;
 
     /**
-     * Decodes a P_BattleServerKickOutRole message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerKickOutRole message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape} P_BattleServerKickOutRole
+     * @returns {P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape} P_UeServerKickOutRole
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape;
 
     /**
-     * Verifies a P_BattleServerKickOutRole message.
+     * Verifies a P_UeServerKickOutRole message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServerKickOutRole message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerKickOutRole message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServerKickOutRole
+     * @returns P_UeServerKickOutRole
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServerKickOutRole;
+    static fromObject(object: { [k: string]: any }): P_UeServerKickOutRole;
 
     /**
-     * Creates a plain object from a P_BattleServerKickOutRole message. Also converts values to other types if specified.
-     * @param message P_BattleServerKickOutRole
+     * Creates a plain object from a P_UeServerKickOutRole message. Also converts values to other types if specified.
+     * @param message P_UeServerKickOutRole
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServerKickOutRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServerKickOutRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServerKickOutRole to JSON.
+     * Converts this P_UeServerKickOutRole to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServerKickOutRole
+     * Gets the type url for P_UeServerKickOutRole
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServerKickOutRole {
+export namespace P_UeServerKickOutRole {
 
-    /** Properties of a P_BattleServerKickOutRole. */
+    /** Properties of a P_UeServerKickOutRole. */
     interface $Properties {
 
-        /** P_BattleServerKickOutRole uid */
+        /** P_UeServerKickOutRole uid */
         uid?: (number|null);
 
-        /** P_BattleServerKickOutRole token */
+        /** P_UeServerKickOutRole token */
         token?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServerKickOutRole. */
-    type $Shape = P_BattleServerKickOutRole.$Properties;
+    /** Shape of a P_UeServerKickOutRole. */
+    type $Shape = P_UeServerKickOutRole.$Properties;
 }
 
 /**
@@ -13938,249 +13938,249 @@ export namespace P_GM_SC {
 }
 
 /**
- * Properties of a P_BattleServer_CS.
- * @deprecated Use P_BattleServer_CS.$Properties instead.
+ * Properties of a P_UeServer_CS.
+ * @deprecated Use P_UeServer_CS.$Properties instead.
  */
-export interface IP_BattleServer_CS extends P_BattleServer_CS.$Properties {
+export interface IP_UeServer_CS extends P_UeServer_CS.$Properties {
 }
 
-/** Represents a P_BattleServer_CS. */
-export class P_BattleServer_CS {
+/** Represents a P_UeServer_CS. */
+export class P_UeServer_CS {
 
     /**
-     * Constructs a new P_BattleServer_CS.
+     * Constructs a new P_UeServer_CS.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServer_CS.$Properties);
+    constructor(properties?: P_UeServer_CS.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServer_CS param. */
+    /** P_UeServer_CS param. */
     param: number[];
 
     /**
-     * Creates a new P_BattleServer_CS instance using the specified properties.
+     * Creates a new P_UeServer_CS instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServer_CS instance
+     * @returns P_UeServer_CS instance
      */
-    static create(properties: P_BattleServer_CS.$Shape): P_BattleServer_CS & P_BattleServer_CS.$Shape;
-    static create(properties?: P_BattleServer_CS.$Properties): P_BattleServer_CS;
+    static create(properties: P_UeServer_CS.$Shape): P_UeServer_CS & P_UeServer_CS.$Shape;
+    static create(properties?: P_UeServer_CS.$Properties): P_UeServer_CS;
 
     /**
-     * Encodes the specified P_BattleServer_CS message. Does not implicitly {@link P_BattleServer_CS.verify|verify} messages.
-     * @param message P_BattleServer_CS message or plain object to encode
+     * Encodes the specified P_UeServer_CS message. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
+     * @param message P_UeServer_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServer_CS message, length delimited. Does not implicitly {@link P_BattleServer_CS.verify|verify} messages.
-     * @param message P_BattleServer_CS message or plain object to encode
+     * Encodes the specified P_UeServer_CS message, length delimited. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
+     * @param message P_UeServer_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServer_CS message from the specified reader or buffer.
+     * Decodes a P_UeServer_CS message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServer_CS & P_BattleServer_CS.$Shape} P_BattleServer_CS
+     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServer_CS & P_BattleServer_CS.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_CS & P_UeServer_CS.$Shape;
 
     /**
-     * Decodes a P_BattleServer_CS message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServer_CS message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServer_CS & P_BattleServer_CS.$Shape} P_BattleServer_CS
+     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServer_CS & P_BattleServer_CS.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServer_CS & P_UeServer_CS.$Shape;
 
     /**
-     * Verifies a P_BattleServer_CS message.
+     * Verifies a P_UeServer_CS message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServer_CS message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServer_CS message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServer_CS
+     * @returns P_UeServer_CS
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServer_CS;
+    static fromObject(object: { [k: string]: any }): P_UeServer_CS;
 
     /**
-     * Creates a plain object from a P_BattleServer_CS message. Also converts values to other types if specified.
-     * @param message P_BattleServer_CS
+     * Creates a plain object from a P_UeServer_CS message. Also converts values to other types if specified.
+     * @param message P_UeServer_CS
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServer_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServer_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServer_CS to JSON.
+     * Converts this P_UeServer_CS to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServer_CS
+     * Gets the type url for P_UeServer_CS
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServer_CS {
+export namespace P_UeServer_CS {
 
-    /** Properties of a P_BattleServer_CS. */
+    /** Properties of a P_UeServer_CS. */
     interface $Properties {
 
-        /** P_BattleServer_CS param */
+        /** P_UeServer_CS param */
         param?: (number[]|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServer_CS. */
-    type $Shape = P_BattleServer_CS.$Properties;
+    /** Shape of a P_UeServer_CS. */
+    type $Shape = P_UeServer_CS.$Properties;
 }
 
 /**
- * Properties of a P_BattleServer_SC.
- * @deprecated Use P_BattleServer_SC.$Properties instead.
+ * Properties of a P_UeServer_SC.
+ * @deprecated Use P_UeServer_SC.$Properties instead.
  */
-export interface IP_BattleServer_SC extends P_BattleServer_SC.$Properties {
+export interface IP_UeServer_SC extends P_UeServer_SC.$Properties {
 }
 
-/** Represents a P_BattleServer_SC. */
-export class P_BattleServer_SC {
+/** Represents a P_UeServer_SC. */
+export class P_UeServer_SC {
 
     /**
-     * Constructs a new P_BattleServer_SC.
+     * Constructs a new P_UeServer_SC.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_BattleServer_SC.$Properties);
+    constructor(properties?: P_UeServer_SC.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_BattleServer_SC ret. */
+    /** P_UeServer_SC ret. */
     ret?: (number|null);
 
-    /** P_BattleServer_SC server_ip. */
+    /** P_UeServer_SC server_ip. */
     server_ip?: (string|null);
 
-    /** P_BattleServer_SC server_port. */
+    /** P_UeServer_SC server_port. */
     server_port?: (number|null);
 
     /**
-     * Creates a new P_BattleServer_SC instance using the specified properties.
+     * Creates a new P_UeServer_SC instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_BattleServer_SC instance
+     * @returns P_UeServer_SC instance
      */
-    static create(properties: P_BattleServer_SC.$Shape): P_BattleServer_SC & P_BattleServer_SC.$Shape;
-    static create(properties?: P_BattleServer_SC.$Properties): P_BattleServer_SC;
+    static create(properties: P_UeServer_SC.$Shape): P_UeServer_SC & P_UeServer_SC.$Shape;
+    static create(properties?: P_UeServer_SC.$Properties): P_UeServer_SC;
 
     /**
-     * Encodes the specified P_BattleServer_SC message. Does not implicitly {@link P_BattleServer_SC.verify|verify} messages.
-     * @param message P_BattleServer_SC message or plain object to encode
+     * Encodes the specified P_UeServer_SC message. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
+     * @param message P_UeServer_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_BattleServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UeServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_BattleServer_SC message, length delimited. Does not implicitly {@link P_BattleServer_SC.verify|verify} messages.
-     * @param message P_BattleServer_SC message or plain object to encode
+     * Encodes the specified P_UeServer_SC message, length delimited. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
+     * @param message P_UeServer_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_BattleServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_UeServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_BattleServer_SC message from the specified reader or buffer.
+     * Decodes a P_UeServer_SC message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_BattleServer_SC & P_BattleServer_SC.$Shape} P_BattleServer_SC
+     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_BattleServer_SC & P_BattleServer_SC.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_SC & P_UeServer_SC.$Shape;
 
     /**
-     * Decodes a P_BattleServer_SC message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServer_SC message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_BattleServer_SC & P_BattleServer_SC.$Shape} P_BattleServer_SC
+     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_BattleServer_SC & P_BattleServer_SC.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_UeServer_SC & P_UeServer_SC.$Shape;
 
     /**
-     * Verifies a P_BattleServer_SC message.
+     * Verifies a P_UeServer_SC message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_BattleServer_SC message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServer_SC message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_BattleServer_SC
+     * @returns P_UeServer_SC
      */
-    static fromObject(object: { [k: string]: any }): P_BattleServer_SC;
+    static fromObject(object: { [k: string]: any }): P_UeServer_SC;
 
     /**
-     * Creates a plain object from a P_BattleServer_SC message. Also converts values to other types if specified.
-     * @param message P_BattleServer_SC
+     * Creates a plain object from a P_UeServer_SC message. Also converts values to other types if specified.
+     * @param message P_UeServer_SC
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_BattleServer_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_UeServer_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_BattleServer_SC to JSON.
+     * Converts this P_UeServer_SC to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_BattleServer_SC
+     * Gets the type url for P_UeServer_SC
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_BattleServer_SC {
+export namespace P_UeServer_SC {
 
-    /** Properties of a P_BattleServer_SC. */
+    /** Properties of a P_UeServer_SC. */
     interface $Properties {
 
-        /** P_BattleServer_SC ret */
+        /** P_UeServer_SC ret */
         ret?: (number|null);
 
-        /** P_BattleServer_SC server_ip */
+        /** P_UeServer_SC server_ip */
         server_ip?: (string|null);
 
-        /** P_BattleServer_SC server_port */
+        /** P_UeServer_SC server_port */
         server_port?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_BattleServer_SC. */
-    type $Shape = P_BattleServer_SC.$Properties;
+    /** Shape of a P_UeServer_SC. */
+    type $Shape = P_UeServer_SC.$Properties;
 }
 
 /**

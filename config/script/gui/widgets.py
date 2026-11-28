@@ -8,15 +8,33 @@ ttk clam 主题的复选框选中时显示叉号, 这里统一用 Canvas 自绘�
 主界面参数区和部署配置编辑器共用该控件.
 """
 
+import os
 import tkinter as tk
 from tkinter import font as tkfont
+from tkinter import filedialog
+from tkinter import simpledialog
 from tkinter import ttk
+
+from ..core.theme import ThemeListbox
 
 # 帮助文本摘要默认长度, 超过后截断, 完整说明放到悬停提示
 HELP_SUMMARY_LIMIT = 16
 
 # 摘要截断时优先断开的标点
 HELP_BREAK_CHARS = ",;，。;:： 、"
+
+# 路径提示保留的字符数, 超出后保留首尾
+SHORT_PATH_LIMIT = 60
+
+
+def ShortPath(path, limit=SHORT_PATH_LIMIT):
+    """路径过长时保留开头与结尾, 中间用省略号"""
+    text = str(path or "")
+    if len(text) <= limit:
+        return text
+    head = limit // 2 - 2
+    tail = limit - head - 3
+    return "%s...%s" % (text[:head], text[-tail:])
 
 
 def ShortHelp(text, limit=HELP_SUMMARY_LIMIT):
@@ -191,15 +209,67 @@ class MultiChoiceBox(tk.Frame):
             self.BindWheel(self.m_empty_label)
 
         for title, group_items in self.m_groups:
+            header = None
+            group_state = None
             if title:
-                header = ttk.Label(
-                    self.m_body,
+                header = ttk.Frame(self.m_body)
+                header.pack(fill="x", anchor="w", padx=2, pady=0)
+
+                # 箭头点击折叠, 组勾选框整组全选/全不选
+                arrow = ttk.Label(
+                    header,
+                    text="▾",
+                    foreground=theme["accent"],
+                    font=self.m_header_font,
+                    cursor="hand2",
+                )
+                arrow.pack(side="left")
+
+                group_variable = tk.BooleanVar(value=False)
+                group_check = Checkbox(
+                    header,
+                    group_variable,
+                    theme,
+                    command=lambda text=title: self.ToggleGroup(text),
+                    size=self.m_checkbox_size,
+                    manual=True,
+                )
+                group_check.pack(side="left", padx=(2, 3), pady=0)
+
+                title_label = ttk.Label(
+                    header,
                     text=title,
                     foreground=theme["accent"],
                     font=self.m_header_font,
+                    cursor="hand2",
                 )
-                header.pack(anchor="w", padx=2, pady=0)
-                self.BindWheel(header)
+                title_label.pack(side="left")
+
+                count_label = ttk.Label(
+                    header,
+                    text="0/%d" % len(group_items),
+                    foreground=theme["muted"],
+                    font=self.m_item_font,
+                )
+                count_label.pack(side="left", padx=(6, 0))
+
+                for widget in (arrow, title_label):
+                    widget.bind(
+                        "<Button-1>",
+                        lambda _event, text=title: self.ToggleCollapse(text),
+                        add="+",
+                    )
+                for widget in (header, arrow, group_check, title_label, count_label):
+                    self.BindWheel(widget)
+
+                group_state = {
+                    "header": header,
+                    "arrow": arrow,
+                    "variable": group_variable,
+                    "check": group_check,
+                    "count": count_label,
+                }
+
             grid_frame = ttk.Frame(self.m_body)
             grid_frame.pack(fill="x", anchor="w", padx=0, pady=0)
             self.BindWheel(grid_frame)
@@ -225,8 +295,19 @@ class MultiChoiceBox(tk.Frame):
                 for widget in (cell, checkbox, label):
                     self.BindWheel(widget)
                 cells.append(cell)
-            self.m_grid_groups.append({"frame": grid_frame, "cells": cells, "columns": 0})
+            self.m_grid_groups.append(
+                {
+                    "title": title,
+                    "frame": grid_frame,
+                    "cells": cells,
+                    "columns": 0,
+                    "collapsed": False,
+                    "items": [value for _text, value in group_items],
+                    "state": group_state,
+                }
+            )
 
+        self.RefreshGroupStates()
         self.after_idle(self.Relayout)
 
     def MeasureRowHeight(self):
@@ -401,8 +482,75 @@ class MultiChoiceBox(tk.Frame):
         return "break"
 
     def OnChanged(self):
+        # 单项变化后同步分区勾选框的整组状态
+        self.RefreshGroupStates()
         if self.m_command is not None:
             self.m_command()
+
+    def FindGroup(self, title):
+        """按分区标题找组记录"""
+        for group in self.m_grid_groups:
+            if group["title"] == title:
+                return group
+        return None
+
+    def ToggleCollapse(self, title):
+        """折叠或展开一个分区"""
+        group = self.FindGroup(title)
+        if group is None or group["state"] is None:
+            return
+        collapsed = not group["collapsed"]
+        group["collapsed"] = collapsed
+        state = group["state"]
+        if collapsed:
+            group["frame"].pack_forget()
+            state["arrow"].configure(text="▸")
+        else:
+            group["frame"].pack(
+                fill="x", anchor="w", padx=0, pady=0, after=state["header"]
+            )
+            state["arrow"].configure(text="▾")
+        self.m_canvas.configure(scrollregion=self.m_canvas.bbox("all"))
+        self.UpdateLayout()
+
+    def ToggleGroup(self, title):
+        """整组全选或全不选: 已全选时取消, 否则全选"""
+        group = self.FindGroup(title)
+        if group is None:
+            return
+        items = group["items"]
+        all_checked = bool(items) and all(
+            self.m_variables[value].get() for value in items
+        )
+        target = not all_checked
+        for value in items:
+            self.m_variables[value].set(target)
+        self.RefreshGroupStates()
+        if self.m_command is not None:
+            self.m_command()
+
+    def RefreshGroupStates(self):
+        """按组内选中数量刷新分区勾选框与计数"""
+        for group in self.m_grid_groups:
+            state = group["state"]
+            if state is None:
+                continue
+            items = group["items"]
+            total = len(items)
+            selected = sum(1 for value in items if self.m_variables[value].get())
+            state["count"].configure(text="%d/%d" % (selected, total))
+            if total > 0 and selected == total:
+                if not state["variable"].get():
+                    state["variable"].set(True)
+                state["check"].SetPartial(False)
+            elif selected > 0:
+                if state["variable"].get():
+                    state["variable"].set(False)
+                state["check"].SetPartial(True)
+            else:
+                if state["variable"].get():
+                    state["variable"].set(False)
+                state["check"].SetPartial(False)
 
     def Values(self):
         return [
@@ -414,15 +562,263 @@ class MultiChoiceBox(tk.Frame):
         selected = set(values or [])
         for value, variable in self.m_variables.items():
             variable.set(value in selected)
+        self.RefreshGroupStates()
+
+
+class ScrollFrame(tk.Frame):
+    """带垂直滚动条的容器
+
+    参数较多或列表控件较高时, 内容超出高度可以滚动查看;
+    子控件放进 body, 滚动条按需自动显示/隐藏.
+    """
+
+    # 内容高度上限, 超过后改为滚动查看
+    MAX_HEIGHT = 320
+
+    # 自带滚轮行为的控件类, 递归绑定时跳过
+    OWN_WHEEL_CLASSES = ("listbox", "text", "spinbox", "tspinbox", "combobox", "tcombobox")
+
+    def __init__(self, parent, theme, max_height=None, expand=False, **kwargs):
+        super().__init__(parent, background=theme["window_bg"], **kwargs)
+        self.m_theme = theme
+        self.m_max_height = int(max_height or self.MAX_HEIGHT)
+        # expand=True 时跟随容器拉伸, 不再按内容高度自适应
+        self.m_expand = bool(expand)
+        # 记录当前 pack 是否拉伸, 供外层按可用高度切换
+        self.m_expand_pack = self.m_expand
+        self.m_canvas = tk.Canvas(
+            self,
+            background=theme["window_bg"],
+            highlightthickness=0,
+            bd=0,
+        )
+        self.m_vbar = ttk.Scrollbar(self, orient="vertical", command=self.m_canvas.yview)
+        self.m_canvas.configure(yscrollcommand=self.OnScrollSet)
+        self.m_canvas.grid(row=0, column=0, sticky="nsew")
+        self.m_vbar.grid(row=0, column=1, sticky="ns")
+        self.m_vbar.grid_remove()
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
+
+        self.body = ttk.Frame(self.m_canvas)
+        self.m_window_id = self.m_canvas.create_window((0, 0), window=self.body, anchor="nw")
+        self.body.bind("<Configure>", self.OnBodyConfigure, add="+")
+        self.m_canvas.bind("<Configure>", self.OnCanvasConfigure, add="+")
+        self.BindWheel(self)
+        self.BindWheel(self.m_canvas)
+        self.BindWheel(self.body)
+        self.BindWheel(self.m_vbar)
+
+    def BindWheel(self, widget):
+        """绑定滚轮滚动, 交互控件(输入框/列表)保持自己的滚轮行为"""
+        widget.bind("<MouseWheel>", self.OnWheel, add="+")
+
+    def BindWheelTree(self, widget=None):
+        """递归给子控件绑定滚轮, 自带滚轮的控件跳过"""
+        target = self if widget is None else widget
+        if target is not self and target.winfo_class().lower() in self.OWN_WHEEL_CLASSES:
+            return
+        self.BindWheel(target)
+        for child in target.winfo_children():
+            self.BindWheelTree(child)
+
+    def OnWheel(self, event):
+        first, last = self.m_canvas.yview()
+        if first <= 0.0 and last >= 1.0:
+            # 内容装得下, 交给外层继续处理
+            return None
+        step = -1 if event.delta > 0 else 1
+        self.m_canvas.yview_scroll(step, "units")
+        return "break"
+
+    def OnScrollSet(self, first, last):
+        """滚动范围变化后按实际高度决定滚动条显隐"""
+        self.m_vbar.set(first, last)
+        self.after_idle(self.UpdateScrollbar)
+
+    def UpdateScrollbar(self):
+        """内容超出可视高度时才显示滚动条"""
+        if not self.winfo_exists():
+            return
+        body_height = self.body.winfo_reqheight()
+        if self.m_expand:
+            canvas_height = self.m_canvas.winfo_height()
+        else:
+            try:
+                canvas_height = int(self.m_canvas.cget("height"))
+            except (TypeError, ValueError):
+                canvas_height = 0
+        need = body_height > canvas_height + 4
+        if need != bool(self.m_vbar.winfo_manager()):
+            if need:
+                self.m_vbar.grid()
+            else:
+                self.m_vbar.grid_remove()
+
+    def OnBodyConfigure(self, _event=None):
+        """内容尺寸变化后同步滚动范围与显示高度"""
+        if not self.winfo_exists():
+            return
+        self.m_canvas.configure(scrollregion=self.m_canvas.bbox("all"))
+        width = self.m_canvas.winfo_width()
+        if width > 1:
+            self.m_canvas.itemconfigure(self.m_window_id, width=width)
+
+        # 高度贴合内容, 超过上限后固定在上限内滚动
+        body_height = self.body.winfo_reqheight()
+        target = max(1, min(body_height, self.m_max_height))
+        try:
+            current = int(self.m_canvas.cget("height"))
+        except (TypeError, ValueError):
+            current = 0
+        if abs(current - target) > 2:
+            self.m_canvas.configure(height=target)
+        self.UpdateScrollbar()
+
+    def OnCanvasConfigure(self, _event=None):
+        """画布尺寸变化后让内容跟随宽度"""
+        if not self.winfo_exists():
+            return
+        width = self.m_canvas.winfo_width()
+        if width > 1:
+            self.m_canvas.itemconfigure(self.m_window_id, width=width)
+        self.OnBodyConfigure()
+
+    def SetExpand(self, expand):
+        """切换拉伸模式: 内容装得下时用自然高度, 装不下时占满并滚动"""
+        self.m_expand = bool(expand)
+        self.m_expand_pack = self.m_expand
+        try:
+            if self.m_expand:
+                self.pack_configure(fill="both", expand=True)
+            else:
+                self.pack_configure(fill="x", expand=False)
+        except tk.TclError:
+            pass
+        self.OnBodyConfigure()
+
+
+class StringListBox(tk.Frame):
+    """可增删改的字符串列表编辑器
+
+    用于 glob 规则、include 目录、宏这类条目数量不固定的参数:
+    左侧列出当前条目, 右侧是 添加 / 修改 / 删除 按钮,
+    双击条目等同修改, 选中后按 Delete 键等同删除.
+    """
+
+    # 列表可见行数范围
+    MIN_ROWS = 3
+    MAX_ROWS = 6
+
+    def __init__(self, parent, values, theme, command=None, width=44,
+                 visible_rows=None, **kwargs):
+        super().__init__(parent, background=theme["window_bg"], **kwargs)
+        self.m_theme = theme
+        self.m_command = command
+        values = [str(item) for item in (values or [])]
+        rows = visible_rows or min(self.MAX_ROWS, max(self.MIN_ROWS, len(values)))
+        font = (theme["font_family"], max(8, theme["font_size"] - 1))
+
+        self.m_list = tk.Listbox(
+            self,
+            height=rows,
+            width=width,
+            exportselection=False,
+            activestyle="none",
+            borderwidth=0,
+            font=font,
+        )
+        ThemeListbox(self.m_list, theme)
+        self.m_list.grid(row=0, column=0, sticky="nsew")
+        self.m_scroll = ttk.Scrollbar(self, orient="vertical", command=self.m_list.yview)
+        self.m_list.configure(yscrollcommand=self.m_scroll.set)
+        self.m_scroll.grid(row=0, column=1, sticky="ns")
+
+        buttons = ttk.Frame(self)
+        buttons.grid(row=0, column=2, sticky="ns", padx=(6, 0))
+        self.m_add_button = ttk.Button(buttons, text="添加", width=6, command=self.AddValue)
+        self.m_edit_button = ttk.Button(buttons, text="修改", width=6, command=self.EditValue)
+        self.m_delete_button = ttk.Button(buttons, text="删除", width=6, command=self.DeleteValue)
+        for button in (self.m_add_button, self.m_edit_button, self.m_delete_button):
+            button.pack(fill="x", pady=(0, 4))
+
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        self.m_list.bind("<Double-Button-1>", lambda _event: self.EditValue())
+        self.m_list.bind("<Delete>", lambda _event: self.DeleteValue())
+        self.SetValues(values)
+
+    def Values(self):
+        """当前全部条目"""
+        return list(self.m_list.get(0, "end"))
+
+    def SetValues(self, values):
+        """整体替换条目"""
+        self.m_list.delete(0, "end")
+        for item in values or []:
+            self.m_list.insert("end", item)
+
+    def AddValue(self):
+        """添加一条, 默认追加在末尾"""
+        value = self.AskValue("添加条目", "")
+        if value:
+            self.m_list.insert("end", value)
+            self.m_list.see("end")
+            self.Notify()
+
+    def EditValue(self):
+        """修改选中条目"""
+        index = self.SelectedIndex()
+        if index is None:
+            return
+        value = self.AskValue("修改条目", self.m_list.get(index))
+        if value:
+            self.m_list.delete(index)
+            self.m_list.insert(index, value)
+            self.m_list.selection_set(index)
+            self.Notify()
+
+    def DeleteValue(self):
+        """删除选中条目"""
+        index = self.SelectedIndex()
+        if index is None:
+            return
+        self.m_list.delete(index)
+        self.Notify()
+
+    def SelectedIndex(self):
+        """选中行序号, 未选中返回 None"""
+        selection = self.m_list.curselection()
+        if not selection:
+            return None
+        return int(selection[0])
+
+    def AskValue(self, title, initial):
+        """弹窗输入单条内容, 取消返回空字符串"""
+        return simpledialog.askstring(
+            title, "内容:", initialvalue=initial, parent=self
+        ) or ""
+
+    def Notify(self):
+        if self.m_command is not None:
+            self.m_command()
 
 
 class Checkbox(tk.Canvas):
-    """带打勾样式的复选框"""
+    """带打勾样式的复选框
 
-    def __init__(self, parent, variable, theme, command=None, size=None, **kwargs):
+    manual=True 时不自行翻转变量, 只回调 command, 由调用方决定状态,
+    供分区级"全选/全不选"这类需要自行计算的复选框使用.
+    SetPartial 让复选框显示减号, 表示组内只有部分条目被选中.
+    """
+
+    def __init__(self, parent, variable, theme, command=None, size=None,
+                 manual=False, **kwargs):
         self.m_variable = variable
         self.m_theme = theme
         self.m_command = command
+        self.m_manual = bool(manual)
+        self.m_partial = False
         scale = max(parent.winfo_fpixels("1i") / 96.0, 1.0)
         base_size = 18 if size is None else int(size)
         self.m_size = max(base_size, int(base_size * scale))
@@ -451,10 +847,28 @@ class Checkbox(tk.Canvas):
 
     def Toggle(self, _event=None):
         """点击或键盘切换选中状态"""
-        self.m_variable.set(not self.m_variable.get())
+        if not self.m_manual:
+            self.m_variable.set(not self.m_variable.get())
         if self.m_command is not None:
             self.m_command()
         return "break"
+
+    def SetPartial(self, partial):
+        """显示减号状态, 表示组内只有部分条目被选中"""
+        partial = bool(partial)
+        if partial == self.m_partial:
+            return
+        self.m_partial = partial
+        self.Draw()
+
+    def SetTheme(self, theme):
+        """切换主题后按新配色重绘"""
+        self.m_theme = theme
+        try:
+            self.configure(background=theme["window_bg"])
+        except tk.TclError:
+            return
+        self.Draw()
 
     def Draw(self, *_args, focused=False):
         """按当前变量和主题重绘"""
@@ -489,6 +903,17 @@ class Checkbox(tk.Canvas):
                 capstyle="round",
                 joinstyle="round",
             )
+        elif self.m_partial:
+            # 减号表示组内只有部分条目被选中
+            self.create_line(
+                self.m_size * 0.26,
+                self.m_size * 0.5,
+                self.m_size * 0.74,
+                self.m_size * 0.5,
+                fill=self.m_theme["accent"],
+                width=self.m_line_width,
+                capstyle="round",
+            )
         if focused:
             self.create_rectangle(
                 0,
@@ -498,3 +923,156 @@ class Checkbox(tk.Canvas):
                 outline=self.m_theme["accent"],
                 width=1,
             )
+
+class FileListBox(tk.Frame):
+    """带查找的文件勾选列表.
+
+    顶部是查找框与工具按钮, 下面按行列出可勾选的文件:
+        勾选框 + 文件名 + 说明(灰色)
+        双击条目用系统默认程序打开
+    适合配置表这类"文件集合"参数.
+    """
+
+    # 说明文字与文件名之间的间距
+    DETAIL_PAD = 12
+
+    def __init__(self, parent, items, selected, theme, command=None,
+                 tips=None, directory="", on_pick_dir=None, expand=False, **kwargs):
+        super().__init__(parent, background=theme["window_bg"], **kwargs)
+        self.m_items = [(str(label), str(value)) for label, value in items]
+        self.m_theme = theme
+        self.m_command = command
+        self.m_tips = {str(key): str(value) for key, value in (tips or {}).items()}
+        self.m_directory = str(directory or "")
+        self.m_on_pick_dir = on_pick_dir
+        self.m_variables = {}
+        self.m_rows = []
+        self.m_expand = bool(expand)
+
+        self.m_search = tk.StringVar()
+        self.m_search.trace_add("write", self.OnSearchChanged)
+
+        self.BuildToolbar()
+        self.BuildList()
+        self.SetValues(selected or [])
+
+    def BuildToolbar(self):
+        """查找框与工具按钮"""
+        bar = ttk.Frame(self)
+        bar.pack(fill="x", pady=(0, 4))
+        ttk.Label(bar, text="查找").pack(side="left")
+        ttk.Entry(bar, textvariable=self.m_search, width=16).pack(
+            side="left", padx=(4, 8)
+        )
+        ttk.Button(bar, text="打开目录", command=self.OpenDirectory).pack(side="left")
+        if self.m_on_pick_dir is not None:
+            ttk.Button(bar, text="选择目录", command=self.PickDirectory).pack(
+                side="left", padx=(6, 0)
+            )
+        ttk.Button(bar, text="全不选", command=self.UncheckAll).pack(side="right")
+        ttk.Button(bar, text="全选", command=self.CheckAll).pack(
+            side="right", padx=(0, 6)
+        )
+
+        # 当前目录单独一行, 太长时截断, 完整路径见悬停提示
+        hint = ttk.Label(
+            self,
+            text=ShortPath(self.m_directory),
+            foreground=self.m_theme["muted"],
+        )
+        hint.pack(fill="x", pady=(0, 4))
+        if self.m_directory:
+            ToolTip(hint, self.m_directory, self.m_theme)
+
+    def BuildList(self):
+        """可滚动的勾选列表"""
+        self.m_scroll = ScrollFrame(self, self.m_theme, expand=self.m_expand)
+        self.m_scroll.pack(fill="both", expand=True)
+        body = self.m_scroll.body
+        body.columnconfigure(2, weight=1)
+
+        for index, (label, value) in enumerate(self.m_items):
+            variable = tk.BooleanVar(value=False)
+            variable.trace_add("write", self.OnChanged)
+            self.m_variables[value] = variable
+
+            check = Checkbox(body, variable, self.m_theme)
+            check.grid(row=index, column=0, sticky="w", padx=(4, 4), pady=1)
+            name = ttk.Label(body, text=label)
+            name.grid(row=index, column=1, sticky="w", padx=(0, self.DETAIL_PAD), pady=1)
+            detail_text = self.m_tips.get(value, "")
+            detail = ttk.Label(
+                body, text=detail_text, foreground=self.m_theme["muted"]
+            )
+            detail.grid(row=index, column=2, sticky="w", pady=1)
+
+            for widget in (name, detail):
+                widget.bind(
+                    "<Double-Button-1>",
+                    lambda _event, item=value: self.OpenFile(item),
+                )
+            self.m_rows.append((value, (check, name, detail), detail_text))
+
+    def OnSearchChanged(self, *_args):
+        keyword = self.m_search.get().strip().lower()
+        for value, widgets, detail_text in self.m_rows:
+            haystack = ("%s %s" % (value, detail_text)).lower()
+            visible = not keyword or keyword in haystack
+            for widget in widgets:
+                if visible:
+                    widget.grid()
+                else:
+                    widget.grid_remove()
+
+    def OnChanged(self, *_args):
+        if self.m_command is not None:
+            self.m_command()
+
+    def CheckAll(self):
+        for variable in self.m_variables.values():
+            variable.set(True)
+
+    def UncheckAll(self):
+        for variable in self.m_variables.values():
+            variable.set(False)
+
+    def Values(self):
+        return [value for value, variable in self.m_variables.items() if variable.get()]
+
+    def SetValues(self, values):
+        wanted = {str(item) for item in (values or [])}
+        for value, variable in self.m_variables.items():
+            variable.set(value in wanted)
+
+    def OpenFile(self, name):
+        """双击条目: 用系统程序打开文件"""
+        if not self.m_directory:
+            return
+        from ..core.platform_utils import OpenPath
+
+        try:
+            OpenPath(os.path.join(self.m_directory, name))
+        except Exception:  # noqa: BLE001
+            pass
+
+    def OpenDirectory(self):
+        if not self.m_directory:
+            return
+        from ..core.platform_utils import OpenPath
+
+        try:
+            OpenPath(self.m_directory)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def PickDirectory(self):
+        """选择目录, 由宿主决定如何保存"""
+        if self.m_on_pick_dir is None:
+            return
+        chosen = filedialog.askdirectory(
+            parent=self, initialdir=self.m_directory or None, mustexist=True,
+            title="选择目录",
+        )
+        if not chosen:
+            return
+        self.m_on_pick_dir(chosen)

@@ -32,6 +32,4 @@ end
 
 M.RegisterCommands()
 
-LOG_INFO(" GmArena 加载完成")
-
 return M

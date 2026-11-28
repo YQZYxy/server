@@ -17,6 +17,5 @@ local M =
     repeat_task_cooldown = 86400,
 }
 
-LOG_INFO(" 加载完成")
 
 return M

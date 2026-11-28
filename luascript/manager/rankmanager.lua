@@ -63,8 +63,8 @@ function M.RegisterRankType(rank_type, config)
     m_data.m_is_loaded[rank_type] = nil
     LOC.ClearNodeCache(rank_type)
 
-    LOG_INFO("RankManager: 注册排行榜类型 %d, page_size=%d, orders=%d",
-        rank_type, rank_config.page_size, #rank_config.orders)
+    -- LOG_INFO("RankManager: 注册排行榜类型 %d, page_size=%d, orders=%d",
+    --     rank_type, rank_config.page_size, #rank_config.orders)
 
     M.LoadRank(rank_type)
 end
@@ -475,7 +475,7 @@ local s_rank_handlers = {}
 -- handler_fn: function(netid, role, rank_offset) end
 function M.RegisterRankHandler(rank_type, handler_fn)
     s_rank_handlers[rank_type] = handler_fn
-    LOG_INFO("RankManager: 注册排行榜类型 %d 自定义处理器", rank_type)
+    -- LOG_INFO("RankManager: 注册排行榜类型 %d 自定义处理器", rank_type)
 end
 
 -- 构建通用排行榜协议节点
@@ -551,5 +551,4 @@ MsgManager.RegisterMsg(MHT.MHT_RANK_DB_S, function(netid, role, msg_data)
     M.LoadRet(msg_data)
 end)
 
-LOG_INFO(" RankManager 加载完成")
 return M

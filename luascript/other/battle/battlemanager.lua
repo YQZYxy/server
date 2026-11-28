@@ -31,8 +31,8 @@ function M.RegisterBattleModule(battle_type, module_class)
 
     s_module_class_map[battle_type] = module_class
 
-    LOG_INFO("注册战斗模块: battle_type=%d, module=%s",
-        battle_type, module_class.__class_name or "unknown")
+    -- LOG_INFO("注册战斗模块: battle_type=%d, module=%s",
+    --     battle_type, module_class.__class_name or "unknown")
     return true
 end
 
@@ -200,5 +200,4 @@ EventManager.RegisterListener(EventManager.cpp_OnBattleResult, function(event)
     module_inst:OnBattleResult(role, series, event.result_type or 0)
 end)
 
-LOG_INFO(" BattleManager 加载完成")
 return M

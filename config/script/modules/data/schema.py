@@ -9,8 +9,9 @@ import json
 import os
 import time
 
-from ..core.errors import ModuleError
-from ..core.menu import Module, Option
+from ...core.errors import ModuleError, ScriptError
+from ...core.instances import LoadTargets
+from ...core.menu import Module, Option
 
 try:
     import pymysql
@@ -34,8 +35,29 @@ def _log(msg):
     _RESULT_LOG.append(msg)
 
 
+def DatabaseItems(context):
+    """分区清单里的库名, 也允许直接输入新库名"""
+    items = []
+    try:
+        targets, _root, _blueprint = LoadTargets(context.settings)
+    except ScriptError:
+        targets = []
+
+    names = []
+    for target in targets:
+        name = str(target.node.db_name or "").strip()
+        if name and name not in names:
+            names.append(name)
+    items.extend((name, name) for name in names)
+
+    current = str(context.settings.Require("mysql_def.database") or "").strip()
+    if current and current not in names:
+        items.insert(0, (current, current))
+    return items
+
+
 def read_db_config(database):
-    """从 baseconfig 中读取 MySQL 连接信息"""
+    """从公共配置中读取 MySQL 连接信息"""
     if not os.path.isfile(SOURCE_CONFIG):
         raise ModuleError("配置文件不存在: %s" % SOURCE_CONFIG)
 
@@ -298,10 +320,14 @@ class MysqlDefModule(Module):
     DESCRIPTION = "读取 MySQL 表结构, 生成 dbserver/db/mysqltabledef.hpp"
 
     OPTIONS = (
-        Option("database", "目标数据库名", "string",
-               default_from="mysql_def.database"),
+        Option("database", "目标数据库名", "choice",
+               default_from="mysql_def.database",
+               items=DatabaseItems,
+               editable=True,
+               help_text="可选实例清单里的库名, 也可直接输入新库名"),
         Option("output_header", "输出头文件 (相对仓库根或绝对路径)", "string",
-               default_from="mysql_def.output_header"),
+               default_from="mysql_def.output_header",
+               help_text="固定生成到该文件, 改路径会写到新文件, 保留旧文件"),
     )
 
     def Run(self, context, options):

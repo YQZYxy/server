@@ -17,11 +17,9 @@
 import glob
 import os
 
-from ..core.errors import ModuleError
-from ..core.gm_client import GmClient
-from ..core.instances import (
-    InstanceChoiceGroups,
-    InstanceChoiceTips,
+from ...core.errors import ModuleError
+from ...core.gm_client import GmClient
+from ...core.instances import (
     LoadTargets,
     ReadInstanceValue,
     SERVER_GATEWAY,
@@ -29,7 +27,9 @@ from ..core.instances import (
     SyncDirIfChanged,
     SyncFileIfChanged,
 )
-from ..core.menu import Module, Option
+from ...core.menu import Module, Option
+from ...core.options import InstanceOption
+from ...core.runner import ModuleRunner
 
 # 热更内容标识
 CONTENT_LUA = "lua"
@@ -150,17 +150,11 @@ class HotUpdateModule(Module):
     """同步资源并触发逻辑服热重载"""
 
     ID = "hot_update"
-    TITLE = "热更服务器"
+    TITLE = "热更"
     DESCRIPTION = "同步 lua/配置表/protobuf/前端到运行实例, 并通过 GM 指令重载, 不重启进程"
 
     OPTIONS = (
-        Option(
-            "instances", "热更服务器", "multi_choice",
-            groups=InstanceChoiceGroups,
-            item_tips=InstanceChoiceTips,
-            required=True,
-            layout="list",
-        ),
+        InstanceOption("热更服务器", required=True),
         Option(
             "content", "热更内容", "multi_choice",
             items=CONTENT_CHOICES,
@@ -179,14 +173,11 @@ class HotUpdateModule(Module):
         return HotUpdateRunner(context, options).Run()
 
 
-class HotUpdateRunner(object):
+class HotUpdateRunner(ModuleRunner):
     """按实例执行同步与 GM 重载"""
 
     def __init__(self, context, options):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
+        super().__init__(context, options)
         self.m_client = None
 
     def Run(self):

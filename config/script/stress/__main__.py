@@ -13,6 +13,7 @@ import traceback
 
 from ..core.console import ConfigureStdio
 from ..core.dialogs import ShowErrorDialog
+from ..core.platform_utils import RaiseNoFileLimit
 from .paths import StressStartupError, load_config
 
 
@@ -44,6 +45,8 @@ def _print_check():
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     ConfigureStdio()
+    # 直接跑压测界面时也要抬 fd 上限
+    RaiseNoFileLimit()
 
     if "--check" in args:
         _print_check()

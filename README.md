@@ -21,18 +21,21 @@ C++17 多进程游戏服务器框架: CMake 构建, Python 统一脚本入口, L
 | `gatewayserver` | 客户端入口: HTTP/WebSocket, 静态页面与消息转发 |
 | `logicserver` | 业务主服: 运行 Lua |
 | `dbserver` | 数据服: MySQL 连接池, 数据缓存与落库 |
-| `globalserver` | 全局服: 集群中心 hub, 跨服数据 |
+| `globalserver` | 中心服: 集群中心, 分区中心与全局中心都用它 |
 | 跨服 | 独立 `logicserver` 实例, 按 `server_id` 分段识别, 可不连数据库 |
 
 ```
 客户端 --HTTP/WS--> gatewayserver --内部协议--> logicserver --SQL--> dbserver --> MySQL
                                                   |
-                                      集群(星型) --+--> globalserver(hub)
-                                                  +--> 跨服 logicserver
+                                集群(星型上行) --+--> h_N (分区中心) --+
+                                                  +--> c_N (分区跨服) +--> ha_0 (全局中心)
+                                                  +--> bc_N (大跨服) ---+
 ```
 
 - `server_id` 分段: `1~40000` 普通服, `40001~42000` 小跨服, `42001~42800` 大跨服, `42801~42949` 保留.
-- 集群为单向星型: 普通服/跨服只主动连 hub, hub 只接受连接.
+- 集群为单向上行链: `sN` / `c_N` 只连本分区中心 `h_N`, `h_N` 与 `bc_N` 只连全局中心 `ha_0`.
+  中心服只接受连接, 所以 `h_N` 只会收到本分区的服务器, `ha_0` 只收到各分区中心与大跨服.
+- 跨分区访问经 `ha_0` 两跳转发 (`CLUSTER_FRAME_DEFAULT_TTL` 默认 8 跳足够).
 - 一个实例目录可运行多个进程, 共用同一份配置.
 
 ## 目录结构
@@ -60,56 +63,91 @@ luascript/                Lua 业务脚本
 client/webui/             Web 管理面板 (React + TS + Vite)
 client/agent/             Python AI Agent
 
-config/                   baseconfig / crossconfig / logicconfig / 配置表
-config/script/            自动化部署脚本
-sql/                      数据库导SQL
+config/                   公共配置, 实例清单, 逻辑配置, 配置表源文件
+config/script/            自动化脚本 (见「自动化脚本」)
+sql/                      建表 SQL
 lib/ include/             预编译库与第三方头文件
-build/ debug/ release/    构建中间产物与部署目录
+build/<类型>/              编译中间产物 (CMake 构建目录)
+debug/ release/           部署目录: 二进制单份 + 各实例目录
 ```
 
-## 统一脚本入口
+## 自动化脚本
 
-所有构建、部署、启停、协议生成、Lua 绑定、数据库表定义、配置表导出、SVN 更新与热更都走同一入口:
+所有构建、部署、启停、代码生成、更新与运维都走同一入口 [auto.py](auto.py), 命令行与 GUI 共用同一套模块定义.
 
 ```bash
-python auto.py              # Windows 打开 GUI, Linux/macOS 进入命令行
+python auto.py              # Windows 打开 GUI, 其它平台进入命令行
 python auto.py --cli        # 强制命令行
 python auto.py --gui        # 强制 GUI (仅 Windows)
 python auto.py --list       # 列出全部模块
-```
 
-命令行执行单个模块:
-
-```bash
 python auto.py --cli --module build --option build_type=debug --option build_mode=incremental
 python auto.py --cli --module deploy --option instances=s1 --option init_db=false
 python auto.py --cli --module start --option instances=s1
-python auto.py --cli --module protobuf
+python auto.py --cli --module backup_db --option instances=s1 --option schema_only=true
 ```
 
-| 分类 | 模块 |
-|---|---|
-| 构建 | `build` |
-| 部署运维 | `deploy_config` `deploy` `reset_db` `start` `start_all` `stop` `stop_all` `restart` `hot_update` `validate_config` `logs` `clean_logs` |
-| 代码生成 | `protobuf` `lua_bindings` `mysql_def` `config_table` |
-| 测试环境 | `stress` `doctor` `settings` |
+### 目录结构
 
-配置文件为 [config/script/config.json](config/script/config.json), 主要节点:
+```text
+config/script/
+  autoconfig.json       脚本配置模板 (不入库的部署副本由它复制)
+  autolocalconfig.json  本机记录: 部署目录与各模块上次填值
+  core/                 通用层: 参数定义, 配置读写, 分区拓扑, 实例与数据库解析, 进程管理
+  modules/              业务模块: 每个模块声明 OPTIONS 并实现 Run(context, options)
+  gui/                  Windows Tk 界面: 按模块定义自动生成表单
+  stress/               压测工具, 独立进程
+```
+
+`modules/` 按功能域分为子包:
+
+```text
+  builder/  编译, 编辑器配置生成
+  deploy/   实例生成, 实例配置编辑, 部署目录
+  data/     协议与配置表生成
+  ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+  update/   SVN 更新 / 热更 / 配置校验
+```
+
+顶层只留不属于某一功能域的单文件模块 (`service` `stress` `doctor` `settings`). 分层方向固定: `auto.py` → `core/` → `modules/` → `gui/` + `stress/`, `core/` 不反向依赖上层.
+
+### 模块一览
+
+| 分类 | 模块 ID |
+|---|---|
+| 更新 | `svn_update` `hot_update` `validate_config` |
+| 构建 | `build` `package` |
+| 启停 | `start` `start_all` `stop` `stop_all` `restart` `logs` `clean_logs` `status` |
+| 部署 | `deploy_dir` `deploy_config` `deploy` `reset_db` `workspace` |
+| 代码生成 | `protobuf` `lua_bindings` `mysql_def` `config_table` |
+| 数据库运维 | `backup_db` `restore_db` `sql_change` `merge_server` |
+| 其它 | `gm` `stress` `doctor` `settings` |
+
+### 配置
+
+[config/script/autoconfig.json](config/script/autoconfig.json) 只是模板, 首次运行复制到部署目录, 之后读写部署副本.
 
 | 节点 | 说明 |
 |---|---|
-| `project_root` | 仓库根目录, 相对 `config/script` 解析 |
-| `paths.deploy_dir` | 部署目录(默认 `debug`), 存放基础配置副本 |
-| `paths.*` | 实例清单、公共配置、SQL、逻辑配置、Lua、前端、运行库路径 |
-| `build.*` | CMake 路径/生成器、构建根目录 (`build/<类型>`)、默认类型、并行任务、前端开关 |
-| `deploy.*` | 实例列表、链接/覆盖策略、数据库初始化 |
-| `service.*` | 启停列表、超时、日志、配置验证参数 |
-| `protobuf.*` | protoc 路径与 C++/Lua/TS 输出路径 |
-| `lua_bindings.*` `mysql_def.*` `config_table.*` | 各类代码生成路径 |
-| `stress.*` | 压测协议、报告与界面状态文件 |
+| `project_root` | 仓库根目录 |
+| `paths.*` | 实例清单, 公共配置, SQL, 逻辑配置, Lua, 前端, 备份, 运行库 |
+| `build.*` | CMake 与生成器, 构建根目录, 默认类型/模式, 并行数, 调试实例 |
+| `deploy.*` | 实例列表, 链接与跳过策略, MySQL 连接与初始化 |
+| `service.*` | 启停列表, 超时, 日志窗口, 配置校验参数 |
+| `protobuf.*` `lua_bindings.*` `mysql_def.*` | 各类代码生成的输入输出路径 |
+| `config_table.*` | 配置表目录, Luban 路径与各输出目标 |
+| `stress.*` `package.*` | 压测与打包参数 |
 | `ui.*` | 主题与字体 |
 
-- 扩展模块: 在 [config/script/modules](config/script/modules) 新建模块类, 注册到 `create_modules()` 即可.
+模块参数自动回写配置, GUI 改过的值下次打开继续生效. `.vscode` 下三个编辑器配置文件由 `workspace` 模块生成, 不入库.
+
+### 扩展模块
+
+1. 在 [modules/](config/script/modules) 对应子包新建模块类, 继承 `core.menu.Module`, 用 `Option` 声明参数.
+2. 复杂流程放进 `ModuleRunner` 子类, 避免 `Run` 过长.
+3. 注册到 [modules/__init__.py](config/script/modules/__init__.py) 的 `create_modules()`.
+
+命令行菜单编号和 GUI 列表会自动更新. 实例多选用 `InstanceOption`, 确认开关用 `ConfirmOption`, 目标筛选用 `SelectTargets`, 不要各模块重复实现.
 
 ## 构建
 
@@ -135,30 +173,57 @@ python auto.py --cli --module start --option instances=s1
 python auto.py --cli --module start_all
 python auto.py --cli --module stop --option instances=s1
 python auto.py --cli --module restart --option instances=s1
-python auto.py --cli --module logs --option instance=s1 --option service=logicserver
+python auto.py --cli --module logs --option instances=s1,s2 --option service=logicserver
 
 # 数据库
 python auto.py --cli --module reset_db --option instances=s2 --option assume_yes=true
 ```
 
-实例目录结构 (以 s1 为例):
+部署目录结构 (以 s1 为例, 可执行文件与运行库只在部署根保留一份):
 
 ```text
-<deploy_dir>/s1/
-  gatewayserver.exe  logicserver.exe  dbserver.exe
-  config/config.json          # 本实例差异, extends baseconfig.json
-  config/baseconfig.json      # 公共骨架
-  config/logicconfig/         # 逻辑服配置
-  luascript/                  # Lua 脚本
-  dist/                       # 网关前端资源
-  runlog/                     # 进程日志与 pid
-  log/                        # 按天轮转日志
+<deploy_dir>/                     # 只放可执行文件, 实例目录与公共配置
+  autoconfig.json                 # 脚本配置副本
+  serverbaseconfig.json           # 公共骨架
+  serverlistconfig.json           # 分区清单
+  gatewayserver.exe  logicserver.exe  dbserver.exe  globalserver.exe
+  *.pdb  *.dll                    # 调试符号与运行库 (按平台: Windows .dll, Linux .so, macOS .dylib)
+  s1/
+    config/serverconfig.json      # 本实例差异, extends ../serverbaseconfig.json
+    config/logicconfig/           # 逻辑服配置
+    luascript/                    # Lua 脚本
+    dist/                         # 网关前端资源
+    runlog/                       # 启动进程日志与 pid
+    log/                          # 日志
 ```
 
-- 实例清单: `s1` / `s2` (归属服+网关+数据服), `hub` (全局服), `cross` / `big_cross` (跨服).
+- 分区清单按分区组织实例: `global` 放全局中心 `ha_0` 与大跨服 `bc_N`, `zones[]` 每项放本分区中心 `h_N`, 跨服 `c_N` 与普通服 `sN`.
+- 加一个分区只需在 `zones` 里追加一项, 注意端口与 `server_id` 不能和已有分区分重复:
+
+```json
+{
+  "zone_id": 2,
+  "name": "分区2",
+  "hub": {
+    "name": "h_2", "server_id": 1, "db_name": "xy_h_2",
+    "ports": { "rpc": 38023 }
+  },
+  "cross": {
+    "name": "c_40002", "server_id": 40002, "db_name": "xy_c_40002",
+    "ports": { "gateway": 38022, "logic": 38023, "db": 38024, "rpc": 38025 }
+  },
+  "servers": [
+    {
+      "name": "s3", "server_id": 3, "db_name": "xy_s3",
+      "ports": { "gateway": 38026, "logic": 38027, "ue": 38028, "db": 38029, "rpc": 38030 }
+    }
+  ]
+}
+```
+
+  生成后 `h_2` 只接受本分区的 `s3` 与 `c_40002`, 大跨服 `bc_*` 经全局中心 `ha_0` 对所有分区可见.
 - 已存在目录默认跳过; 数据库初始化只创建不存在的库, 清库使用 `reset_db`.
-- 启动前自动同步可执行文件、`.pdb`、`lib/*.dll`、`config/logicconfig`、`luascript`、`client/webui/dist`.
-- 普通服分区大小由 `service.zone_group_size` 控制, 默认 5.
+- 启动前同步 `config/logicconfig`、`luascript`、`client/webui/dist`, 源有变化才覆盖.
 - `stop` 默认同时关闭 Vite, 可用 `--option webui=false` 保留.
 - 配置验证: `python auto.py --cli --module validate_config --option instance=s1`, 在 `<部署目录>/.validate/` 隔离启动一次 logicserver.
 - 压测: `python auto.py --cli --module stress`, 场景在 [config/script/stress/scenarios.py](config/script/stress/scenarios.py) 注册.
@@ -185,12 +250,12 @@ config/配置表/*.xlsx
   -> luascript/config (Lua) + config/logicconfig (JSON)
 ```
 
-Luban 工具位于 [config/配置表/luban](config/配置表/luban), 配置为 `__luban__.conf`.
+Luban 工具位于 [config/配置表/luban](config/配置表/luban), 配置为 `__luban__.conf`, 表定义在 `__tables__.xlsx`.
 
 ### 数据库
 
 ```
-sql/xygame.sql       最新完整表结构 (基准)
+sql/xy.sql           最新完整表结构 (基准)
 sql/sql_change.sql   表结构变更 (新增/修改表写这里)
   -> python auto.py --cli --module mysql_def
   -> dbserver/db/mysqltabledef.hpp
@@ -204,16 +269,20 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 
 ## 配置体系
 
-- [config/baseconfig.json](config/baseconfig.json) 是公共骨架, [config/crossconfig.json](config/crossconfig.json) 是实例清单 (名称/进程/端口/数据库).
-- 实例配置用 `extends` 继承骨架, 对象递归合并, 数组和标量整体覆盖, 支持 `"extends": ["a.json","b.json"]`.
-- `plugin.service` 声明进程身份后, 平铺的 `node/cluster/zone` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
+- [config/serverbaseconfig.json](config/serverbaseconfig.json) 是公共骨架, [config/serverlistconfig.json](config/serverlistconfig.json) 是分区清单 (分区结构/实例名称/端口/数据库).
+- 实例配置用 `extends` 继承骨架, 相对路径以配置文件所在目录为基准. 实例在 `<deploy_dir>/<名>/config/` 下, 骨架在部署根.
+- 对象递归合并, 数组和标量整体覆盖, 支持 `"extends": ["a.json","b.json"]`.
+- `plugin.service` 声明进程身份后, 平铺的 `node/rpc/zone` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
 - `ListenIP` 为本进程监听标识, `ConnectIP` 为其它进程连接本进程的地址, 单机部署两者一致.
+- 一个实例目录共用一份 `serverconfig.json`: 网关/逻辑/数据服的三段配置由实例按实际启动的进程写入, 中心服只写 `plugin` 段. 各段按角色可选, 缺失段使用代码内建默认值.
+- 集群通信统一走 `plugin.rpc` 端口; 逻辑服不直连全局服.
+- `ports.rpc` 设为 `0` 即视为不加入集群: 该实例 `plugin.rpc.enabled=false`, 无 `peers`、无分区视图, 可单服本服运行; `h_N` 的 `rpc` 为 `0` 时其下分区服也连不上中心.
 - 部署配置可在 GUI 或 `--module deploy_config` 中编辑, 保存前校验端口、`server_id`、库名与必填字段.
 
 ```json
 "plugin": {
   "node": { "zone_id": 1, "instance_id": 1 },
-  "cluster": { "enabled": false, "listen_port": 0, "peers": [] },
+  "rpc": { "enabled": false, "listen_port": 0, "peers": [] },
   "zone": { "enabled": false, "zones": [] },
   "merged_server_ids": [2, 3],
   "services": {
@@ -222,12 +291,12 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 }
 ```
 
-启用集群时: 全局服作为中心 (`cluster.enabled=true` + `listen_port`), 逻辑服 `peers` 填全局服节点, 所有节点使用相同 `auth_token`.
+启用集群时: 全局服作为中心 (`rpc.enabled=true` + `listen_port`), 逻辑服 `peers` 填全局服节点, 所有节点使用相同 `auth_token`.
 
 ## 客户端接入
 
 - 生产: 浏览器打开 `http://<网关IP>:<网关端口>/`, s1 默认 `38001`, 页面与 `/config/*`、`/api/servers`、`/ws` 均由网关提供.
-- 选服: 网关从 `crossconfig.json` 筛出 `name` 以 `s` 开头的对外服, 返回 `{servers:[{name, server_id, ip, port}]}`.
+- 选服: 网关从 `../serverlistconfig.json` 里取本网关所在分区的 `servers`, 返回 `{servers:[{name, server_id, ip, port}]}`, 不会列出别的分区.
 - 开发: `npm run dev` 默认代理 `http://127.0.0.1:38001`, 可用 `VITE_GATEWAY_URL` 覆盖; 启服模块会自动指向所选网关.
 
 ## 框架分层
@@ -274,7 +343,7 @@ share/plugin       通用框架: 节点身份 / 集群 / 分区 / 跨服 / 场�
 
 ## 活动
 
-`share/plugin/activity` 只负责活动开关, 具体玩法由继承 `IActivity` 实现.
+`share/module/plugin/activity` 只负责活动开关, 具体玩法由继承 `IActivity` 实现.
 
 - 状态机: `CLOSED -> PREPARE -> RUNNING -> SETTLE -> FINISHED`.
 - 时间模式: `MANUAL` / `ABSOLUTE` / `OPEN_DAY` / `DAILY` / `WEEKLY` / `MONTHLY` / `WEEKDAY_RANGE`, 跨服活动只允许 `ABSOLUTE` 或循环模式.
@@ -302,7 +371,7 @@ share/plugin       通用框架: 节点身份 / 集群 / 分区 / 跨服 / 场�
 ## 编码规范
 
 - 函数名/类名: 大驼峰 `MysqlConnectionPool`; 参数: snake_case `mysql_connection_pool`; 成员: `m_` + 名字 `m_conn`.
-- 全局常量/宏/枚举成员: 全大写加下划线 `SERVER_ID_MAX`.
+- 全局常量/宏/枚举成员: 全大写加下划线 `SERVER_ID_MAX`,禁用魔法数字.
 - 枚举使用裸 `enum`, 不用 `enum class`, 成员名自带类型前缀.
 - 大括号另起新行 (Allman 风格), 注释统一 `//`.
 - 中文注释使用英文标点.

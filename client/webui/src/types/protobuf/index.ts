@@ -161,33 +161,6 @@ export type P_Arena_CS = _proto.P_Arena_CS.$Properties
 export const P_Arena_SC = _proto.P_Arena_SC
 export type P_Arena_SC = _proto.P_Arena_SC.$Properties
 
-export const P_BattleServerCommand = _proto.P_BattleServerCommand
-export type P_BattleServerCommand = _proto.P_BattleServerCommand.$Properties
-
-export const P_BattleServerHeartbeat = _proto.P_BattleServerHeartbeat
-export type P_BattleServerHeartbeat = _proto.P_BattleServerHeartbeat.$Properties
-
-export const P_BattleServerKickOutRole = _proto.P_BattleServerKickOutRole
-export type P_BattleServerKickOutRole = _proto.P_BattleServerKickOutRole.$Properties
-
-export const P_BattleServerRegister = _proto.P_BattleServerRegister
-export type P_BattleServerRegister = _proto.P_BattleServerRegister.$Properties
-
-export const P_BattleServerRegisterTokenAndRoleData = _proto.P_BattleServerRegisterTokenAndRoleData
-export type P_BattleServerRegisterTokenAndRoleData = _proto.P_BattleServerRegisterTokenAndRoleData.$Properties
-
-export const P_BattleServerSaveRoleData = _proto.P_BattleServerSaveRoleData
-export type P_BattleServerSaveRoleData = _proto.P_BattleServerSaveRoleData.$Properties
-
-export const P_BattleServerStatus = _proto.P_BattleServerStatus
-export type P_BattleServerStatus = _proto.P_BattleServerStatus.$Properties
-
-export const P_BattleServer_CS = _proto.P_BattleServer_CS
-export type P_BattleServer_CS = _proto.P_BattleServer_CS.$Properties
-
-export const P_BattleServer_SC = _proto.P_BattleServer_SC
-export type P_BattleServer_SC = _proto.P_BattleServer_SC.$Properties
-
 export const P_ChatDb_C = _proto.P_ChatDb_C
 export type P_ChatDb_C = _proto.P_ChatDb_C.$Properties
 
@@ -370,6 +343,33 @@ export type P_SyncRoleInfoRet_SC = _proto.P_SyncRoleInfoRet_SC.$Properties
 
 export const P_SyncTaskData_SC = _proto.P_SyncTaskData_SC
 export type P_SyncTaskData_SC = _proto.P_SyncTaskData_SC.$Properties
+
+export const P_UeServerCommand = _proto.P_UeServerCommand
+export type P_UeServerCommand = _proto.P_UeServerCommand.$Properties
+
+export const P_UeServerHeartbeat = _proto.P_UeServerHeartbeat
+export type P_UeServerHeartbeat = _proto.P_UeServerHeartbeat.$Properties
+
+export const P_UeServerKickOutRole = _proto.P_UeServerKickOutRole
+export type P_UeServerKickOutRole = _proto.P_UeServerKickOutRole.$Properties
+
+export const P_UeServerRegister = _proto.P_UeServerRegister
+export type P_UeServerRegister = _proto.P_UeServerRegister.$Properties
+
+export const P_UeServerRegisterTokenAndRoleData = _proto.P_UeServerRegisterTokenAndRoleData
+export type P_UeServerRegisterTokenAndRoleData = _proto.P_UeServerRegisterTokenAndRoleData.$Properties
+
+export const P_UeServerSaveRoleData = _proto.P_UeServerSaveRoleData
+export type P_UeServerSaveRoleData = _proto.P_UeServerSaveRoleData.$Properties
+
+export const P_UeServerStatus = _proto.P_UeServerStatus
+export type P_UeServerStatus = _proto.P_UeServerStatus.$Properties
+
+export const P_UeServer_CS = _proto.P_UeServer_CS
+export type P_UeServer_CS = _proto.P_UeServer_CS.$Properties
+
+export const P_UeServer_SC = _proto.P_UeServer_SC
+export type P_UeServer_SC = _proto.P_UeServer_SC.$Properties
 
 export const P_UserHeartbeat = _proto.P_UserHeartbeat
 export type P_UserHeartbeat = _proto.P_UserHeartbeat.$Properties

@@ -8,7 +8,7 @@ applyTo: "**"
 
 ## Naming Conventions
 - 你是一个资深的高级程序员,精通各种算法和架构,遵守当前框架和下面的代码格式
-- 声明总是加注释,函数关键地方注释
+- 声明总是加注释,函数关键地方注释,禁用魔法数字
 - 全局常量,枚举,宏名等全部大写加下横杠:SERVER_ID_MAX
 - 函数名,类名第一个字母大写等驼峰命名:MysqlConnectionPool
 - 参数命名全小写加下横杠,snake_case命名规则:mysql_connection_pool

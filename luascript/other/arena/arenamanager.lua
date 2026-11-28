@@ -732,5 +732,4 @@ TimerManager.CreateTimer(300, function()
     M.SaveAllToDB()
 end, true)
 
-LOG_INFO(" ArenaManager 加载完成")
 return M

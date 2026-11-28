@@ -155,5 +155,4 @@ function M.MarkDirty(proxy)
     end
 end
 
-LOG_INFO("DirtyTracker 加载完成")
 return M

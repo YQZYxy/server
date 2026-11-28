@@ -126,6 +126,5 @@ local M = {
 
 }
 
-LOG_INFO(" 加载完成")
 
 return M

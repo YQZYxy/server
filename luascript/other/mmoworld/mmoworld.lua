@@ -131,7 +131,6 @@ end
 
 function M.Init()
     EventManager.RegisterListener(EventManager.cpp_OnMmoEvent, SyncMmoEvent)
-    LOG_INFO("MMO 框架协议注册完成")
 end
 
 return M

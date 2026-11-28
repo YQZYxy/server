@@ -6,31 +6,39 @@
 GUI 与命令行共用同一套 Module / Option 定义, 新增模块会自动出现在左侧列表.
 """
 
-import json
-import os
-import queue
 import subprocess
 import sys
 import threading
 import traceback
 
-from ..core.console import COLOR_BLUE, COLOR_GREEN, COLOR_RED, COLOR_YELLOW, StripAnsi
+from ..core.console import COLOR_BLUE
 from ..core.errors import ScriptError
 from ..core.menu import Module, PersistOptionValues  # noqa: F401
 from ..core.platform_utils import (
     CREATE_NEW_CONSOLE,
     ApplyDarkTitleBar,
+    CenterWindow,
     ConsolePythonExecutable,
     EnableDpiAwareness,
     HideOwnConsoleWindow,
     OpenPath,
 )
-from ..core.theme import THEMES, ApplyTkTheme, GetTheme, ThemeListbox, ThemeText
-from .widgets import Checkbox, MultiChoiceBox, ShortHelp, ToolTip
+from ..core.theme import ApplyTkTheme, GetTheme, ThemeListbox, ThemeText
+from .log_panel import GuiConsole, TeeStream
+from .module_menu import ModuleMenuMixin
+from .option_form import OptionFormMixin
+from .widgets import (
+    Checkbox,
+    MultiChoiceBox,
+    ScrollFrame,
+    ShortHelp,
+    StringListBox,
+    ToolTip,
+)
 
 # 默认窗口尺寸与最小尺寸, 启动时保持原有比例
 DEFAULT_WINDOW_WIDTH = 1120
-DEFAULT_WINDOW_HEIGHT = 720
+DEFAULT_WINDOW_HEIGHT = 900
 DEFAULT_MIN_WIDTH = 760
 DEFAULT_MIN_HEIGHT = 480
 
@@ -42,28 +50,21 @@ SCREEN_MARGIN_HEIGHT = 96
 WINDOW_FLOOR_WIDTH = 480
 WINDOW_FLOOR_HEIGHT = 360
 
+# 嵌入主界面上方的编辑器类型, 与模块的 GUI_EDITOR 声明对应
+EDITOR_KINDS = ("deploy_config", "settings")
 # 分隔条宽度与最小可拖范围
 SPLITTER_WIDTH = 6
 SPLITTER_MIN_LEFT = 180
 SPLITTER_MIN_RIGHT = 480
 SPLITTER_MIN_OPTIONS = 120
+# 嵌入部署配置编辑器时上方区域的最低高度, 保证底部操作条不被拖没
+SPLITTER_MIN_EDITOR = 320
 SPLITTER_MIN_LOG = 80
-
-# 固定参数行的上下间距, 尽量紧凑
-PARAM_ROW_PADDING = 1
-
-# 服务器列表区域最小可见高度
-LIST_MIN_HEIGHT = 90
-
-# 窗口停止缩放多久后重新校准列表区域
-LIST_SETTLE_DELAY = 120
-
 
 def ScreenMargin(root):
     """标题栏与任务栏的预留尺寸, 按 DPI 缩放换算"""
     scale = float(root.tk.call("tk", "scaling")) / (96.0 / 72.0)
     return int(SCREEN_MARGIN_WIDTH * scale), int(SCREEN_MARGIN_HEIGHT * scale)
-
 
 def InitialWindowSize(root):
     """计算初始窗口尺寸与最小尺寸, 屏幕放不下时收窄到可见区域
@@ -78,188 +79,16 @@ def InitialWindowSize(root):
     return width, height, min(DEFAULT_MIN_WIDTH, width), min(DEFAULT_MIN_HEIGHT, height)
 
 
-class GuiConsole(object):
-    """把 Console 接口接到 Tkinter 日志区"""
-
-    def __init__(self, root, text_widget):
-        self.m_root = root
-        self.m_text = text_widget
-        self.m_queue = queue.Queue()
-
-    def Write(self, text):
-        """非线程安全, 只负责入队, 由主线程刷新"""
-        if text:
-            self.m_queue.put((StripAnsi(text), None))
-
-    def Line(self, message="", color=None):
-        tag = self._tag_for_color(color)
-        self.m_queue.put((StripAnsi(message) + "\n", tag))
-
-    def Plain(self, message=""):
-        self.Line(message)
-
-    def Success(self, message=""):
-        self.Line(message, COLOR_GREEN)
-
-    def Warn(self, message=""):
-        self.Line(message, COLOR_YELLOW)
-
-    def Error(self, message=""):
-        self.Line(message, COLOR_RED)
-
-    def Info(self, message=""):
-        self.Line(message, COLOR_BLUE)
-
-    def Title(self, message):
-        self.Line()
-        self.Line("=" * 64, COLOR_BLUE)
-        self.Line(message, COLOR_BLUE)
-        self.Line("=" * 64, COLOR_BLUE)
-
-    def Step(self, message):
-        self.Line()
-        self.Line("[*] %s" % message, COLOR_GREEN)
-
-    def Ask(self, prompt, default=""):
-        from tkinter import simpledialog
-
-        value = self._call_on_main(
-            lambda: simpledialog.askstring(
-                "输入", prompt, initialvalue=default, parent=self.m_root
-            )
-        )
-        if value is None:
-            return default
-        value = value.strip()
-        return default if value == "" else value
-
-    def AskSecret(self, prompt):
-        """密码输入, 用掩码输入框; 返回 None 表示取消, 空字符串表示空密码"""
-        from tkinter import simpledialog
-
-        value = self._call_on_main(
-            lambda: simpledialog.askstring(
-                "输入", prompt, show="*", parent=self.m_root
-            )
-        )
-        if value is None:
-            return None
-        return value.strip()
-
-    def Confirm(self, prompt, default=False):
-        from tkinter import messagebox
-
-        value = self._call_on_main(
-            lambda: messagebox.askyesno("确认", prompt, parent=self.m_root)
-        )
-        return bool(default if value is None else value)
-
-    def Choose(self, prompt, items, default_value=None):
-        from tkinter import simpledialog
-
-        default_index = 1
-        lines = [prompt]
-        for index, item in enumerate(items, start=1):
-            label, value = item
-            mark = "*" if value == default_value else " "
-            lines.append("%s %d. %s" % (mark, index, label))
-            if value == default_value:
-                default_index = index
-
-        raw = self._call_on_main(
-            lambda: simpledialog.askstring(
-                "请选择", "\n".join(lines), initialvalue=str(default_index),
-                parent=self.m_root,
-            )
-        )
-        if raw is None or raw.strip() == "":
-            return items[default_index - 1][1]
-        try:
-            choice = int(raw.strip())
-        except ValueError:
-            raise ScriptError("请输入列表中的数字")
-        if choice < 1 or choice > len(items):
-            raise ScriptError("选择超出范围: %s" % raw)
-        return items[choice - 1][1]
-
-    def Pause(self, prompt="按 Enter 继续..."):
-        """GUI 不需要暂停"""
-        return
-
-    def SetTitle(self, title):
-        self._call_on_main(lambda: self.m_root.title(title))
-
-    def Drain(self):
-        """主线程定时把队列内容写入日志区"""
-        lines = []
-        while True:
-            try:
-                lines.append(self.m_queue.get_nowait())
-            except queue.Empty:
-                break
-        if not lines:
-            return
-        self.m_text.configure(state="normal")
-        for text, tag in lines:
-            if tag:
-                self.m_text.insert("end", text, tag)
-            else:
-                self.m_text.insert("end", text)
-        self.m_text.see("end")
-        self.m_text.configure(state="disabled")
-
-    def _tag_for_color(self, color):
-        if color == COLOR_RED:
-            return "error"
-        if color == COLOR_YELLOW:
-            return "warn"
-        if color == COLOR_GREEN:
-            return "ok"
-        if color == COLOR_BLUE:
-            return "info"
-        return None
-
-    def _call_on_main(self, func):
-        """从工作线程切换到主线程执行对话框"""
-        done = threading.Event()
-        box = {}
-
-        def wrapper():
-            try:
-                box["value"] = func()
-            except BaseException as error:  # noqa: BLE001
-                box["error"] = error
-            finally:
-                done.set()
-
-        try:
-            self.m_root.after(0, wrapper)
-        except Exception:  # noqa: BLE001
-            return None
-        done.wait()
-        if "error" in box:
-            raise box["error"]
-        return box.get("value")
+def CenterGeometry(root, width, height):
+    """把窗口摆到屏幕中央, 返回 geometry 需要的 WxH+X+Y"""
+    screen_width = root.winfo_screenwidth()
+    screen_height = root.winfo_screenheight()
+    left = max(0, (screen_width - width) // 2)
+    top = max(0, (screen_height - height) // 2)
+    return "%dx%d+%d+%d" % (width, height, left, top)
 
 
-class TeeStream(object):
-    """把模块里的 print 输出转发到 GUI 日志区"""
-
-    def __init__(self, console):
-        self.m_console = console
-
-    def write(self, text):
-        self.m_console.Write(text)
-        return len(text)
-
-    def flush(self):
-        return
-
-    def isatty(self):
-        return False
-
-
-class ToolWindow(object):
+class ToolWindow(OptionFormMixin, ModuleMenuMixin):
     """主窗口"""
 
     def __init__(self, root, context, modules):
@@ -275,18 +104,25 @@ class ToolWindow(object):
         self.m_option_widgets = []
         self.m_option_cache = {}
         self.m_param_frame = None
+        self.m_scroll_frame = None
         self.m_list_frame = None
         self.m_rebuilding_options = False
         self.m_running = False
+        self.m_run_failed = False
+        self.m_centered = False
         self.m_theme = GetTheme(context.settings)
-        self.m_deploy_editor = None
+        self.m_embedded_editor = None
+        self.m_editor_kind = ""
+        self.m_suppress_editor_auto = False
         self.m_list_settle_job = None
+        self.m_param_fit_job = None
         self.m_menus = []
         self.m_menu_buttons = []
 
         root.title("服务器脚本工具")
         width, height, min_width, min_height = InitialWindowSize(root)
-        root.geometry("%dx%d" % (width, height))
+        # 启动时居中显示, 避免出现在屏幕左上角或上次的随机位置
+        root.geometry(CenterGeometry(root, width, height))
         root.minsize(min_width, min_height)
         root.resizable(True, True)
         ApplyTkTheme(root, self.m_theme)
@@ -305,7 +141,7 @@ class ToolWindow(object):
         )
         self.m_split_h.pack(fill="both", expand=True)
 
-        left = ttk.Frame(self.m_split_h, width=280)
+        left = ttk.Frame(self.m_split_h, width=200)
         left.pack_propagate(False)
         self.m_split_h.add(left, minsize=SPLITTER_MIN_LEFT, stretch="never")
 
@@ -349,9 +185,14 @@ class ToolWindow(object):
         )
         self.m_split_v.grid(row=2, column=0, sticky="nsew")
 
-        self.m_option_frame = ttk.Frame(self.m_split_v, padding=8)
+        # 上方参数区/编辑器共用一个容器, 下方始终保留输出日志
+        self.m_top_host = ttk.Frame(self.m_split_v)
+        self.m_split_v.add(self.m_top_host, minsize=SPLITTER_MIN_OPTIONS, stretch="always")
+        self.m_option_frame = ttk.Frame(self.m_top_host, padding=8)
+        self.m_option_frame.pack(fill="both", expand=True)
+        self.m_editor_frame = ttk.Frame(self.m_top_host)
+
         log_frame = ttk.LabelFrame(self.m_split_v, text="输出日志", padding=4)
-        self.m_split_v.add(self.m_option_frame, minsize=SPLITTER_MIN_OPTIONS, stretch="always")
         self.m_split_v.add(log_frame, minsize=SPLITTER_MIN_LOG, stretch="never")
 
         self.m_log = self.CreateLogText(log_frame)
@@ -401,136 +242,16 @@ class ToolWindow(object):
         """系统标题栏跟随主题, 只在 Windows 生效"""
         ApplyDarkTitleBar(self.m_root, bool(self.m_theme.get("dark")))
 
-    def ApplyDialogTheme(self, window):
-        """独立窗口的标题栏同样跟随主题, 映射后再应用一次"""
-        dark = bool(self.m_theme.get("dark"))
-        ApplyDarkTitleBar(window, dark)
-        window.bind(
-            "<Map>",
-            lambda _event: ApplyDarkTitleBar(window, bool(self.m_theme.get("dark"))),
-            add="+",
-        )
-
     def OnWindowMapped(self, event):
         """窗口显示后再应用一次, 避免标题栏属性丢在未映射的窗口上"""
         if event.widget is not self.m_root:
             return
         self.ApplyWindowTheme()
-
-    def BuildMenu(self):
-        """自绘菜单栏: Windows 原生菜单栏不跟随深色主题, 这里用 Tk 控件画"""
-        self.m_menu_bar = self.m_tk.Frame(
-            self.m_root,
-            background=self.m_theme["menu_bg"],
-            bd=0,
-            highlightthickness=0,
-        )
-        self.m_menu_bar.pack(fill="x", side="top")
-
-        config_menu = self.CreateMenu(self.m_menu_bar, tearoff=0)
-        config_menu.add_command(label="编辑配置 (JSON)", command=self.OpenConfigEditor)
-        config_menu.add_command(label="打开配置文件", command=self.OpenConfigFile)
-        config_menu.add_command(label="重新加载配置", command=self.ReloadConfig)
-        config_menu.add_separator()
-        config_menu.add_command(label="部署配置 (baseconfig / crossconfig)", command=self.OpenDeployConfigEditor)
-        config_menu.add_separator()
-
-        theme_menu = self.CreateMenu(config_menu, tearoff=0)
-        self.m_theme_var = self.m_tk.StringVar(value=self.m_theme["name"])
-        for name in sorted(THEMES):
-            theme_menu.add_radiobutton(
-                label=name,
-                variable=self.m_theme_var,
-                value=name,
-                command=lambda theme_name=name: self.SwitchTheme(theme_name),
-            )
-        config_menu.add_cascade(label="主题", menu=theme_menu)
-        config_menu.add_separator()
-        config_menu.add_command(label="退出", command=self.OnClose)
-        self.CreateMenuButton(self.m_menu_bar, "配置", config_menu)
-
-        tools_menu = self.CreateMenu(self.m_menu_bar, tearoff=0)
-        tools_menu.add_command(label="打开命令行模式", command=self.OpenCli)
-        self.CreateMenuButton(self.m_menu_bar, "工具", tools_menu)
-
-    def CreateMenu(self, parent, **kwargs):
-        """菜单配色跟随主题, 主题切换时统一刷新"""
-        menu = self.m_tk.Menu(
-            parent,
-            background=self.m_theme["menu_bg"],
-            foreground=self.m_theme["menu_fg"],
-            activebackground=self.m_theme["selection_bg"],
-            activeforeground=self.m_theme["selection_fg"],
-            bd=0,
-            **kwargs
-        )
-        self.m_menus.append(menu)
-        return menu
-
-    def CreateMenuButton(self, parent, text, menu):
-        """菜单栏按钮: 自己处理点击弹出, 避免 Menubutton 在部分环境下点不开"""
-        button = self.m_tk.Label(
-            parent,
-            text=text,
-            background=self.m_theme["menu_bg"],
-            foreground=self.m_theme["menu_fg"],
-            padx=12,
-            pady=3,
-            bd=0,
-            cursor="hand2",
-        )
-        button.pack(side="left")
-        button.bind(
-            "<Button-1>",
-            lambda _event, target=menu, widget=button: self.PostMenu(target, widget),
-        )
-        button.bind("<Enter>", lambda _event, widget=button: self.HighlightMenuButton(widget))
-        button.bind("<Leave>", lambda _event, widget=button: self.ResetMenuButton(widget))
-        self.m_menu_buttons.append(button)
-        return button
-
-    def PostMenu(self, menu, button):
-        """在按钮下方弹出菜单"""
-        self.HighlightMenuButton(button)
-        try:
-            menu.tk_popup(
-                button.winfo_rootx(),
-                button.winfo_rooty() + button.winfo_height(),
-            )
-        finally:
-            menu.grab_release()
-            self.ResetMenuButton(button)
-
-    def HighlightMenuButton(self, button):
-        if button in self.m_menu_buttons:
-            button.configure(
-                background=self.m_theme["selection_bg"],
-                foreground=self.m_theme["selection_fg"],
-            )
-
-    def ResetMenuButton(self, button):
-        if button in self.m_menu_buttons:
-            button.configure(
-                background=self.m_theme["menu_bg"],
-                foreground=self.m_theme["menu_fg"],
-            )
-
-    def CurrentModule(self):
-        selection = self.m_listbox.curselection()
-        if not selection:
-            return None
-        index = int(selection[0])
-        if 0 <= index < len(self.m_modules):
-            return self.m_modules[index]
-        return None
-
-    def OnSelectModule(self, _event):
-        module = self.CurrentModule()
-        if module is None or module is self.m_current:
-            return
-        # 切换模块前保留当前表单值, 避免回来时恢复默认
-        self.CaptureCurrentOptions()
-        self.ShowModule(module)
+        # 首次映射时的标题栏刷新会把窗口退回原位置, 这里补一次居中
+        if not self.m_centered:
+            self.m_centered = True
+            self.m_root.update_idletasks()
+            CenterWindow(self.m_root)
 
     def ClearLog(self):
         """清空输出日志区"""
@@ -539,7 +260,7 @@ class ToolWindow(object):
         self.m_log.configure(state="disabled")
 
     def SwitchTheme(self, theme_name):
-        """切换主题并写回 config.json"""
+        """切换主题并写回配置"""
         if theme_name == self.m_theme["name"]:
             return
         try:
@@ -580,37 +301,33 @@ class ToolWindow(object):
         if self.m_current is not None:
             self.ShowModule(self.m_current)
 
-    def RefreshMenuTheme(self):
-        """自绘菜单栏与弹出菜单跟随主题"""
-        if getattr(self, "m_menu_bar", None) is not None:
-            self.m_menu_bar.configure(background=self.m_theme["menu_bg"])
-        for button in self.m_menu_buttons:
-            button.configure(
-                background=self.m_theme["menu_bg"],
-                foreground=self.m_theme["menu_fg"],
-            )
-        for menu in self.m_menus:
-            menu.configure(
-                background=self.m_theme["menu_bg"],
-                foreground=self.m_theme["menu_fg"],
-                activebackground=self.m_theme["selection_bg"],
-                activeforeground=self.m_theme["selection_fg"],
-            )
-
     def ShowModule(self, module):
         self.m_current = module
         self.m_title.configure(text="%s  (%s)" % (module.TITLE, module.ID))
         self.m_desc.configure(text=module.DESCRIPTION)
+        # 编辑器占用上方区域, 切到其他模块时先静默收起
+        editor_kind = str(getattr(module, "GUI_EDITOR", "") or "")
+        if self.m_embedded_editor is not None and editor_kind != self.m_editor_kind:
+            self.TeardownEmbeddedEditor()
         self.m_rebuilding_options = True
         try:
             for child in self.m_option_frame.winfo_children():
                 child.destroy()
             self.m_option_widgets = []
             self.m_param_frame = None
+            self.m_scroll_frame = None
             self.m_list_frame = None
 
-            if not module.OPTIONS:
-                hint = "点击“运行”打开编辑器" if getattr(module, "GUI_EDITOR", "") else "该模块没有参数"
+            # 图形编辑器类模块的操作都在独立窗口里
+            if getattr(module, "GUI_EDITOR", "") or not module.OPTIONS:
+                if getattr(module, "GUI_EDITOR", ""):
+                    # 选中模块即展开编辑器
+                    if not self.m_suppress_editor_auto:
+                        self.OpenEditor(editor_kind, module)
+                        return
+                    hint = "点击“运行”打开编辑器"
+                else:
+                    hint = "该模块没有参数"
                 self.m_ttk.Label(self.m_option_frame, text=hint).pack(anchor="w")
                 return
 
@@ -624,11 +341,21 @@ class ToolWindow(object):
                     row_options.append(option)
 
             # 固定参数固定在最上面, 服务器列表独占下方空间
-            self.m_param_frame = self.m_ttk.Frame(self.m_option_frame)
+            # 没有列表区时参数区自己占满高度
+            has_list_area = bool(list_options)
+            self.m_scroll_frame = ScrollFrame(
+                self.m_option_frame, self.m_theme, expand=not has_list_area
+            )
+            if has_list_area:
+                self.m_scroll_frame.pack(fill="x", anchor="nw")
+            else:
+                self.m_scroll_frame.pack(fill="both", expand=True, anchor="nw")
+            self.m_param_frame = self.m_ttk.Frame(self.m_scroll_frame.body)
             self.m_param_frame.pack(fill="x", anchor="nw")
             self.m_param_frame.columnconfigure(1, weight=1)
             for row, option in enumerate(row_options):
                 self.BuildParamRow(option, cached, row)
+            self.m_scroll_frame.BindWheelTree()
 
             if list_options:
                 self.m_list_frame = self.m_ttk.Frame(self.m_option_frame)
@@ -637,279 +364,16 @@ class ToolWindow(object):
                 for index, option in enumerate(list_options):
                     self.BuildListSection(option, cached, index)
                 self.ScheduleListSettle()
+            self.ScheduleParamFit()
         finally:
             self.m_rebuilding_options = False
 
-    def ScheduleListSettle(self):
-        """等布局稳定后再检查列表可见高度"""
-        if self.m_list_settle_job is not None:
-            try:
-                self.m_root.after_cancel(self.m_list_settle_job)
-            except self.m_tk.TclError:
-                pass
-        self.m_list_settle_job = self.m_root.after(LIST_SETTLE_DELAY, self.EnsureListVisible)
-
     def OnWindowConfigure(self, event):
-        """窗口尺寸变化后重新确认服务器列表的可见高度"""
+        """窗口尺寸变化后重新确认列表可见高度与参数区高度"""
         if event.widget is not self.m_root:
             return
         self.ScheduleListSettle()
-
-    def EnsureListVisible(self):
-        """列表被日志区挤到看不清时, 把分隔条往上提一点"""
-        self.m_list_settle_job = None
-        if self.m_list_frame is None or not self.m_list_frame.winfo_exists():
-            return
-        try:
-            total_height = self.m_split_v.winfo_height()
-            sash_x, sash_y = self.m_split_v.sash_coord(0)
-            list_height = self.m_list_frame.winfo_height()
-        except self.m_tk.TclError:
-            return
-        # 布局尚未完成时不做调整, 避免把日志区一次压到底
-        if total_height <= 1 or list_height <= 1:
-            return
-        if list_height >= LIST_MIN_HEIGHT:
-            return
-
-        log_height = total_height - sash_y - SPLITTER_WIDTH
-        movable = max(0, log_height - SPLITTER_MIN_LOG)
-        move = min(LIST_MIN_HEIGHT - list_height, movable)
-        if move <= 0:
-            return
-        self.m_split_v.sash_place(0, sash_x, sash_y + move)
-
-    @staticmethod
-    def OptionUsesListArea(option):
-        """服务器清单这类参数独占下方滚动区域, 其余参数留在固定参数区"""
-        layout = getattr(option, "layout", "auto")
-        if layout == "list":
-            return True
-        if layout == "row":
-            return False
-        return option.kind == "multi_choice" and option.has_groups
-
-    def CreateOptionLabel(self, parent, option):
-        """标题 + 摘要说明, 省略的详细说明由悬停提示补全, 返回可挂提示的控件"""
-        title = self.m_ttk.Label(parent, text=option.title)
-        title.pack(side="left", anchor="w")
-        labels = [title]
-        summary = ShortHelp(option.help_text)
-        if summary:
-            summary_label = self.m_ttk.Label(
-                parent,
-                text=summary,
-                foreground=self.m_theme["muted"],
-                font=(self.m_theme["font_family"], max(8, self.m_theme["font_size"] - 1)),
-            )
-            summary_label.pack(side="left", anchor="w", padx=(6, 0))
-            labels.append(summary_label)
-        return labels
-
-    def AttachOptionTip(self, option, widgets):
-        """完整参数说明挂到标题上, 鼠标悬停时显示"""
-        text = option.help_text
-        if not text:
-            return
-        for widget in widgets:
-            if widget is not None:
-                ToolTip(widget, text, self.m_theme)
-
-    def ResolveOptionDefault(self, option, cached):
-        """表单缓存优先, 否则读取配置默认值"""
-        if option.name in cached:
-            return cached[option.name]
-        try:
-            return option.Default(self.m_context)
-        except ScriptError as error:
-            self.m_console.Error("[配置错误] %s" % error)
-            return None
-
-    def BuildParamRow(self, option, cached, row):
-        """固定参数行: 左侧标题与摘要, 右侧控件"""
-        label_box = self.m_ttk.Frame(self.m_param_frame)
-        label_box.grid(row=row, column=0, sticky="w", padx=(0, 10), pady=PARAM_ROW_PADDING)
-        label_widgets = self.CreateOptionLabel(label_box, option)
-
-        default = self.ResolveOptionDefault(option, cached)
-        try:
-            widget = self.BuildOptionWidget(option, default, row)
-        except ScriptError as error:
-            self.m_console.Error("[参数加载失败] %s" % error)
-            widget = self.m_ttk.Label(
-                self.m_param_frame,
-                text="加载失败: %s" % error,
-                foreground=self.m_theme["error"],
-            )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
-        # 多选列表的每个条目有自己的悬停提示, 这里只给标题挂参数说明
-        if option.kind != "multi_choice":
-            self.AttachOptionTip(option, label_widgets + [widget])
-        else:
-            self.AttachOptionTip(option, label_widgets)
-
-    def BuildListSection(self, option, cached, index):
-        """服务器列表块: 标题一行, 列表占满剩余空间并支持上下左右滚动"""
-        header = self.m_ttk.Frame(self.m_list_frame)
-        header.grid(row=index * 2, column=0, sticky="w", pady=(0, 2))
-        label_widgets = self.CreateOptionLabel(header, option)
-        self.AttachOptionTip(option, label_widgets)
-
-        # 列表单独加一圈边框, 和上面的固定参数区分开
-        border = self.m_tk.Frame(
-            self.m_list_frame,
-            background=self.m_theme["window_bg"],
-            highlightthickness=1,
-            highlightbackground=self.m_theme["border"],
-            bd=0,
-        )
-        border.grid(row=index * 2 + 1, column=0, sticky="nsew")
-
-        default = self.ResolveOptionDefault(option, cached)
-        try:
-            groups = option.ResolveGroups(self.m_context)
-            tips = option.ResolveTips(self.m_context)
-        except ScriptError as error:
-            self.m_console.Error("[参数加载失败] %s" % error)
-            groups = []
-            tips = {}
-
-        widget = MultiChoiceBox(
-            border,
-            groups,
-            default or [],
-            self.m_theme,
-            command=self.OnOptionChanged,
-            tips=tips,
-            option_tip=option.help_text,
-            expand=True,
-            compact=True,
-        )
-        widget.pack(fill="both", expand=True, padx=1, pady=1)
-        self.m_list_frame.rowconfigure(index * 2 + 1, weight=1)
-        self.m_option_widgets.append((option, "multi_choice", widget, groups))
-
-    def BuildOptionWidget(self, option, default, row):
-        """在固定参数区创建控件"""
-        if option.kind == "bool":
-            variable = self.m_tk.BooleanVar(value=bool(default))
-            widget = Checkbox(
-                self.m_param_frame,
-                variable,
-                self.m_theme,
-                command=self.OnOptionChanged,
-            )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
-            self.m_option_widgets.append((option, "bool", variable, None))
-            return widget
-
-        if option.kind == "multi_choice":
-            try:
-                groups = option.ResolveGroups(self.m_context)
-                tips = option.ResolveTips(self.m_context)
-            except ScriptError as error:
-                self.m_console.Error("[参数加载失败] %s" % error)
-                groups = []
-                tips = {}
-            widget = MultiChoiceBox(
-                self.m_param_frame,
-                groups,
-                default or [],
-                self.m_theme,
-                command=self.OnOptionChanged,
-                tips=tips,
-                option_tip=option.help_text,
-                visible_rows=6,
-                compact=True,
-            )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
-            self.m_option_widgets.append((option, "multi_choice", widget, groups))
-            return widget
-
-        if option.kind == "choice":
-            items = option.ResolveItems(self.m_context)
-            labels = [item[0] for item in items]
-            mapping = {item[0]: item[1] for item in items}
-            label = labels[0] if labels else ""
-            for item_label, item_value in items:
-                if item_value == default:
-                    label = item_label
-                    break
-            variable = self.m_tk.StringVar(value=label)
-            widget = self.m_ttk.Combobox(
-                self.m_param_frame, textvariable=variable, values=labels, state="readonly"
-            )
-            widget.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
-            widget.bind("<<ComboboxSelected>>", self.OnOptionChanged)
-            self.m_option_widgets.append((option, "choice", variable, mapping))
-            return widget
-
-        variable = self.m_tk.StringVar(value="" if default is None else str(default))
-        widget = self.m_ttk.Entry(
-            self.m_param_frame,
-            textvariable=variable,
-            show="*" if option.secret else "",
-        )
-        widget.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
-        widget.bind("<FocusOut>", self.OnOptionChanged)
-        widget.bind("<Return>", self.OnOptionChanged)
-        self.m_option_widgets.append((option, "value", variable, None))
-        return widget
-
-    def CollectOptions(self):
-        options = {}
-        for option, kind, variable, mapping in self.m_option_widgets:
-            if kind == "bool":
-                options[option.name] = bool(variable.get())
-            elif kind == "multi_choice":
-                options[option.name] = variable.Values()
-            elif kind == "choice":
-                label = variable.get()
-                if label not in mapping:
-                    raise ScriptError("参数 %s 选择无效: %s" % (option.name, label))
-                options[option.name] = mapping[label]
-            else:
-                options[option.name] = option.Coerce(variable.get())
-        return options
-
-    def CaptureCurrentOptions(self, persist=True):
-        """把当前表单值放入内存缓存, 并尝试写回配置.
-
-        内存缓存保证切换模块再回来时不会恢复默认;
-        配置写回只处理配置支持的选项, 临时开关只在本次运行期间保留.
-        """
-        module = self.m_current
-        if module is None or not self.m_option_widgets or self.m_rebuilding_options:
-            return
-
-        raw = {}
-        for option, kind, variable, mapping in self.m_option_widgets:
-            if kind == "bool":
-                raw[option.name] = bool(variable.get())
-            elif kind == "multi_choice":
-                raw[option.name] = variable.Values()
-            elif kind == "choice":
-                label = variable.get()
-                raw[option.name] = mapping.get(label, label)
-            else:
-                raw[option.name] = variable.get()
-        self.m_option_cache[module.ID] = raw
-
-        if not persist:
-            return
-        try:
-            typed = self.CollectOptions()
-        except ScriptError:
-            # 输入还不合法时只保留在内存缓存, 不写坏配置
-            return
-        try:
-            PersistOptionValues(self.m_context, module, typed, quiet=True)
-        except ScriptError as error:
-            self.m_console.Warn("[配置回写失败] %s" % error)
-
-    def OnOptionChanged(self, _event=None):
-        """控件值变化时立即缓存并写回"""
-        self.CaptureCurrentOptions()
+        self.ScheduleParamFit()
 
     def RunCurrent(self):
         if self.m_running:
@@ -918,9 +382,10 @@ class ToolWindow(object):
         if module is None:
             return
 
-        # 特殊编辑器模块在 GUI 下直接打开独立窗口
-        if getattr(module, "GUI_EDITOR", ""):
-            self.OpenDeployConfigEditor()
+        # 特殊编辑器模块在 GUI 下直接打开嵌入编辑器
+        editor = str(getattr(module, "GUI_EDITOR", "") or "")
+        if editor:
+            self.OpenEditor(editor, module)
             return
 
         try:
@@ -945,6 +410,7 @@ class ToolWindow(object):
             return
 
         self.m_running = True
+        self.m_run_failed = False
         self.m_run_button.configure(state="disabled")
         self.m_status.configure(text="运行中: %s" % module.TITLE)
         self.m_console.Line()
@@ -959,14 +425,21 @@ class ToolWindow(object):
         sys.stdout = TeeStream(self.m_console)
         sys.stderr = TeeStream(self.m_console)
         try:
-            module.Run(self.m_context, options)
+            result = module.Run(self.m_context, options)
+            if isinstance(result, int) and result != 0:
+                # 模块自己报了失败原因, 这里补一条结论并让状态栏停在失败
+                self.m_run_failed = True
+                self.m_console.Error("[失败] %s (返回码: %d)" % (module.TITLE, result))
         except SystemExit as error:
             code = error.code if isinstance(error.code, int) else 1
             if code:
+                self.m_run_failed = True
                 self.m_console.Error("[退出] 模块返回码: %d" % code)
         except ScriptError as error:
+            self.m_run_failed = True
             self.m_console.Error("[错误] %s" % error)
         except BaseException:  # noqa: BLE001
+            self.m_run_failed = True
             self.m_console.Error("[错误] 模块执行异常:")
             self.m_console.Line(traceback.format_exc())
         finally:
@@ -982,7 +455,10 @@ class ToolWindow(object):
         self.m_running = False
         try:
             self.m_run_button.configure(state="normal")
-            self.m_status.configure(text="就绪")
+            if self.m_run_failed:
+                self.m_status.configure(text="失败: %s" % self.m_current.TITLE)
+            else:
+                self.m_status.configure(text="就绪")
         except Exception:  # noqa: BLE001
             pass
 
@@ -994,48 +470,10 @@ class ToolWindow(object):
         self.m_root.after(80, self.PollConsole)
 
     def OpenConfigEditor(self):
-        from tkinter import messagebox
-
-        window = self.m_tk.Toplevel(self.m_root)
-        window.title("编辑配置 - %s" % self.m_context.settings.config_file)
-        window.geometry("900x640")
-        window.configure(background=self.m_theme["window_bg"])
-        self.ApplyDialogTheme(window)
-
-        self.m_ttk.Label(
-            window,
-            text="部署目录请使用「部署目录」模块切换, 这里修改 paths.deploy_dir 不会生效",
-            foreground=self.m_theme["muted"],
-        ).pack(anchor="w", padx=8, pady=(8, 0))
-
-        editor = self.m_ttk.Frame(window)
-        editor.pack(fill="both", expand=True, padx=8, pady=8)
-        text = self.CreateLogText(editor, height=20)
-        text.configure(state="normal")
-        content = json.dumps(self.m_context.settings.data, ensure_ascii=False, indent=4)
-        text.insert("1.0", content + "\n")
-
-        def save():
-            try:
-                data = json.loads(text.get("1.0", "end"))
-            except json.JSONDecodeError as error:
-                messagebox.showerror("JSON 错误", str(error), parent=window)
-                return
-            try:
-                self.m_context.settings.SaveData(data)
-            except ScriptError as error:
-                messagebox.showerror("保存失败", str(error), parent=window)
-                return
-            self.m_console.Success("配置已保存并重新加载: %s" % self.m_context.settings.config_file)
-            # 配置被整体替换后以文件内容为准
-            self.m_option_cache.clear()
-            self.RefreshTheme()
-            window.destroy()
-
-        bar = self.m_ttk.Frame(window)
-        bar.pack(fill="x", padx=8, pady=(0, 8))
-        self.m_ttk.Button(bar, text="保存并重载", command=save).pack(side="right")
-        self.m_ttk.Button(bar, text="取消", command=window.destroy).pack(side="right", padx=(0, 8))
+        """菜单入口: 在右侧嵌入脚本配置编辑器"""
+        self.m_title.configure(text="编辑配置  (settings)")
+        self.m_desc.configure(text="直接编辑脚本配置副本, 保存后立即重新加载")
+        self.OpenEmbeddedEditor("settings")
 
     def OpenConfigFile(self):
         try:
@@ -1043,36 +481,111 @@ class ToolWindow(object):
         except ScriptError as error:
             self.m_console.Error("[错误] %s" % error)
 
-    def OpenDeployConfigEditor(self):
-        """打开部署配置编辑器, 已打开时只聚焦"""
-        if self.m_deploy_editor is not None:
-            try:
-                if self.m_deploy_editor.m_window.winfo_exists():
-                    self.m_deploy_editor.Focus()
-                    return
-            except Exception:  # noqa: BLE001
-                pass
-            self.m_deploy_editor = None
+    def OpenEditor(self, kind, module=None):
+        """按模块声明的 GUI_EDITOR 打开对应编辑器"""
+        if kind in EDITOR_KINDS:
+            self.OpenEmbeddedEditor(kind)
+            return
+        self.m_console.Error("[界面] 未知的编辑器类型: %s" % kind)
 
-        from .deploy_config_editor import OpenDeployConfigEditor
+    def OpenEmbeddedEditor(self, kind):
+        """在主界面上方嵌入编辑器, 同类型已打开时只聚焦"""
+        if self.m_embedded_editor is not None:
+            if self.m_editor_kind == kind:
+                self.m_embedded_editor.Focus()
+                return
+            # 换成另一种编辑器, 先静默收起旧的
+            self.TeardownEmbeddedEditor()
 
+        for child in self.m_editor_frame.winfo_children():
+            child.destroy()
+        # 只替换上方参数区, 输出日志保持可见
+        self.m_option_frame.pack_forget()
+        self.m_editor_frame.pack(fill="both", expand=True)
+        self.m_root.after_idle(self.ExpandEditorPane)
+        self.m_editor_kind = kind
+        self.m_run_button.configure(state="disabled")
+        # 编辑器比参数区高, 抬高上方最小高度避免拖拽时裁掉操作条
+        self.m_split_v.paneconfigure(self.m_top_host, minsize=SPLITTER_MIN_EDITOR)
         try:
-            self.m_deploy_editor = OpenDeployConfigEditor(
-                self.m_root,
-                self.m_context,
-                self.m_theme,
-                self.m_console,
-                on_closed=self.OnDeployEditorClosed,
-            )
-        except ScriptError as error:
-            self.m_console.Error("[部署配置] 打开失败: %s" % error)
-        except Exception:  # noqa: BLE001
-            self.m_console.Error("[部署配置] 打开失败:")
-            self.m_console.Line(traceback.format_exc())
+            if kind == "deploy_config":
+                from .deploy_config_editor import OpenDeployConfigEditor
 
-    def OnDeployEditorClosed(self, editor):
-        if self.m_deploy_editor is editor:
-            self.m_deploy_editor = None
+                self.m_embedded_editor = OpenDeployConfigEditor(
+                    self.m_editor_frame,
+                    self.m_context,
+                    self.m_theme,
+                    self.m_console,
+                    on_saved=self.OnEmbeddedEditorSaved,
+                    on_closed=self.OnEmbeddedEditorClosed,
+                    embedded=True,
+                )
+            else:
+                from .settings_editor import OpenSettingsEditor
+
+                self.m_embedded_editor = OpenSettingsEditor(
+                    self.m_editor_frame,
+                    self.m_context,
+                    self.m_theme,
+                    self.m_console,
+                    on_saved=self.OnEmbeddedEditorSaved,
+                    on_closed=self.OnEmbeddedEditorClosed,
+                    embedded=True,
+                )
+        except ScriptError as error:
+            self.m_console.Error("[界面] 编辑器打开失败: %s" % error)
+            self.OnEmbeddedEditorClosed(None)
+        except Exception:  # noqa: BLE001
+            self.m_console.Error("[界面] 编辑器打开失败:")
+            self.m_console.Line(traceback.format_exc())
+            self.OnEmbeddedEditorClosed(None)
+
+    def OnEmbeddedEditorSaved(self, _editor):
+        """编辑器保存后配置整体变化, 清掉表单缓存并按新配置刷新"""
+        self.m_option_cache.clear()
+        self.RefreshTheme()
+
+    def RestoreOptionsPane(self):
+        """收起编辑器后把上方区域交还参数区"""
+        for child in self.m_editor_frame.winfo_children():
+            child.destroy()
+        self.m_editor_frame.pack_forget()
+        self.m_option_frame.pack(fill="both", expand=True)
+        self.m_split_v.paneconfigure(self.m_top_host, minsize=SPLITTER_MIN_OPTIONS)
+        self.m_run_button.configure(state="normal")
+
+    def OnEmbeddedEditorClosed(self, editor):
+        if editor is not None and self.m_embedded_editor is not editor:
+            return
+        self.m_embedded_editor = None
+        self.m_editor_kind = ""
+        self.RestoreOptionsPane()
+        if self.m_current is not None:
+            # 主动关闭后保持收起状态, 重新选择模块或点“运行”才再展开
+            self.m_suppress_editor_auto = True
+            try:
+                self.ShowModule(self.m_current)
+            finally:
+                self.m_suppress_editor_auto = False
+
+    def TeardownEmbeddedEditor(self):
+        """静默收起嵌入式编辑器, 恢复上方参数区 (不触发关闭回调)"""
+        editor = self.m_embedded_editor
+        self.m_embedded_editor = None
+        self.m_editor_kind = ""
+        if editor is not None:
+            editor.Detach()
+        self.RestoreOptionsPane()
+
+    def ExpandEditorPane(self):
+        """打开编辑器时把上方参数区拉高, 给编辑器留出空间"""
+        try:
+            self.m_split_v.update_idletasks()
+            height = self.m_split_v.winfo_height()
+            if height > 0:
+                self.m_split_v.sash_place(0, 0, int(height * 0.7))
+        except Exception:  # noqa: BLE001
+            pass
 
     def ReloadConfig(self):
         try:
@@ -1106,7 +619,6 @@ class ToolWindow(object):
                 return
         self.m_root.destroy()
 
-
 def LaunchGui(context, modules):
     """启动 GUI 主循环"""
     import tkinter as tk
@@ -1128,8 +640,12 @@ def LaunchGui(context, modules):
         root.destroy()
         raise
     root.deiconify()
+    root.update_idletasks()
     # 窗口映射后系统标题栏才稳定, 这里再应用一次深色标题栏
     if window is not None:
         window.ApplyWindowTheme()
+    # 刷新标题栏会让窗口退回原位置, 所以精确居中放在最后做
+    root.update_idletasks()
+    CenterWindow(root)
     root.mainloop()
     return 0

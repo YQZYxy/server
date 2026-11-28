@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 
 # 从 C++ 的 sol2 绑定代码生成 Lua 全局函数声明
-# 手写声明放在 cppbindings.lua 的自动区块之前, 这里只补充还没手写过的函数
+# 手写声明放在声明文件的自动区块之前, 这里只补充还没手写过的函数
 
 import io
 import os
 import re
 
-from ..core.errors import ModuleError
-from ..core.menu import Module, Option
+from ...core.errors import ModuleError
+from ...core.menu import Module, Option
 
 # 运行时由 RunGeneration 注入
 SCRIPT_DIR = ""
@@ -18,8 +18,12 @@ SCAN_DIRS = []
 EXCLUDE_DIR_NAMES = set()
 
 # 自动区块标记
-AUTO_BEGIN = '-- ===== AUTO-BEGIN 由 generate_lua_bindings.py 自动生成, 请勿手改 ====='
+AUTO_BEGIN = '-- ===== AUTO-BEGIN 自动生成, 请勿手改 ====='
 AUTO_END = '-- ===== AUTO-END ====='
+
+# 识别标记只比对关键词
+AUTO_BEGIN_KEY = 'AUTO-BEGIN'
+AUTO_END_KEY = 'AUTO-END'
 
 # C++ 类型到 Lua 类型的映射
 SIMPLE_TYPE_MAP = {
@@ -312,19 +316,38 @@ def build_auto_block(registrations, manual_names):
     return '\n\n'.join(blocks)
 
 
+def FindMarkerLine(text, keyword):
+    """按关键词找到标记所在行的行首下标, 找不到返回 -1
+
+    只认关键词而不比对整行, 标记上的说明文字以后怎么改都不影响识别.
+    """
+    index = text.find(keyword)
+    if index < 0:
+        return -1
+    return text.rfind('\n', 0, index) + 1
+
+
 def split_define_file(text):
     """拆出 手写部分 / 自动区块 / 结尾部分"""
-    begin_index = text.find(AUTO_BEGIN)
+    begin_index = FindMarkerLine(text, AUTO_BEGIN_KEY)
     if begin_index < 0:
         body = text.rstrip('\n')
         return body + '\n\n', '', ''
-    end_index = text.find(AUTO_END, begin_index)
+    end_index = FindMarkerLine(text[begin_index:], AUTO_END_KEY)
     if end_index < 0:
         body = text[:begin_index].rstrip('\n')
         return body + '\n\n', '', ''
+    # end_index 是相对 begin_index 的偏移, 换算成绝对下标
+    end_index += begin_index
+    begin_line_end = text.find('\n', begin_index)
+    if begin_line_end < 0:
+        begin_line_end = len(text)
+    end_line_end = text.find('\n', end_index)
+    if end_line_end < 0:
+        end_line_end = len(text)
     manual_part = text[:begin_index]
-    auto_part = text[begin_index + len(AUTO_BEGIN):end_index]
-    tail_part = text[end_index + len(AUTO_END):]
+    auto_part = text[begin_line_end:end_index]
+    tail_part = text[end_line_end:]
     return manual_part, auto_part, tail_part
 
 
@@ -369,18 +392,31 @@ class LuaBindingsModule(Module):
 
     ID = "lua_bindings"
     TITLE = "生成 Lua 绑定"
-    DESCRIPTION = "扫描 sol2 绑定代码, 更新 cppbindings.lua 自动区块"
+    DESCRIPTION = "扫描 sol2 绑定代码, 更新声明文件的自动区块"
 
     OPTIONS = (
+        Option("define_file", "输出声明文件 (相对仓库根或绝对路径)", "string",
+               default_from="lua_bindings.define_file",
+               help_text="固定生成到该文件, 改路径会写到新文件, 保留旧文件"),
         Option("check", "只检查是否缺失, 不写文件", "bool", default=False),
     )
 
     def Run(self, context, options):
-        return RunGeneration(context.settings, bool(options["check"]))
+        output = str(options.get("define_file") or "").strip()
+        if output and not os.path.isabs(output):
+            output = os.path.join(context.project_root, output)
+        return RunGeneration(
+            context.settings,
+            bool(options["check"]),
+            os.path.normpath(output) if output else "",
+        )
 
 
-def RunGeneration(settings, check_only):
-    """执行生成或检查"""
+def RunGeneration(settings, check_only, define_file=""):
+    """执行生成或检查
+
+    define_file 为空时使用配置里的 lua_bindings.define_file.
+    """
     global SCRIPT_DIR, DEFAULT_DEFINE_FILE, SCAN_DIRS, EXCLUDE_DIR_NAMES
 
     SCRIPT_DIR = settings.project_root
@@ -388,7 +424,7 @@ def RunGeneration(settings, check_only):
     SCAN_DIRS = list(settings.Get("lua_bindings.scan_dirs", list))
     EXCLUDE_DIR_NAMES = set(settings.Get("lua_bindings.exclude_dirs", list))
 
-    define_file = DEFAULT_DEFINE_FILE
+    define_file = str(define_file or "").strip() or DEFAULT_DEFINE_FILE
     if check_only and not os.path.exists(define_file):
         raise ModuleError("声明文件不存在: %s" % define_file)
 

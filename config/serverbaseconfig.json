@@ -5,16 +5,10 @@
         "ConnectIP": "127.0.0.1",
         "StaticDir": "dist"
     },
-    "globalserver": {
-        "ListenIP": "0.0.0.0",
-        "ListenPort": 38030,
-        "ConnectIP": "127.0.0.1"
-    },
     "logicserver": {
         "ListenIP": "0.0.0.0",
         "ListenPort": 38011,
         "ConnectIP": "127.0.0.1",
-        "BattleListenPort": 38012,
         "ServerId": 1,
         "ServerBeginTimestamp": "2025-1-1 0:0:0",
         "LuaScriptDir": "luascript"
@@ -24,7 +18,7 @@
         "ListenPort": 38021,
         "ConnectIP": "127.0.0.1",
         "Counter": {
-            "DBName": "xygame_s1",
+            "DBName": "xy_s1",
             "UserName": "root",
             "Password": "123456",
             "AddrIP": "127.0.0.1"
@@ -35,7 +29,7 @@
             "zone_id": 1,
             "instance_id": 1
         },
-        "cluster": {
+        "rpc": {
             "enabled": false,
             "listen_ip": "0.0.0.0",
             "listen_port": 0,

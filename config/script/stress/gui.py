@@ -15,8 +15,9 @@ import tkinter as tk
 from collections import deque
 from tkinter import messagebox, ttk
 
-from ..core.platform_utils import EnableDpiAwareness
+from ..core.platform_utils import EnableDpiAwareness, FormatSize
 from ..core.theme import THEMES, ApplyTkTheme, GetTheme, ThemeCanvas, ThemeText
+from ..gui.widgets import Checkbox, ScrollFrame
 from .paths import load_config
 from .runner import GroupSpec, Runner, RunSpec
 from .scenarios import all_scenarios
@@ -66,7 +67,7 @@ def _to_number(text):
 class ScenarioRow:
     """场景列表里的一行"""
 
-    def __init__(self, parent, row, scenario_cls, column_widths):
+    def __init__(self, parent, row, scenario_cls, column_widths, theme):
         self.scenario_cls = scenario_cls
         enabled_by_default = scenario_cls.name in ("idle", "lineup")
         self.enabled_var = tk.BooleanVar(value=enabled_by_default)
@@ -74,7 +75,7 @@ class ScenarioRow:
         self.interval_var = tk.StringVar(value=str(scenario_cls.default_interval))
         self.params_var = tk.StringVar(value=self._format_params(scenario_cls.default_params))
 
-        self.check = ttk.Checkbutton(parent, variable=self.enabled_var)
+        self.check = Checkbox(parent, self.enabled_var, theme)
         self.check.grid(row=row, column=0, sticky="w", padx=(6, 2), pady=2)
 
         ttk.Label(parent, text=scenario_cls.name).grid(row=row, column=1, sticky="w", padx=2)
@@ -135,7 +136,7 @@ class StressApp:
         # 和 "normal" 比较恒为 False, 会导致按钮永远恢复不了)
         self._ui_running = False
         self.targets = []       # 历史目标 [(host, port), ...], 最近的在前
-        # 报告目录与界面状态文件路径来自部署目录 config.json 副本的 stress 节点
+        # 报告目录与界面状态文件路径来自部署目录配置副本的 stress 节点
         config = load_config()
         self.theme = GetTheme(config["settings"])
         self.report_dir = config["report_dir"]
@@ -307,11 +308,17 @@ class StressApp:
         self.targets = list(self.saved_state["targets"])
         self._refresh_target_choices()
 
-        ttk.Checkbutton(frame, text="账号名带时间戳(避免与上一轮角色冲突)",
-                        variable=self.unique_var).grid(row=2, column=1, columnspan=6,
-                                                      sticky="w", pady=(4, 0))
+        # 点击文字切换
+        unique_box = ttk.Frame(frame)
+        unique_box.grid(row=2, column=1, columnspan=6, sticky="w", pady=(4, 0))
+        self.unique_check = Checkbox(unique_box, self.unique_var, self.theme)
+        self.unique_check.pack(side="left")
+        unique_label = ttk.Label(unique_box, text="账号名带时间戳(避免与上一轮角色冲突)")
+        unique_label.pack(side="left", padx=(4, 0))
+        unique_label.configure(cursor="hand2")
+        unique_label.bind("<Button-1>", self._toggle_unique)
 
-        # 主题切换: 修改 config.json 的 ui.theme 并立即生效
+        # 主题切换: 修改配置的 ui.theme 并立即生效
         self.theme_var = tk.StringVar(value=self.theme["name"])
         ttk.Label(frame, text="主题").grid(row=2, column=8, sticky="e",
                                           padx=(8, 2), pady=(4, 0))
@@ -321,6 +328,10 @@ class StressApp:
         )
         self.theme_combo.grid(row=2, column=9, sticky="w", pady=(4, 0))
         self.theme_combo.bind("<<ComboboxSelected>>", self._on_theme_selected)
+
+    def _toggle_unique(self, _event=None):
+        """点击文案切换 "账号名带时间戳" 复选框"""
+        self.unique_check.Toggle()
 
     def _build_middle(self, parent, row):
         container = ttk.Frame(parent)
@@ -332,31 +343,47 @@ class StressApp:
         # 场景
         scenario_frame = ttk.LabelFrame(container, text="场景(勾选并填人数)", padding=6)
         scenario_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
-        scenario_frame.columnconfigure(2, weight=1)
+        scenario_frame.rowconfigure(0, weight=1)
+        scenario_frame.columnconfigure(0, weight=1)
+
+        # 场景较多时高度会超出, 放进可滚动容器
+        scenario_scroll = ScrollFrame(scenario_frame, self.theme, expand=True)
+        scenario_scroll.grid(row=0, column=0, sticky="nsew")
+        body = scenario_scroll.body
+        body.columnconfigure(2, weight=1)
 
         headers = ["启用", "场景", "说明", "人数", "间隔(s)", "参数(k=v,...)"]
         widths = {"count": 7, "interval": 8, "params": 34}
         for index, title in enumerate(headers):
             ttk.Label(
-                scenario_frame, text=title,
+                body, text=title,
                 font=(self.theme["font_family"], self.theme["font_size"], "bold"),
             ).grid(row=0, column=index, sticky="w", padx=4, pady=(0, 4))
 
         for index, scenario_cls in enumerate(all_scenarios(), start=1):
-            self.rows.append(ScenarioRow(scenario_frame, index, scenario_cls, widths))
+            self.rows.append(ScenarioRow(body, index, scenario_cls, widths, self.theme))
 
         self.hint_label = ttk.Label(
-            scenario_frame,
+            body,
             text="新增场景: 在 stress/scenarios.py 用 @register_scenario 注册即可自动出现",
             foreground=self.theme["muted"],
         )
         self.hint_label.grid(row=len(self.rows) + 2, column=0, columnspan=6,
                              sticky="w", pady=(8, 0))
+        # 场景行创建完再绑定滚轮, 鼠标停在任意一行都能滚动
+        scenario_scroll.BindWheelTree()
 
         # 指标
         metric_frame = ttk.LabelFrame(container, text="实时指标", padding=6)
         metric_frame.grid(row=0, column=1, sticky="nsew")
-        metric_frame.columnconfigure(1, weight=1)
+        metric_frame.rowconfigure(0, weight=1)
+        metric_frame.columnconfigure(0, weight=1)
+
+        # 指标项较多, 窗口较矮时同样放进可滚动容器
+        metric_scroll = ScrollFrame(metric_frame, self.theme, expand=True)
+        metric_scroll.grid(row=0, column=0, sticky="nsew")
+        metric_body = metric_scroll.body
+        metric_body.columnconfigure(1, weight=1)
 
         self.metric_vars = {}
         metric_rows = [
@@ -373,21 +400,22 @@ class StressApp:
             ("server", "服务端 CPU / 内存"),
         ]
         for index, (key, title) in enumerate(metric_rows):
-            ttk.Label(metric_frame, text=title).grid(row=index, column=0, sticky="w", pady=2)
+            ttk.Label(metric_body, text=title).grid(row=index, column=0, sticky="w", pady=2)
             variable = tk.StringVar(value="-")
             self.metric_vars[key] = variable
             ttk.Label(
-                metric_frame, textvariable=variable,
+                metric_body, textvariable=variable,
                 font=(self.theme["log_font_family"], self.theme["log_font_size"]),
             ).grid(row=index, column=1, sticky="w", padx=(8, 0))
 
         self.status_var = tk.StringVar(value="就绪")
         self.status_label = ttk.Label(
-            metric_frame, textvariable=self.status_var,
+            metric_body, textvariable=self.status_var,
             foreground=self.theme["info"],
         )
         self.status_label.grid(row=len(metric_rows) + 1, column=0,
                                columnspan=2, sticky="w", pady=(8, 0))
+        metric_scroll.BindWheelTree()
 
     def _build_chart(self, parent, row):
         frame = ttk.LabelFrame(parent, text="曲线(在线数 / 发送 QPS)", padding=4)
@@ -429,7 +457,7 @@ class StressApp:
         self.log_text.tag_configure("ERROR", foreground=self.theme["error"])
 
     def _on_theme_selected(self, _event=None):
-        """切换主题并写回 config.json"""
+        """切换主题并写回配置"""
         name = self.theme_var.get()
         if name == self.theme["name"]:
             return
@@ -453,6 +481,9 @@ class StressApp:
         self.log_text.tag_configure("WARN", foreground=self.theme["warning"])
         self.log_text.tag_configure("ERROR", foreground=self.theme["error"])
         self.hint_label.configure(foreground=self.theme["muted"])
+        self.unique_check.SetTheme(self.theme)
+        for row in self.rows:
+            row.check.SetTheme(self.theme)
         self.status_label.configure(foreground=self.theme["info"])
         self._draw_chart()
 
@@ -619,8 +650,8 @@ class StressApp:
         self.metric_vars["qps"].set("%.0f / %.0f" % (qps_send, qps_recv))
         self.metric_vars["total"].set("%d / %d" % (counters.get("send_msgs", 0),
                                                   counters.get("recv_msgs", 0)))
-        self.metric_vars["traffic"].set("%s / %s" % (_format_bytes(counters.get("send_bytes", 0)),
-                                                    _format_bytes(counters.get("recv_bytes", 0))))
+        self.metric_vars["traffic"].set("%s / %s" % (FormatSize(counters.get("send_bytes", 0)),
+                                                    FormatSize(counters.get("recv_bytes", 0))))
 
         connect_stats = latencies.get("connect_ms")
         self.metric_vars["connect_ms"].set(
@@ -730,14 +761,6 @@ class StressApp:
 
     def run(self):
         self.root.mainloop()
-
-
-def _format_bytes(value):
-    if value < 1024:
-        return "%dB" % value
-    if value < 1024 * 1024:
-        return "%.1fKB" % (value / 1024.0)
-    return "%.1fMB" % (value / (1024.0 * 1024.0))
 
 
 def launch(codec):

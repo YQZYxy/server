@@ -1827,6 +1827,1004 @@ export const PB_ArenaUserData = $root.PB_ArenaUserData = (() => {
     return PB_ArenaUserData;
 })();
 
+export const PB_MessageHead = $root.PB_MessageHead = (() => {
+
+    /**
+     * Properties of a PB_MessageHead.
+     * @typedef {Object} PB_MessageHead.$Properties
+     * @property {number|null} [msg_type] PB_MessageHead msg_type
+     * @property {Array.<number>|null} [param] PB_MessageHead param
+     * @property {string|null} [token] PB_MessageHead token
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MessageHead.
+     * @exports IPB_MessageHead
+     * @interface IPB_MessageHead
+     * @augments PB_MessageHead.$Properties
+     * @deprecated Use PB_MessageHead.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MessageHead.
+     * @typedef {PB_MessageHead.$Properties} PB_MessageHead.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MessageHead.
+     * @exports PB_MessageHead
+     * @classdesc Represents a PB_MessageHead.
+     * @constructor
+     * @param {PB_MessageHead.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MessageHead = function (properties) {
+        this.param = [];
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MessageHead msg_type.
+     * @member {number|null|undefined} msg_type
+     * @memberof PB_MessageHead
+     * @instance
+     */
+    PB_MessageHead.prototype.msg_type = null;
+
+    /**
+     * PB_MessageHead param.
+     * @member {Array.<number>} param
+     * @memberof PB_MessageHead
+     * @instance
+     */
+    PB_MessageHead.prototype.param = $util.emptyArray;
+
+    /**
+     * PB_MessageHead token.
+     * @member {string|null|undefined} token
+     * @memberof PB_MessageHead
+     * @instance
+     */
+    PB_MessageHead.prototype.token = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MessageHead.prototype, "_msg_type", {
+        get: $util.oneOfGetter($oneOfFields = ["msg_type"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MessageHead.prototype, "_token", {
+        get: $util.oneOfGetter($oneOfFields = ["token"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MessageHead instance using the specified properties.
+     * @function create
+     * @memberof PB_MessageHead
+     * @static
+     * @param {PB_MessageHead.$Properties=} [properties] Properties to set
+     * @returns {PB_MessageHead} PB_MessageHead instance
+     * @type {{
+     *   (properties: PB_MessageHead.$Shape): PB_MessageHead & PB_MessageHead.$Shape;
+     *   (properties?: PB_MessageHead.$Properties): PB_MessageHead;
+     * }}
+     */
+    PB_MessageHead.create = function(properties) {
+        return new PB_MessageHead(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MessageHead message. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MessageHead
+     * @static
+     * @param {PB_MessageHead.$Properties} message PB_MessageHead message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MessageHead.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type"))
+            writer.uint32(/* id 1, wireType 0 =*/8).int32(message.msg_type);
+        if (message.param != null && message.param.length)
+            writer.uint32(/* id 2, wireType 2 =*/18).int32s(message.param);
+        if (message.token != null && $Object.hasOwnProperty.call(message, "token"))
+            writer.uint32(/* id 3, wireType 2 =*/26).string(message.token);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Encodes the specified PB_MessageHead message, length delimited. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
+     * @function encodeDelimited
+     * @memberof PB_MessageHead
+     * @static
+     * @param {PB_MessageHead.$Properties} message PB_MessageHead message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MessageHead.encodeDelimited = function(message, writer) {
+        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+    };
+
+    /**
+     * Decodes a PB_MessageHead message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MessageHead
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MessageHead.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MessageHead();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.msg_type = reader.int32();
+                    message._msg_type = "msg_type";
+                    continue;
+                }
+            case 2: {
+                    if (wireType === 2) {
+                        if (!(message.param && message.param.length))
+                            message.param = [];
+                        reader.int32s(message.param);
+                        continue;
+                    }
+                    if (wireType !== 0)
+                        break;
+                    if (!(message.param && message.param.length))
+                        message.param = [];
+                    message.param.push(reader.int32());
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 2)
+                        break;
+                    message.token = reader.stringVerify();
+                    message._token = "token";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    /**
+     * Decodes a PB_MessageHead message from the specified reader or buffer, length delimited.
+     * @function decodeDelimited
+     * @memberof PB_MessageHead
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MessageHead.decodeDelimited = function(reader) {
+        if (!(reader instanceof $Reader))
+            reader = new $Reader(reader);
+        return this.decode(reader, reader.uint32());
+    };
+
+    /**
+     * Verifies a PB_MessageHead message.
+     * @function verify
+     * @memberof PB_MessageHead
+     * @static
+     * @param {Object.<string,*>} message Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise the reason why it is not
+     */
+    PB_MessageHead.verify = function (message, _depth) {
+        if (typeof message !== "object" || message === null)
+            return "object expected";
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            return "max depth exceeded";
+        let properties = {};
+        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type")) {
+            properties._msg_type = 1;
+            if (!$util.isInteger(message.msg_type))
+                return "msg_type: integer expected";
+        }
+        if (message.param != null && $Object.hasOwnProperty.call(message, "param")) {
+            if (!$Array.isArray(message.param))
+                return "param: array expected";
+            for (let i = 0; i < message.param.length; ++i)
+                if (!$util.isInteger(message.param[i]))
+                    return "param: integer[] expected";
+        }
+        if (message.token != null && $Object.hasOwnProperty.call(message, "token")) {
+            properties._token = 1;
+            if (!$util.isString(message.token))
+                return "token: string expected";
+        }
+        return null;
+    };
+
+    /**
+     * Creates a PB_MessageHead message from a plain object. Also converts values to their respective internal types.
+     * @function fromObject
+     * @memberof PB_MessageHead
+     * @static
+     * @param {Object.<string,*>} object Plain object
+     * @returns {PB_MessageHead} PB_MessageHead
+     */
+    PB_MessageHead.fromObject = function (object, _depth) {
+        if (object instanceof $root.PB_MessageHead)
+            return object;
+        if (!$util.isObject(object))
+            throw $TypeError(".PB_MessageHead: object expected");
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let message = new $root.PB_MessageHead();
+        if (object.msg_type != null)
+            message.msg_type = object.msg_type | 0;
+        if (object.param) {
+            if (!$Array.isArray(object.param))
+                throw $TypeError(".PB_MessageHead.param: array expected");
+            message.param = $Array(object.param.length);
+            for (let i = 0; i < object.param.length; ++i)
+                message.param[i] = object.param[i] | 0;
+        }
+        if (object.token != null)
+            message.token = $String(object.token);
+        return message;
+    };
+
+    /**
+     * Creates a plain object from a PB_MessageHead message. Also converts values to other types if specified.
+     * @function toObject
+     * @memberof PB_MessageHead
+     * @static
+     * @param {PB_MessageHead} message PB_MessageHead
+     * @param {$protobuf.IConversionOptions} [options] Conversion options
+     * @returns {Object.<string,*>} Plain object
+     */
+    PB_MessageHead.toObject = function (message, options, _depth) {
+        if (!options)
+            options = {};
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+            object.param = [];
+        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type"))
+            object.msg_type = message.msg_type;
+        if (message.param && message.param.length) {
+            object.param = $Array(message.param.length);
+            for (let j = 0; j < message.param.length; ++j)
+                object.param[j] = message.param[j];
+        }
+        if (message.token != null && $Object.hasOwnProperty.call(message, "token"))
+            object.token = message.token;
+        return object;
+    };
+
+    /**
+     * Converts this PB_MessageHead to JSON.
+     * @function toJSON
+     * @memberof PB_MessageHead
+     * @instance
+     * @returns {Object.<string,*>} JSON object
+     */
+    PB_MessageHead.prototype.toJSON = function() {
+        return PB_MessageHead.toObject(this, $protobuf.util.toJSONOptions);
+    };
+
+    /**
+     * Gets the type url for PB_MessageHead
+     * @function getTypeUrl
+     * @memberof PB_MessageHead
+     * @static
+     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns {string} The type url
+     */
+    PB_MessageHead.getTypeUrl = function(prefix) {
+        if (prefix === $undefined)
+            prefix = "type.googleapis.com";
+        return prefix + "/PB_MessageHead";
+    };
+
+    return PB_MessageHead;
+})();
+
+export const PB_Vector3 = $root.PB_Vector3 = (() => {
+
+    /**
+     * Properties of a PB_Vector3.
+     * @typedef {Object} PB_Vector3.$Properties
+     * @property {number|null} [x] PB_Vector3 x
+     * @property {number|null} [y] PB_Vector3 y
+     * @property {number|null} [z] PB_Vector3 z
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_Vector3.
+     * @exports IPB_Vector3
+     * @interface IPB_Vector3
+     * @augments PB_Vector3.$Properties
+     * @deprecated Use PB_Vector3.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_Vector3.
+     * @typedef {PB_Vector3.$Properties} PB_Vector3.$Shape
+     */
+
+    /**
+     * Constructs a new PB_Vector3.
+     * @exports PB_Vector3
+     * @classdesc Represents a PB_Vector3.
+     * @constructor
+     * @param {PB_Vector3.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_Vector3 = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_Vector3 x.
+     * @member {number|null|undefined} x
+     * @memberof PB_Vector3
+     * @instance
+     */
+    PB_Vector3.prototype.x = null;
+
+    /**
+     * PB_Vector3 y.
+     * @member {number|null|undefined} y
+     * @memberof PB_Vector3
+     * @instance
+     */
+    PB_Vector3.prototype.y = null;
+
+    /**
+     * PB_Vector3 z.
+     * @member {number|null|undefined} z
+     * @memberof PB_Vector3
+     * @instance
+     */
+    PB_Vector3.prototype.z = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_Vector3.prototype, "_x", {
+        get: $util.oneOfGetter($oneOfFields = ["x"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_Vector3.prototype, "_y", {
+        get: $util.oneOfGetter($oneOfFields = ["y"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_Vector3.prototype, "_z", {
+        get: $util.oneOfGetter($oneOfFields = ["z"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_Vector3 instance using the specified properties.
+     * @function create
+     * @memberof PB_Vector3
+     * @static
+     * @param {PB_Vector3.$Properties=} [properties] Properties to set
+     * @returns {PB_Vector3} PB_Vector3 instance
+     * @type {{
+     *   (properties: PB_Vector3.$Shape): PB_Vector3 & PB_Vector3.$Shape;
+     *   (properties?: PB_Vector3.$Properties): PB_Vector3;
+     * }}
+     */
+    PB_Vector3.create = function(properties) {
+        return new PB_Vector3(properties);
+    };
+
+    /**
+     * Encodes the specified PB_Vector3 message. Does not implicitly {@link PB_Vector3.verify|verify} messages.
+     * @function encode
+     * @memberof PB_Vector3
+     * @static
+     * @param {PB_Vector3.$Properties} message PB_Vector3 message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_Vector3.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.x != null && $Object.hasOwnProperty.call(message, "x"))
+            writer.uint32(/* id 1, wireType 5 =*/13).float(message.x);
+        if (message.y != null && $Object.hasOwnProperty.call(message, "y"))
+            writer.uint32(/* id 2, wireType 5 =*/21).float(message.y);
+        if (message.z != null && $Object.hasOwnProperty.call(message, "z"))
+            writer.uint32(/* id 3, wireType 5 =*/29).float(message.z);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Encodes the specified PB_Vector3 message, length delimited. Does not implicitly {@link PB_Vector3.verify|verify} messages.
+     * @function encodeDelimited
+     * @memberof PB_Vector3
+     * @static
+     * @param {PB_Vector3.$Properties} message PB_Vector3 message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_Vector3.encodeDelimited = function(message, writer) {
+        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+    };
+
+    /**
+     * Decodes a PB_Vector3 message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_Vector3
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_Vector3.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_Vector3();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 5)
+                        break;
+                    message.x = reader.float();
+                    message._x = "x";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 5)
+                        break;
+                    message.y = reader.float();
+                    message._y = "y";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 5)
+                        break;
+                    message.z = reader.float();
+                    message._z = "z";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    /**
+     * Decodes a PB_Vector3 message from the specified reader or buffer, length delimited.
+     * @function decodeDelimited
+     * @memberof PB_Vector3
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_Vector3.decodeDelimited = function(reader) {
+        if (!(reader instanceof $Reader))
+            reader = new $Reader(reader);
+        return this.decode(reader, reader.uint32());
+    };
+
+    /**
+     * Verifies a PB_Vector3 message.
+     * @function verify
+     * @memberof PB_Vector3
+     * @static
+     * @param {Object.<string,*>} message Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise the reason why it is not
+     */
+    PB_Vector3.verify = function (message, _depth) {
+        if (typeof message !== "object" || message === null)
+            return "object expected";
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            return "max depth exceeded";
+        let properties = {};
+        if (message.x != null && $Object.hasOwnProperty.call(message, "x")) {
+            properties._x = 1;
+            if (typeof message.x !== "number")
+                return "x: number expected";
+        }
+        if (message.y != null && $Object.hasOwnProperty.call(message, "y")) {
+            properties._y = 1;
+            if (typeof message.y !== "number")
+                return "y: number expected";
+        }
+        if (message.z != null && $Object.hasOwnProperty.call(message, "z")) {
+            properties._z = 1;
+            if (typeof message.z !== "number")
+                return "z: number expected";
+        }
+        return null;
+    };
+
+    /**
+     * Creates a PB_Vector3 message from a plain object. Also converts values to their respective internal types.
+     * @function fromObject
+     * @memberof PB_Vector3
+     * @static
+     * @param {Object.<string,*>} object Plain object
+     * @returns {PB_Vector3} PB_Vector3
+     */
+    PB_Vector3.fromObject = function (object, _depth) {
+        if (object instanceof $root.PB_Vector3)
+            return object;
+        if (!$util.isObject(object))
+            throw $TypeError(".PB_Vector3: object expected");
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let message = new $root.PB_Vector3();
+        if (object.x != null)
+            message.x = $Number(object.x);
+        if (object.y != null)
+            message.y = $Number(object.y);
+        if (object.z != null)
+            message.z = $Number(object.z);
+        return message;
+    };
+
+    /**
+     * Creates a plain object from a PB_Vector3 message. Also converts values to other types if specified.
+     * @function toObject
+     * @memberof PB_Vector3
+     * @static
+     * @param {PB_Vector3} message PB_Vector3
+     * @param {$protobuf.IConversionOptions} [options] Conversion options
+     * @returns {Object.<string,*>} Plain object
+     */
+    PB_Vector3.toObject = function (message, options, _depth) {
+        if (!options)
+            options = {};
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let object = {};
+        if (message.x != null && $Object.hasOwnProperty.call(message, "x"))
+            object.x = options.json && !$isFinite(message.x) ? $String(message.x) : message.x;
+        if (message.y != null && $Object.hasOwnProperty.call(message, "y"))
+            object.y = options.json && !$isFinite(message.y) ? $String(message.y) : message.y;
+        if (message.z != null && $Object.hasOwnProperty.call(message, "z"))
+            object.z = options.json && !$isFinite(message.z) ? $String(message.z) : message.z;
+        return object;
+    };
+
+    /**
+     * Converts this PB_Vector3 to JSON.
+     * @function toJSON
+     * @memberof PB_Vector3
+     * @instance
+     * @returns {Object.<string,*>} JSON object
+     */
+    PB_Vector3.prototype.toJSON = function() {
+        return PB_Vector3.toObject(this, $protobuf.util.toJSONOptions);
+    };
+
+    /**
+     * Gets the type url for PB_Vector3
+     * @function getTypeUrl
+     * @memberof PB_Vector3
+     * @static
+     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns {string} The type url
+     */
+    PB_Vector3.getTypeUrl = function(prefix) {
+        if (prefix === $undefined)
+            prefix = "type.googleapis.com";
+        return prefix + "/PB_Vector3";
+    };
+
+    return PB_Vector3;
+})();
+
+export const PB_ScenePos = $root.PB_ScenePos = (() => {
+
+    /**
+     * Properties of a PB_ScenePos.
+     * @typedef {Object} PB_ScenePos.$Properties
+     * @property {number|null} [scene_id] PB_ScenePos scene_id
+     * @property {PB_Vector3.$Properties|null} [pos] PB_ScenePos pos
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_ScenePos.
+     * @exports IPB_ScenePos
+     * @interface IPB_ScenePos
+     * @augments PB_ScenePos.$Properties
+     * @deprecated Use PB_ScenePos.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_ScenePos.
+     * @typedef {PB_ScenePos.$Properties} PB_ScenePos.$Shape
+     */
+
+    /**
+     * Constructs a new PB_ScenePos.
+     * @exports PB_ScenePos
+     * @classdesc Represents a PB_ScenePos.
+     * @constructor
+     * @param {PB_ScenePos.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_ScenePos = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_ScenePos scene_id.
+     * @member {number|null|undefined} scene_id
+     * @memberof PB_ScenePos
+     * @instance
+     */
+    PB_ScenePos.prototype.scene_id = null;
+
+    /**
+     * PB_ScenePos pos.
+     * @member {PB_Vector3.$Properties|null|undefined} pos
+     * @memberof PB_ScenePos
+     * @instance
+     */
+    PB_ScenePos.prototype.pos = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_ScenePos.prototype, "_scene_id", {
+        get: $util.oneOfGetter($oneOfFields = ["scene_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_ScenePos.prototype, "_pos", {
+        get: $util.oneOfGetter($oneOfFields = ["pos"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_ScenePos instance using the specified properties.
+     * @function create
+     * @memberof PB_ScenePos
+     * @static
+     * @param {PB_ScenePos.$Properties=} [properties] Properties to set
+     * @returns {PB_ScenePos} PB_ScenePos instance
+     * @type {{
+     *   (properties: PB_ScenePos.$Shape): PB_ScenePos & PB_ScenePos.$Shape;
+     *   (properties?: PB_ScenePos.$Properties): PB_ScenePos;
+     * }}
+     */
+    PB_ScenePos.create = function(properties) {
+        return new PB_ScenePos(properties);
+    };
+
+    /**
+     * Encodes the specified PB_ScenePos message. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
+     * @function encode
+     * @memberof PB_ScenePos
+     * @static
+     * @param {PB_ScenePos.$Properties} message PB_ScenePos message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_ScenePos.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
+            writer.uint32(/* id 1, wireType 0 =*/8).uint64(message.scene_id);
+        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
+            $root.PB_Vector3.encode(message.pos, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Encodes the specified PB_ScenePos message, length delimited. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
+     * @function encodeDelimited
+     * @memberof PB_ScenePos
+     * @static
+     * @param {PB_ScenePos.$Properties} message PB_ScenePos message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_ScenePos.encodeDelimited = function(message, writer) {
+        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+    };
+
+    /**
+     * Decodes a PB_ScenePos message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_ScenePos
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_ScenePos.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_ScenePos();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.scene_id = reader.uint64();
+                    message._scene_id = "scene_id";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.pos = $root.PB_Vector3.decode(reader, reader.uint32(), $undefined, _depth + 1, message.pos);
+                    message._pos = "pos";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    /**
+     * Decodes a PB_ScenePos message from the specified reader or buffer, length delimited.
+     * @function decodeDelimited
+     * @memberof PB_ScenePos
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_ScenePos.decodeDelimited = function(reader) {
+        if (!(reader instanceof $Reader))
+            reader = new $Reader(reader);
+        return this.decode(reader, reader.uint32());
+    };
+
+    /**
+     * Verifies a PB_ScenePos message.
+     * @function verify
+     * @memberof PB_ScenePos
+     * @static
+     * @param {Object.<string,*>} message Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise the reason why it is not
+     */
+    PB_ScenePos.verify = function (message, _depth) {
+        if (typeof message !== "object" || message === null)
+            return "object expected";
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            return "max depth exceeded";
+        let properties = {};
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id")) {
+            properties._scene_id = 1;
+            if (!$util.isInteger(message.scene_id) && !(message.scene_id && $util.isInteger(message.scene_id.low) && $util.isInteger(message.scene_id.high)))
+                return "scene_id: integer|Long expected";
+        }
+        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos")) {
+            properties._pos = 1;
+            {
+                let error = $root.PB_Vector3.verify(message.pos, _depth + 1);
+                if (error)
+                    return "pos." + error;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * Creates a PB_ScenePos message from a plain object. Also converts values to their respective internal types.
+     * @function fromObject
+     * @memberof PB_ScenePos
+     * @static
+     * @param {Object.<string,*>} object Plain object
+     * @returns {PB_ScenePos} PB_ScenePos
+     */
+    PB_ScenePos.fromObject = function (object, _depth) {
+        if (object instanceof $root.PB_ScenePos)
+            return object;
+        if (!$util.isObject(object))
+            throw $TypeError(".PB_ScenePos: object expected");
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let message = new $root.PB_ScenePos();
+        if (object.scene_id != null)
+            if ($util.Long)
+                message.scene_id = $util.Long.fromValue(object.scene_id, true);
+            else if (typeof object.scene_id === "string")
+                message.scene_id = $parseInt(object.scene_id, 10);
+            else if (typeof object.scene_id === "number")
+                message.scene_id = object.scene_id;
+            else if (typeof object.scene_id === "object")
+                message.scene_id = new $util.LongBits(object.scene_id.low >>> 0, object.scene_id.high >>> 0).toNumber(true);
+        if (object.pos != null) {
+            if (!$util.isObject(object.pos))
+                throw $TypeError(".PB_ScenePos.pos: object expected");
+            message.pos = $root.PB_Vector3.fromObject(object.pos, _depth + 1);
+        }
+        return message;
+    };
+
+    /**
+     * Creates a plain object from a PB_ScenePos message. Also converts values to other types if specified.
+     * @function toObject
+     * @memberof PB_ScenePos
+     * @static
+     * @param {PB_ScenePos} message PB_ScenePos
+     * @param {$protobuf.IConversionOptions} [options] Conversion options
+     * @returns {Object.<string,*>} Plain object
+     */
+    PB_ScenePos.toObject = function (message, options, _depth) {
+        if (!options)
+            options = {};
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        let object = {};
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
+            if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                object.scene_id = typeof message.scene_id === "number" ? $BigInt(message.scene_id) : $util.Long.fromBits(message.scene_id.low >>> 0, message.scene_id.high >>> 0, true).toBigInt();
+            else if (typeof message.scene_id === "number")
+                object.scene_id = options.longs === $String ? $String(message.scene_id) : message.scene_id;
+            else
+                object.scene_id = options.longs === $String ? $util.Long.prototype.toString.call(message.scene_id) : options.longs === $Number ? new $util.LongBits(message.scene_id.low >>> 0, message.scene_id.high >>> 0).toNumber(true) : message.scene_id;
+        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
+            object.pos = $root.PB_Vector3.toObject(message.pos, options, _depth + 1);
+        return object;
+    };
+
+    /**
+     * Converts this PB_ScenePos to JSON.
+     * @function toJSON
+     * @memberof PB_ScenePos
+     * @instance
+     * @returns {Object.<string,*>} JSON object
+     */
+    PB_ScenePos.prototype.toJSON = function() {
+        return PB_ScenePos.toObject(this, $protobuf.util.toJSONOptions);
+    };
+
+    /**
+     * Gets the type url for PB_ScenePos
+     * @function getTypeUrl
+     * @memberof PB_ScenePos
+     * @static
+     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+     * @returns {string} The type url
+     */
+    PB_ScenePos.getTypeUrl = function(prefix) {
+        if (prefix === $undefined)
+            prefix = "type.googleapis.com";
+        return prefix + "/PB_ScenePos";
+    };
+
+    return PB_ScenePos;
+})();
+
 export const PB_ActivityState = $root.PB_ActivityState = (() => {
 
     /**
@@ -8326,1004 +9324,6 @@ export const PB_ArenaRankNode = $root.PB_ArenaRankNode = (() => {
     };
 
     return PB_ArenaRankNode;
-})();
-
-export const PB_Vector3 = $root.PB_Vector3 = (() => {
-
-    /**
-     * Properties of a PB_Vector3.
-     * @typedef {Object} PB_Vector3.$Properties
-     * @property {number|null} [x] PB_Vector3 x
-     * @property {number|null} [y] PB_Vector3 y
-     * @property {number|null} [z] PB_Vector3 z
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-
-    /**
-     * Properties of a PB_Vector3.
-     * @exports IPB_Vector3
-     * @interface IPB_Vector3
-     * @augments PB_Vector3.$Properties
-     * @deprecated Use PB_Vector3.$Properties instead.
-     */
-
-    /**
-     * Shape of a PB_Vector3.
-     * @typedef {PB_Vector3.$Properties} PB_Vector3.$Shape
-     */
-
-    /**
-     * Constructs a new PB_Vector3.
-     * @exports PB_Vector3
-     * @classdesc Represents a PB_Vector3.
-     * @constructor
-     * @param {PB_Vector3.$Properties=} [properties] Properties to set
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-    const PB_Vector3 = function (properties) {
-        if (properties)
-            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
-                if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                    this[keys[i]] = properties[keys[i]];
-    };
-
-    /**
-     * PB_Vector3 x.
-     * @member {number|null|undefined} x
-     * @memberof PB_Vector3
-     * @instance
-     */
-    PB_Vector3.prototype.x = null;
-
-    /**
-     * PB_Vector3 y.
-     * @member {number|null|undefined} y
-     * @memberof PB_Vector3
-     * @instance
-     */
-    PB_Vector3.prototype.y = null;
-
-    /**
-     * PB_Vector3 z.
-     * @member {number|null|undefined} z
-     * @memberof PB_Vector3
-     * @instance
-     */
-    PB_Vector3.prototype.z = null;
-
-    // OneOf field names bound to virtual getters and setters
-    let $oneOfFields;
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_Vector3.prototype, "_x", {
-        get: $util.oneOfGetter($oneOfFields = ["x"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_Vector3.prototype, "_y", {
-        get: $util.oneOfGetter($oneOfFields = ["y"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_Vector3.prototype, "_z", {
-        get: $util.oneOfGetter($oneOfFields = ["z"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    /**
-     * Creates a new PB_Vector3 instance using the specified properties.
-     * @function create
-     * @memberof PB_Vector3
-     * @static
-     * @param {PB_Vector3.$Properties=} [properties] Properties to set
-     * @returns {PB_Vector3} PB_Vector3 instance
-     * @type {{
-     *   (properties: PB_Vector3.$Shape): PB_Vector3 & PB_Vector3.$Shape;
-     *   (properties?: PB_Vector3.$Properties): PB_Vector3;
-     * }}
-     */
-    PB_Vector3.create = function(properties) {
-        return new PB_Vector3(properties);
-    };
-
-    /**
-     * Encodes the specified PB_Vector3 message. Does not implicitly {@link PB_Vector3.verify|verify} messages.
-     * @function encode
-     * @memberof PB_Vector3
-     * @static
-     * @param {PB_Vector3.$Properties} message PB_Vector3 message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_Vector3.encode = function (message, writer, _depth) {
-        if (!writer)
-            writer = $Writer.create();
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        if (message.x != null && $Object.hasOwnProperty.call(message, "x"))
-            writer.uint32(/* id 1, wireType 5 =*/13).float(message.x);
-        if (message.y != null && $Object.hasOwnProperty.call(message, "y"))
-            writer.uint32(/* id 2, wireType 5 =*/21).float(message.y);
-        if (message.z != null && $Object.hasOwnProperty.call(message, "z"))
-            writer.uint32(/* id 3, wireType 5 =*/29).float(message.z);
-        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
-            for (let i = 0; i < message.$unknowns.length; ++i)
-                writer.raw(message.$unknowns[i]);
-        return writer;
-    };
-
-    /**
-     * Encodes the specified PB_Vector3 message, length delimited. Does not implicitly {@link PB_Vector3.verify|verify} messages.
-     * @function encodeDelimited
-     * @memberof PB_Vector3
-     * @static
-     * @param {PB_Vector3.$Properties} message PB_Vector3 message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_Vector3.encodeDelimited = function(message, writer) {
-        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
-    };
-
-    /**
-     * Decodes a PB_Vector3 message from the specified reader or buffer.
-     * @function decode
-     * @memberof PB_Vector3
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @param {number} [length] Message length if known beforehand
-     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_Vector3.decode = function (reader, length, _end, _depth, _target) {
-        if (!(reader instanceof $Reader))
-            reader = $Reader.create(reader);
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $Reader.recursionLimit)
-            throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_Vector3();
-        while (reader.pos < end) {
-            let start = reader.pos;
-            let tag = reader.tag();
-            if (tag === _end) {
-                _end = $undefined;
-                break;
-            }
-            let wireType = tag & 7;
-            switch (tag >>>= 3) {
-            case 1: {
-                    if (wireType !== 5)
-                        break;
-                    message.x = reader.float();
-                    message._x = "x";
-                    continue;
-                }
-            case 2: {
-                    if (wireType !== 5)
-                        break;
-                    message.y = reader.float();
-                    message._y = "y";
-                    continue;
-                }
-            case 3: {
-                    if (wireType !== 5)
-                        break;
-                    message.z = reader.float();
-                    message._z = "z";
-                    continue;
-                }
-            }
-            reader.skipType(wireType, _depth, tag);
-            if (!reader.discardUnknown) {
-                $util.makeProp(message, "$unknowns", false);
-                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
-            }
-        }
-        if (_end !== $undefined)
-            throw $Error("missing end group");
-        return message;
-    };
-
-    /**
-     * Decodes a PB_Vector3 message from the specified reader or buffer, length delimited.
-     * @function decodeDelimited
-     * @memberof PB_Vector3
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {PB_Vector3 & PB_Vector3.$Shape} PB_Vector3
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_Vector3.decodeDelimited = function(reader) {
-        if (!(reader instanceof $Reader))
-            reader = new $Reader(reader);
-        return this.decode(reader, reader.uint32());
-    };
-
-    /**
-     * Verifies a PB_Vector3 message.
-     * @function verify
-     * @memberof PB_Vector3
-     * @static
-     * @param {Object.<string,*>} message Plain object to verify
-     * @returns {string|null} `null` if valid, otherwise the reason why it is not
-     */
-    PB_Vector3.verify = function (message, _depth) {
-        if (typeof message !== "object" || message === null)
-            return "object expected";
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            return "max depth exceeded";
-        let properties = {};
-        if (message.x != null && $Object.hasOwnProperty.call(message, "x")) {
-            properties._x = 1;
-            if (typeof message.x !== "number")
-                return "x: number expected";
-        }
-        if (message.y != null && $Object.hasOwnProperty.call(message, "y")) {
-            properties._y = 1;
-            if (typeof message.y !== "number")
-                return "y: number expected";
-        }
-        if (message.z != null && $Object.hasOwnProperty.call(message, "z")) {
-            properties._z = 1;
-            if (typeof message.z !== "number")
-                return "z: number expected";
-        }
-        return null;
-    };
-
-    /**
-     * Creates a PB_Vector3 message from a plain object. Also converts values to their respective internal types.
-     * @function fromObject
-     * @memberof PB_Vector3
-     * @static
-     * @param {Object.<string,*>} object Plain object
-     * @returns {PB_Vector3} PB_Vector3
-     */
-    PB_Vector3.fromObject = function (object, _depth) {
-        if (object instanceof $root.PB_Vector3)
-            return object;
-        if (!$util.isObject(object))
-            throw $TypeError(".PB_Vector3: object expected");
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let message = new $root.PB_Vector3();
-        if (object.x != null)
-            message.x = $Number(object.x);
-        if (object.y != null)
-            message.y = $Number(object.y);
-        if (object.z != null)
-            message.z = $Number(object.z);
-        return message;
-    };
-
-    /**
-     * Creates a plain object from a PB_Vector3 message. Also converts values to other types if specified.
-     * @function toObject
-     * @memberof PB_Vector3
-     * @static
-     * @param {PB_Vector3} message PB_Vector3
-     * @param {$protobuf.IConversionOptions} [options] Conversion options
-     * @returns {Object.<string,*>} Plain object
-     */
-    PB_Vector3.toObject = function (message, options, _depth) {
-        if (!options)
-            options = {};
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let object = {};
-        if (message.x != null && $Object.hasOwnProperty.call(message, "x"))
-            object.x = options.json && !$isFinite(message.x) ? $String(message.x) : message.x;
-        if (message.y != null && $Object.hasOwnProperty.call(message, "y"))
-            object.y = options.json && !$isFinite(message.y) ? $String(message.y) : message.y;
-        if (message.z != null && $Object.hasOwnProperty.call(message, "z"))
-            object.z = options.json && !$isFinite(message.z) ? $String(message.z) : message.z;
-        return object;
-    };
-
-    /**
-     * Converts this PB_Vector3 to JSON.
-     * @function toJSON
-     * @memberof PB_Vector3
-     * @instance
-     * @returns {Object.<string,*>} JSON object
-     */
-    PB_Vector3.prototype.toJSON = function() {
-        return PB_Vector3.toObject(this, $protobuf.util.toJSONOptions);
-    };
-
-    /**
-     * Gets the type url for PB_Vector3
-     * @function getTypeUrl
-     * @memberof PB_Vector3
-     * @static
-     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns {string} The type url
-     */
-    PB_Vector3.getTypeUrl = function(prefix) {
-        if (prefix === $undefined)
-            prefix = "type.googleapis.com";
-        return prefix + "/PB_Vector3";
-    };
-
-    return PB_Vector3;
-})();
-
-export const PB_ScenePos = $root.PB_ScenePos = (() => {
-
-    /**
-     * Properties of a PB_ScenePos.
-     * @typedef {Object} PB_ScenePos.$Properties
-     * @property {number|null} [scene_id] PB_ScenePos scene_id
-     * @property {PB_Vector3.$Properties|null} [pos] PB_ScenePos pos
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-
-    /**
-     * Properties of a PB_ScenePos.
-     * @exports IPB_ScenePos
-     * @interface IPB_ScenePos
-     * @augments PB_ScenePos.$Properties
-     * @deprecated Use PB_ScenePos.$Properties instead.
-     */
-
-    /**
-     * Shape of a PB_ScenePos.
-     * @typedef {PB_ScenePos.$Properties} PB_ScenePos.$Shape
-     */
-
-    /**
-     * Constructs a new PB_ScenePos.
-     * @exports PB_ScenePos
-     * @classdesc Represents a PB_ScenePos.
-     * @constructor
-     * @param {PB_ScenePos.$Properties=} [properties] Properties to set
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-    const PB_ScenePos = function (properties) {
-        if (properties)
-            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
-                if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                    this[keys[i]] = properties[keys[i]];
-    };
-
-    /**
-     * PB_ScenePos scene_id.
-     * @member {number|null|undefined} scene_id
-     * @memberof PB_ScenePos
-     * @instance
-     */
-    PB_ScenePos.prototype.scene_id = null;
-
-    /**
-     * PB_ScenePos pos.
-     * @member {PB_Vector3.$Properties|null|undefined} pos
-     * @memberof PB_ScenePos
-     * @instance
-     */
-    PB_ScenePos.prototype.pos = null;
-
-    // OneOf field names bound to virtual getters and setters
-    let $oneOfFields;
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_ScenePos.prototype, "_scene_id", {
-        get: $util.oneOfGetter($oneOfFields = ["scene_id"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_ScenePos.prototype, "_pos", {
-        get: $util.oneOfGetter($oneOfFields = ["pos"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    /**
-     * Creates a new PB_ScenePos instance using the specified properties.
-     * @function create
-     * @memberof PB_ScenePos
-     * @static
-     * @param {PB_ScenePos.$Properties=} [properties] Properties to set
-     * @returns {PB_ScenePos} PB_ScenePos instance
-     * @type {{
-     *   (properties: PB_ScenePos.$Shape): PB_ScenePos & PB_ScenePos.$Shape;
-     *   (properties?: PB_ScenePos.$Properties): PB_ScenePos;
-     * }}
-     */
-    PB_ScenePos.create = function(properties) {
-        return new PB_ScenePos(properties);
-    };
-
-    /**
-     * Encodes the specified PB_ScenePos message. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
-     * @function encode
-     * @memberof PB_ScenePos
-     * @static
-     * @param {PB_ScenePos.$Properties} message PB_ScenePos message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_ScenePos.encode = function (message, writer, _depth) {
-        if (!writer)
-            writer = $Writer.create();
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
-            writer.uint32(/* id 1, wireType 0 =*/8).uint64(message.scene_id);
-        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
-            $root.PB_Vector3.encode(message.pos, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
-        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
-            for (let i = 0; i < message.$unknowns.length; ++i)
-                writer.raw(message.$unknowns[i]);
-        return writer;
-    };
-
-    /**
-     * Encodes the specified PB_ScenePos message, length delimited. Does not implicitly {@link PB_ScenePos.verify|verify} messages.
-     * @function encodeDelimited
-     * @memberof PB_ScenePos
-     * @static
-     * @param {PB_ScenePos.$Properties} message PB_ScenePos message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_ScenePos.encodeDelimited = function(message, writer) {
-        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
-    };
-
-    /**
-     * Decodes a PB_ScenePos message from the specified reader or buffer.
-     * @function decode
-     * @memberof PB_ScenePos
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @param {number} [length] Message length if known beforehand
-     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_ScenePos.decode = function (reader, length, _end, _depth, _target) {
-        if (!(reader instanceof $Reader))
-            reader = $Reader.create(reader);
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $Reader.recursionLimit)
-            throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_ScenePos();
-        while (reader.pos < end) {
-            let start = reader.pos;
-            let tag = reader.tag();
-            if (tag === _end) {
-                _end = $undefined;
-                break;
-            }
-            let wireType = tag & 7;
-            switch (tag >>>= 3) {
-            case 1: {
-                    if (wireType !== 0)
-                        break;
-                    message.scene_id = reader.uint64();
-                    message._scene_id = "scene_id";
-                    continue;
-                }
-            case 2: {
-                    if (wireType !== 2)
-                        break;
-                    message.pos = $root.PB_Vector3.decode(reader, reader.uint32(), $undefined, _depth + 1, message.pos);
-                    message._pos = "pos";
-                    continue;
-                }
-            }
-            reader.skipType(wireType, _depth, tag);
-            if (!reader.discardUnknown) {
-                $util.makeProp(message, "$unknowns", false);
-                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
-            }
-        }
-        if (_end !== $undefined)
-            throw $Error("missing end group");
-        return message;
-    };
-
-    /**
-     * Decodes a PB_ScenePos message from the specified reader or buffer, length delimited.
-     * @function decodeDelimited
-     * @memberof PB_ScenePos
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {PB_ScenePos & PB_ScenePos.$Shape} PB_ScenePos
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_ScenePos.decodeDelimited = function(reader) {
-        if (!(reader instanceof $Reader))
-            reader = new $Reader(reader);
-        return this.decode(reader, reader.uint32());
-    };
-
-    /**
-     * Verifies a PB_ScenePos message.
-     * @function verify
-     * @memberof PB_ScenePos
-     * @static
-     * @param {Object.<string,*>} message Plain object to verify
-     * @returns {string|null} `null` if valid, otherwise the reason why it is not
-     */
-    PB_ScenePos.verify = function (message, _depth) {
-        if (typeof message !== "object" || message === null)
-            return "object expected";
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            return "max depth exceeded";
-        let properties = {};
-        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id")) {
-            properties._scene_id = 1;
-            if (!$util.isInteger(message.scene_id) && !(message.scene_id && $util.isInteger(message.scene_id.low) && $util.isInteger(message.scene_id.high)))
-                return "scene_id: integer|Long expected";
-        }
-        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos")) {
-            properties._pos = 1;
-            {
-                let error = $root.PB_Vector3.verify(message.pos, _depth + 1);
-                if (error)
-                    return "pos." + error;
-            }
-        }
-        return null;
-    };
-
-    /**
-     * Creates a PB_ScenePos message from a plain object. Also converts values to their respective internal types.
-     * @function fromObject
-     * @memberof PB_ScenePos
-     * @static
-     * @param {Object.<string,*>} object Plain object
-     * @returns {PB_ScenePos} PB_ScenePos
-     */
-    PB_ScenePos.fromObject = function (object, _depth) {
-        if (object instanceof $root.PB_ScenePos)
-            return object;
-        if (!$util.isObject(object))
-            throw $TypeError(".PB_ScenePos: object expected");
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let message = new $root.PB_ScenePos();
-        if (object.scene_id != null)
-            if ($util.Long)
-                message.scene_id = $util.Long.fromValue(object.scene_id, true);
-            else if (typeof object.scene_id === "string")
-                message.scene_id = $parseInt(object.scene_id, 10);
-            else if (typeof object.scene_id === "number")
-                message.scene_id = object.scene_id;
-            else if (typeof object.scene_id === "object")
-                message.scene_id = new $util.LongBits(object.scene_id.low >>> 0, object.scene_id.high >>> 0).toNumber(true);
-        if (object.pos != null) {
-            if (!$util.isObject(object.pos))
-                throw $TypeError(".PB_ScenePos.pos: object expected");
-            message.pos = $root.PB_Vector3.fromObject(object.pos, _depth + 1);
-        }
-        return message;
-    };
-
-    /**
-     * Creates a plain object from a PB_ScenePos message. Also converts values to other types if specified.
-     * @function toObject
-     * @memberof PB_ScenePos
-     * @static
-     * @param {PB_ScenePos} message PB_ScenePos
-     * @param {$protobuf.IConversionOptions} [options] Conversion options
-     * @returns {Object.<string,*>} Plain object
-     */
-    PB_ScenePos.toObject = function (message, options, _depth) {
-        if (!options)
-            options = {};
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let object = {};
-        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
-            if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
-                object.scene_id = typeof message.scene_id === "number" ? $BigInt(message.scene_id) : $util.Long.fromBits(message.scene_id.low >>> 0, message.scene_id.high >>> 0, true).toBigInt();
-            else if (typeof message.scene_id === "number")
-                object.scene_id = options.longs === $String ? $String(message.scene_id) : message.scene_id;
-            else
-                object.scene_id = options.longs === $String ? $util.Long.prototype.toString.call(message.scene_id) : options.longs === $Number ? new $util.LongBits(message.scene_id.low >>> 0, message.scene_id.high >>> 0).toNumber(true) : message.scene_id;
-        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
-            object.pos = $root.PB_Vector3.toObject(message.pos, options, _depth + 1);
-        return object;
-    };
-
-    /**
-     * Converts this PB_ScenePos to JSON.
-     * @function toJSON
-     * @memberof PB_ScenePos
-     * @instance
-     * @returns {Object.<string,*>} JSON object
-     */
-    PB_ScenePos.prototype.toJSON = function() {
-        return PB_ScenePos.toObject(this, $protobuf.util.toJSONOptions);
-    };
-
-    /**
-     * Gets the type url for PB_ScenePos
-     * @function getTypeUrl
-     * @memberof PB_ScenePos
-     * @static
-     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns {string} The type url
-     */
-    PB_ScenePos.getTypeUrl = function(prefix) {
-        if (prefix === $undefined)
-            prefix = "type.googleapis.com";
-        return prefix + "/PB_ScenePos";
-    };
-
-    return PB_ScenePos;
-})();
-
-export const PB_MessageHead = $root.PB_MessageHead = (() => {
-
-    /**
-     * Properties of a PB_MessageHead.
-     * @typedef {Object} PB_MessageHead.$Properties
-     * @property {number|null} [msg_type] PB_MessageHead msg_type
-     * @property {Array.<number>|null} [param] PB_MessageHead param
-     * @property {string|null} [token] PB_MessageHead token
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-
-    /**
-     * Properties of a PB_MessageHead.
-     * @exports IPB_MessageHead
-     * @interface IPB_MessageHead
-     * @augments PB_MessageHead.$Properties
-     * @deprecated Use PB_MessageHead.$Properties instead.
-     */
-
-    /**
-     * Shape of a PB_MessageHead.
-     * @typedef {PB_MessageHead.$Properties} PB_MessageHead.$Shape
-     */
-
-    /**
-     * Constructs a new PB_MessageHead.
-     * @exports PB_MessageHead
-     * @classdesc Represents a PB_MessageHead.
-     * @constructor
-     * @param {PB_MessageHead.$Properties=} [properties] Properties to set
-     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-     */
-    const PB_MessageHead = function (properties) {
-        this.param = [];
-        if (properties)
-            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
-                if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                    this[keys[i]] = properties[keys[i]];
-    };
-
-    /**
-     * PB_MessageHead msg_type.
-     * @member {number|null|undefined} msg_type
-     * @memberof PB_MessageHead
-     * @instance
-     */
-    PB_MessageHead.prototype.msg_type = null;
-
-    /**
-     * PB_MessageHead param.
-     * @member {Array.<number>} param
-     * @memberof PB_MessageHead
-     * @instance
-     */
-    PB_MessageHead.prototype.param = $util.emptyArray;
-
-    /**
-     * PB_MessageHead token.
-     * @member {string|null|undefined} token
-     * @memberof PB_MessageHead
-     * @instance
-     */
-    PB_MessageHead.prototype.token = null;
-
-    // OneOf field names bound to virtual getters and setters
-    let $oneOfFields;
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_MessageHead.prototype, "_msg_type", {
-        get: $util.oneOfGetter($oneOfFields = ["msg_type"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_MessageHead.prototype, "_token", {
-        get: $util.oneOfGetter($oneOfFields = ["token"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    /**
-     * Creates a new PB_MessageHead instance using the specified properties.
-     * @function create
-     * @memberof PB_MessageHead
-     * @static
-     * @param {PB_MessageHead.$Properties=} [properties] Properties to set
-     * @returns {PB_MessageHead} PB_MessageHead instance
-     * @type {{
-     *   (properties: PB_MessageHead.$Shape): PB_MessageHead & PB_MessageHead.$Shape;
-     *   (properties?: PB_MessageHead.$Properties): PB_MessageHead;
-     * }}
-     */
-    PB_MessageHead.create = function(properties) {
-        return new PB_MessageHead(properties);
-    };
-
-    /**
-     * Encodes the specified PB_MessageHead message. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
-     * @function encode
-     * @memberof PB_MessageHead
-     * @static
-     * @param {PB_MessageHead.$Properties} message PB_MessageHead message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_MessageHead.encode = function (message, writer, _depth) {
-        if (!writer)
-            writer = $Writer.create();
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type"))
-            writer.uint32(/* id 1, wireType 0 =*/8).int32(message.msg_type);
-        if (message.param != null && message.param.length)
-            writer.uint32(/* id 2, wireType 2 =*/18).int32s(message.param);
-        if (message.token != null && $Object.hasOwnProperty.call(message, "token"))
-            writer.uint32(/* id 3, wireType 2 =*/26).string(message.token);
-        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
-            for (let i = 0; i < message.$unknowns.length; ++i)
-                writer.raw(message.$unknowns[i]);
-        return writer;
-    };
-
-    /**
-     * Encodes the specified PB_MessageHead message, length delimited. Does not implicitly {@link PB_MessageHead.verify|verify} messages.
-     * @function encodeDelimited
-     * @memberof PB_MessageHead
-     * @static
-     * @param {PB_MessageHead.$Properties} message PB_MessageHead message or plain object to encode
-     * @param {$protobuf.Writer} [writer] Writer to encode to
-     * @returns {$protobuf.Writer} Writer
-     */
-    PB_MessageHead.encodeDelimited = function(message, writer) {
-        return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
-    };
-
-    /**
-     * Decodes a PB_MessageHead message from the specified reader or buffer.
-     * @function decode
-     * @memberof PB_MessageHead
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @param {number} [length] Message length if known beforehand
-     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_MessageHead.decode = function (reader, length, _end, _depth, _target) {
-        if (!(reader instanceof $Reader))
-            reader = $Reader.create(reader);
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $Reader.recursionLimit)
-            throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MessageHead();
-        while (reader.pos < end) {
-            let start = reader.pos;
-            let tag = reader.tag();
-            if (tag === _end) {
-                _end = $undefined;
-                break;
-            }
-            let wireType = tag & 7;
-            switch (tag >>>= 3) {
-            case 1: {
-                    if (wireType !== 0)
-                        break;
-                    message.msg_type = reader.int32();
-                    message._msg_type = "msg_type";
-                    continue;
-                }
-            case 2: {
-                    if (wireType === 2) {
-                        if (!(message.param && message.param.length))
-                            message.param = [];
-                        reader.int32s(message.param);
-                        continue;
-                    }
-                    if (wireType !== 0)
-                        break;
-                    if (!(message.param && message.param.length))
-                        message.param = [];
-                    message.param.push(reader.int32());
-                    continue;
-                }
-            case 3: {
-                    if (wireType !== 2)
-                        break;
-                    message.token = reader.stringVerify();
-                    message._token = "token";
-                    continue;
-                }
-            }
-            reader.skipType(wireType, _depth, tag);
-            if (!reader.discardUnknown) {
-                $util.makeProp(message, "$unknowns", false);
-                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
-            }
-        }
-        if (_end !== $undefined)
-            throw $Error("missing end group");
-        return message;
-    };
-
-    /**
-     * Decodes a PB_MessageHead message from the specified reader or buffer, length delimited.
-     * @function decodeDelimited
-     * @memberof PB_MessageHead
-     * @static
-     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {PB_MessageHead & PB_MessageHead.$Shape} PB_MessageHead
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    PB_MessageHead.decodeDelimited = function(reader) {
-        if (!(reader instanceof $Reader))
-            reader = new $Reader(reader);
-        return this.decode(reader, reader.uint32());
-    };
-
-    /**
-     * Verifies a PB_MessageHead message.
-     * @function verify
-     * @memberof PB_MessageHead
-     * @static
-     * @param {Object.<string,*>} message Plain object to verify
-     * @returns {string|null} `null` if valid, otherwise the reason why it is not
-     */
-    PB_MessageHead.verify = function (message, _depth) {
-        if (typeof message !== "object" || message === null)
-            return "object expected";
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            return "max depth exceeded";
-        let properties = {};
-        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type")) {
-            properties._msg_type = 1;
-            if (!$util.isInteger(message.msg_type))
-                return "msg_type: integer expected";
-        }
-        if (message.param != null && $Object.hasOwnProperty.call(message, "param")) {
-            if (!$Array.isArray(message.param))
-                return "param: array expected";
-            for (let i = 0; i < message.param.length; ++i)
-                if (!$util.isInteger(message.param[i]))
-                    return "param: integer[] expected";
-        }
-        if (message.token != null && $Object.hasOwnProperty.call(message, "token")) {
-            properties._token = 1;
-            if (!$util.isString(message.token))
-                return "token: string expected";
-        }
-        return null;
-    };
-
-    /**
-     * Creates a PB_MessageHead message from a plain object. Also converts values to their respective internal types.
-     * @function fromObject
-     * @memberof PB_MessageHead
-     * @static
-     * @param {Object.<string,*>} object Plain object
-     * @returns {PB_MessageHead} PB_MessageHead
-     */
-    PB_MessageHead.fromObject = function (object, _depth) {
-        if (object instanceof $root.PB_MessageHead)
-            return object;
-        if (!$util.isObject(object))
-            throw $TypeError(".PB_MessageHead: object expected");
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let message = new $root.PB_MessageHead();
-        if (object.msg_type != null)
-            message.msg_type = object.msg_type | 0;
-        if (object.param) {
-            if (!$Array.isArray(object.param))
-                throw $TypeError(".PB_MessageHead.param: array expected");
-            message.param = $Array(object.param.length);
-            for (let i = 0; i < object.param.length; ++i)
-                message.param[i] = object.param[i] | 0;
-        }
-        if (object.token != null)
-            message.token = $String(object.token);
-        return message;
-    };
-
-    /**
-     * Creates a plain object from a PB_MessageHead message. Also converts values to other types if specified.
-     * @function toObject
-     * @memberof PB_MessageHead
-     * @static
-     * @param {PB_MessageHead} message PB_MessageHead
-     * @param {$protobuf.IConversionOptions} [options] Conversion options
-     * @returns {Object.<string,*>} Plain object
-     */
-    PB_MessageHead.toObject = function (message, options, _depth) {
-        if (!options)
-            options = {};
-        if (_depth === $undefined)
-            _depth = 0;
-        if (_depth > $util.recursionLimit)
-            throw $Error("max depth exceeded");
-        let object = {};
-        if (options.arrays || options.defaults)
-            object.param = [];
-        if (message.msg_type != null && $Object.hasOwnProperty.call(message, "msg_type"))
-            object.msg_type = message.msg_type;
-        if (message.param && message.param.length) {
-            object.param = $Array(message.param.length);
-            for (let j = 0; j < message.param.length; ++j)
-                object.param[j] = message.param[j];
-        }
-        if (message.token != null && $Object.hasOwnProperty.call(message, "token"))
-            object.token = message.token;
-        return object;
-    };
-
-    /**
-     * Converts this PB_MessageHead to JSON.
-     * @function toJSON
-     * @memberof PB_MessageHead
-     * @instance
-     * @returns {Object.<string,*>} JSON object
-     */
-    PB_MessageHead.prototype.toJSON = function() {
-        return PB_MessageHead.toObject(this, $protobuf.util.toJSONOptions);
-    };
-
-    /**
-     * Gets the type url for PB_MessageHead
-     * @function getTypeUrl
-     * @memberof PB_MessageHead
-     * @static
-     * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-     * @returns {string} The type url
-     */
-    PB_MessageHead.getTypeUrl = function(prefix) {
-        if (prefix === $undefined)
-            prefix = "type.googleapis.com";
-        return prefix + "/PB_MessageHead";
-    };
-
-    return PB_MessageHead;
 })();
 
 export const PB_GlobalDataDbNode = $root.PB_GlobalDataDbNode = (() => {
@@ -29561,40 +29561,40 @@ export const P_ChatDb_S = $root.P_ChatDb_S = (() => {
     return P_ChatDb_S;
 })();
 
-export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
+export const P_UeServerRegister = $root.P_UeServerRegister = (() => {
 
     /**
-     * Properties of a P_BattleServerRegister.
-     * @typedef {Object} P_BattleServerRegister.$Properties
-     * @property {number|null} [ue_id] P_BattleServerRegister ue_id
-     * @property {string|null} [ip] P_BattleServerRegister ip
-     * @property {number|null} [port] P_BattleServerRegister port
-     * @property {number|null} [weight] P_BattleServerRegister weight
+     * Properties of a P_UeServerRegister.
+     * @typedef {Object} P_UeServerRegister.$Properties
+     * @property {number|null} [ue_id] P_UeServerRegister ue_id
+     * @property {string|null} [ip] P_UeServerRegister ip
+     * @property {number|null} [port] P_UeServerRegister port
+     * @property {number|null} [weight] P_UeServerRegister weight
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerRegister.
-     * @exports IP_BattleServerRegister
-     * @interface IP_BattleServerRegister
-     * @augments P_BattleServerRegister.$Properties
-     * @deprecated Use P_BattleServerRegister.$Properties instead.
+     * Properties of a P_UeServerRegister.
+     * @exports IP_UeServerRegister
+     * @interface IP_UeServerRegister
+     * @augments P_UeServerRegister.$Properties
+     * @deprecated Use P_UeServerRegister.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerRegister.
-     * @typedef {P_BattleServerRegister.$Properties} P_BattleServerRegister.$Shape
+     * Shape of a P_UeServerRegister.
+     * @typedef {P_UeServerRegister.$Properties} P_UeServerRegister.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerRegister.
-     * @exports P_BattleServerRegister
-     * @classdesc Represents a P_BattleServerRegister.
+     * Constructs a new P_UeServerRegister.
+     * @exports P_UeServerRegister
+     * @classdesc Represents a P_UeServerRegister.
      * @constructor
-     * @param {P_BattleServerRegister.$Properties=} [properties] Properties to set
+     * @param {P_UeServerRegister.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerRegister = function (properties) {
+    const P_UeServerRegister = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -29602,90 +29602,90 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * P_BattleServerRegister ue_id.
+     * P_UeServerRegister ue_id.
      * @member {number|null|undefined} ue_id
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @instance
      */
-    P_BattleServerRegister.prototype.ue_id = null;
+    P_UeServerRegister.prototype.ue_id = null;
 
     /**
-     * P_BattleServerRegister ip.
+     * P_UeServerRegister ip.
      * @member {string|null|undefined} ip
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @instance
      */
-    P_BattleServerRegister.prototype.ip = null;
+    P_UeServerRegister.prototype.ip = null;
 
     /**
-     * P_BattleServerRegister port.
+     * P_UeServerRegister port.
      * @member {number|null|undefined} port
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @instance
      */
-    P_BattleServerRegister.prototype.port = null;
+    P_UeServerRegister.prototype.port = null;
 
     /**
-     * P_BattleServerRegister weight.
+     * P_UeServerRegister weight.
      * @member {number|null|undefined} weight
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @instance
      */
-    P_BattleServerRegister.prototype.weight = null;
+    P_UeServerRegister.prototype.weight = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegister.prototype, "_ue_id", {
+    $Object.defineProperty(P_UeServerRegister.prototype, "_ue_id", {
         get: $util.oneOfGetter($oneOfFields = ["ue_id"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegister.prototype, "_ip", {
+    $Object.defineProperty(P_UeServerRegister.prototype, "_ip", {
         get: $util.oneOfGetter($oneOfFields = ["ip"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegister.prototype, "_port", {
+    $Object.defineProperty(P_UeServerRegister.prototype, "_port", {
         get: $util.oneOfGetter($oneOfFields = ["port"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegister.prototype, "_weight", {
+    $Object.defineProperty(P_UeServerRegister.prototype, "_weight", {
         get: $util.oneOfGetter($oneOfFields = ["weight"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerRegister instance using the specified properties.
+     * Creates a new P_UeServerRegister instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
-     * @param {P_BattleServerRegister.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerRegister} P_BattleServerRegister instance
+     * @param {P_UeServerRegister.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerRegister} P_UeServerRegister instance
      * @type {{
-     *   (properties: P_BattleServerRegister.$Shape): P_BattleServerRegister & P_BattleServerRegister.$Shape;
-     *   (properties?: P_BattleServerRegister.$Properties): P_BattleServerRegister;
+     *   (properties: P_UeServerRegister.$Shape): P_UeServerRegister & P_UeServerRegister.$Shape;
+     *   (properties?: P_UeServerRegister.$Properties): P_UeServerRegister;
      * }}
      */
-    P_BattleServerRegister.create = function(properties) {
-        return new P_BattleServerRegister(properties);
+    P_UeServerRegister.create = function(properties) {
+        return new P_UeServerRegister(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerRegister message. Does not implicitly {@link P_BattleServerRegister.verify|verify} messages.
+     * Encodes the specified P_UeServerRegister message. Does not implicitly {@link P_UeServerRegister.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
-     * @param {P_BattleServerRegister.$Properties} message P_BattleServerRegister message or plain object to encode
+     * @param {P_UeServerRegister.$Properties} message P_UeServerRegister message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerRegister.encode = function (message, writer, _depth) {
+    P_UeServerRegister.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -29707,37 +29707,37 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServerRegister message, length delimited. Does not implicitly {@link P_BattleServerRegister.verify|verify} messages.
+     * Encodes the specified P_UeServerRegister message, length delimited. Does not implicitly {@link P_UeServerRegister.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
-     * @param {P_BattleServerRegister.$Properties} message P_BattleServerRegister message or plain object to encode
+     * @param {P_UeServerRegister.$Properties} message P_UeServerRegister message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerRegister.encodeDelimited = function(message, writer) {
+    P_UeServerRegister.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerRegister message from the specified reader or buffer.
+     * Decodes a P_UeServerRegister message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerRegister & P_BattleServerRegister.$Shape} P_BattleServerRegister
+     * @returns {P_UeServerRegister & P_UeServerRegister.$Shape} P_UeServerRegister
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerRegister.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerRegister.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerRegister();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerRegister();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -29788,30 +29788,30 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * Decodes a P_BattleServerRegister message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerRegister message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerRegister & P_BattleServerRegister.$Shape} P_BattleServerRegister
+     * @returns {P_UeServerRegister & P_UeServerRegister.$Shape} P_UeServerRegister
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerRegister.decodeDelimited = function(reader) {
+    P_UeServerRegister.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerRegister message.
+     * Verifies a P_UeServerRegister message.
      * @function verify
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerRegister.verify = function (message, _depth) {
+    P_UeServerRegister.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -29843,23 +29843,23 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * Creates a P_BattleServerRegister message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerRegister message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerRegister} P_BattleServerRegister
+     * @returns {P_UeServerRegister} P_UeServerRegister
      */
-    P_BattleServerRegister.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerRegister)
+    P_UeServerRegister.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerRegister)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerRegister: object expected");
+            throw $TypeError(".P_UeServerRegister: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerRegister();
+        let message = new $root.P_UeServerRegister();
         if (object.ue_id != null)
             message.ue_id = object.ue_id | 0;
         if (object.ip != null)
@@ -29872,15 +29872,15 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServerRegister message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerRegister message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
-     * @param {P_BattleServerRegister} message P_BattleServerRegister
+     * @param {P_UeServerRegister} message P_UeServerRegister
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerRegister.toObject = function (message, options, _depth) {
+    P_UeServerRegister.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -29900,66 +29900,66 @@ export const P_BattleServerRegister = $root.P_BattleServerRegister = (() => {
     };
 
     /**
-     * Converts this P_BattleServerRegister to JSON.
+     * Converts this P_UeServerRegister to JSON.
      * @function toJSON
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerRegister.prototype.toJSON = function() {
-        return P_BattleServerRegister.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerRegister.prototype.toJSON = function() {
+        return P_UeServerRegister.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerRegister
+     * Gets the type url for P_UeServerRegister
      * @function getTypeUrl
-     * @memberof P_BattleServerRegister
+     * @memberof P_UeServerRegister
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerRegister.getTypeUrl = function(prefix) {
+    P_UeServerRegister.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerRegister";
+        return prefix + "/P_UeServerRegister";
     };
 
-    return P_BattleServerRegister;
+    return P_UeServerRegister;
 })();
 
-export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
+export const P_UeServerHeartbeat = $root.P_UeServerHeartbeat = (() => {
 
     /**
-     * Properties of a P_BattleServerHeartbeat.
-     * @typedef {Object} P_BattleServerHeartbeat.$Properties
-     * @property {number|null} [ue_id] P_BattleServerHeartbeat ue_id
-     * @property {number|null} [player_count] P_BattleServerHeartbeat player_count
-     * @property {number|null} [cpu_usage] P_BattleServerHeartbeat cpu_usage
+     * Properties of a P_UeServerHeartbeat.
+     * @typedef {Object} P_UeServerHeartbeat.$Properties
+     * @property {number|null} [ue_id] P_UeServerHeartbeat ue_id
+     * @property {number|null} [player_count] P_UeServerHeartbeat player_count
+     * @property {number|null} [cpu_usage] P_UeServerHeartbeat cpu_usage
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerHeartbeat.
-     * @exports IP_BattleServerHeartbeat
-     * @interface IP_BattleServerHeartbeat
-     * @augments P_BattleServerHeartbeat.$Properties
-     * @deprecated Use P_BattleServerHeartbeat.$Properties instead.
+     * Properties of a P_UeServerHeartbeat.
+     * @exports IP_UeServerHeartbeat
+     * @interface IP_UeServerHeartbeat
+     * @augments P_UeServerHeartbeat.$Properties
+     * @deprecated Use P_UeServerHeartbeat.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerHeartbeat.
-     * @typedef {P_BattleServerHeartbeat.$Properties} P_BattleServerHeartbeat.$Shape
+     * Shape of a P_UeServerHeartbeat.
+     * @typedef {P_UeServerHeartbeat.$Properties} P_UeServerHeartbeat.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerHeartbeat.
-     * @exports P_BattleServerHeartbeat
-     * @classdesc Represents a P_BattleServerHeartbeat.
+     * Constructs a new P_UeServerHeartbeat.
+     * @exports P_UeServerHeartbeat
+     * @classdesc Represents a P_UeServerHeartbeat.
      * @constructor
-     * @param {P_BattleServerHeartbeat.$Properties=} [properties] Properties to set
+     * @param {P_UeServerHeartbeat.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerHeartbeat = function (properties) {
+    const P_UeServerHeartbeat = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -29967,76 +29967,76 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * P_BattleServerHeartbeat ue_id.
+     * P_UeServerHeartbeat ue_id.
      * @member {number|null|undefined} ue_id
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @instance
      */
-    P_BattleServerHeartbeat.prototype.ue_id = null;
+    P_UeServerHeartbeat.prototype.ue_id = null;
 
     /**
-     * P_BattleServerHeartbeat player_count.
+     * P_UeServerHeartbeat player_count.
      * @member {number|null|undefined} player_count
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @instance
      */
-    P_BattleServerHeartbeat.prototype.player_count = null;
+    P_UeServerHeartbeat.prototype.player_count = null;
 
     /**
-     * P_BattleServerHeartbeat cpu_usage.
+     * P_UeServerHeartbeat cpu_usage.
      * @member {number|null|undefined} cpu_usage
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @instance
      */
-    P_BattleServerHeartbeat.prototype.cpu_usage = null;
+    P_UeServerHeartbeat.prototype.cpu_usage = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerHeartbeat.prototype, "_ue_id", {
+    $Object.defineProperty(P_UeServerHeartbeat.prototype, "_ue_id", {
         get: $util.oneOfGetter($oneOfFields = ["ue_id"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerHeartbeat.prototype, "_player_count", {
+    $Object.defineProperty(P_UeServerHeartbeat.prototype, "_player_count", {
         get: $util.oneOfGetter($oneOfFields = ["player_count"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerHeartbeat.prototype, "_cpu_usage", {
+    $Object.defineProperty(P_UeServerHeartbeat.prototype, "_cpu_usage", {
         get: $util.oneOfGetter($oneOfFields = ["cpu_usage"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerHeartbeat instance using the specified properties.
+     * Creates a new P_UeServerHeartbeat instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
-     * @param {P_BattleServerHeartbeat.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerHeartbeat} P_BattleServerHeartbeat instance
+     * @param {P_UeServerHeartbeat.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerHeartbeat} P_UeServerHeartbeat instance
      * @type {{
-     *   (properties: P_BattleServerHeartbeat.$Shape): P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape;
-     *   (properties?: P_BattleServerHeartbeat.$Properties): P_BattleServerHeartbeat;
+     *   (properties: P_UeServerHeartbeat.$Shape): P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape;
+     *   (properties?: P_UeServerHeartbeat.$Properties): P_UeServerHeartbeat;
      * }}
      */
-    P_BattleServerHeartbeat.create = function(properties) {
-        return new P_BattleServerHeartbeat(properties);
+    P_UeServerHeartbeat.create = function(properties) {
+        return new P_UeServerHeartbeat(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerHeartbeat message. Does not implicitly {@link P_BattleServerHeartbeat.verify|verify} messages.
+     * Encodes the specified P_UeServerHeartbeat message. Does not implicitly {@link P_UeServerHeartbeat.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
-     * @param {P_BattleServerHeartbeat.$Properties} message P_BattleServerHeartbeat message or plain object to encode
+     * @param {P_UeServerHeartbeat.$Properties} message P_UeServerHeartbeat message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerHeartbeat.encode = function (message, writer, _depth) {
+    P_UeServerHeartbeat.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -30056,37 +30056,37 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServerHeartbeat message, length delimited. Does not implicitly {@link P_BattleServerHeartbeat.verify|verify} messages.
+     * Encodes the specified P_UeServerHeartbeat message, length delimited. Does not implicitly {@link P_UeServerHeartbeat.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
-     * @param {P_BattleServerHeartbeat.$Properties} message P_BattleServerHeartbeat message or plain object to encode
+     * @param {P_UeServerHeartbeat.$Properties} message P_UeServerHeartbeat message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerHeartbeat.encodeDelimited = function(message, writer) {
+    P_UeServerHeartbeat.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerHeartbeat message from the specified reader or buffer.
+     * Decodes a P_UeServerHeartbeat message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape} P_BattleServerHeartbeat
+     * @returns {P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape} P_UeServerHeartbeat
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerHeartbeat.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerHeartbeat.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerHeartbeat();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerHeartbeat();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -30130,30 +30130,30 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * Decodes a P_BattleServerHeartbeat message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerHeartbeat message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerHeartbeat & P_BattleServerHeartbeat.$Shape} P_BattleServerHeartbeat
+     * @returns {P_UeServerHeartbeat & P_UeServerHeartbeat.$Shape} P_UeServerHeartbeat
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerHeartbeat.decodeDelimited = function(reader) {
+    P_UeServerHeartbeat.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerHeartbeat message.
+     * Verifies a P_UeServerHeartbeat message.
      * @function verify
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerHeartbeat.verify = function (message, _depth) {
+    P_UeServerHeartbeat.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -30180,23 +30180,23 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * Creates a P_BattleServerHeartbeat message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerHeartbeat message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerHeartbeat} P_BattleServerHeartbeat
+     * @returns {P_UeServerHeartbeat} P_UeServerHeartbeat
      */
-    P_BattleServerHeartbeat.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerHeartbeat)
+    P_UeServerHeartbeat.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerHeartbeat)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerHeartbeat: object expected");
+            throw $TypeError(".P_UeServerHeartbeat: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerHeartbeat();
+        let message = new $root.P_UeServerHeartbeat();
         if (object.ue_id != null)
             message.ue_id = object.ue_id | 0;
         if (object.player_count != null)
@@ -30207,15 +30207,15 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServerHeartbeat message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerHeartbeat message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
-     * @param {P_BattleServerHeartbeat} message P_BattleServerHeartbeat
+     * @param {P_UeServerHeartbeat} message P_UeServerHeartbeat
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerHeartbeat.toObject = function (message, options, _depth) {
+    P_UeServerHeartbeat.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -30233,65 +30233,65 @@ export const P_BattleServerHeartbeat = $root.P_BattleServerHeartbeat = (() => {
     };
 
     /**
-     * Converts this P_BattleServerHeartbeat to JSON.
+     * Converts this P_UeServerHeartbeat to JSON.
      * @function toJSON
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerHeartbeat.prototype.toJSON = function() {
-        return P_BattleServerHeartbeat.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerHeartbeat.prototype.toJSON = function() {
+        return P_UeServerHeartbeat.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerHeartbeat
+     * Gets the type url for P_UeServerHeartbeat
      * @function getTypeUrl
-     * @memberof P_BattleServerHeartbeat
+     * @memberof P_UeServerHeartbeat
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerHeartbeat.getTypeUrl = function(prefix) {
+    P_UeServerHeartbeat.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerHeartbeat";
+        return prefix + "/P_UeServerHeartbeat";
     };
 
-    return P_BattleServerHeartbeat;
+    return P_UeServerHeartbeat;
 })();
 
-export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
+export const P_UeServerCommand = $root.P_UeServerCommand = (() => {
 
     /**
-     * Properties of a P_BattleServerCommand.
-     * @typedef {Object} P_BattleServerCommand.$Properties
-     * @property {number|null} [ue_id] P_BattleServerCommand ue_id
-     * @property {string|null} [command] P_BattleServerCommand command
+     * Properties of a P_UeServerCommand.
+     * @typedef {Object} P_UeServerCommand.$Properties
+     * @property {number|null} [ue_id] P_UeServerCommand ue_id
+     * @property {string|null} [command] P_UeServerCommand command
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerCommand.
-     * @exports IP_BattleServerCommand
-     * @interface IP_BattleServerCommand
-     * @augments P_BattleServerCommand.$Properties
-     * @deprecated Use P_BattleServerCommand.$Properties instead.
+     * Properties of a P_UeServerCommand.
+     * @exports IP_UeServerCommand
+     * @interface IP_UeServerCommand
+     * @augments P_UeServerCommand.$Properties
+     * @deprecated Use P_UeServerCommand.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerCommand.
-     * @typedef {P_BattleServerCommand.$Properties} P_BattleServerCommand.$Shape
+     * Shape of a P_UeServerCommand.
+     * @typedef {P_UeServerCommand.$Properties} P_UeServerCommand.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerCommand.
-     * @exports P_BattleServerCommand
-     * @classdesc Represents a P_BattleServerCommand.
+     * Constructs a new P_UeServerCommand.
+     * @exports P_UeServerCommand
+     * @classdesc Represents a P_UeServerCommand.
      * @constructor
-     * @param {P_BattleServerCommand.$Properties=} [properties] Properties to set
+     * @param {P_UeServerCommand.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerCommand = function (properties) {
+    const P_UeServerCommand = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -30299,62 +30299,62 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * P_BattleServerCommand ue_id.
+     * P_UeServerCommand ue_id.
      * @member {number|null|undefined} ue_id
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @instance
      */
-    P_BattleServerCommand.prototype.ue_id = null;
+    P_UeServerCommand.prototype.ue_id = null;
 
     /**
-     * P_BattleServerCommand command.
+     * P_UeServerCommand command.
      * @member {string|null|undefined} command
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @instance
      */
-    P_BattleServerCommand.prototype.command = null;
+    P_UeServerCommand.prototype.command = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerCommand.prototype, "_ue_id", {
+    $Object.defineProperty(P_UeServerCommand.prototype, "_ue_id", {
         get: $util.oneOfGetter($oneOfFields = ["ue_id"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerCommand.prototype, "_command", {
+    $Object.defineProperty(P_UeServerCommand.prototype, "_command", {
         get: $util.oneOfGetter($oneOfFields = ["command"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerCommand instance using the specified properties.
+     * Creates a new P_UeServerCommand instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
-     * @param {P_BattleServerCommand.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerCommand} P_BattleServerCommand instance
+     * @param {P_UeServerCommand.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerCommand} P_UeServerCommand instance
      * @type {{
-     *   (properties: P_BattleServerCommand.$Shape): P_BattleServerCommand & P_BattleServerCommand.$Shape;
-     *   (properties?: P_BattleServerCommand.$Properties): P_BattleServerCommand;
+     *   (properties: P_UeServerCommand.$Shape): P_UeServerCommand & P_UeServerCommand.$Shape;
+     *   (properties?: P_UeServerCommand.$Properties): P_UeServerCommand;
      * }}
      */
-    P_BattleServerCommand.create = function(properties) {
-        return new P_BattleServerCommand(properties);
+    P_UeServerCommand.create = function(properties) {
+        return new P_UeServerCommand(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerCommand message. Does not implicitly {@link P_BattleServerCommand.verify|verify} messages.
+     * Encodes the specified P_UeServerCommand message. Does not implicitly {@link P_UeServerCommand.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
-     * @param {P_BattleServerCommand.$Properties} message P_BattleServerCommand message or plain object to encode
+     * @param {P_UeServerCommand.$Properties} message P_UeServerCommand message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerCommand.encode = function (message, writer, _depth) {
+    P_UeServerCommand.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -30372,37 +30372,37 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServerCommand message, length delimited. Does not implicitly {@link P_BattleServerCommand.verify|verify} messages.
+     * Encodes the specified P_UeServerCommand message, length delimited. Does not implicitly {@link P_UeServerCommand.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
-     * @param {P_BattleServerCommand.$Properties} message P_BattleServerCommand message or plain object to encode
+     * @param {P_UeServerCommand.$Properties} message P_UeServerCommand message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerCommand.encodeDelimited = function(message, writer) {
+    P_UeServerCommand.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerCommand message from the specified reader or buffer.
+     * Decodes a P_UeServerCommand message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerCommand & P_BattleServerCommand.$Shape} P_BattleServerCommand
+     * @returns {P_UeServerCommand & P_UeServerCommand.$Shape} P_UeServerCommand
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerCommand.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerCommand.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerCommand();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerCommand();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -30439,30 +30439,30 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * Decodes a P_BattleServerCommand message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerCommand message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerCommand & P_BattleServerCommand.$Shape} P_BattleServerCommand
+     * @returns {P_UeServerCommand & P_UeServerCommand.$Shape} P_UeServerCommand
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerCommand.decodeDelimited = function(reader) {
+    P_UeServerCommand.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerCommand message.
+     * Verifies a P_UeServerCommand message.
      * @function verify
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerCommand.verify = function (message, _depth) {
+    P_UeServerCommand.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -30484,23 +30484,23 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * Creates a P_BattleServerCommand message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerCommand message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerCommand} P_BattleServerCommand
+     * @returns {P_UeServerCommand} P_UeServerCommand
      */
-    P_BattleServerCommand.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerCommand)
+    P_UeServerCommand.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerCommand)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerCommand: object expected");
+            throw $TypeError(".P_UeServerCommand: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerCommand();
+        let message = new $root.P_UeServerCommand();
         if (object.ue_id != null)
             message.ue_id = object.ue_id | 0;
         if (object.command != null)
@@ -30509,15 +30509,15 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServerCommand message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerCommand message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
-     * @param {P_BattleServerCommand} message P_BattleServerCommand
+     * @param {P_UeServerCommand} message P_UeServerCommand
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerCommand.toObject = function (message, options, _depth) {
+    P_UeServerCommand.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -30533,67 +30533,67 @@ export const P_BattleServerCommand = $root.P_BattleServerCommand = (() => {
     };
 
     /**
-     * Converts this P_BattleServerCommand to JSON.
+     * Converts this P_UeServerCommand to JSON.
      * @function toJSON
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerCommand.prototype.toJSON = function() {
-        return P_BattleServerCommand.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerCommand.prototype.toJSON = function() {
+        return P_UeServerCommand.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerCommand
+     * Gets the type url for P_UeServerCommand
      * @function getTypeUrl
-     * @memberof P_BattleServerCommand
+     * @memberof P_UeServerCommand
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerCommand.getTypeUrl = function(prefix) {
+    P_UeServerCommand.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerCommand";
+        return prefix + "/P_UeServerCommand";
     };
 
-    return P_BattleServerCommand;
+    return P_UeServerCommand;
 })();
 
-export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
+export const P_UeServerStatus = $root.P_UeServerStatus = (() => {
 
     /**
-     * Properties of a P_BattleServerStatus.
-     * @typedef {Object} P_BattleServerStatus.$Properties
-     * @property {number|null} [ue_id] P_BattleServerStatus ue_id
-     * @property {boolean|null} [alive] P_BattleServerStatus alive
-     * @property {number|null} [player_count] P_BattleServerStatus player_count
-     * @property {number|null} [cpu_usage] P_BattleServerStatus cpu_usage
+     * Properties of a P_UeServerStatus.
+     * @typedef {Object} P_UeServerStatus.$Properties
+     * @property {number|null} [ue_id] P_UeServerStatus ue_id
+     * @property {boolean|null} [alive] P_UeServerStatus alive
+     * @property {number|null} [player_count] P_UeServerStatus player_count
+     * @property {number|null} [cpu_usage] P_UeServerStatus cpu_usage
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerStatus.
-     * @exports IP_BattleServerStatus
-     * @interface IP_BattleServerStatus
-     * @augments P_BattleServerStatus.$Properties
-     * @deprecated Use P_BattleServerStatus.$Properties instead.
+     * Properties of a P_UeServerStatus.
+     * @exports IP_UeServerStatus
+     * @interface IP_UeServerStatus
+     * @augments P_UeServerStatus.$Properties
+     * @deprecated Use P_UeServerStatus.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerStatus.
-     * @typedef {P_BattleServerStatus.$Properties} P_BattleServerStatus.$Shape
+     * Shape of a P_UeServerStatus.
+     * @typedef {P_UeServerStatus.$Properties} P_UeServerStatus.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerStatus.
-     * @exports P_BattleServerStatus
-     * @classdesc Represents a P_BattleServerStatus.
+     * Constructs a new P_UeServerStatus.
+     * @exports P_UeServerStatus
+     * @classdesc Represents a P_UeServerStatus.
      * @constructor
-     * @param {P_BattleServerStatus.$Properties=} [properties] Properties to set
+     * @param {P_UeServerStatus.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerStatus = function (properties) {
+    const P_UeServerStatus = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -30601,90 +30601,90 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * P_BattleServerStatus ue_id.
+     * P_UeServerStatus ue_id.
      * @member {number|null|undefined} ue_id
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @instance
      */
-    P_BattleServerStatus.prototype.ue_id = null;
+    P_UeServerStatus.prototype.ue_id = null;
 
     /**
-     * P_BattleServerStatus alive.
+     * P_UeServerStatus alive.
      * @member {boolean|null|undefined} alive
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @instance
      */
-    P_BattleServerStatus.prototype.alive = null;
+    P_UeServerStatus.prototype.alive = null;
 
     /**
-     * P_BattleServerStatus player_count.
+     * P_UeServerStatus player_count.
      * @member {number|null|undefined} player_count
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @instance
      */
-    P_BattleServerStatus.prototype.player_count = null;
+    P_UeServerStatus.prototype.player_count = null;
 
     /**
-     * P_BattleServerStatus cpu_usage.
+     * P_UeServerStatus cpu_usage.
      * @member {number|null|undefined} cpu_usage
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @instance
      */
-    P_BattleServerStatus.prototype.cpu_usage = null;
+    P_UeServerStatus.prototype.cpu_usage = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerStatus.prototype, "_ue_id", {
+    $Object.defineProperty(P_UeServerStatus.prototype, "_ue_id", {
         get: $util.oneOfGetter($oneOfFields = ["ue_id"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerStatus.prototype, "_alive", {
+    $Object.defineProperty(P_UeServerStatus.prototype, "_alive", {
         get: $util.oneOfGetter($oneOfFields = ["alive"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerStatus.prototype, "_player_count", {
+    $Object.defineProperty(P_UeServerStatus.prototype, "_player_count", {
         get: $util.oneOfGetter($oneOfFields = ["player_count"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerStatus.prototype, "_cpu_usage", {
+    $Object.defineProperty(P_UeServerStatus.prototype, "_cpu_usage", {
         get: $util.oneOfGetter($oneOfFields = ["cpu_usage"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerStatus instance using the specified properties.
+     * Creates a new P_UeServerStatus instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
-     * @param {P_BattleServerStatus.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerStatus} P_BattleServerStatus instance
+     * @param {P_UeServerStatus.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerStatus} P_UeServerStatus instance
      * @type {{
-     *   (properties: P_BattleServerStatus.$Shape): P_BattleServerStatus & P_BattleServerStatus.$Shape;
-     *   (properties?: P_BattleServerStatus.$Properties): P_BattleServerStatus;
+     *   (properties: P_UeServerStatus.$Shape): P_UeServerStatus & P_UeServerStatus.$Shape;
+     *   (properties?: P_UeServerStatus.$Properties): P_UeServerStatus;
      * }}
      */
-    P_BattleServerStatus.create = function(properties) {
-        return new P_BattleServerStatus(properties);
+    P_UeServerStatus.create = function(properties) {
+        return new P_UeServerStatus(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerStatus message. Does not implicitly {@link P_BattleServerStatus.verify|verify} messages.
+     * Encodes the specified P_UeServerStatus message. Does not implicitly {@link P_UeServerStatus.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
-     * @param {P_BattleServerStatus.$Properties} message P_BattleServerStatus message or plain object to encode
+     * @param {P_UeServerStatus.$Properties} message P_UeServerStatus message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerStatus.encode = function (message, writer, _depth) {
+    P_UeServerStatus.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -30706,37 +30706,37 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServerStatus message, length delimited. Does not implicitly {@link P_BattleServerStatus.verify|verify} messages.
+     * Encodes the specified P_UeServerStatus message, length delimited. Does not implicitly {@link P_UeServerStatus.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
-     * @param {P_BattleServerStatus.$Properties} message P_BattleServerStatus message or plain object to encode
+     * @param {P_UeServerStatus.$Properties} message P_UeServerStatus message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerStatus.encodeDelimited = function(message, writer) {
+    P_UeServerStatus.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerStatus message from the specified reader or buffer.
+     * Decodes a P_UeServerStatus message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerStatus & P_BattleServerStatus.$Shape} P_BattleServerStatus
+     * @returns {P_UeServerStatus & P_UeServerStatus.$Shape} P_UeServerStatus
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerStatus.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerStatus.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerStatus();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerStatus();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -30787,30 +30787,30 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * Decodes a P_BattleServerStatus message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerStatus message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerStatus & P_BattleServerStatus.$Shape} P_BattleServerStatus
+     * @returns {P_UeServerStatus & P_UeServerStatus.$Shape} P_UeServerStatus
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerStatus.decodeDelimited = function(reader) {
+    P_UeServerStatus.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerStatus message.
+     * Verifies a P_UeServerStatus message.
      * @function verify
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerStatus.verify = function (message, _depth) {
+    P_UeServerStatus.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -30842,23 +30842,23 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * Creates a P_BattleServerStatus message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerStatus message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerStatus} P_BattleServerStatus
+     * @returns {P_UeServerStatus} P_UeServerStatus
      */
-    P_BattleServerStatus.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerStatus)
+    P_UeServerStatus.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerStatus)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerStatus: object expected");
+            throw $TypeError(".P_UeServerStatus: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerStatus();
+        let message = new $root.P_UeServerStatus();
         if (object.ue_id != null)
             message.ue_id = object.ue_id | 0;
         if (object.alive != null)
@@ -30871,15 +30871,15 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServerStatus message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerStatus message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
-     * @param {P_BattleServerStatus} message P_BattleServerStatus
+     * @param {P_UeServerStatus} message P_UeServerStatus
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerStatus.toObject = function (message, options, _depth) {
+    P_UeServerStatus.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -30899,66 +30899,66 @@ export const P_BattleServerStatus = $root.P_BattleServerStatus = (() => {
     };
 
     /**
-     * Converts this P_BattleServerStatus to JSON.
+     * Converts this P_UeServerStatus to JSON.
      * @function toJSON
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerStatus.prototype.toJSON = function() {
-        return P_BattleServerStatus.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerStatus.prototype.toJSON = function() {
+        return P_UeServerStatus.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerStatus
+     * Gets the type url for P_UeServerStatus
      * @function getTypeUrl
-     * @memberof P_BattleServerStatus
+     * @memberof P_UeServerStatus
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerStatus.getTypeUrl = function(prefix) {
+    P_UeServerStatus.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerStatus";
+        return prefix + "/P_UeServerStatus";
     };
 
-    return P_BattleServerStatus;
+    return P_UeServerStatus;
 })();
 
-export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegisterTokenAndRoleData = (() => {
+export const P_UeServerRegisterTokenAndRoleData = $root.P_UeServerRegisterTokenAndRoleData = (() => {
 
     /**
-     * Properties of a P_BattleServerRegisterTokenAndRoleData.
-     * @typedef {Object} P_BattleServerRegisterTokenAndRoleData.$Properties
-     * @property {number|null} [ue_id] P_BattleServerRegisterTokenAndRoleData ue_id
-     * @property {PB_RoleData.$Properties|null} [role_data] P_BattleServerRegisterTokenAndRoleData role_data
-     * @property {string|null} [token] P_BattleServerRegisterTokenAndRoleData token
+     * Properties of a P_UeServerRegisterTokenAndRoleData.
+     * @typedef {Object} P_UeServerRegisterTokenAndRoleData.$Properties
+     * @property {number|null} [ue_id] P_UeServerRegisterTokenAndRoleData ue_id
+     * @property {PB_RoleData.$Properties|null} [role_data] P_UeServerRegisterTokenAndRoleData role_data
+     * @property {string|null} [token] P_UeServerRegisterTokenAndRoleData token
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerRegisterTokenAndRoleData.
-     * @exports IP_BattleServerRegisterTokenAndRoleData
-     * @interface IP_BattleServerRegisterTokenAndRoleData
-     * @augments P_BattleServerRegisterTokenAndRoleData.$Properties
-     * @deprecated Use P_BattleServerRegisterTokenAndRoleData.$Properties instead.
+     * Properties of a P_UeServerRegisterTokenAndRoleData.
+     * @exports IP_UeServerRegisterTokenAndRoleData
+     * @interface IP_UeServerRegisterTokenAndRoleData
+     * @augments P_UeServerRegisterTokenAndRoleData.$Properties
+     * @deprecated Use P_UeServerRegisterTokenAndRoleData.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerRegisterTokenAndRoleData.
-     * @typedef {P_BattleServerRegisterTokenAndRoleData.$Properties} P_BattleServerRegisterTokenAndRoleData.$Shape
+     * Shape of a P_UeServerRegisterTokenAndRoleData.
+     * @typedef {P_UeServerRegisterTokenAndRoleData.$Properties} P_UeServerRegisterTokenAndRoleData.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerRegisterTokenAndRoleData.
-     * @exports P_BattleServerRegisterTokenAndRoleData
-     * @classdesc Represents a P_BattleServerRegisterTokenAndRoleData.
+     * Constructs a new P_UeServerRegisterTokenAndRoleData.
+     * @exports P_UeServerRegisterTokenAndRoleData
+     * @classdesc Represents a P_UeServerRegisterTokenAndRoleData.
      * @constructor
-     * @param {P_BattleServerRegisterTokenAndRoleData.$Properties=} [properties] Properties to set
+     * @param {P_UeServerRegisterTokenAndRoleData.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerRegisterTokenAndRoleData = function (properties) {
+    const P_UeServerRegisterTokenAndRoleData = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -30966,76 +30966,76 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * P_BattleServerRegisterTokenAndRoleData ue_id.
+     * P_UeServerRegisterTokenAndRoleData ue_id.
      * @member {number|null|undefined} ue_id
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @instance
      */
-    P_BattleServerRegisterTokenAndRoleData.prototype.ue_id = null;
+    P_UeServerRegisterTokenAndRoleData.prototype.ue_id = null;
 
     /**
-     * P_BattleServerRegisterTokenAndRoleData role_data.
+     * P_UeServerRegisterTokenAndRoleData role_data.
      * @member {PB_RoleData.$Properties|null|undefined} role_data
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @instance
      */
-    P_BattleServerRegisterTokenAndRoleData.prototype.role_data = null;
+    P_UeServerRegisterTokenAndRoleData.prototype.role_data = null;
 
     /**
-     * P_BattleServerRegisterTokenAndRoleData token.
+     * P_UeServerRegisterTokenAndRoleData token.
      * @member {string|null|undefined} token
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @instance
      */
-    P_BattleServerRegisterTokenAndRoleData.prototype.token = null;
+    P_UeServerRegisterTokenAndRoleData.prototype.token = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegisterTokenAndRoleData.prototype, "_ue_id", {
+    $Object.defineProperty(P_UeServerRegisterTokenAndRoleData.prototype, "_ue_id", {
         get: $util.oneOfGetter($oneOfFields = ["ue_id"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegisterTokenAndRoleData.prototype, "_role_data", {
+    $Object.defineProperty(P_UeServerRegisterTokenAndRoleData.prototype, "_role_data", {
         get: $util.oneOfGetter($oneOfFields = ["role_data"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerRegisterTokenAndRoleData.prototype, "_token", {
+    $Object.defineProperty(P_UeServerRegisterTokenAndRoleData.prototype, "_token", {
         get: $util.oneOfGetter($oneOfFields = ["token"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerRegisterTokenAndRoleData instance using the specified properties.
+     * Creates a new P_UeServerRegisterTokenAndRoleData instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
-     * @param {P_BattleServerRegisterTokenAndRoleData.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerRegisterTokenAndRoleData} P_BattleServerRegisterTokenAndRoleData instance
+     * @param {P_UeServerRegisterTokenAndRoleData.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerRegisterTokenAndRoleData} P_UeServerRegisterTokenAndRoleData instance
      * @type {{
-     *   (properties: P_BattleServerRegisterTokenAndRoleData.$Shape): P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape;
-     *   (properties?: P_BattleServerRegisterTokenAndRoleData.$Properties): P_BattleServerRegisterTokenAndRoleData;
+     *   (properties: P_UeServerRegisterTokenAndRoleData.$Shape): P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape;
+     *   (properties?: P_UeServerRegisterTokenAndRoleData.$Properties): P_UeServerRegisterTokenAndRoleData;
      * }}
      */
-    P_BattleServerRegisterTokenAndRoleData.create = function(properties) {
-        return new P_BattleServerRegisterTokenAndRoleData(properties);
+    P_UeServerRegisterTokenAndRoleData.create = function(properties) {
+        return new P_UeServerRegisterTokenAndRoleData(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerRegisterTokenAndRoleData message. Does not implicitly {@link P_BattleServerRegisterTokenAndRoleData.verify|verify} messages.
+     * Encodes the specified P_UeServerRegisterTokenAndRoleData message. Does not implicitly {@link P_UeServerRegisterTokenAndRoleData.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
-     * @param {P_BattleServerRegisterTokenAndRoleData.$Properties} message P_BattleServerRegisterTokenAndRoleData message or plain object to encode
+     * @param {P_UeServerRegisterTokenAndRoleData.$Properties} message P_UeServerRegisterTokenAndRoleData message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerRegisterTokenAndRoleData.encode = function (message, writer, _depth) {
+    P_UeServerRegisterTokenAndRoleData.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -31055,37 +31055,37 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * Encodes the specified P_BattleServerRegisterTokenAndRoleData message, length delimited. Does not implicitly {@link P_BattleServerRegisterTokenAndRoleData.verify|verify} messages.
+     * Encodes the specified P_UeServerRegisterTokenAndRoleData message, length delimited. Does not implicitly {@link P_UeServerRegisterTokenAndRoleData.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
-     * @param {P_BattleServerRegisterTokenAndRoleData.$Properties} message P_BattleServerRegisterTokenAndRoleData message or plain object to encode
+     * @param {P_UeServerRegisterTokenAndRoleData.$Properties} message P_UeServerRegisterTokenAndRoleData message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerRegisterTokenAndRoleData.encodeDelimited = function(message, writer) {
+    P_UeServerRegisterTokenAndRoleData.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerRegisterTokenAndRoleData message from the specified reader or buffer.
+     * Decodes a P_UeServerRegisterTokenAndRoleData message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape} P_BattleServerRegisterTokenAndRoleData
+     * @returns {P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape} P_UeServerRegisterTokenAndRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerRegisterTokenAndRoleData.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerRegisterTokenAndRoleData.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerRegisterTokenAndRoleData();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerRegisterTokenAndRoleData();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -31129,30 +31129,30 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * Decodes a P_BattleServerRegisterTokenAndRoleData message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerRegisterTokenAndRoleData message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerRegisterTokenAndRoleData & P_BattleServerRegisterTokenAndRoleData.$Shape} P_BattleServerRegisterTokenAndRoleData
+     * @returns {P_UeServerRegisterTokenAndRoleData & P_UeServerRegisterTokenAndRoleData.$Shape} P_UeServerRegisterTokenAndRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerRegisterTokenAndRoleData.decodeDelimited = function(reader) {
+    P_UeServerRegisterTokenAndRoleData.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerRegisterTokenAndRoleData message.
+     * Verifies a P_UeServerRegisterTokenAndRoleData message.
      * @function verify
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerRegisterTokenAndRoleData.verify = function (message, _depth) {
+    P_UeServerRegisterTokenAndRoleData.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -31182,28 +31182,28 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * Creates a P_BattleServerRegisterTokenAndRoleData message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerRegisterTokenAndRoleData message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerRegisterTokenAndRoleData} P_BattleServerRegisterTokenAndRoleData
+     * @returns {P_UeServerRegisterTokenAndRoleData} P_UeServerRegisterTokenAndRoleData
      */
-    P_BattleServerRegisterTokenAndRoleData.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerRegisterTokenAndRoleData)
+    P_UeServerRegisterTokenAndRoleData.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerRegisterTokenAndRoleData)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerRegisterTokenAndRoleData: object expected");
+            throw $TypeError(".P_UeServerRegisterTokenAndRoleData: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerRegisterTokenAndRoleData();
+        let message = new $root.P_UeServerRegisterTokenAndRoleData();
         if (object.ue_id != null)
             message.ue_id = object.ue_id | 0;
         if (object.role_data != null) {
             if (!$util.isObject(object.role_data))
-                throw $TypeError(".P_BattleServerRegisterTokenAndRoleData.role_data: object expected");
+                throw $TypeError(".P_UeServerRegisterTokenAndRoleData.role_data: object expected");
             message.role_data = $root.PB_RoleData.fromObject(object.role_data, _depth + 1);
         }
         if (object.token != null)
@@ -31212,15 +31212,15 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * Creates a plain object from a P_BattleServerRegisterTokenAndRoleData message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerRegisterTokenAndRoleData message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
-     * @param {P_BattleServerRegisterTokenAndRoleData} message P_BattleServerRegisterTokenAndRoleData
+     * @param {P_UeServerRegisterTokenAndRoleData} message P_UeServerRegisterTokenAndRoleData
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerRegisterTokenAndRoleData.toObject = function (message, options, _depth) {
+    P_UeServerRegisterTokenAndRoleData.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -31238,65 +31238,65 @@ export const P_BattleServerRegisterTokenAndRoleData = $root.P_BattleServerRegist
     };
 
     /**
-     * Converts this P_BattleServerRegisterTokenAndRoleData to JSON.
+     * Converts this P_UeServerRegisterTokenAndRoleData to JSON.
      * @function toJSON
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerRegisterTokenAndRoleData.prototype.toJSON = function() {
-        return P_BattleServerRegisterTokenAndRoleData.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerRegisterTokenAndRoleData.prototype.toJSON = function() {
+        return P_UeServerRegisterTokenAndRoleData.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerRegisterTokenAndRoleData
+     * Gets the type url for P_UeServerRegisterTokenAndRoleData
      * @function getTypeUrl
-     * @memberof P_BattleServerRegisterTokenAndRoleData
+     * @memberof P_UeServerRegisterTokenAndRoleData
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerRegisterTokenAndRoleData.getTypeUrl = function(prefix) {
+    P_UeServerRegisterTokenAndRoleData.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerRegisterTokenAndRoleData";
+        return prefix + "/P_UeServerRegisterTokenAndRoleData";
     };
 
-    return P_BattleServerRegisterTokenAndRoleData;
+    return P_UeServerRegisterTokenAndRoleData;
 })();
 
-export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (() => {
+export const P_UeServerSaveRoleData = $root.P_UeServerSaveRoleData = (() => {
 
     /**
-     * Properties of a P_BattleServerSaveRoleData.
-     * @typedef {Object} P_BattleServerSaveRoleData.$Properties
-     * @property {PB_RoleData.$Properties|null} [role_data] P_BattleServerSaveRoleData role_data
-     * @property {string|null} [token] P_BattleServerSaveRoleData token
+     * Properties of a P_UeServerSaveRoleData.
+     * @typedef {Object} P_UeServerSaveRoleData.$Properties
+     * @property {PB_RoleData.$Properties|null} [role_data] P_UeServerSaveRoleData role_data
+     * @property {string|null} [token] P_UeServerSaveRoleData token
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerSaveRoleData.
-     * @exports IP_BattleServerSaveRoleData
-     * @interface IP_BattleServerSaveRoleData
-     * @augments P_BattleServerSaveRoleData.$Properties
-     * @deprecated Use P_BattleServerSaveRoleData.$Properties instead.
+     * Properties of a P_UeServerSaveRoleData.
+     * @exports IP_UeServerSaveRoleData
+     * @interface IP_UeServerSaveRoleData
+     * @augments P_UeServerSaveRoleData.$Properties
+     * @deprecated Use P_UeServerSaveRoleData.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerSaveRoleData.
-     * @typedef {P_BattleServerSaveRoleData.$Properties} P_BattleServerSaveRoleData.$Shape
+     * Shape of a P_UeServerSaveRoleData.
+     * @typedef {P_UeServerSaveRoleData.$Properties} P_UeServerSaveRoleData.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerSaveRoleData.
-     * @exports P_BattleServerSaveRoleData
-     * @classdesc Represents a P_BattleServerSaveRoleData.
+     * Constructs a new P_UeServerSaveRoleData.
+     * @exports P_UeServerSaveRoleData
+     * @classdesc Represents a P_UeServerSaveRoleData.
      * @constructor
-     * @param {P_BattleServerSaveRoleData.$Properties=} [properties] Properties to set
+     * @param {P_UeServerSaveRoleData.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerSaveRoleData = function (properties) {
+    const P_UeServerSaveRoleData = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -31304,62 +31304,62 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * P_BattleServerSaveRoleData role_data.
+     * P_UeServerSaveRoleData role_data.
      * @member {PB_RoleData.$Properties|null|undefined} role_data
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @instance
      */
-    P_BattleServerSaveRoleData.prototype.role_data = null;
+    P_UeServerSaveRoleData.prototype.role_data = null;
 
     /**
-     * P_BattleServerSaveRoleData token.
+     * P_UeServerSaveRoleData token.
      * @member {string|null|undefined} token
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @instance
      */
-    P_BattleServerSaveRoleData.prototype.token = null;
+    P_UeServerSaveRoleData.prototype.token = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerSaveRoleData.prototype, "_role_data", {
+    $Object.defineProperty(P_UeServerSaveRoleData.prototype, "_role_data", {
         get: $util.oneOfGetter($oneOfFields = ["role_data"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerSaveRoleData.prototype, "_token", {
+    $Object.defineProperty(P_UeServerSaveRoleData.prototype, "_token", {
         get: $util.oneOfGetter($oneOfFields = ["token"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerSaveRoleData instance using the specified properties.
+     * Creates a new P_UeServerSaveRoleData instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
-     * @param {P_BattleServerSaveRoleData.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerSaveRoleData} P_BattleServerSaveRoleData instance
+     * @param {P_UeServerSaveRoleData.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerSaveRoleData} P_UeServerSaveRoleData instance
      * @type {{
-     *   (properties: P_BattleServerSaveRoleData.$Shape): P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape;
-     *   (properties?: P_BattleServerSaveRoleData.$Properties): P_BattleServerSaveRoleData;
+     *   (properties: P_UeServerSaveRoleData.$Shape): P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape;
+     *   (properties?: P_UeServerSaveRoleData.$Properties): P_UeServerSaveRoleData;
      * }}
      */
-    P_BattleServerSaveRoleData.create = function(properties) {
-        return new P_BattleServerSaveRoleData(properties);
+    P_UeServerSaveRoleData.create = function(properties) {
+        return new P_UeServerSaveRoleData(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerSaveRoleData message. Does not implicitly {@link P_BattleServerSaveRoleData.verify|verify} messages.
+     * Encodes the specified P_UeServerSaveRoleData message. Does not implicitly {@link P_UeServerSaveRoleData.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
-     * @param {P_BattleServerSaveRoleData.$Properties} message P_BattleServerSaveRoleData message or plain object to encode
+     * @param {P_UeServerSaveRoleData.$Properties} message P_UeServerSaveRoleData message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerSaveRoleData.encode = function (message, writer, _depth) {
+    P_UeServerSaveRoleData.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -31377,37 +31377,37 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * Encodes the specified P_BattleServerSaveRoleData message, length delimited. Does not implicitly {@link P_BattleServerSaveRoleData.verify|verify} messages.
+     * Encodes the specified P_UeServerSaveRoleData message, length delimited. Does not implicitly {@link P_UeServerSaveRoleData.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
-     * @param {P_BattleServerSaveRoleData.$Properties} message P_BattleServerSaveRoleData message or plain object to encode
+     * @param {P_UeServerSaveRoleData.$Properties} message P_UeServerSaveRoleData message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerSaveRoleData.encodeDelimited = function(message, writer) {
+    P_UeServerSaveRoleData.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerSaveRoleData message from the specified reader or buffer.
+     * Decodes a P_UeServerSaveRoleData message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape} P_BattleServerSaveRoleData
+     * @returns {P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape} P_UeServerSaveRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerSaveRoleData.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerSaveRoleData.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerSaveRoleData();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerSaveRoleData();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -31444,30 +31444,30 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * Decodes a P_BattleServerSaveRoleData message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerSaveRoleData message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerSaveRoleData & P_BattleServerSaveRoleData.$Shape} P_BattleServerSaveRoleData
+     * @returns {P_UeServerSaveRoleData & P_UeServerSaveRoleData.$Shape} P_UeServerSaveRoleData
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerSaveRoleData.decodeDelimited = function(reader) {
+    P_UeServerSaveRoleData.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerSaveRoleData message.
+     * Verifies a P_UeServerSaveRoleData message.
      * @function verify
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerSaveRoleData.verify = function (message, _depth) {
+    P_UeServerSaveRoleData.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -31492,26 +31492,26 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * Creates a P_BattleServerSaveRoleData message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerSaveRoleData message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerSaveRoleData} P_BattleServerSaveRoleData
+     * @returns {P_UeServerSaveRoleData} P_UeServerSaveRoleData
      */
-    P_BattleServerSaveRoleData.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerSaveRoleData)
+    P_UeServerSaveRoleData.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerSaveRoleData)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerSaveRoleData: object expected");
+            throw $TypeError(".P_UeServerSaveRoleData: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerSaveRoleData();
+        let message = new $root.P_UeServerSaveRoleData();
         if (object.role_data != null) {
             if (!$util.isObject(object.role_data))
-                throw $TypeError(".P_BattleServerSaveRoleData.role_data: object expected");
+                throw $TypeError(".P_UeServerSaveRoleData.role_data: object expected");
             message.role_data = $root.PB_RoleData.fromObject(object.role_data, _depth + 1);
         }
         if (object.token != null)
@@ -31520,15 +31520,15 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * Creates a plain object from a P_BattleServerSaveRoleData message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerSaveRoleData message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
-     * @param {P_BattleServerSaveRoleData} message P_BattleServerSaveRoleData
+     * @param {P_UeServerSaveRoleData} message P_UeServerSaveRoleData
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerSaveRoleData.toObject = function (message, options, _depth) {
+    P_UeServerSaveRoleData.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -31544,65 +31544,65 @@ export const P_BattleServerSaveRoleData = $root.P_BattleServerSaveRoleData = (()
     };
 
     /**
-     * Converts this P_BattleServerSaveRoleData to JSON.
+     * Converts this P_UeServerSaveRoleData to JSON.
      * @function toJSON
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerSaveRoleData.prototype.toJSON = function() {
-        return P_BattleServerSaveRoleData.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerSaveRoleData.prototype.toJSON = function() {
+        return P_UeServerSaveRoleData.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerSaveRoleData
+     * Gets the type url for P_UeServerSaveRoleData
      * @function getTypeUrl
-     * @memberof P_BattleServerSaveRoleData
+     * @memberof P_UeServerSaveRoleData
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerSaveRoleData.getTypeUrl = function(prefix) {
+    P_UeServerSaveRoleData.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerSaveRoleData";
+        return prefix + "/P_UeServerSaveRoleData";
     };
 
-    return P_BattleServerSaveRoleData;
+    return P_UeServerSaveRoleData;
 })();
 
-export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() => {
+export const P_UeServerKickOutRole = $root.P_UeServerKickOutRole = (() => {
 
     /**
-     * Properties of a P_BattleServerKickOutRole.
-     * @typedef {Object} P_BattleServerKickOutRole.$Properties
-     * @property {number|null} [uid] P_BattleServerKickOutRole uid
-     * @property {string|null} [token] P_BattleServerKickOutRole token
+     * Properties of a P_UeServerKickOutRole.
+     * @typedef {Object} P_UeServerKickOutRole.$Properties
+     * @property {number|null} [uid] P_UeServerKickOutRole uid
+     * @property {string|null} [token] P_UeServerKickOutRole token
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServerKickOutRole.
-     * @exports IP_BattleServerKickOutRole
-     * @interface IP_BattleServerKickOutRole
-     * @augments P_BattleServerKickOutRole.$Properties
-     * @deprecated Use P_BattleServerKickOutRole.$Properties instead.
+     * Properties of a P_UeServerKickOutRole.
+     * @exports IP_UeServerKickOutRole
+     * @interface IP_UeServerKickOutRole
+     * @augments P_UeServerKickOutRole.$Properties
+     * @deprecated Use P_UeServerKickOutRole.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServerKickOutRole.
-     * @typedef {P_BattleServerKickOutRole.$Properties} P_BattleServerKickOutRole.$Shape
+     * Shape of a P_UeServerKickOutRole.
+     * @typedef {P_UeServerKickOutRole.$Properties} P_UeServerKickOutRole.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServerKickOutRole.
-     * @exports P_BattleServerKickOutRole
-     * @classdesc Represents a P_BattleServerKickOutRole.
+     * Constructs a new P_UeServerKickOutRole.
+     * @exports P_UeServerKickOutRole
+     * @classdesc Represents a P_UeServerKickOutRole.
      * @constructor
-     * @param {P_BattleServerKickOutRole.$Properties=} [properties] Properties to set
+     * @param {P_UeServerKickOutRole.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServerKickOutRole = function (properties) {
+    const P_UeServerKickOutRole = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -31610,62 +31610,62 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * P_BattleServerKickOutRole uid.
+     * P_UeServerKickOutRole uid.
      * @member {number|null|undefined} uid
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @instance
      */
-    P_BattleServerKickOutRole.prototype.uid = null;
+    P_UeServerKickOutRole.prototype.uid = null;
 
     /**
-     * P_BattleServerKickOutRole token.
+     * P_UeServerKickOutRole token.
      * @member {string|null|undefined} token
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @instance
      */
-    P_BattleServerKickOutRole.prototype.token = null;
+    P_UeServerKickOutRole.prototype.token = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerKickOutRole.prototype, "_uid", {
+    $Object.defineProperty(P_UeServerKickOutRole.prototype, "_uid", {
         get: $util.oneOfGetter($oneOfFields = ["uid"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServerKickOutRole.prototype, "_token", {
+    $Object.defineProperty(P_UeServerKickOutRole.prototype, "_token", {
         get: $util.oneOfGetter($oneOfFields = ["token"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServerKickOutRole instance using the specified properties.
+     * Creates a new P_UeServerKickOutRole instance using the specified properties.
      * @function create
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
-     * @param {P_BattleServerKickOutRole.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServerKickOutRole} P_BattleServerKickOutRole instance
+     * @param {P_UeServerKickOutRole.$Properties=} [properties] Properties to set
+     * @returns {P_UeServerKickOutRole} P_UeServerKickOutRole instance
      * @type {{
-     *   (properties: P_BattleServerKickOutRole.$Shape): P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape;
-     *   (properties?: P_BattleServerKickOutRole.$Properties): P_BattleServerKickOutRole;
+     *   (properties: P_UeServerKickOutRole.$Shape): P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape;
+     *   (properties?: P_UeServerKickOutRole.$Properties): P_UeServerKickOutRole;
      * }}
      */
-    P_BattleServerKickOutRole.create = function(properties) {
-        return new P_BattleServerKickOutRole(properties);
+    P_UeServerKickOutRole.create = function(properties) {
+        return new P_UeServerKickOutRole(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServerKickOutRole message. Does not implicitly {@link P_BattleServerKickOutRole.verify|verify} messages.
+     * Encodes the specified P_UeServerKickOutRole message. Does not implicitly {@link P_UeServerKickOutRole.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
-     * @param {P_BattleServerKickOutRole.$Properties} message P_BattleServerKickOutRole message or plain object to encode
+     * @param {P_UeServerKickOutRole.$Properties} message P_UeServerKickOutRole message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerKickOutRole.encode = function (message, writer, _depth) {
+    P_UeServerKickOutRole.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -31683,37 +31683,37 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * Encodes the specified P_BattleServerKickOutRole message, length delimited. Does not implicitly {@link P_BattleServerKickOutRole.verify|verify} messages.
+     * Encodes the specified P_UeServerKickOutRole message, length delimited. Does not implicitly {@link P_UeServerKickOutRole.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
-     * @param {P_BattleServerKickOutRole.$Properties} message P_BattleServerKickOutRole message or plain object to encode
+     * @param {P_UeServerKickOutRole.$Properties} message P_UeServerKickOutRole message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServerKickOutRole.encodeDelimited = function(message, writer) {
+    P_UeServerKickOutRole.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServerKickOutRole message from the specified reader or buffer.
+     * Decodes a P_UeServerKickOutRole message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape} P_BattleServerKickOutRole
+     * @returns {P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape} P_UeServerKickOutRole
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerKickOutRole.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServerKickOutRole.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServerKickOutRole();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServerKickOutRole();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -31750,30 +31750,30 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * Decodes a P_BattleServerKickOutRole message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServerKickOutRole message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServerKickOutRole & P_BattleServerKickOutRole.$Shape} P_BattleServerKickOutRole
+     * @returns {P_UeServerKickOutRole & P_UeServerKickOutRole.$Shape} P_UeServerKickOutRole
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServerKickOutRole.decodeDelimited = function(reader) {
+    P_UeServerKickOutRole.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServerKickOutRole message.
+     * Verifies a P_UeServerKickOutRole message.
      * @function verify
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServerKickOutRole.verify = function (message, _depth) {
+    P_UeServerKickOutRole.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -31795,23 +31795,23 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * Creates a P_BattleServerKickOutRole message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServerKickOutRole message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServerKickOutRole} P_BattleServerKickOutRole
+     * @returns {P_UeServerKickOutRole} P_UeServerKickOutRole
      */
-    P_BattleServerKickOutRole.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServerKickOutRole)
+    P_UeServerKickOutRole.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServerKickOutRole)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServerKickOutRole: object expected");
+            throw $TypeError(".P_UeServerKickOutRole: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServerKickOutRole();
+        let message = new $root.P_UeServerKickOutRole();
         if (object.uid != null)
             if ($util.Long)
                 message.uid = $util.Long.fromValue(object.uid, false);
@@ -31827,15 +31827,15 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * Creates a plain object from a P_BattleServerKickOutRole message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServerKickOutRole message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
-     * @param {P_BattleServerKickOutRole} message P_BattleServerKickOutRole
+     * @param {P_UeServerKickOutRole} message P_UeServerKickOutRole
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServerKickOutRole.toObject = function (message, options, _depth) {
+    P_UeServerKickOutRole.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -31856,31 +31856,31 @@ export const P_BattleServerKickOutRole = $root.P_BattleServerKickOutRole = (() =
     };
 
     /**
-     * Converts this P_BattleServerKickOutRole to JSON.
+     * Converts this P_UeServerKickOutRole to JSON.
      * @function toJSON
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServerKickOutRole.prototype.toJSON = function() {
-        return P_BattleServerKickOutRole.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServerKickOutRole.prototype.toJSON = function() {
+        return P_UeServerKickOutRole.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServerKickOutRole
+     * Gets the type url for P_UeServerKickOutRole
      * @function getTypeUrl
-     * @memberof P_BattleServerKickOutRole
+     * @memberof P_UeServerKickOutRole
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServerKickOutRole.getTypeUrl = function(prefix) {
+    P_UeServerKickOutRole.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServerKickOutRole";
+        return prefix + "/P_UeServerKickOutRole";
     };
 
-    return P_BattleServerKickOutRole;
+    return P_UeServerKickOutRole;
 })();
 
 export const P_MmoEnterScene_CS = $root.P_MmoEnterScene_CS = (() => {
@@ -38198,37 +38198,37 @@ export const P_GM_SC = $root.P_GM_SC = (() => {
     return P_GM_SC;
 })();
 
-export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
+export const P_UeServer_CS = $root.P_UeServer_CS = (() => {
 
     /**
-     * Properties of a P_BattleServer_CS.
-     * @typedef {Object} P_BattleServer_CS.$Properties
-     * @property {Array.<number>|null} [param] P_BattleServer_CS param
+     * Properties of a P_UeServer_CS.
+     * @typedef {Object} P_UeServer_CS.$Properties
+     * @property {Array.<number>|null} [param] P_UeServer_CS param
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServer_CS.
-     * @exports IP_BattleServer_CS
-     * @interface IP_BattleServer_CS
-     * @augments P_BattleServer_CS.$Properties
-     * @deprecated Use P_BattleServer_CS.$Properties instead.
+     * Properties of a P_UeServer_CS.
+     * @exports IP_UeServer_CS
+     * @interface IP_UeServer_CS
+     * @augments P_UeServer_CS.$Properties
+     * @deprecated Use P_UeServer_CS.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServer_CS.
-     * @typedef {P_BattleServer_CS.$Properties} P_BattleServer_CS.$Shape
+     * Shape of a P_UeServer_CS.
+     * @typedef {P_UeServer_CS.$Properties} P_UeServer_CS.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServer_CS.
-     * @exports P_BattleServer_CS
-     * @classdesc Represents a P_BattleServer_CS.
+     * Constructs a new P_UeServer_CS.
+     * @exports P_UeServer_CS
+     * @classdesc Represents a P_UeServer_CS.
      * @constructor
-     * @param {P_BattleServer_CS.$Properties=} [properties] Properties to set
+     * @param {P_UeServer_CS.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServer_CS = function (properties) {
+    const P_UeServer_CS = function (properties) {
         this.param = [];
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
@@ -38237,39 +38237,39 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * P_BattleServer_CS param.
+     * P_UeServer_CS param.
      * @member {Array.<number>} param
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @instance
      */
-    P_BattleServer_CS.prototype.param = $util.emptyArray;
+    P_UeServer_CS.prototype.param = $util.emptyArray;
 
     /**
-     * Creates a new P_BattleServer_CS instance using the specified properties.
+     * Creates a new P_UeServer_CS instance using the specified properties.
      * @function create
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
-     * @param {P_BattleServer_CS.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServer_CS} P_BattleServer_CS instance
+     * @param {P_UeServer_CS.$Properties=} [properties] Properties to set
+     * @returns {P_UeServer_CS} P_UeServer_CS instance
      * @type {{
-     *   (properties: P_BattleServer_CS.$Shape): P_BattleServer_CS & P_BattleServer_CS.$Shape;
-     *   (properties?: P_BattleServer_CS.$Properties): P_BattleServer_CS;
+     *   (properties: P_UeServer_CS.$Shape): P_UeServer_CS & P_UeServer_CS.$Shape;
+     *   (properties?: P_UeServer_CS.$Properties): P_UeServer_CS;
      * }}
      */
-    P_BattleServer_CS.create = function(properties) {
-        return new P_BattleServer_CS(properties);
+    P_UeServer_CS.create = function(properties) {
+        return new P_UeServer_CS(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServer_CS message. Does not implicitly {@link P_BattleServer_CS.verify|verify} messages.
+     * Encodes the specified P_UeServer_CS message. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
-     * @param {P_BattleServer_CS.$Properties} message P_BattleServer_CS message or plain object to encode
+     * @param {P_UeServer_CS.$Properties} message P_UeServer_CS message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServer_CS.encode = function (message, writer, _depth) {
+    P_UeServer_CS.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -38285,37 +38285,37 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServer_CS message, length delimited. Does not implicitly {@link P_BattleServer_CS.verify|verify} messages.
+     * Encodes the specified P_UeServer_CS message, length delimited. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
-     * @param {P_BattleServer_CS.$Properties} message P_BattleServer_CS message or plain object to encode
+     * @param {P_UeServer_CS.$Properties} message P_UeServer_CS message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServer_CS.encodeDelimited = function(message, writer) {
+    P_UeServer_CS.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServer_CS message from the specified reader or buffer.
+     * Decodes a P_UeServer_CS message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServer_CS & P_BattleServer_CS.$Shape} P_BattleServer_CS
+     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServer_CS.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServer_CS.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServer_CS();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServer_CS();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -38352,30 +38352,30 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * Decodes a P_BattleServer_CS message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServer_CS message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServer_CS & P_BattleServer_CS.$Shape} P_BattleServer_CS
+     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServer_CS.decodeDelimited = function(reader) {
+    P_UeServer_CS.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServer_CS message.
+     * Verifies a P_UeServer_CS message.
      * @function verify
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServer_CS.verify = function (message, _depth) {
+    P_UeServer_CS.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -38393,26 +38393,26 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * Creates a P_BattleServer_CS message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServer_CS message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServer_CS} P_BattleServer_CS
+     * @returns {P_UeServer_CS} P_UeServer_CS
      */
-    P_BattleServer_CS.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServer_CS)
+    P_UeServer_CS.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServer_CS)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServer_CS: object expected");
+            throw $TypeError(".P_UeServer_CS: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServer_CS();
+        let message = new $root.P_UeServer_CS();
         if (object.param) {
             if (!$Array.isArray(object.param))
-                throw $TypeError(".P_BattleServer_CS.param: array expected");
+                throw $TypeError(".P_UeServer_CS.param: array expected");
             message.param = $Array(object.param.length);
             for (let i = 0; i < object.param.length; ++i)
                 message.param[i] = object.param[i] | 0;
@@ -38421,15 +38421,15 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServer_CS message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServer_CS message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
-     * @param {P_BattleServer_CS} message P_BattleServer_CS
+     * @param {P_UeServer_CS} message P_UeServer_CS
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServer_CS.toObject = function (message, options, _depth) {
+    P_UeServer_CS.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -38448,66 +38448,66 @@ export const P_BattleServer_CS = $root.P_BattleServer_CS = (() => {
     };
 
     /**
-     * Converts this P_BattleServer_CS to JSON.
+     * Converts this P_UeServer_CS to JSON.
      * @function toJSON
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServer_CS.prototype.toJSON = function() {
-        return P_BattleServer_CS.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServer_CS.prototype.toJSON = function() {
+        return P_UeServer_CS.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServer_CS
+     * Gets the type url for P_UeServer_CS
      * @function getTypeUrl
-     * @memberof P_BattleServer_CS
+     * @memberof P_UeServer_CS
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServer_CS.getTypeUrl = function(prefix) {
+    P_UeServer_CS.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServer_CS";
+        return prefix + "/P_UeServer_CS";
     };
 
-    return P_BattleServer_CS;
+    return P_UeServer_CS;
 })();
 
-export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
+export const P_UeServer_SC = $root.P_UeServer_SC = (() => {
 
     /**
-     * Properties of a P_BattleServer_SC.
-     * @typedef {Object} P_BattleServer_SC.$Properties
-     * @property {number|null} [ret] P_BattleServer_SC ret
-     * @property {string|null} [server_ip] P_BattleServer_SC server_ip
-     * @property {number|null} [server_port] P_BattleServer_SC server_port
+     * Properties of a P_UeServer_SC.
+     * @typedef {Object} P_UeServer_SC.$Properties
+     * @property {number|null} [ret] P_UeServer_SC ret
+     * @property {string|null} [server_ip] P_UeServer_SC server_ip
+     * @property {number|null} [server_port] P_UeServer_SC server_port
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
     /**
-     * Properties of a P_BattleServer_SC.
-     * @exports IP_BattleServer_SC
-     * @interface IP_BattleServer_SC
-     * @augments P_BattleServer_SC.$Properties
-     * @deprecated Use P_BattleServer_SC.$Properties instead.
+     * Properties of a P_UeServer_SC.
+     * @exports IP_UeServer_SC
+     * @interface IP_UeServer_SC
+     * @augments P_UeServer_SC.$Properties
+     * @deprecated Use P_UeServer_SC.$Properties instead.
      */
 
     /**
-     * Shape of a P_BattleServer_SC.
-     * @typedef {P_BattleServer_SC.$Properties} P_BattleServer_SC.$Shape
+     * Shape of a P_UeServer_SC.
+     * @typedef {P_UeServer_SC.$Properties} P_UeServer_SC.$Shape
      */
 
     /**
-     * Constructs a new P_BattleServer_SC.
-     * @exports P_BattleServer_SC
-     * @classdesc Represents a P_BattleServer_SC.
+     * Constructs a new P_UeServer_SC.
+     * @exports P_UeServer_SC
+     * @classdesc Represents a P_UeServer_SC.
      * @constructor
-     * @param {P_BattleServer_SC.$Properties=} [properties] Properties to set
+     * @param {P_UeServer_SC.$Properties=} [properties] Properties to set
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
-    const P_BattleServer_SC = function (properties) {
+    const P_UeServer_SC = function (properties) {
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -38515,76 +38515,76 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * P_BattleServer_SC ret.
+     * P_UeServer_SC ret.
      * @member {number|null|undefined} ret
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @instance
      */
-    P_BattleServer_SC.prototype.ret = null;
+    P_UeServer_SC.prototype.ret = null;
 
     /**
-     * P_BattleServer_SC server_ip.
+     * P_UeServer_SC server_ip.
      * @member {string|null|undefined} server_ip
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @instance
      */
-    P_BattleServer_SC.prototype.server_ip = null;
+    P_UeServer_SC.prototype.server_ip = null;
 
     /**
-     * P_BattleServer_SC server_port.
+     * P_UeServer_SC server_port.
      * @member {number|null|undefined} server_port
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @instance
      */
-    P_BattleServer_SC.prototype.server_port = null;
+    P_UeServer_SC.prototype.server_port = null;
 
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServer_SC.prototype, "_ret", {
+    $Object.defineProperty(P_UeServer_SC.prototype, "_ret", {
         get: $util.oneOfGetter($oneOfFields = ["ret"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServer_SC.prototype, "_server_ip", {
+    $Object.defineProperty(P_UeServer_SC.prototype, "_server_ip", {
         get: $util.oneOfGetter($oneOfFields = ["server_ip"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(P_BattleServer_SC.prototype, "_server_port", {
+    $Object.defineProperty(P_UeServer_SC.prototype, "_server_port", {
         get: $util.oneOfGetter($oneOfFields = ["server_port"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
     /**
-     * Creates a new P_BattleServer_SC instance using the specified properties.
+     * Creates a new P_UeServer_SC instance using the specified properties.
      * @function create
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
-     * @param {P_BattleServer_SC.$Properties=} [properties] Properties to set
-     * @returns {P_BattleServer_SC} P_BattleServer_SC instance
+     * @param {P_UeServer_SC.$Properties=} [properties] Properties to set
+     * @returns {P_UeServer_SC} P_UeServer_SC instance
      * @type {{
-     *   (properties: P_BattleServer_SC.$Shape): P_BattleServer_SC & P_BattleServer_SC.$Shape;
-     *   (properties?: P_BattleServer_SC.$Properties): P_BattleServer_SC;
+     *   (properties: P_UeServer_SC.$Shape): P_UeServer_SC & P_UeServer_SC.$Shape;
+     *   (properties?: P_UeServer_SC.$Properties): P_UeServer_SC;
      * }}
      */
-    P_BattleServer_SC.create = function(properties) {
-        return new P_BattleServer_SC(properties);
+    P_UeServer_SC.create = function(properties) {
+        return new P_UeServer_SC(properties);
     };
 
     /**
-     * Encodes the specified P_BattleServer_SC message. Does not implicitly {@link P_BattleServer_SC.verify|verify} messages.
+     * Encodes the specified P_UeServer_SC message. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
      * @function encode
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
-     * @param {P_BattleServer_SC.$Properties} message P_BattleServer_SC message or plain object to encode
+     * @param {P_UeServer_SC.$Properties} message P_UeServer_SC message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServer_SC.encode = function (message, writer, _depth) {
+    P_UeServer_SC.encode = function (message, writer, _depth) {
         if (!writer)
             writer = $Writer.create();
         if (_depth === $undefined)
@@ -38604,37 +38604,37 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * Encodes the specified P_BattleServer_SC message, length delimited. Does not implicitly {@link P_BattleServer_SC.verify|verify} messages.
+     * Encodes the specified P_UeServer_SC message, length delimited. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
      * @function encodeDelimited
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
-     * @param {P_BattleServer_SC.$Properties} message P_BattleServer_SC message or plain object to encode
+     * @param {P_UeServer_SC.$Properties} message P_UeServer_SC message or plain object to encode
      * @param {$protobuf.Writer} [writer] Writer to encode to
      * @returns {$protobuf.Writer} Writer
      */
-    P_BattleServer_SC.encodeDelimited = function(message, writer) {
+    P_UeServer_SC.encodeDelimited = function(message, writer) {
         return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
     };
 
     /**
-     * Decodes a P_BattleServer_SC message from the specified reader or buffer.
+     * Decodes a P_UeServer_SC message from the specified reader or buffer.
      * @function decode
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
      * @param {number} [length] Message length if known beforehand
-     * @returns {P_BattleServer_SC & P_BattleServer_SC.$Shape} P_BattleServer_SC
+     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServer_SC.decode = function (reader, length, _end, _depth, _target) {
+    P_UeServer_SC.decode = function (reader, length, _end, _depth, _target) {
         if (!(reader instanceof $Reader))
             reader = $Reader.create(reader);
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $Reader.recursionLimit)
             throw $Error("max depth exceeded");
-        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_BattleServer_SC();
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_UeServer_SC();
         while (reader.pos < end) {
             let start = reader.pos;
             let tag = reader.tag();
@@ -38678,30 +38678,30 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * Decodes a P_BattleServer_SC message from the specified reader or buffer, length delimited.
+     * Decodes a P_UeServer_SC message from the specified reader or buffer, length delimited.
      * @function decodeDelimited
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
      * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-     * @returns {P_BattleServer_SC & P_BattleServer_SC.$Shape} P_BattleServer_SC
+     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    P_BattleServer_SC.decodeDelimited = function(reader) {
+    P_UeServer_SC.decodeDelimited = function(reader) {
         if (!(reader instanceof $Reader))
             reader = new $Reader(reader);
         return this.decode(reader, reader.uint32());
     };
 
     /**
-     * Verifies a P_BattleServer_SC message.
+     * Verifies a P_UeServer_SC message.
      * @function verify
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
      * @param {Object.<string,*>} message Plain object to verify
      * @returns {string|null} `null` if valid, otherwise the reason why it is not
      */
-    P_BattleServer_SC.verify = function (message, _depth) {
+    P_UeServer_SC.verify = function (message, _depth) {
         if (typeof message !== "object" || message === null)
             return "object expected";
         if (_depth === $undefined)
@@ -38728,23 +38728,23 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * Creates a P_BattleServer_SC message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_UeServer_SC message from a plain object. Also converts values to their respective internal types.
      * @function fromObject
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
      * @param {Object.<string,*>} object Plain object
-     * @returns {P_BattleServer_SC} P_BattleServer_SC
+     * @returns {P_UeServer_SC} P_UeServer_SC
      */
-    P_BattleServer_SC.fromObject = function (object, _depth) {
-        if (object instanceof $root.P_BattleServer_SC)
+    P_UeServer_SC.fromObject = function (object, _depth) {
+        if (object instanceof $root.P_UeServer_SC)
             return object;
         if (!$util.isObject(object))
-            throw $TypeError(".P_BattleServer_SC: object expected");
+            throw $TypeError(".P_UeServer_SC: object expected");
         if (_depth === $undefined)
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        let message = new $root.P_BattleServer_SC();
+        let message = new $root.P_UeServer_SC();
         if (object.ret != null)
             message.ret = object.ret | 0;
         if (object.server_ip != null)
@@ -38755,15 +38755,15 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * Creates a plain object from a P_BattleServer_SC message. Also converts values to other types if specified.
+     * Creates a plain object from a P_UeServer_SC message. Also converts values to other types if specified.
      * @function toObject
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
-     * @param {P_BattleServer_SC} message P_BattleServer_SC
+     * @param {P_UeServer_SC} message P_UeServer_SC
      * @param {$protobuf.IConversionOptions} [options] Conversion options
      * @returns {Object.<string,*>} Plain object
      */
-    P_BattleServer_SC.toObject = function (message, options, _depth) {
+    P_UeServer_SC.toObject = function (message, options, _depth) {
         if (!options)
             options = {};
         if (_depth === $undefined)
@@ -38781,31 +38781,31 @@ export const P_BattleServer_SC = $root.P_BattleServer_SC = (() => {
     };
 
     /**
-     * Converts this P_BattleServer_SC to JSON.
+     * Converts this P_UeServer_SC to JSON.
      * @function toJSON
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @instance
      * @returns {Object.<string,*>} JSON object
      */
-    P_BattleServer_SC.prototype.toJSON = function() {
-        return P_BattleServer_SC.toObject(this, $protobuf.util.toJSONOptions);
+    P_UeServer_SC.prototype.toJSON = function() {
+        return P_UeServer_SC.toObject(this, $protobuf.util.toJSONOptions);
     };
 
     /**
-     * Gets the type url for P_BattleServer_SC
+     * Gets the type url for P_UeServer_SC
      * @function getTypeUrl
-     * @memberof P_BattleServer_SC
+     * @memberof P_UeServer_SC
      * @static
      * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns {string} The type url
      */
-    P_BattleServer_SC.getTypeUrl = function(prefix) {
+    P_UeServer_SC.getTypeUrl = function(prefix) {
         if (prefix === $undefined)
             prefix = "type.googleapis.com";
-        return prefix + "/P_BattleServer_SC";
+        return prefix + "/P_UeServer_SC";
     };
 
-    return P_BattleServer_SC;
+    return P_UeServer_SC;
 })();
 
 export const P_UserHeartbeat = $root.P_UserHeartbeat = (() => {

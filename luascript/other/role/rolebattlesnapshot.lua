@@ -268,5 +268,4 @@ function M.CalcTeamPower(snapshot, battle_type)
     return math.floor(total)
 end
 
-LOG_INFO(" RoleBattleSnapshot 加载完成")
 return M

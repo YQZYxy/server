@@ -27,12 +27,8 @@ function M.Load()
     local m_data = M.GetOrSetData()
 
     if not m_data.m_is_loaded then
-        LOG_INFO("开始加载全局数据...")
-
         GLO.Protobuf.SendDBMsg(GLO.MHT.MHT_GLOBAL_DATA_DB_C, { req_type = 1 })
     end
-
-    LOG_INFO("GlobalDataManager 初始化")
 end
 
 
@@ -52,7 +48,7 @@ function M.LoadRet(msg_data)
         m_data.m_global_data[node.key] = GLO.Serializer.Simple.Deserialize(node.data)   -- 反序列化数据 字符串转表
     end
 
-    LOG_INFO("全局数据加载成功, 数据数量: " .. tostring(M.GetCount()))
+    -- LOG_INFO("全局数据加载成功, 数据数量: " .. tostring(M.GetCount()))
     
 end
 

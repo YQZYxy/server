@@ -576,6 +576,4 @@ function LOC.CreateProgressBar(current, total, width)
     return bar
 end
 
-LOG_INFO("Task 加载完成")
-
 return M

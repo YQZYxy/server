@@ -14,12 +14,28 @@ from .errors import ConfigError, ModuleError, ScriptError
 from .platform_utils import PlatformName
 
 
+# 列表参数的分隔符, 命令行可用分号或换行一次录入多条
+LIST_SEPARATOR = ";"
+
+
+def SplitListText(text):
+    """把分号或换行分隔的文本拆成列表"""
+    items = []
+    value = str(text or "").replace("\r", "").replace("\n", LIST_SEPARATOR)
+    for chunk in value.split(LIST_SEPARATOR):
+        item = chunk.strip()
+        if item:
+            items.append(item)
+    return items
+
+
 class Option(object):
     """模块参数定义, 同时服务于命令行提示与 GUI 表单"""
 
     def __init__(self, name, title, kind, default_from=None, default=None,
                  items=None, help_text="", required=False, persist=True,
-                 item_tips=None, groups=None, layout="auto", secret=False):
+                 item_tips=None, groups=None, layout="auto", secret=False,
+                 local=False, editable=False, dir_from=None, dir_config_key=""):
         self.m_name = name
         self.m_title = title
         self.m_kind = kind
@@ -33,6 +49,10 @@ class Option(object):
         self.m_groups = groups
         self.m_layout = layout
         self.m_secret = secret
+        self.m_local = local
+        self.m_editable = editable
+        self.m_dir_from = dir_from
+        self.m_dir_config_key = dir_config_key
 
     @property
     def name(self):
@@ -94,8 +114,27 @@ class Option(object):
 
     @property
     def layout(self):
-        """GUI 参数区布局: auto 自动判断 / row 固定参数行 / list 独立列表区"""
+        """GUI 参数区布局: auto 自动判断 / row 固定参数行 / list 独立列表区 / file 带查找的文件列表"""
         return self.m_layout
+
+    @property
+    def dir_from(self):
+        """文件列表类参数的可选目录来源, 供双击打开与打开目录使用"""
+        return self.m_dir_from
+
+    @property
+    def dir_config_key(self):
+        """文件列表参数的目录对应的配置键, 界面上可直接切换目录"""
+        return self.m_dir_config_key
+
+    def ResolveDir(self, context):
+        """解析文件列表参数对应的目录, 未配置时返回空串"""
+        if self.m_dir_from is None:
+            return ""
+        source = self.m_dir_from
+        if callable(source):
+            source = source(context)
+        return str(source or "")
 
     @property
     def has_groups(self):
@@ -119,9 +158,24 @@ class Option(object):
     def persist(self):
         return self.m_persist
 
+    @property
+    def local(self):
+        """默认值与写回都针对本地记录文件, 而不是部署目录里的配置副本"""
+        return self.m_local
+
+    @property
+    def editable(self):
+        """下拉框可编辑: 既能从候选里选, 也能直接输入候选外的值"""
+        return self.m_editable
+
     def Default(self, context):
-        """读取默认值, 配置字段缺失时直接报错"""
-        if self.m_default_from:
+        """读取默认值, 配置字段缺失时直接报错
+
+        local 为 True 时从本地记录文件读取, 缺失则回退到声明里的默认值.
+        """
+        if self.m_default_from and self.m_local:
+            value = context.settings.LocalValue(self.m_default_from, self.m_default)
+        elif self.m_default_from:
             value = context.settings.Require(self.m_default_from)
         else:
             value = self.m_default
@@ -129,7 +183,8 @@ class Option(object):
         if self.m_kind == "choice" and value is not None:
             value = str(value)
             values = [item[1] for item in self.ResolveItems(context)]
-            if value not in values:
+            # 可编辑下拉或回调候选允许配置里保存候选外的值
+            if values and not self.m_editable and value not in values:
                 raise ModuleError(
                     "配置默认值不在可选范围内: %s = %s" % (self.m_default_from or self.m_name, value)
                 )
@@ -169,7 +224,8 @@ class Option(object):
         if self.m_kind == "choice":
             text = str(raw_value)
             values = [item[1] for item in self.items]
-            if text not in values:
+            # items 是 context 回调或允许自定义时这里没有候选, 交给运行时校验
+            if values and not self.m_editable and text not in values:
                 raise ModuleError(
                     "参数 %s 不在可选范围内: %s (可选: %s)"
                     % (self.m_name, text, ", ".join(values))
@@ -184,6 +240,11 @@ class Option(object):
                 return []
             return [item.strip() for item in text.split(",") if item.strip()]
 
+        if self.m_kind == "list":
+            if isinstance(raw_value, (list, tuple)):
+                return [str(item).strip() for item in raw_value if str(item).strip()]
+            return SplitListText(raw_value)
+
         return str(raw_value)
 
     def PromptCli(self, context):
@@ -195,6 +256,8 @@ class Option(object):
             console.Line("  %s" % self.m_help_text)
 
         if self.m_kind == "choice":
+            if self.m_editable:
+                return self.PromptEditableChoice(context, items, default)
             return console.Choose(self.m_title, items, default)
 
         if self.m_kind == "multi_choice":
@@ -219,6 +282,9 @@ class Option(object):
         if self.m_kind == "bool":
             return console.Confirm(self.m_title, bool(default))
 
+        if self.m_kind == "list":
+            return self.PromptListCli(context, default)
+
         if self.m_kind == "int":
             raw = console.Ask(self.m_title, str(default if default is not None else 0))
             return self.Coerce(raw)
@@ -229,6 +295,73 @@ class Option(object):
 
         raw = console.Ask(self.m_title, "" if default is None else str(default))
         return self.Coerce(raw)
+
+    def PromptEditableChoice(self, context, items, default):
+        """可编辑下拉: 输入编号选择, 也可直接输入候选外的值"""
+        console = context.console
+        for index, (label, value) in enumerate(items, start=1):
+            mark = "*" if value == default else " "
+            console.Line("  %s %d. %s" % (mark, index, label))
+        raw = console.Ask(
+            "%s (编号或直接输入)" % self.m_title,
+            "" if default is None else str(default),
+        )
+        text = str(raw).strip()
+        if text.isdigit():
+            index = int(text)
+            if 1 <= index <= len(items):
+                return items[index - 1][1]
+        return text
+
+    def PromptListCli(self, context, default):
+        """列表参数逐条编辑: 添加 / 删除 / 修改, 直接回车结束
+
+        """
+        console = context.console
+        values = list(default or [])
+        while True:
+            if values:
+                for index, item in enumerate(values, start=1):
+                    console.Line("  %2d. %s" % (index, item))
+            else:
+                console.Line("  (空列表)")
+
+            raw = console.Ask(
+                "%s: a=添加 d=删除 m=修改, 回车结束" % self.m_title, ""
+            ).strip()
+            if not raw:
+                return values
+
+            tokens = raw.replace(",", " ").split()
+            action = tokens[0].lower()
+            index = None
+            if len(tokens) > 1 and tokens[1].isdigit():
+                index = int(tokens[1])
+
+            if action in ("a", "add", "添加", "新增"):
+                value = console.Ask("新增内容", "").strip()
+                if value:
+                    values.append(value)
+                continue
+
+            if action in ("d", "del", "delete", "删除"):
+                if index is None or not 1 <= index <= len(values):
+                    console.Warn("  请输入要删除的编号: d 编号")
+                    continue
+                removed = values.pop(index - 1)
+                console.Line("  已删除: %s" % removed)
+                continue
+
+            if action in ("m", "mod", "modify", "修改"):
+                if index is None or not 1 <= index <= len(values):
+                    console.Warn("  请输入要修改的编号: m 编号")
+                    continue
+                value = console.Ask("修改为", values[index - 1]).strip()
+                if value:
+                    values[index - 1] = value
+                continue
+
+            console.Warn("  未知操作: %s" % raw)
 
     def ParseMultiChoice(self, raw_value, items):
         """命令行多选输入: 支持编号或原始值, 逗号分隔"""
@@ -275,20 +408,31 @@ def _MatchConfigType(value, current):
 
 
 def PersistOptionValues(context, module, options, quiet=False):
-    """把用户改过的模块参数写回 config.json.
+    """把用户改过的模块参数写回脚本配置.
 
     只处理同时满足以下条件的选项:
         1. Option 声明了 default_from
         2. Option.persist 为 True
         3. 本次值与配置当前值不同
+    Option.local 为 True 时写回本地记录文件, 其余写回部署目录里的配置副本.
     这样 force/dry_run/server_id 之类的临时开关不会被保存.
     """
     settings = context.settings
     changed = []
+    local_values = {}
+    config_changed = False
     for option in module.OPTIONS:
         if not option.persist or not option.default_from:
             continue
         if option.name not in options:
+            continue
+        if option.local:
+            current = settings.LocalValue(option.default_from, option.m_default)
+            value = _MatchConfigType(options[option.name], current)
+            if value == current:
+                continue
+            local_values[option.default_from] = value
+            changed.append(option.default_from)
             continue
         current = settings.Require(option.default_from)
         value = _MatchConfigType(options[option.name], current)
@@ -296,15 +440,23 @@ def PersistOptionValues(context, module, options, quiet=False):
             continue
         settings.SetValue(option.default_from, value)
         changed.append(option.default_from)
+        config_changed = True
 
     if not changed:
         return []
-    try:
-        settings.Save()
-    except ConfigError as error:
-        raise ModuleError(
-            "写回模块参数失败 (%s): %s" % (settings.config_file, error)
-        ) from error
+
+    if local_values:
+        try:
+            settings.SetLocalValues(local_values)
+        except ConfigError as error:
+            raise ModuleError("写回本地记录失败: %s" % error) from error
+    if config_changed:
+        try:
+            settings.Save()
+        except ConfigError as error:
+            raise ModuleError(
+                "写回模块参数失败 (%s): %s" % (settings.config_file, error)
+            ) from error
 
     if not quiet:
         context.console.Line("[config] 已保存模块参数: %s" % ", ".join(changed))
@@ -452,5 +604,8 @@ class MenuRunner(object):
         PersistOptionValues(self.m_context, module, options)
         result = module.Run(self.m_context, options)
         console.Line()
+        if isinstance(result, int) and result != 0:
+            console.Error("[失败] %s (返回码: %d)" % (module.TITLE, result))
+            return result
         console.Success("[完成] %s" % module.TITLE)
         return result if isinstance(result, int) else 0

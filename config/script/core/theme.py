@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Tkinter 主题.
 
-主题由部署目录中 config.json 副本的 ui 节点选择:
+主题由部署目录中配置副本的 ui 节点选择:
     ui.theme             vscode-dark / vscode-light
     ui.font_family       界面字体
     ui.font_size         界面字号
@@ -76,7 +76,7 @@ VSCODE_LIGHT = {
     "menu_fg": "#333333",
 }
 
-# 主题表, 键名就是 config.json 里 ui.theme 的取值
+# 主题表, 键名就是配置里 ui.theme 的取值
 THEMES = {
     "vscode-dark": VSCODE_DARK,
     "vscode-light": VSCODE_LIGHT,

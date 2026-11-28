@@ -303,5 +303,4 @@ EventManager.RegisterListener(EventManager.cpp_OnRoleLogin, function(event_data)
 
 end, EventManager.EVENT_PRIORITY_ROLE_LOGIN_BASE)
 
-LOG_INFO("Role 加载完成")
 return M

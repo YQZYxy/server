@@ -398,6 +398,4 @@ GLO.TimerManager.CreateTimer(FLUSH_INTERVAL, function()
     M.Update()
 end, true)
 
-LOG_INFO("RoleData 加载完成")
-
 return M

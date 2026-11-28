@@ -10,6 +10,4 @@ function M.RemoveTimer(timer_id)
 	cpp_TimerRemove(timer_id)
 end
 
-LOG_INFO("TimerManager 加载完成")
-
 return M

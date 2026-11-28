@@ -3,16 +3,17 @@
 """部署目录模块.
 
 部署目录是构建打包/部署/启停/验证/日志/压测共用的唯一目录:
-    <deploy_dir>/config.json       脚本配置副本
-    <deploy_dir>/baseconfig.json   公共配置副本
-    <deploy_dir>/crossconfig.json  实例清单副本
-    <deploy_dir>/<实例名>/          服务器实例
+    <deploy_dir>/autoconfig.json          脚本配置副本
+    <deploy_dir>/serverbaseconfig.json    公共配置副本
+    <deploy_dir>/serverlistconfig.json    分区清单副本
+    <deploy_dir>/<实例名>/                服务器实例
 
 切换后把三份配置副本重新准备到新目录, 并立即替换当前上下文配置.
 """
 
-from ..core.menu import Module
-from ..core.settings import (
+from ...core.menu import Module
+from ...core.runner import ModuleRunner
+from ...core.settings import (
     ApplyDeployDir,
     PromptDeployDir,
     Settings,
@@ -24,8 +25,8 @@ class DeployDirModule(Module):
     """查看或切换部署目录"""
 
     ID = "deploy_dir"
-    TITLE = "部署目录"
-    DESCRIPTION = "查看/切换统一部署目录, 构建与运维模块都以该目录为准"
+    TITLE = "部署服实例目录"
+    DESCRIPTION = "查看/切换统一部署目录, 构建与部署模块都以该目录为准"
 
     OPTIONS = ()
 
@@ -33,19 +34,14 @@ class DeployDirModule(Module):
         return DeployDirRunner(context).Run()
 
 
-class DeployDirRunner(object):
+class DeployDirRunner(ModuleRunner):
     """部署目录查看与切换"""
-
-    def __init__(self, context):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
 
     def Run(self):
         console = self.m_console
         console.Step("部署目录")
         console.Line("  当前部署目录: %s" % (self.m_settings.deploy_dir or "未设置"))
-        console.Line("  基础配置: %s" % self.m_settings.base_config_file)
+        console.Line("  脚本配置模板: %s" % self.m_settings.base_config_file)
         console.Line("  切换后构建会重新生成 CMakePresets.json, 可执行文件直接输出到新部署目录")
 
         if not console.Confirm("是否切换部署目录", False):

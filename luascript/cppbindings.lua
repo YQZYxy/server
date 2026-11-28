@@ -4,7 +4,7 @@
 
 
 
--- ===== AUTO-BEGIN 由 generate_lua_bindings.py 自动生成, 请勿手改 =====
+-- ===== AUTO-BEGIN 自动生成, 请勿手改 =====
 
 ---@return integer
 function cpp_GetServerTime() end

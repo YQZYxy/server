@@ -9,18 +9,19 @@
 import os
 from xml.etree import ElementTree
 
-from ..core.errors import ConfigError, ModuleError
-from ..core.menu import Module, Option
-from ..core.platform_utils import (
+from ...core.errors import ConfigError, ModuleError
+from ...core.menu import Module, Option
+from ...core.platform_utils import (
     IS_WINDOWS,
     IsInteractiveStdin,
     ResolveTool,
     RunCaptured,
     RunStreaming,
 )
-from ..core.settings import LoadLocalState, LocalStatePath, write_json
+from ...core.runner import ModuleRunner
+from ...core.settings import AUTO_CONFIG_FILE_NAME, LoadLocalState, LocalStatePath, write_json
 
-# 默认 svn 命令, 可在 config.json 的 svn.executable 覆盖
+# 默认 svn 命令, 可在配置副本的 svn.executable 覆盖
 DEFAULT_SVN_EXECUTABLE = "svn"
 
 # SVN 凭据环境变量, 避免把密码写进配置或命令行
@@ -103,6 +104,52 @@ CONFLICT_STATUS = ("C", "!")
 MAX_CONFLICT_LINES = 20
 
 
+def ProjectPathItems(context):
+    """自定义路径下拉: 项目根下的一级目录, 也允许直接输入其它路径"""
+    root = context.settings.project_root
+    items = [("项目根 (.)", ".")]
+    try:
+        names = sorted(
+            name for name in os.listdir(root)
+            if os.path.isdir(os.path.join(root, name)) and not name.startswith(".")
+        )
+    except OSError:
+        names = []
+    items.extend((name, name) for name in names)
+    return items
+
+
+def RevisionItems(context):
+    """目标版本下拉: 常用 HEAD, 具体版本号仍可直接输入"""
+    return [("最新 HEAD", "HEAD")]
+
+
+def UsernameItems(context):
+    """SVN 用户名下拉: 环境变量与本地记录里用过的账号, 也可直接输入"""
+    names = []
+
+    env_name = str(os.environ.get(SVN_USERNAME_ENV) or "").strip()
+    if env_name:
+        names.append(env_name)
+
+    try:
+        state = LoadLocalState(context.settings.base_config_file)
+    except ConfigError:
+        state = {}
+    node = state.get(LOCAL_SVN_AUTH_KEY)
+    if isinstance(node, dict):
+        for entry in node.values():
+            if not isinstance(entry, dict):
+                continue
+            name = str(entry.get("username") or "").strip()
+            if name and name not in names:
+                names.append(name)
+
+    return [(name, name) for name in names]
+
+
+
+
 def FindSvn(settings):
     """查找 svn 命令行: 配置优先, 其次 PATH, 再查各平台常见安装位置"""
     configured = ""
@@ -115,7 +162,8 @@ def FindSvn(settings):
         return ResolveTool(settings, configured or DEFAULT_SVN_EXECUTABLE, candidates)
     except ModuleError as error:
         raise ModuleError(
-            "%s\n  请安装 SVN 命令行, 或在 config.json 里配置 svn.executable" % error
+            "%s\n  请安装 SVN 命令行, 或在 %s 里配置 svn.executable"
+            % (error, os.path.basename(settings.config_file))
         ) from error
 
 
@@ -317,19 +365,26 @@ class SvnUpdateModule(Module):
     OPTIONS = (
         Option("scope", "更新范围", "choice", default=SCOPE_PROJECT, items=SCOPE_CHOICES),
         Option(
-            "path", "自定义路径", "string",
-            default="",
-            help_text="更新范围为自定义路径时生效, 相对路径按项目根解析",
+            "path", "自定义路径", "choice",
+            default=".",
+            items=ProjectPathItems,
+            editable=True,
+            help_text="更新范围为自定义路径时生效, 可选项目根下的一级目录, 也可输入其它路径",
         ),
         Option(
-            "revision", "目标版本", "string",
+            "revision", "目标版本", "choice",
             default="HEAD",
-            help_text="HEAD 表示更新到最新, 也可填具体版本号",
+            items=RevisionItems,
+            editable=True,
+            help_text="HEAD 表示更新到最新, 也可直接输入具体版本号",
         ),
         Option(
-            "username", "SVN 用户名", "string",
+            "username", "SVN 用户名", "choice",
             default="",
-            help_text="留空则读环境变量 %s, 其次 config.json 的 svn.username" % SVN_USERNAME_ENV,
+            items=UsernameItems,
+            editable=True,
+            help_text="留空则读环境变量 %s, 其次 %s 的 svn.username"
+            % (SVN_USERNAME_ENV, AUTO_CONFIG_FILE_NAME),
         ),
         Option(
             "password", "SVN 密码", "string",
@@ -349,14 +404,11 @@ class SvnUpdateModule(Module):
         return SvnUpdateRunner(context, options).Run()
 
 
-class SvnUpdateRunner(object):
+class SvnUpdateRunner(ModuleRunner):
     """执行 svn info / svn update / svn status"""
 
     def __init__(self, context, options):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
+        super().__init__(context, options)
         self.m_svn = ""
         self.m_info_cache = {}
         self.m_stdin_text = None
@@ -571,7 +623,7 @@ class SvnUpdateRunner(object):
         )
         self.m_console.Line(
             "    3. 认证成功后工具会自动保存凭据: 优先交给 svn 缓存 (~/.subversion),"
-            " 不支持时写入 config/script/local.json"
+            " 不支持时写入 AUTO_LOCAL_STATE_FILE_NAME"
         )
         self.m_console.Line("    4. 需要接受自签证书时, 命令行勾选“允许 svn 交互提示 (证书等)”")
 

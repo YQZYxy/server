@@ -254,8 +254,8 @@ message P_ChatDb_S
 // ================================================================================ 
 
 // UE服注册
-// MHT_BATTLE_SERVER_REGISTER = 10001
-message P_BattleServerRegister
+// MHT_UE_SERVER_REGISTER = 10001
+message P_UeServerRegister
 {
     optional int32 ue_id				= 1;		// UE服id
     optional string ip					= 2;
@@ -264,8 +264,8 @@ message P_BattleServerRegister
 }
 
 // UE服心跳
-// MHT_BATTLE_SERVER_HEARTBEAT = 10002
-message P_BattleServerHeartbeat
+// MHT_UE_SERVER_HEARTBEAT = 10002
+message P_UeServerHeartbeat
 {
     optional int32 ue_id					= 1;	
     optional int32 player_count				= 2;
@@ -273,16 +273,16 @@ message P_BattleServerHeartbeat
 }
 
 // UE服cmd
-// MHT_BATTLE_SERVER_COMMAND = 10003
-message P_BattleServerCommand
+// MHT_UE_SERVER_COMMAND = 10003
+message P_UeServerCommand
 {
     optional int32 ue_id			= 1;		
     optional string command			= 2;
 }
 
 // UE服状态
-// MHT_BATTLE_SERVER_STATUS = 10004
-message P_BattleServerStatus
+// MHT_UE_SERVER_STATUS = 10004
+message P_UeServerStatus
 {
     optional int32 ue_id			= 1;		
     optional bool alive				= 2;
@@ -291,8 +291,8 @@ message P_BattleServerStatus
 }
 
 // 向战UE服注册角色信息
-// MHT_BATTLE_SERVER_REGISTER_TOKEN_AND_ROLE_DATA = 10005
-message P_BattleServerRegisterTokenAndRoleData
+// MHT_UE_SERVER_REGISTER_TOKEN_AND_ROLE_DATA = 10005
+message P_UeServerRegisterTokenAndRoleData
 {
 	optional int32 ue_id				= 1;	
 	optional PB_RoleData role_data		= 2;	// 角色数据
@@ -300,16 +300,16 @@ message P_BattleServerRegisterTokenAndRoleData
 }
 
 // UE服保存角色信息
-// MHT_BATTLE_SAVE_ROLE_DATA = 10006
-message P_BattleServerSaveRoleData
+// MHT_UE_SAVE_ROLE_DATA = 10006
+message P_UeServerSaveRoleData
 {
 	optional PB_RoleData role_data		= 1;	// 角色数据
 	optional string token	= 2;
 }
 
 // UE服踢出玩家
-// MHT_BATTLE_KICK_OUT_ROLE = 10007
-message P_BattleServerKickOutRole
+// MHT_UE_KICK_OUT_ROLE = 10007
+message P_UeServerKickOutRole
 {
 	optional int64 uid		= 1;	// 角色数据
 	optional string token		= 2; // 角色令牌
@@ -490,18 +490,18 @@ message P_GM_SC
 	optional int32 ret						= 2;
 }
 
-// ============================UE战斗=======================================
+// ============================UE场景=======================================
 
-// ue战斗服请求
-// MHT_BATTLE_SERVER_CS = 30005
-message P_BattleServer_CS			
+// ue请求
+// MHT_UE_SERVER_CS = 30005
+message P_UeServer_CS			
 {
 	repeated int32 param					= 1;
 }
 
-// ue战斗服返回
-// MHT_BATTLE_SERVER_SC = 30006
-message P_BattleServer_SC			
+// ue返回
+// MHT_UE_SERVER_SC = 30006
+message P_UeServer_SC			
 {
 	optional int32 ret								= 1;
 	optional string server_ip						= 2;	// battle server ip

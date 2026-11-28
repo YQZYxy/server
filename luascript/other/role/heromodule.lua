@@ -462,5 +462,4 @@ GLO.MsgManager.RegisterMsg(GLO.MHT.MHT_SYNC_LINEUP_UPDATE_CS, function(netid, ro
     Protobuf.SendMsgToRole(role, MHT.MHT_SYNC_LINEUP_DATA_SC, lineup_proto)
 end)
 
-LOG_INFO("HeroModule 加载完成")
 return M

@@ -156,9 +156,7 @@ end
 
 -- 全局初始化 只会在C++加载脚本完成后调用一次
 function InitGlobal()
-    LOG_INFO("GLO 初始化开始")
 
-    LOG_INFO("GLO 初始化完成")
 end
 
 -- 全局更新
@@ -169,17 +167,13 @@ end
 
 -- 关闭全局
 function ShutdownGlobal()
-    LOG_INFO("GLO 关闭开始")
-
     -- 保存全局数据
     GLO.SaveGlobal()
 
-    LOG_INFO("GLO 关闭完成")
 end
 
 -- 数据库连接完成 开始加载
 function LoadGlobalForMysql()
-    LOG_INFO("GLO 开始从数据库加载")
 
     GLO.GlobalDataManager.Load() -- 加载全局数据
 
@@ -197,7 +191,6 @@ function GLO.SaveGlobal()
     GLO.RankManager.SaveAll()
     GLO.ArenaManager.SaveAllToDB()
 
-    LOG_INFO("GLO 全局数据保存完成")
 end
 
 -- ============ 服务器网络回调 ============

@@ -392,6 +392,4 @@ function M.GetServerDayId()
 end
 
 
-LOG_INFO("Utils 加载完成")
-
 return M

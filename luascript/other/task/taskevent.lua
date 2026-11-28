@@ -138,6 +138,4 @@ function M.Init(task)
     return true
 end
 
-LOG_INFO("TaskEvent 加载完成")
-
 return M

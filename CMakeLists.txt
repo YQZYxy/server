@@ -111,6 +111,8 @@ option(BUILD_SHARED_LIBS "使用动态链接库 (DLL)，OFF 则为静态链接" 
 set(SERVER_OUTPUT_DIR "" CACHE PATH "可执行文件输出目录, 留空使用 <构建目录>/bin")
 # 服务器运行目录: 留空时 Debug/Release 分别使用源码目录下的 debug/release
 set(SERVER_DEPLOY_DIR "" CACHE PATH "服务器运行目录(VS 调试工作目录), 留空按配置使用 debug/release")
+# 所以调试必须进入实例目录
+set(SERVER_DEBUG_INSTANCE "" CACHE STRING "调试工作目录的实例子目录名(如 s1), 留空直接使用服务器运行目录")
 
 # 随程序分发的运行库
 file(GLOB SERVER_RUNTIME_LIBS CONFIGURE_DEPENDS
@@ -144,6 +146,10 @@ function(set_output_directory target_name)
             set(debugger_dir "${SERVER_DEPLOY_DIR}")
         else()
             set(debugger_dir "$<IF:$<CONFIG:Debug>,${CMAKE_SOURCE_DIR}/debug,${CMAKE_SOURCE_DIR}/release>")
+        endif()
+        # 调试工作目录必须落到具体实例
+        if(SERVER_DEBUG_INSTANCE)
+            set(debugger_dir "${debugger_dir}/${SERVER_DEBUG_INSTANCE}")
         endif()
         set_target_properties(${target_name} PROPERTIES
             VS_DEBUGGER_WORKING_DIRECTORY "${debugger_dir}"

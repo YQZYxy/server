@@ -125,5 +125,4 @@ function Hero:SetLevel(level)
     self:CalculateAttr()
 end
 
-LOG_INFO(' Hero 加载完成')
 return M

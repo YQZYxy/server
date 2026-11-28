@@ -1,108 +1,215 @@
 {
-    // 使用 IntelliSense 了解相关属性。 
-    // 悬停以查看现有属性的描述。
-    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
-    // "version": "0.2.0",
-    // "configurations": [
-    //     {
-    //         "name": "Run with Node.js",
-    //         "type": "node",
-    //         "request": "launch",
-    //         "program": "${file}",
-    //         "runtimeExecutable": "${execPath}",
-    //         "console": "integratedTerminal",
-    //         "internalConsoleOptions": "neverOpen",
-    //         "skipFiles": [
-    //             "<node_internals>/**"
-    //         ],
-    //         "preLaunchTask": "npm: npm install"
-    //     }
-    // ]
-
     "version": "0.2.0",
     "configurations": [
-    {
-      "name": "agent",
-      "type": "debugpy",
-      "request": "launch",
-      "program": "${workspaceFolder}/client/agent/server.py",
-      "console": "internalConsole",
-      "internalConsoleOptions": "openOnSessionStart",
-      "justMyCode": false,
-      "env": {
-        "WEBUI_MEMORY_DIR": "D:/YQZY/agent_memory"
-      }
-    },
-    {
-      "name": "dbserver",
-      "type": "cppvsdbg",
-      "request": "launch",
-      "program": "${workspaceFolder}/debug/dbserver.exe",
-      "args": [],
-      "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/debug"
-    },
-    {
-      "name": "globalserver",
-      "type": "cppvsdbg",
-      "request": "launch",
-      "program": "${workspaceFolder}/debug/globalserver.exe",
-      "args": [],
-      "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/debug"
-    },
-    {
-      "name": "logicserver",
-      "type": "cppvsdbg",
-      "request": "launch",
-      "program": "${workspaceFolder}/debug/logicserver.exe",
-      "args": [],
-      "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/debug"
-    },
-    {
-      "name": "gatewayserver",
-      "type": "cppvsdbg",
-      "request": "launch",
-      "program": "${workspaceFolder}/debug/gatewayserver.exe",
-      "args": [],
-      "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/debug"
-    },
-    {
-      "name": "webui",
-      "type": "msedge",
-      "request": "launch",
-      "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/client/webui/src",
-      "sourceMapPathOverrides": {
-        "/@fs/*": "${workspaceFolder}/*",
-        "/src/*": "${workspaceFolder}/client/webui/src/*"
-      }
-    },
-  ],
-  "compounds": [
-    {
-      "name": "前端+agent调试",
-      "configurations": [
-        "agent",
-        "gatewayserver",
-        "webui",
-      ]
-    },
-    {
-      "name": "前端调试",
-      "configurations": [
-        "gatewayserver",
-        "webui",
-      ]
-    },
-    {
-      "name": "UEServer调试",
-      "configurations": [
-        "dbserver",
-        "logicserver",
-      ]
-    },
-  ]
+        {
+            "name": "agent",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/client/agent/server.py",
+            "console": "internalConsole",
+            "internalConsoleOptions": "openOnSessionStart",
+            "justMyCode": false,
+            "env": {
+                "WEBUI_MEMORY_DIR": "D:/YQZY/agent_memory"
+            }
+        },
+        {
+            "name": "webui",
+            "type": "msedge",
+            "request": "launch",
+            "url": "http://127.0.0.1:38001",
+            "webRoot": "${workspaceFolder}/client/webui/src",
+            "sourceMapPathOverrides": {
+                "/@fs/*": "${workspaceFolder}/*",
+                "/src/*": "${workspaceFolder}/client/webui/src/*"
+            }
+        },
+        {
+            "name": "ha_0: globalserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/globalserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/ha_0"
+        },
+        {
+            "name": "bc_42001: gatewayserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/gatewayserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/bc_42001"
+        },
+        {
+            "name": "bc_42001: logicserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/logicserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/bc_42001"
+        },
+        {
+            "name": "bc_42001: dbserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/dbserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/bc_42001"
+        },
+        {
+            "name": "h_1: globalserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/globalserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/h_1"
+        },
+        {
+            "name": "c_40001: gatewayserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/gatewayserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/c_40001"
+        },
+        {
+            "name": "c_40001: logicserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/logicserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/c_40001"
+        },
+        {
+            "name": "c_40001: dbserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/dbserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/c_40001"
+        },
+        {
+            "name": "s1: gatewayserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/gatewayserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s1"
+        },
+        {
+            "name": "s1: logicserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/logicserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s1"
+        },
+        {
+            "name": "s1: dbserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/dbserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s1"
+        },
+        {
+            "name": "s2: gatewayserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/gatewayserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s2"
+        },
+        {
+            "name": "s2: logicserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/logicserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s2"
+        },
+        {
+            "name": "s2: dbserver",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/dbserver.exe",
+            "args": [],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/bin/s2"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "ha_0: 全部进程",
+            "configurations": [
+                "ha_0: globalserver"
+            ]
+        },
+        {
+            "name": "bc_42001: 全部进程",
+            "configurations": [
+                "bc_42001: gatewayserver",
+                "bc_42001: logicserver",
+                "bc_42001: dbserver"
+            ]
+        },
+        {
+            "name": "h_1: 全部进程",
+            "configurations": [
+                "h_1: globalserver"
+            ]
+        },
+        {
+            "name": "c_40001: 全部进程",
+            "configurations": [
+                "c_40001: gatewayserver",
+                "c_40001: logicserver",
+                "c_40001: dbserver"
+            ]
+        },
+        {
+            "name": "s1: 全部进程",
+            "configurations": [
+                "s1: gatewayserver",
+                "s1: logicserver",
+                "s1: dbserver"
+            ]
+        },
+        {
+            "name": "s2: 全部进程",
+            "configurations": [
+                "s2: gatewayserver",
+                "s2: logicserver",
+                "s2: dbserver"
+            ]
+        },
+        {
+            "name": "前端调试",
+            "configurations": [
+                "bc_42001: gatewayserver",
+                "webui"
+            ]
+        },
+        {
+            "name": "前端+agent调试",
+            "configurations": [
+                "agent",
+                "bc_42001: gatewayserver",
+                "webui"
+            ]
+        }
+    ]
 }

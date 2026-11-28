@@ -150,5 +150,4 @@ function M.BuildProtoParticipant(entity)
     }
 end
 
-LOG_INFO(' BattleModule 加载完成')
 return M

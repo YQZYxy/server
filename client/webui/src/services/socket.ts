@@ -11,6 +11,9 @@ const SILENT_MSGTYPES = new Set<number>([
 
 // 心跳间隔 (ms) 
 const HEARTBEAT_INTERVAL = 10000
+// 自检超时 (ms): 超过该时间没有收到任何下行消息, 判定链路已死并主动重连
+// 必须大于心跳间隔, 否则空闲时会被误判
+const HEARTBEAT_WATCHDOG_TIMEOUT = 25000
 // 最大重连次数 
 const MAX_RECONNECT_ATTEMPTS = 10
 // 重连基础间隔 (ms) 
@@ -79,6 +82,10 @@ export class GameSocket {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private reconnectAttempts = 0
   private intentionalDisconnect = false
+  // 最近一次收到任意下行数据的时间, 心跳自检用
+  private lastRecvTime = 0
+  // 页面可见性回调(随心跳生命周期注册/注销)
+  private visibilityHandler: (() => void) | null = null
 
   // 当前连接状态 
   get connectionState(): ConnectionState { return this.state }
@@ -119,6 +126,7 @@ export class GameSocket {
       console.log('[WS] 已连接')
       this.state = ConnectionState.Connected
       this.reconnectAttempts = 0
+      this.lastRecvTime = Date.now()
       this.emit('connected')
     }
 
@@ -264,10 +272,32 @@ export class GameSocket {
     this.onMsg(msgType, wrapper)
   }
 
-  // 心跳
+  // 心跳 + 自检
+  // 心跳包用于换取服务端回包, 真正的存活判定用"有没有收到下行数据",
+  // 这样半开连接(实际已断但对端没发 FIN)也能被发现
   private startHeartbeat(): void {
     this.stopHeartbeat()
+    this.lastRecvTime = Date.now()
+
+    // 后台标签页的定时器可能被长时间节流/冻结, 回到前台时重置基线并立刻探活
+    // 否则冻结期间累积的时间差会让自检误判为断线
+    if (typeof document !== 'undefined' && !this.visibilityHandler) {
+      this.visibilityHandler = () => {
+        if (document.visibilityState !== 'visible') return
+        this.lastRecvTime = Date.now()
+        this.sendMsg(MHT.MHT_USER_HEARTBEAT, {
+          time: Math.floor(Date.now() / 1000),
+        })
+      }
+      document.addEventListener('visibilitychange', this.visibilityHandler)
+    }
+
     this.heartbeatTimer = setInterval(() => {
+      if (Date.now() - this.lastRecvTime > HEARTBEAT_WATCHDOG_TIMEOUT) {
+        console.warn('[WS] 心跳自检超时, 主动重连')
+        this.closeAndReconnect()
+        return
+      }
       this.sendMsg(MHT.MHT_USER_HEARTBEAT, {
         time: Math.floor(Date.now() / 1000),
       })
@@ -278,6 +308,10 @@ export class GameSocket {
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer)
       this.heartbeatTimer = null
+    }
+    if (this.visibilityHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityHandler)
+      this.visibilityHandler = null
     }
   }
 
@@ -302,6 +336,8 @@ export class GameSocket {
 
   // 处理 WebSocket 消息
   private handleMessage(event: MessageEvent): void {
+    // 任何下行数据都证明链路存活(心跳自检依据)
+    this.lastRecvTime = Date.now()
     if (typeof event.data === 'string') {
       // 不支持 JSON 消息
       return

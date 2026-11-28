@@ -188,5 +188,4 @@ EventManager.RegisterListener(EventManager.cpp_OnRoleLogout, function(event_data
     M.RemoveRole(uid)
 end,EventManager.EVENT_PRIORITY_ROLE_LOGOUT_SAVE_ROLE_DATA)
 
-LOG_INFO("RoleManager 加载完成")
 return M

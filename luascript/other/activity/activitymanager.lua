@@ -129,7 +129,6 @@ end
 
 function M.Init()
     EventManager.RegisterListener(EventManager.cpp_OnActivityStateChange, OnStateChange)
-    LOG_INFO("活动业务分发初始化完成")
 end
 
 return M

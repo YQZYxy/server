@@ -547,6 +547,4 @@ function M.PrintKnapsack(role)
     LOG_INFO("=============================================")
 end
 
-LOG_INFO("Knapsack 加载完成")
-
 return M

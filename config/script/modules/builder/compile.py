@@ -10,19 +10,42 @@ import json
 import os
 import shutil
 
-from ..core.diagnostics import GccDiagnosticFilter
-from ..core.errors import ModuleError
-from ..core.menu import Module, Option
-from ..core.platform_utils import (
+from ...core.diagnostics import GccDiagnosticFilter
+from ...core.errors import ModuleError
+from ...core.menu import Module, Option
+from ...core.platform_utils import (
     DetectDefaultGenerator,
     EXE_SUFFIX,
     FindCMake,
+    IS_MACOS,
     IS_WINDOWS,
     ProcessorCount,
     RemovePath,
     ResolveTool,
     RunStreaming,
 )
+from ...core.runner import ModuleRunner
+from ...core.settings import SERVER_CONFIG_FILE_NAME
+from .workspace import GenerateWorkspace
+
+# 运行库后缀: 只拷当前平台需要的, 避免把 Windows 的 dll 带到 Linux/macOS
+if IS_WINDOWS:
+    RUNTIME_LIB_SUFFIXES = (".dll",)
+elif IS_MACOS:
+    RUNTIME_LIB_SUFFIXES = (".dylib", ".so")
+else:
+    RUNTIME_LIB_SUFFIXES = (".so",)
+
+
+def IsRuntimeLibName(name):
+    """按当前平台判断是不是需要随可执行文件分发的动态库
+
+    带版本号的 soname (libxxx.so.1) 也算, 一并复制.
+    """
+    lower = name.lower()
+    if ".so." in lower and ".so" in RUNTIME_LIB_SUFFIXES:
+        return True
+    return any(lower.endswith(suffix) for suffix in RUNTIME_LIB_SUFFIXES)
 
 
 class BuildModule(Module):
@@ -48,14 +71,11 @@ class BuildModule(Module):
         return BuildRunner(context, options).Run()
 
 
-class BuildRunner(object):
+class BuildRunner(ModuleRunner):
     """编译打包流程"""
 
     def __init__(self, context, options):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
+        super().__init__(context, options)
         self.m_root = context.project_root
         self.m_build_type = options["build_type"]
         self.m_build_mode = options["build_mode"]
@@ -80,13 +100,14 @@ class BuildRunner(object):
 
         console.Line("  构建目录: %s" % build_dir)
         self.SyncPresets()
+        GenerateWorkspace(self.m_settings, self.m_console)
         self.PrepareBuildDir(build_dir)
         self.Configure(output_dir)
         self.Compile()
         self.Package(output_dir, build_dir)
 
         # 完整构建默认包含前端, 只有 webui_only 才跳过服务端编译
-        self.BuildWebui(output_dir)
+        self.BuildWebui()
 
         if self.m_settings.Require("build.sync_instances"):
             self.SyncInstances(output_dir)
@@ -99,7 +120,7 @@ class BuildRunner(object):
         self.m_console.Step("只构建前端")
         self.m_console.Line("  已跳过服务端编译与打包")
         os.makedirs(output_dir, exist_ok=True)
-        self.BuildWebui(output_dir)
+        self.BuildWebui()
 
         if self.m_settings.Require("build.sync_instances"):
             self.SyncInstances(output_dir, webui_only=True)
@@ -110,8 +131,8 @@ class BuildRunner(object):
     def SyncPresets(self):
         """按当前配置生成 CMakePresets.json
 
-        presets 是派生文件, 唯一来源是 config.json 里的构建配置与 local.json 里的
-        部署目录; 生成后 VS / VS Code / 脚本共用同一份, 保证构建目录与输出目录一致.
+        presets 是派生文件, 唯一来源是构建配置与 local.json 里的部署目录;
+        生成后 VS / VS Code / 脚本共用同一份, 保证构建目录与输出目录一致.
         """
         cmake = FindCMake(
             self.m_settings, str(self.m_settings.Require("build.cmake_executable"))
@@ -123,7 +144,8 @@ class BuildRunner(object):
             generator = DetectDefaultGenerator(cmake)
         if not generator:
             raise ModuleError(
-                "无法确定 CMake 生成器, 请在 config.json 的 build.cmake_generator 中指定"
+                "无法确定 CMake 生成器, 请在 %s 的 build.cmake_generator 中指定"
+                % os.path.basename(self.m_settings.config_file)
             )
 
         build_root = self.m_settings.Path("build.build_root")
@@ -153,6 +175,11 @@ class BuildRunner(object):
 
         configure_presets = [base]
         build_presets = []
+        # 调试工作目录必须落到实例目录
+        instance_keys = {
+            "debug": "build.debug_instance",
+            "release": "build.release_instance",
+        }
         for build_type, configuration in (("debug", "Debug"), ("release", "Release")):
             configure_presets.append(
                 {
@@ -165,6 +192,10 @@ class BuildRunner(object):
                         # 可执行文件直接输出到部署目录
                         "SERVER_OUTPUT_DIR": self.PresetPath(output_dir),
                         "SERVER_DEPLOY_DIR": self.PresetPath(output_dir),
+                        # VS / CMake Tools 调试工作目录的实例子目录
+                        "SERVER_DEBUG_INSTANCE": self.m_settings.Require(
+                            instance_keys[build_type]
+                        ),
                     },
                 }
             )
@@ -362,13 +393,7 @@ class BuildRunner(object):
             source = os.path.join(lib_dir, name)
             if not os.path.isfile(source):
                 continue
-            lower = name.lower()
-            if not (
-                lower.endswith(".dll")
-                or lower.endswith(".so")
-                or lower.endswith(".dylib")
-                or ".so." in lower
-            ):
+            if not IsRuntimeLibName(name):
                 continue
             target = os.path.join(output_dir, name)
             if os.path.abspath(source) == os.path.abspath(target):
@@ -378,8 +403,8 @@ class BuildRunner(object):
             shutil.copy2(source, target)
             self.m_console.Line("  %-24s copy" % name)
 
-    def BuildWebui(self, output_dir):
-        """构建前端并同步到实例目录"""
+    def BuildWebui(self):
+        """构建前端, 产物只同步进实例目录, 部署根不放前端资源"""
         webui_dir = self.m_settings.Path("paths.webui_dir", must_exist=True)
         dist_dir = self.m_settings.Path("paths.webui_dist")
         if not os.path.isdir(webui_dir):
@@ -406,8 +431,8 @@ class BuildRunner(object):
 
         if not os.path.isdir(dist_dir):
             raise ModuleError("前端构建完成但未找到产物目录: %s" % dist_dir)
-        self.MirrorDirectory(dist_dir, os.path.join(output_dir, "dist"))
-        self.m_console.Success("  前端产物已同步: %s" % output_dir)
+        # 部署根只留可执行文件, 实例与公共配置, 前端产物只同步进各实例目录
+        self.m_console.Success("  前端产物已就绪: %s" % dist_dir)
 
     def SyncInstances(self, output_dir, webui_only=False):
         """把逻辑配置与前端产物同步到所有实例目录"""
@@ -420,7 +445,7 @@ class BuildRunner(object):
             instance_dir = os.path.join(output_dir, name)
             if not os.path.isdir(instance_dir):
                 continue
-            if not os.path.isfile(os.path.join(instance_dir, "config", "config.json")):
+            if not os.path.isfile(os.path.join(instance_dir, "config", SERVER_CONFIG_FILE_NAME)):
                 continue
 
             if not webui_only and os.path.isdir(logic_dir):

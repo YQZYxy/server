@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """压测工具路径配置.
 
-统一读取配置副本(部署目录里的 config.json) 的 stress 节点:
+统一读取配置副本的 stress 节点:
     stress.proto_dir   protoc 生成的 .pb 描述符目录
     stress.report_dir  压测报告输出目录
     stress.state_file  界面状态(地址/端口/历史目标)
@@ -16,7 +16,7 @@ import os
 from ..core.errors import ConfigError, ScriptError
 from ..core.settings import open_settings, package_config_path
 
-# 基础配置文件: config/script/config.json (运行时使用部署目录里的副本)
+# 基础脚本配置路径 (运行时使用部署目录里的副本)
 _CONFIG_FILE = package_config_path()
 
 # 解析结果缓存, 一次进程只读一次

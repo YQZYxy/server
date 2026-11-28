@@ -13,9 +13,9 @@ import shutil
 import subprocess
 import tempfile
 
-from ..core.errors import ModuleError
-from ..core.menu import Module
-from ..core.platform_utils import IS_WINDOWS
+from ...core.errors import ModuleError
+from ...core.menu import Module
+from ...core.platform_utils import HIDDEN_PROCESS_FLAGS, IS_WINDOWS
 
 # ==============================================
 # C++:   --cpp_out
@@ -55,6 +55,7 @@ def BuildConfig(settings):
     copy_target = settings.OptionalPath("protobuf.copy_target")
     return {
         "BASE_DIR": root,
+        "CONFIG_NAME": os.path.basename(settings.config_file),
         "PROTO_DIR": settings.Path("protobuf.source_dir", must_exist=True),
         "OUTPUT_CPP_DIR": settings.Path("protobuf.cpp_output_dir"),
         "OUTPUT_CPP_MHT": settings.Path("protobuf.cpp_mht_header"),
@@ -120,13 +121,14 @@ def _check_protoc():
 
     if not protoc_path:
         raise ModuleError(
-            "未找到 protoc 编译器\n  已尝试: %s\n  请修改部署目录中 config.json 副本的 protobuf.protoc_executable"
-            % ", ".join(searched)
+            "未找到 protoc 编译器\n  已尝试: %s\n  请修改部署目录中 %s 副本的 protobuf.protoc_executable"
+            % (", ".join(searched), CONFIG["CONFIG_NAME"])
         )
 
     try:
         result = subprocess.run(
-            [protoc_path, "--version"], capture_output=True, text=True, check=False
+            [protoc_path, "--version"], capture_output=True, text=True, check=False,
+            creationflags=HIDDEN_PROCESS_FLAGS
         )
     except OSError as error:
         raise ModuleError("尝试执行 protoc 失败: %s (%s)" % (protoc_path, error)) from error
@@ -236,13 +238,15 @@ def _compile_proto(protoc_path, target, proto_file, proto_path_arg, output_dir):
         out_path = os.path.join(output_dir, f"{stem}.pb")
         result = subprocess.run(
             [protoc_path, f"{flag}={out_path}", proto_path_arg, proto_file],
-            capture_output=True, text=True
+            capture_output=True, text=True,
+            creationflags=HIDDEN_PROCESS_FLAGS
         )
     else:
         # C++ / Python 模式: 直接指定输出目录
         result = subprocess.run(
             [protoc_path, f"{flag}={output_dir}", proto_path_arg, proto_file],
-            capture_output=True, text=True
+            capture_output=True, text=True,
+            creationflags=HIDDEN_PROCESS_FLAGS
         )
 
     if result.returncode == 0:
@@ -817,12 +821,14 @@ def _generate_frontend_proto(config):
                     "--force-number", "--keep-case",
                     "-o", output_mjs] + proto_file_list
         subprocess.run(cmd_pbjs, capture_output=True, text=True, check=True,
-                       timeout=60, stdin=subprocess.DEVNULL)
+                       timeout=60, stdin=subprocess.DEVNULL,
+                       creationflags=HIDDEN_PROCESS_FLAGS)
         _log(f"  [pbjs] 已生成: {output_mjs}")
 
         cmd_pbts = _resolve_frontend_cli(config, "pbts") + ["-o", output_dts, output_mjs]
         subprocess.run(cmd_pbts, capture_output=True, text=True, check=True,
-                       timeout=60, stdin=subprocess.DEVNULL)
+                       timeout=60, stdin=subprocess.DEVNULL,
+                       creationflags=HIDDEN_PROCESS_FLAGS)
         _log(f"  [pbts] 已生成: {output_dts}")
 
         # 校验生成代码与运行时 API 是否匹配

@@ -212,5 +212,4 @@ function ArenaUser:UpdateName(name)
     end
 end
 
-LOG_INFO(" ArenaUser 加载完成")
 return M

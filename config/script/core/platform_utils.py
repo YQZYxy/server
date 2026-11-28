@@ -34,10 +34,29 @@ FILTERED_LINE_COLORS = {
 # Windows 创建独立控制台窗口
 CREATE_NEW_CONSOLE = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
 
+# 期望的文件句柄上限
+NOFILE_LIMIT = 65535
+
+# 日志窗口标题环境变量: 子进程启动时立即设置控制台标题
+WINDOW_TITLE_ENV = "AUTO_WINDOW_TITLE"
+
+# 日志窗口标记: 子进程据此只在本窗口内跟随, 并调大控制台缓冲区
+LOG_WINDOW_ENV = "AUTO_LOG_WINDOW"
+
+# 日志窗口的缓冲区行数, 默认缓冲区只有一屏高, 启动日志会刷掉
+LOG_WINDOW_BUFFER_ROWS = 5000
+
+# GetStdHandle 的标准输出句柄编号
+STD_OUTPUT_HANDLE = -11
+
 # Windows 进程创建标志
 DETACHED_PROCESS = 0x00000008
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+# 拉起控制台程序时统一用的创建标志
+# GUI 由 pythonw 启动时当前进程没有控制台, 不加这个标志每个子进程都会弹一个黑框
+HIDDEN_PROCESS_FLAGS = CREATE_NO_WINDOW if IS_WINDOWS else 0
 
 # ShowWindow 隐藏窗口
 SW_HIDE = 0
@@ -129,6 +148,49 @@ def ProcessorCount(jobs):
     if isinstance(jobs, int) and jobs > 0:
         return jobs
     return os.cpu_count() or 1
+
+
+def RaiseNoFileLimit(console=None):
+    """POSIX: 抬高文件句柄软上限, 返回生效后的软上限 (Windows 返回 None)
+
+    网关给每个客户端和逻辑服各占一个 fd
+    """
+    if IS_WINDOWS:
+        return None
+    try:
+        import resource
+    except ImportError:
+        return None
+
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    except (ValueError, OSError):
+        return None
+
+    # 硬上限是天花板, 无限制时按期望值取
+    if hard == resource.RLIM_INFINITY:
+        target = NOFILE_LIMIT
+    else:
+        target = min(NOFILE_LIMIT, hard)
+
+    if target > soft:
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
+        except (ValueError, OSError) as error:
+            if console is not None:
+                console.Warn("[limit] 调整文件句柄上限失败: %s (当前 %d)" % (error, soft))
+            return soft
+        if console is not None:
+            console.Line("[limit] 文件句柄上限: %d -> %d" % (soft, target))
+        soft = target
+    elif console is not None:
+        console.Line("[limit] 文件句柄上限: %d" % soft)
+
+    if console is not None and soft < NOFILE_LIMIT:
+        console.Warn(
+            "[limit] 硬上限只有 %d, 压测人数较多时请提高 limits.conf 的 nofile" % soft
+        )
+    return soft
 
 
 def ResolvePathFromRoot(settings, raw_value):
@@ -239,27 +301,13 @@ def DetectDefaultGenerator(cmake):
     return ""
 
 
-def IsRuntimeLib(name):
-    """是否为需要随可执行文件分发的运行库"""
-    lower = name.lower()
-    return (
-        lower.endswith(".dll")
-        or lower.endswith(".so")
-        or lower.endswith(".dylib")
-        or ".so." in lower
-    )
-
-
-def RuntimeLibFiles(lib_dir):
-    """列出运行库目录下需要分发的文件"""
-    if not os.path.isdir(lib_dir):
-        return []
-    result = []
-    for name in sorted(os.listdir(lib_dir)):
-        path = os.path.join(lib_dir, name)
-        if os.path.isfile(path) and IsRuntimeLib(name):
-            result.append(path)
-    return result
+def FormatSize(value):
+    """把字节数转成便于阅读的单位"""
+    if value < 1024:
+        return "%dB" % value
+    if value < 1024 * 1024:
+        return "%.1fKB" % (value / 1024.0)
+    return "%.1fMB" % (value / (1024.0 * 1024.0))
 
 
 def RemovePath(path):
@@ -270,18 +318,6 @@ def RemovePath(path):
         os.unlink(path)
     elif os.path.isdir(path):
         shutil.rmtree(path)
-
-
-def IsDirLink(path):
-    """判断目录是否已是链接, Windows junction 不走 islink"""
-    if os.path.islink(path):
-        return True
-    if IS_WINDOWS and os.path.isdir(path):
-        try:
-            return os.path.realpath(path) != os.path.abspath(path)
-        except OSError:
-            return False
-    return False
 
 
 def CreateDirLink(link_path, target_path):
@@ -299,21 +335,6 @@ def CreateDirLink(link_path, target_path):
     return True
 
 
-def LinkFile(src, dst):
-    """优先符号链接, 其次硬链接, 失败返回 False"""
-    folder = os.path.dirname(dst)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    RemovePath(dst)
-    for maker in (os.symlink, os.link):
-        try:
-            maker(src, dst)
-            return True
-        except (OSError, NotImplementedError):
-            continue
-    return False
-
-
 def LinkDir(src, dst):
     """目录改用链接, 已存在时不覆盖"""
     folder = os.path.dirname(dst)
@@ -325,12 +346,59 @@ def LinkDir(src, dst):
 
 
 def EnableDpiAwareness():
-    """Windows 高分屏下让 Tk 字体清晰"""
+    """Windows 高分屏下让 Tk 字体清晰
+
+    必须在创建任何 Tk 窗口之前调用: Tk 在第一个 root 创建时会自己定下
+    进程的 DPI 感知级别, 之后再调用 SetProcessDpiAwareness 会失败,
+    """
+    if not IS_WINDOWS:
+        return
+    # 优先 per-monitor v2, 其次 system aware, 最后老接口
+    try:
+        if ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)):
+            return
+    except (AttributeError, OSError):
+        pass
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        return
+    except (AttributeError, OSError):
+        pass
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        return
+    except (AttributeError, OSError):
+        pass
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except (AttributeError, OSError):
+        pass
+
+
+def CenterWindow(root):
+    """按窗口外框的实际尺寸把窗口精确居中
+
+    Tk 的 geometry 里 WxH 是客户区尺寸, +X+Y 定位的却是外框左上角, 标题栏和
+    边框会让下沿多吃一截, 所以按 Win32 拿到的外框矩形再平移一次. 需要在窗口
+    映射之后调用.
+    """
     if not IS_WINDOWS:
         return
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    except (AttributeError, OSError):
+        import ctypes.wintypes
+        user32 = ctypes.windll.user32
+        hwnd = int(root.wm_frame(), 16)
+        rect = ctypes.wintypes.RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+            return
+        screen_width = user32.GetSystemMetrics(0)
+        screen_height = user32.GetSystemMetrics(1)
+        offset_x = max(0, (screen_width - (rect.right - rect.left)) // 2) - rect.left
+        offset_y = max(0, (screen_height - (rect.bottom - rect.top)) // 2) - rect.top
+        if offset_x == 0 and offset_y == 0:
+            return
+        root.geometry("+%d+%d" % (rect.left + offset_x, rect.top + offset_y))
+    except (AttributeError, OSError, TypeError, ValueError):
         pass
 
 
@@ -338,11 +406,11 @@ def HideOwnConsoleWindow():
     """GUI 启动后隐藏脚本自带的控制台窗口.
 
     双击 auto.py 时 python.exe 会独占一个控制台窗口, GUI 起来后窗口会一直
-    停在窗口后面; pythonw 启动时连控制台都没有, 子进程会各自弹出窗口.
-    这里统一保证当前进程有一个隐藏的控制台:
-        已有且独占: 直接隐藏
-        已有但与 shell 共享: 不处理, 隐藏会连带隐藏用户终端
-        没有: 分配一个隐藏控制台, 让后续子进程共用
+    停在窗口后面, 这里把它隐藏; 与 shell 共享控制台时不处理, 避免连带隐藏
+    用户终端.
+    由 pythonw 启动时没有控制台, 不额外分配: 日志窗口等子进程各自用
+    CREATE_NEW_CONSOLE 建独立控制台, 不需要父进程提供, 否则会留下一个空的
+    cmd 窗口.
     返回是否隐藏了控制台.
     """
     if not IS_WINDOWS:
@@ -350,17 +418,12 @@ def HideOwnConsoleWindow():
     try:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         console = kernel32.GetConsoleWindow()
-        if console:
-            # 缓冲区只要区分 1 个和多个进程, 数量超过容量时返回所需数量
-            process_list = (ctypes.c_ulong * 2)()
-            if kernel32.GetConsoleProcessList(process_list, 2) > 1:
-                return False
-        else:
-            if not kernel32.AllocConsole():
-                return False
-            console = kernel32.GetConsoleWindow()
-            if not console:
-                return False
+        if not console:
+            return False
+        # 缓冲区只要区分 1 个和多个进程, 数量超过容量时返回所需数量
+        process_list = (ctypes.c_ulong * 2)()
+        if kernel32.GetConsoleProcessList(process_list, 2) > 1:
+            return False
         user32 = ctypes.WinDLL("user32", use_last_error=True)
         return bool(user32.ShowWindow(console, SW_HIDE))
     except (AttributeError, OSError):
@@ -463,6 +526,8 @@ def RunStreaming(command, cwd, console, env=None, line_filter=None,
             encoding="utf-8",
             errors="replace",
             stdin=process_stdin,
+            # 隐藏子进程控制台, GUI 下不会闪黑框
+            creationflags=HIDDEN_PROCESS_FLAGS,
         )
     except OSError as error:
         raise ModuleError("执行命令失败: %s (%s)" % (" ".join(command), error)) from error
@@ -518,6 +583,8 @@ def RunCaptured(command, cwd=None, env=None, timeout=None):
             stdin=subprocess.DEVNULL,
             timeout=timeout,
             check=False,
+            # 隐藏子进程控制台, GUI 下不会闪黑框
+            creationflags=HIDDEN_PROCESS_FLAGS,
         )
     except OSError as error:
         raise ModuleError("执行命令失败: %s (%s)" % (" ".join(command), error)) from error
@@ -534,11 +601,8 @@ def RunHidden(command, cwd=None):
     """执行短命辅助命令, 输出丢弃.
 
     GUI 由 pythonw 启动时当前进程没有控制台, 直接 spawn taskkill / cmd 这类
-    控制台程序会让每个子进程各弹一个窗口; Windows 下统一加 CREATE_NO_WINDOW,
+    控制台程序会让每个子进程各弹一个窗口, 这里统一隐藏.
     """
-    popen_kwargs = {}
-    if IS_WINDOWS:
-        popen_kwargs["creationflags"] = CREATE_NO_WINDOW
     return subprocess.run(
         command,
         cwd=cwd,
@@ -546,7 +610,7 @@ def RunHidden(command, cwd=None):
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
-        **popen_kwargs,
+        creationflags=HIDDEN_PROCESS_FLAGS,
     )
 
 
@@ -592,3 +656,63 @@ def SetProcessTitle(title):
         ctypes.windll.kernel32.SetConsoleTitleW(title)
     except (AttributeError, OSError):
         pass
+
+
+def ApplyWindowTitle():
+    """按环境变量设置控制台标题.
+
+    日志窗口由 CREATE_NEW_CONSOLE 新建控制台, 在子进程设置标题之前
+    Windows Terminal 会显示默认的 cmd.exe, 看起来像多出一个空窗口.
+    启动入口一开始就设置, 标题立即正确.
+    """
+    if not IS_WINDOWS:
+        return
+    title = str(os.environ.get(WINDOW_TITLE_ENV) or "").strip()
+    if title:
+        SetProcessTitle(title)
+
+
+def EnlargeConsoleBuffer(rows=LOG_WINDOW_BUFFER_ROWS):
+    """调大当前控制台的缓冲区行数, 让日志窗口可以往回滚动
+
+    新建控制台的缓冲区默认只有一屏高, 服务器启动瞬间刷出几十行,
+    最早的启动日志会直接被丢掉, 看起来就像"没跟随到启动过程".
+    """
+    if not IS_WINDOWS:
+        return
+
+    class Coord(ctypes.Structure):
+        _fields_ = [("X", ctypes.c_short), ("Y", ctypes.c_short)]
+
+    class SmallRect(ctypes.Structure):
+        _fields_ = [
+            ("Left", ctypes.c_short), ("Top", ctypes.c_short),
+            ("Right", ctypes.c_short), ("Bottom", ctypes.c_short),
+        ]
+
+    class BufferInfo(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", Coord), ("dwCursorPosition", Coord),
+            ("wAttributes", ctypes.c_ushort), ("srWindow", SmallRect),
+            ("dwMaximumWindowSize", Coord),
+        ]
+
+    try:
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(STD_OUTPUT_HANDLE)
+        info = BufferInfo()
+        if not kernel32.GetConsoleScreenBufferInfo(handle, ctypes.byref(info)):
+            return
+        if info.dwSize.Y >= rows:
+            return
+        kernel32.SetConsoleScreenBufferSize(handle, Coord(info.dwSize.X, rows))
+    except (AttributeError, OSError):
+        pass
+
+
+def ConfigureLogWindow():
+    """日志窗口子进程启动时调用: 设置标题并调大缓冲区"""
+    if os.environ.get(LOG_WINDOW_ENV) != "1":
+        return
+    ApplyWindowTitle()
+    EnlargeConsoleBuffer()

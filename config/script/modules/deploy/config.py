@@ -3,34 +3,36 @@
 """部署配置模块.
 
 提供一个专门编辑两份部署配置副本的入口(部署目录, 默认 debug):
-    <deploy_dir>/baseconfig.json   公共配置
-    <deploy_dir>/crossconfig.json  实例清单
+    <deploy_dir>/serverbaseconfig.json   公共配置
+    <deploy_dir>/serverlistconfig.json    分区清单
 
-仓库里的 config/baseconfig.json, config/crossconfig.json 只作为默认模板.
+仓库里的 config/serverbaseconfig.json, config/serverlistconfig.json 只作为默认模板.
 GUI 模式打开独立编辑器, 命令行模式使用分步向导; 两者共用同一份字段定义与校验规则.
 """
 
-from ..core.deploy_config import (
+from ...core.deploy_config import (
     BASE_TABS,
-    CROSS_GENERAL_FIELDS,
+    SERVER_LIST_FIELDS,
     NODE_FIELDS,
+    NodeFields,
     DeployConfigStore,
     FormatValue,
+    GetNodes,
     GetValue,
     NodeSummary,
     SetValue,
     ValidateField,
 )
-from ..core.errors import ConfigError, ScriptError
-from ..core.menu import Module
+from ...core.errors import ConfigError, ScriptError
+from ...core.menu import Module
 
 
 class DeployConfigModule(Module):
     """编辑部署配置"""
 
     ID = "deploy_config"
-    TITLE = "部署配置"
-    DESCRIPTION = "图形/命令行编辑 baseconfig 与 crossconfig, 保存前自动校验"
+    TITLE = "服务器部署配置"
+    DESCRIPTION = "图形/命令行编辑公共配置与分区清单, 保存前自动校验"
 
     # GUI 入口识别到该标记后打开独立编辑器
     GUI_EDITOR = "deploy_config"
@@ -53,7 +55,7 @@ class DeployConfigWizard(object):
     def Run(self):
         self.m_console.Step("部署配置")
         self.m_console.Line("  基础配置: %s" % self.m_store.base_path)
-        self.m_console.Line("  实例清单: %s" % self.m_store.cross_path)
+        self.m_console.Line("  分区清单: %s" % self.m_store.cross_path)
         self.m_console.Line("  实例数量: %d" % len(self.GetNodes()))
 
         while True:
@@ -61,7 +63,7 @@ class DeployConfigWizard(object):
                 "请选择操作",
                 [
                     ("编辑基础配置", "base"),
-                    ("编辑实例清单", "cross"),
+                    ("编辑分区清单", "cross"),
                     ("校验两份配置", "validate"),
                     ("保存并退出", "save"),
                     ("放弃修改并退出", "cancel"),
@@ -98,7 +100,7 @@ class DeployConfigWizard(object):
         """编辑部署选项或实例节点"""
         while True:
             action = self.m_console.Choose(
-                "实例清单",
+                "分区清单",
                 [
                     ("编辑部署选项", "general"),
                     ("编辑实例节点", "node"),
@@ -112,11 +114,12 @@ class DeployConfigWizard(object):
             if action == "back":
                 return
             if action == "general":
-                self.EditFieldList(self.m_store.cross, CROSS_GENERAL_FIELDS, "部署选项")
+                self.EditFieldList(self.m_store.cross, SERVER_LIST_FIELDS, "部署选项")
             elif action == "node":
                 index = self.PickNode("选择要编辑的实例")
                 if index is not None:
-                    self.EditFieldList(self.GetNodes()[index], NODE_FIELDS, "实例 %s" % self.GetNodes()[index].get("name", "?"))
+                    fields = NodeFields(self.m_store.GetNodeRole(index))
+                    self.EditFieldList(self.GetNodes()[index], fields, "实例 %s" % self.GetNodes()[index].get("name", "?"))
             elif action == "add":
                 self.AddNode()
             elif action == "duplicate":
@@ -297,10 +300,7 @@ class DeployConfigWizard(object):
 
     def GetNodes(self):
         """读取实例节点数组"""
-        nodes = GetValue(self.m_store.cross, "nodes")
-        if not isinstance(nodes, list):
-            raise ConfigError("crossconfig.nodes 必须是数组")
-        return nodes
+        return GetNodes(self.m_store)
 
     def Validate(self):
         """校验并打印结果"""

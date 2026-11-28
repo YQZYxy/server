@@ -2,25 +2,68 @@
 # -*- coding: utf-8 -*-
 """脚本模块注册表.
 
+模块按功能域放在子包里, 顶层只留不属于某一功能域的单文件模块:
+    builder/  编译, 编辑器配置生成
+    deploy/   实例生成, 实例配置编辑, 部署目录
+    data/     协议与配置表生成
+    ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+    update/   SVN 更新 / 热更 / 配置校验
+
 扩展新模块:
-    1. 新建模块文件, 继承 core.menu.Module
+    1. 在对应子包里新建模块文件, 继承 core.menu.Module
     2. 在 create_modules() 的列表里追加实例
     3. 命令行菜单编号和 GUI 列表会自动更新
 """
 
-from .build import BuildModule
-from .config_table import ConfigTableModule
-from .deploy import DeployModule, ResetDatabaseModule
-from .deploy_config import DeployConfigModule
-from .deploy_dir import DeployDirModule
+import os
+
+# 功能域子包, 用于启动时检查目录是否完整
+SUBPACKAGES = ("builder", "data", "deploy", "ops", "update")
+
+
+def CheckSubpackages():
+    """检查功能域子包是否齐全
+
+    用目录同步工具搬运代码时, 名字里带 build / dist / bin 这类词的目录
+    常被默认排除, 表现为启动时报 ModuleNotFoundError. 这里提前给出准确提示.
+    """
+    module_dir = os.path.dirname(os.path.abspath(__file__))
+    missing = [
+        name
+        for name in SUBPACKAGES
+        if not os.path.isfile(os.path.join(module_dir, name, "__init__.py"))
+    ]
+    if missing:
+        raise SystemExit(
+            "脚本模块子包缺失: %s\n"
+            "  期望位置: %s/<子包名>/\n"
+            "  请确认代码已完整同步 (同步工具可能默认排除了同名目录)"
+            % (", ".join(missing), module_dir)
+        )
+
+
+CheckSubpackages()
+
+from .builder.compile import BuildModule
+from .builder.workspace import WorkspaceModule
+from .data.luabindings import LuaBindingsModule
+from .data.protobuf import ProtobufModule
+from .data.schema import MysqlDefModule
+from .data.table import ConfigTableModule
+from .deploy.config import DeployConfigModule
+from .deploy.directory import DeployDirModule
+from .deploy.instance import DeployModule, ResetDatabaseModule
 from .doctor import DoctorModule
-from .hot_update import HotUpdateModule
-from .lua_bindings import LuaBindingsModule
-from .mysql_def import MysqlDefModule
-from .protobuf import ProtobufModule
+from .ops.backup import BackupDbModule, RestoreDbModule
+from .ops.gm import GmModule
+from .ops.merge import MergeServerModule
+from .ops.package import PackageModule
+from .ops.sql_change import SqlChangeModule
+from .ops.status import StatusModule
 from .service import (
     ClearLogsModule,
     LogsModule,
+    RestartAllModule,
     RestartModule,
     StartAllModule,
     StartModule,
@@ -29,33 +72,43 @@ from .service import (
 )
 from .settings_tool import SettingsModule
 from .stress import StressModule
-from .svn_update import SvnUpdateModule
-from .validate_config import ValidateConfigModule
+from .update.hot import HotUpdateModule
+from .update.svn import SvnUpdateModule
+from .update.validate import ValidateConfigModule
 
 
 def create_modules():
     """返回按菜单顺序排列的模块"""
     return [
-        DeployDirModule(),
         SvnUpdateModule(),
         BuildModule(),
-        DeployConfigModule(),
-        DeployModule(),
-        ResetDatabaseModule(),
-        StartModule(),
-        StartAllModule(),
-        StopModule(),
-        StopAllModule(),
         RestartModule(),
-        HotUpdateModule(),
+        StartModule(),
+        StopModule(),
+        RestartAllModule(),
+        StartAllModule(),
+        StopAllModule(),
+        ConfigTableModule(),
         ValidateConfigModule(),
-        LogsModule(),
-        ClearLogsModule(),
+        HotUpdateModule(),
+        MysqlDefModule(),
         ProtobufModule(),
         LuaBindingsModule(),
-        MysqlDefModule(),
-        ConfigTableModule(),
+        LogsModule(),
+        ClearLogsModule(),
+        StatusModule(),
+        GmModule(),
         StressModule(),
         DoctorModule(),
         SettingsModule(),
+        DeployDirModule(),
+        DeployConfigModule(),
+        DeployModule(),
+        ResetDatabaseModule(),
+        BackupDbModule(),
+        RestoreDbModule(),
+        SqlChangeModule(),
+        MergeServerModule(),
+        PackageModule(),
+        WorkspaceModule(),
     ]

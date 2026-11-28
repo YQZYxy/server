@@ -74,5 +74,4 @@ function Monster:SetLevel(level)
     self:CalculateAttr()
 end
 
-LOG_INFO(' Monster 加载完成')
 return M

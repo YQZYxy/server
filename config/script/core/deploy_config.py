@@ -3,10 +3,10 @@
 """部署配置读写与校验.
 
 统一管理两份部署配置副本(部署目录, 默认 debug):
-    <deploy_dir>/baseconfig.json   公共配置
-    <deploy_dir>/crossconfig.json  实例清单
+    <deploy_dir>/serverbaseconfig.json   公共配置
+    <deploy_dir>/serverlistconfig.json   分区清单
 
-仓库里的 config/baseconfig.json, config/crossconfig.json 只作为默认模板.
+仓库里的 config/serverbaseconfig.json, config/serverlistconfig.json 只作为默认模板.
 GUI 编辑器和命令行向导共用这里的字段定义与校验规则, 避免两套逻辑漂移.
 """
 
@@ -15,28 +15,13 @@ import json
 import os
 
 from .errors import ConfigError
-from .instances import LARGE_CROSS_END, NORMAL_MAX
 from .settings import write_json
-
-# 实例可选的进程
-SERVICE_CHOICES = (
-    ("网关 gatewayserver", "gatewayserver"),
-    ("逻辑 logicserver", "logicserver"),
-    ("数据 dbserver", "dbserver"),
-    ("中心 globalserver", "globalserver"),
+from .topology import (
+    LARGE_CROSS_END,
+    NORMAL_MAX,
+    PORT_KEYS,
+    BuildTopology,
 )
-
-# 进程节点类型, 与 deploy.py 保持一致
-SERVICE_NODE_TYPE = {
-    "gatewayserver": 1,
-    "logicserver": 2,
-    "globalserver": 3,
-    "dbserver": 4,
-}
-
-# 实例内唯一的端口字段
-UNIQUE_PORT_KEYS = ("gateway_port", "logic_port", "battle_port", "db_port", "cluster_port")
-
 
 class ConfigField(object):
     """一个可编辑配置字段的定义"""
@@ -98,16 +83,10 @@ BASE_TABS = (
         ConfigField("gatewayserver.ConnectIP", "连接 IP", "string"),
         ConfigField("gatewayserver.StaticDir", "静态目录", "string"),
     )),
-    ("globalserver", "中心服务器", (
-        ConfigField("globalserver.ListenIP", "监听 IP", "string"),
-        ConfigField("globalserver.ListenPort", "监听端口", "int", minimum=1, maximum=65535),
-        ConfigField("globalserver.ConnectIP", "连接 IP", "string"),
-    )),
     ("logicserver", "逻辑服务器", (
         ConfigField("logicserver.ListenIP", "监听 IP", "string"),
         ConfigField("logicserver.ListenPort", "监听端口", "int", minimum=1, maximum=65535),
         ConfigField("logicserver.ConnectIP", "连接 IP", "string"),
-        ConfigField("logicserver.BattleListenPort", "战斗监听端口", "int", minimum=1, maximum=65535),
         ConfigField("logicserver.ServerId", "默认 server_id", "int", minimum=1, maximum=LARGE_CROSS_END),
         ConfigField("logicserver.ServerBeginTimestamp", "开服时间", "string"),
         ConfigField("logicserver.LuaScriptDir", "Lua 脚本目录", "string"),
@@ -124,45 +103,69 @@ BASE_TABS = (
     ("plugin", "插件与合服", (
         ConfigField("plugin.node.zone_id", "节点 zone_id", "int", minimum=0),
         ConfigField("plugin.node.instance_id", "节点 instance_id", "int", minimum=0),
-        ConfigField("plugin.cluster.enabled", "启用集群", "bool"),
-        ConfigField("plugin.cluster.listen_ip", "集群监听 IP", "string"),
-        ConfigField("plugin.cluster.listen_port", "集群监听端口 (0=自动)", "int", minimum=0, maximum=65535),
-        ConfigField("plugin.cluster.auth_token", "集群认证令牌", "string", allow_empty=True),
-        ConfigField("plugin.cluster.heartbeat_interval", "心跳间隔 (秒)", "int", minimum=1),
-        ConfigField("plugin.cluster.heartbeat_timeout", "心跳超时 (秒)", "int", minimum=1),
-        ConfigField("plugin.cluster.connect_retry_interval", "重连间隔 (秒)", "int", minimum=1),
-        ConfigField("plugin.cluster.request_timeout", "请求超时 (秒)", "int", minimum=1),
-        ConfigField("plugin.cluster.max_frame_size", "最大帧大小", "int", minimum=1),
+        ConfigField("plugin.rpc.enabled", "启用RPC通道", "bool"),
+        ConfigField("plugin.rpc.listen_ip", "RPC 监听 IP", "string"),
+        ConfigField("plugin.rpc.listen_port", "RPC 监听端口 (0=自动)", "int", minimum=0, maximum=65535),
+        ConfigField("plugin.rpc.auth_token", "RPC 认证令牌", "string", allow_empty=True),
+        ConfigField("plugin.rpc.heartbeat_interval", "心跳间隔 (秒)", "int", minimum=1),
+        ConfigField("plugin.rpc.heartbeat_timeout", "心跳超时 (秒)", "int", minimum=1),
+        ConfigField("plugin.rpc.connect_retry_interval", "重连间隔 (秒)", "int", minimum=1),
+        ConfigField("plugin.rpc.request_timeout", "请求超时 (秒)", "int", minimum=1),
+        ConfigField("plugin.rpc.max_frame_size", "最大帧大小", "int", minimum=1),
         ConfigField("plugin.zone.enabled", "启用分区", "bool"),
         ConfigField("plugin.merged_server_ids", "合服旧 server_id 列表", "int_list",
                     help_text="逗号分隔, 输入 - 表示清空"),
     )),
 )
 
-# 实例清单全局字段
-CROSS_GENERAL_FIELDS = (
-    ConfigField("deploy.link", "部署时使用链接", "bool"),
+# 分区清单全局字段
+SERVER_LIST_FIELDS = (
+    ConfigField("deploy.link", "资源目录使用链接", "bool"),
     ConfigField("deploy.skip_existing", "跳过已存在文件", "bool"),
     ConfigField("deploy.copy_pdb", "复制 PDB 文件", "bool"),
     ConfigField("peers_ip", "跨服互联 IP", "string"),
-    ConfigField("zone_server_ids", "同区 server_id 列表", "int_list", minimum=1,
-                min_items=1, help_text="逗号分隔"),
+    ConfigField("global.zone_id", "全局服分区号", "int", minimum=1,
+                help_text="全局中心与大跨服共用的专号, 与普通分区不重复"),
 )
 
-# 单个实例节点的字段
-NODE_FIELDS = (
+# 单个实例的公共字段
+NODE_COMMON_FIELDS = (
     ConfigField("name", "实例名", "string"),
     ConfigField("server_id", "server_id", "int", minimum=1, maximum=LARGE_CROSS_END),
     ConfigField("db_name", "数据库名", "string"),
-    ConfigField("executables", "启动进程", "multi_choice", choices=SERVICE_CHOICES),
-    ConfigField("gateway_port", "网关端口", "int", minimum=1, maximum=65535),
-    ConfigField("logic_port", "逻辑端口", "int", minimum=1, maximum=65535),
-    ConfigField("battle_port", "战斗端口", "int", minimum=1, maximum=65535),
-    ConfigField("db_port", "数据服端口", "int", minimum=1, maximum=65535),
-    ConfigField("global_port", "中心服端口", "int", minimum=1, maximum=65535),
-    ConfigField("cluster_port", "集群端口", "int", minimum=1, maximum=65535),
-    ConfigField("zone_enabled", "启用分区", "bool"),
 )
+
+# 端口键 -> 展示名
+PORT_FIELD_TITLES = {
+    "gateway": "网关端口",
+    "logic": "逻辑端口",
+    "ue": "UE端口",
+    "db": "数据服端口",
+    "rpc": "RPC端口",
+}
+
+
+def NodePortKeys(_role=None):
+    """所有节点统一配置全部端口字段"""
+    return PORT_KEYS
+
+
+def NodePortFields(_role=None):
+    """所有节点统一配置全部端口字段; 未使用的填 0"""
+    return tuple(
+        ConfigField("ports.%s" % key, PORT_FIELD_TITLES[key], "int",
+                    minimum=0, maximum=65535)
+        for key in PORT_KEYS
+    )
+
+
+def NodeFields(role):
+    """按角色返回完整节点字段"""
+    return NODE_COMMON_FIELDS + NodePortFields(role)
+
+
+# 普通服节点的默认字段, 新增/复制实例时使用
+NODE_FIELDS = NodeFields("server")
 
 
 def ReadJsonObject(path):
@@ -285,78 +288,59 @@ def ValidateFields(data, fields, prefix=""):
     return errors
 
 
-def PrimaryService(executables):
-    """实例的主身份进程"""
-    if "globalserver" in executables:
-        return "globalserver"
-    if "logicserver" in executables:
-        return "logicserver"
-    return ""
+def FlattenNodes(blueprint):
+    """按分区顺序展开全部节点: (角色, 节点字典, 所属分区字典)"""
+    entries = []
+    global_group = blueprint.get("global")
+    if isinstance(global_group, dict):
+        for key in ("hub", "big_cross"):
+            node = global_group.get(key)
+            if isinstance(node, dict):
+                entries.append((key, node, global_group))
+    zones = blueprint.get("zones")
+    if isinstance(zones, list):
+        for zone in zones:
+            if not isinstance(zone, dict):
+                continue
+            for key in ("hub", "cross"):
+                node = zone.get(key)
+                if isinstance(node, dict):
+                    entries.append((key, node, zone))
+            for node in zone.get("servers") or []:
+                if isinstance(node, dict):
+                    entries.append(("server", node, zone))
+    return entries
+
+
+def GetNodes(store):
+    """按分区顺序展开的节点数组"""
+    return [node for _role, node, _owner in FlattenNodes(store.cross)]
 
 
 def ValidateBase(data):
-    """校验 baseconfig"""
+    """校验公共配置"""
     errors = []
     for _key, _title, fields in BASE_TABS:
         errors.extend(ValidateFields(data, fields))
     return errors
 
 
-def ValidateCross(data):
-    """校验 crossconfig, 除字段类型外还检查重复端口/实例身份"""
-    errors = ValidateFields(data, CROSS_GENERAL_FIELDS)
-    nodes = data.get("nodes")
-    if not isinstance(nodes, list) or not nodes:
-        errors.append("nodes 不能为空")
-        return errors
-
-    names = set()
-    identities = set()
-    db_names = set()
-    used_ports = {key: set() for key in UNIQUE_PORT_KEYS}
-
-    for index, node in enumerate(nodes, start=1):
-        if not isinstance(node, dict):
-            errors.append("节点[%d] 必须是对象" % index)
-            continue
-
+def ValidateCross(data, settings):
+    """校验分区清单: 字段类型 + 拓扑结构 (端口冲突/角色分段/分区号)"""
+    errors = ValidateFields(data, SERVER_LIST_FIELDS, "分区清单: ")
+    for index, (role, node, _owner) in enumerate(FlattenNodes(data), start=1):
         name = str(node.get("name") or "").strip()
         label = "节点[%d] %s: " % (index, name or "?")
-        errors.extend(ValidateFields(node, NODE_FIELDS, label))
+        # 中心服只需要 RPC 端口, 普通服/跨服需要网关/逻辑/UE/数据/RPC 端口
+        errors.extend(ValidateFields(node, NodeFields(role), label))
 
-        if name:
-            if name in names:
-                errors.append("%s实例名重复" % label)
-            names.add(name)
-
-        server_id = node.get("server_id")
-        executables = node.get("executables")
-        if isinstance(server_id, int) and not isinstance(server_id, bool) and isinstance(executables, list):
-            for exe in executables:
-                node_type = SERVICE_NODE_TYPE.get(exe)
-                if node_type is None:
-                    continue
-                identity = (server_id, node_type)
-                if identity in identities:
-                    errors.append("%s节点身份重复: %s" % (label, identity))
-                identities.add(identity)
-            if not PrimaryService(executables):
-                errors.append("%s必须包含 logicserver 或 globalserver" % label)
-
-        db_name = node.get("db_name")
-        if isinstance(db_name, str) and db_name:
-            if db_name in db_names:
-                errors.append("%s数据库名重复: %s" % (label, db_name))
-            db_names.add(db_name)
-
-        for key in UNIQUE_PORT_KEYS:
-            port = node.get(key)
-            if not isinstance(port, int) or isinstance(port, bool):
-                continue
-            if port in used_ports[key]:
-                errors.append("%s%s 端口重复: %d" % (label, key, port))
-            used_ports[key].add(port)
-
+    # 结构性问题 (端口冲突, server_id 分段, 分区号重复) 交给拓扑校验统一处理
+    try:
+        BuildTopology(data)
+    except ConfigError:
+        raise
+    except Exception as error:  # noqa: BLE001
+        errors.append(str(error))
     return errors
 
 
@@ -390,13 +374,13 @@ class DeployConfigStore(object):
     def Reload(self):
         """从磁盘重新读取两份配置"""
         self.m_base_path = self.m_settings.Path("paths.baseconfig", must_exist=True)
-        self.m_cross_path = self.m_settings.Path("paths.blueprint", must_exist=True)
+        self.m_cross_path = self.m_settings.Path("paths.server_list", must_exist=True)
         self.m_base = ReadJsonObject(self.m_base_path)
         self.m_cross = ReadJsonObject(self.m_cross_path)
 
     def Validate(self):
         """校验两份配置, 返回错误列表"""
-        return ValidateBase(self.m_base) + ValidateCross(self.m_cross)
+        return ValidateBase(self.m_base) + ValidateCross(self.m_cross, self.m_settings)
 
     def Save(self):
         """校验通过后原子写入两份配置"""
@@ -407,66 +391,92 @@ class DeployConfigStore(object):
         WriteJsonAtomic(self.m_cross_path, self.m_cross)
 
     def GetNode(self, index):
-        """按索引读取实例节点"""
-        nodes = GetValue(self.m_cross, "nodes")
-        if not isinstance(nodes, list) or index < 0 or index >= len(nodes):
+        """按展开顺序读取实例节点"""
+        nodes = GetNodes(self)
+        if index < 0 or index >= len(nodes):
             raise ConfigError("实例节点索引无效: %s" % index)
         return nodes[index]
 
+    def GetNodeRole(self, index):
+        """按展开顺序读取实例节点的角色: hub / cross / big_cross / server"""
+        entries = FlattenNodes(self.m_cross)
+        if index < 0 or index >= len(entries):
+            raise ConfigError("实例节点索引无效: %s" % index)
+        return entries[index][0]
+
+    def FirstZone(self):
+        """第一个分区, 新增实例挂到这里"""
+        zones = self.m_cross.get("zones")
+        if not isinstance(zones, list) or not zones:
+            raise ConfigError("分区清单 zones 不能为空")
+        zone = zones[0]
+        if not isinstance(zone, dict):
+            raise ConfigError("分区清单 zones 元素必须是对象")
+        servers = zone.get("servers")
+        if not isinstance(servers, list):
+            zone["servers"] = []
+        return zone
+
     def AddNode(self):
-        """按现有节点自动分配端口和 server_id 后新增节点"""
-        nodes = GetValue(self.m_cross, "nodes")
-        if not isinstance(nodes, list):
-            raise ConfigError("crossconfig.nodes 必须是数组")
+        """按现有端口和 server_id 自动分配后新增普通服"""
+        nodes = GetNodes(self)
+        zone = self.FirstZone()
         node = self.CreateNodeValues(nodes)
-        nodes.append(node)
-        return len(nodes) - 1
+        node["name"] = UniqueName(nodes, node["name"])
+        node["db_name"] = UniqueDbName(nodes, node["db_name"])
+        zone["servers"].append(node)
+        return len(nodes)
 
     def DuplicateNode(self, index):
         """复制节点并自动分配新 server_id 与端口"""
-        nodes = GetValue(self.m_cross, "nodes")
-        source = copy.deepcopy(self.GetNode(index))
+        entries = FlattenNodes(self.m_cross)
+        if index < 0 or index >= len(entries):
+            raise ConfigError("实例节点索引无效: %s" % index)
+        _role, source, owner = entries[index]
+        nodes = GetNodes(self)
         values = self.CreateNodeValues(nodes)
-        values["executables"] = source.get("executables", values["executables"])
-        values["zone_enabled"] = source.get("zone_enabled", values["zone_enabled"])
-        source.update(values)
-        nodes.append(source)
-        return len(nodes) - 1
+        values["name"] = UniqueName(nodes, values["name"])
+        values["db_name"] = UniqueDbName(nodes, values["db_name"])
+        copied = copy.deepcopy(source)
+        copied.update(values)
+        target = owner.get("servers")
+        if not isinstance(target, list):
+            raise ConfigError("只能复制普通服, 当前节点不在 servers 里")
+        target.append(copied)
+        return len(nodes)
 
     def RemoveNode(self, index):
-        """删除节点, 至少保留一个实例"""
-        nodes = GetValue(self.m_cross, "nodes")
-        if not isinstance(nodes, list):
-            raise ConfigError("crossconfig.nodes 必须是数组")
-        if len(nodes) <= 1:
-            raise ConfigError("至少需要保留一个实例节点")
-        if index < 0 or index >= len(nodes):
+        """删除节点, 中心服与大跨服不允许删除"""
+        entries = FlattenNodes(self.m_cross)
+        if index < 0 or index >= len(entries):
             raise ConfigError("实例节点索引无效: %s" % index)
-        nodes.pop(index)
-        return min(index, len(nodes) - 1)
+        role, node, owner = entries[index]
+        if role != "server":
+            raise ConfigError("只能删除普通服, 中心服/跨服由分区结构决定")
+        servers = owner.get("servers")
+        if not isinstance(servers, list):
+            raise ConfigError("分区缺少 servers 数组")
+        position = next(
+            (pos for pos, item in enumerate(servers) if item is node), -1
+        )
+        if position < 0:
+            raise ConfigError("节点不在所属分区的 servers 里")
+        if len(servers) <= 1:
+            raise ConfigError("每个分区至少保留一个普通服")
+        servers.pop(position)
+        return min(index, len(entries) - 2)
 
     def CreateNodeValues(self, nodes):
-        """给新节点生成不冲突的 server_id, 名称, 数据库名和端口"""
+        """给新节点生成不冲突的 server_id, 名称, 数据库名和连续端口块"""
         server_id = NextServerId(nodes)
-        name = UniqueName(nodes, "s%d" % server_id)
-        db_name = UniqueDbName(nodes, "xygame_s%d" % server_id)
+        start = NextPortBlockStart(nodes)
+        ports = {key: start + offset for offset, key in enumerate(PORT_KEYS)}
         return {
-            "name": name,
+            "name": "s%d" % server_id,
             "server_id": server_id,
-            "executables": ["gatewayserver", "logicserver", "dbserver"],
-            "gateway_port": NextPort(nodes, "gateway_port", self.BasePort("gatewayserver", "ListenPort")),
-            "logic_port": NextPort(nodes, "logic_port", self.BasePort("logicserver", "ListenPort")),
-            "battle_port": NextPort(nodes, "battle_port", self.BasePort("logicserver", "BattleListenPort")),
-            "db_port": NextPort(nodes, "db_port", self.BasePort("dbserver", "ListenPort")),
-            "db_name": db_name,
-            "global_port": self.BasePort("globalserver", "ListenPort"),
-            "cluster_port": NextPort(nodes, "cluster_port", 38041),
-            "zone_enabled": False,
+            "ports": ports,
+            "db_name": "xy_s%d" % server_id,
         }
-
-    def BasePort(self, section, key):
-        """从基础配置取端口默认值"""
-        return int(GetValue(self.m_base, "%s.%s" % (section, key)))
 
 
 def NextServerId(nodes):
@@ -484,17 +494,26 @@ def NextServerId(nodes):
     return candidate
 
 
-def NextPort(nodes, key, fallback):
-    """在同类型端口最大值基础上加一, 避免新节点端口冲突"""
+# 没有任何现存节点时, 新增实例的端口块起点
+DEFAULT_PORT_START = 38001
+
+
+def NextPortBlockStart(nodes):
+    """取所有已有端口最大值 + 1, 作为新实例连续端口块的起点"""
     values = []
     for node in nodes:
-        value = node.get(key) if isinstance(node, dict) else None
-        if isinstance(value, int) and not isinstance(value, bool):
-            values.append(value)
-    port = max(values) + 1 if values else int(fallback)
-    if port > 65535:
-        raise ConfigError("端口已用尽: %s" % key)
-    return port
+        ports = node.get("ports") if isinstance(node, dict) else None
+        if not isinstance(ports, dict):
+            continue
+        for value in ports.values():
+            if isinstance(value, int) and not isinstance(value, bool):
+                values.append(value)
+    if not values:
+        return DEFAULT_PORT_START
+    start = max(values) + 1
+    if start + len(PORT_KEYS) - 1 > 65535:
+        raise ConfigError("端口已用尽")
+    return start
 
 
 def UniqueName(nodes, name):

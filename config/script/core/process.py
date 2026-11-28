@@ -46,7 +46,13 @@ def ReadPidFile(runlog_dir, name):
 
 
 def WritePidFile(runlog_dir, name, pid):
+    """写入 pid 文件
+
+    目录不存在时先创建: 首次启动的实例还没有 runlog 目录, 打开文件会失败,
+    而就绪标记丢失会让启动流程白等超时.
+    """
     try:
+        os.makedirs(runlog_dir, exist_ok=True)
         with open(PidFilePath(runlog_dir, name), "w", encoding="utf-8") as handle:
             handle.write(str(pid))
     except OSError:
@@ -188,11 +194,23 @@ def SendConsoleCtrlC():
                 pass
 
 
+def PopenArgv(argv, argv0):
+    """整理 Popen 的 args 与 executable
+
+    POSIX 的 argv[0] 只是显示用的标签, 用 executable 指定真正要运行的文件,
+    """
+    argv = list(argv or [])
+    # 只处理"一个可执行文件, 没有参数"的情况, 带参数的调用(如 npm run dev)不能改 argv[0]
+    if IS_WINDOWS or not argv0 or len(argv) != 1:
+        return argv, None
+    return [argv0], argv[0]
+
+
 class ManagedProcess(object):
     """一个受管子进程, 负责启动, 日志重定向, 停止与强杀"""
 
     def __init__(self, name, argv, working_dir, log_path, reuse_pid=None,
-                 env=None, detached=False, console=None):
+                 env=None, detached=False, console=None, argv0=None):
         self.m_name = name
         self.m_argv = argv
         self.m_working_dir = working_dir
@@ -202,6 +220,8 @@ class ManagedProcess(object):
         self.m_console = console or Console()
         self.m_process = None
         self.m_pid = reuse_pid
+        # POSIX 下给进程起个带实例名的显示标签, 不影响实际运行的文件
+        self.m_argv0 = argv0
         # 复用上一轮已在运行的进程, 它不在本脚本进程组里, 只能对单个 pid 发信号
         self.m_reused = reuse_pid is not None
         self.m_log_handle = None
@@ -235,7 +255,10 @@ class ManagedProcess(object):
             # 独立会话: 子进程不直接收终端 SIGINT, 由脚本按顺序统一发信号
             popen_kwargs["start_new_session"] = True
 
-        self.m_process = subprocess.Popen(self.m_argv, **popen_kwargs)
+        argv, executable = PopenArgv(self.m_argv, self.m_argv0)
+        if executable:
+            popen_kwargs["executable"] = executable
+        self.m_process = subprocess.Popen(argv, **popen_kwargs)
         self.m_pid = self.m_process.pid
         return self.m_pid
 

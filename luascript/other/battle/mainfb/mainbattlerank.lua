@@ -36,6 +36,4 @@ function M.Update(role)
         total_power, nil, extra_data)
 end
 
-LOG_INFO(" MainBattleRank 加载完成")
-
 return M

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """配置查看与修改模块.
 
-支持在命令行窗口里直接修改部署目录中的配置副本(基础配置 config/script/config.json 的副本):
+支持在命令行窗口里直接修改部署目录中的脚本配置副本:
     修改后立即写回并重新校验, 校验失败会恢复原配置.
 """
 
@@ -11,28 +11,26 @@ import json
 from ..core.errors import ConfigError, ModuleError
 from ..core.menu import Module
 from ..core.platform_utils import OpenPath
+from ..core.runner import ModuleRunner
 
 
 class SettingsModule(Module):
     """查看和修改脚本配置"""
 
     ID = "settings"
-    TITLE = "配置管理"
+    TITLE = "auto配置"
     DESCRIPTION = "查看/修改部署目录中的配置副本, 支持路径热调整"
 
     OPTIONS = ()
+    # GUI 下直接在右侧嵌入 JSON 配置编辑器
+    GUI_EDITOR = "settings"
 
     def Run(self, context, options):
         return SettingsEditor(context).Run()
 
 
-class SettingsEditor(object):
+class SettingsEditor(ModuleRunner):
     """命令行配置编辑器"""
-
-    def __init__(self, context):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
 
     def Run(self):
         while True:

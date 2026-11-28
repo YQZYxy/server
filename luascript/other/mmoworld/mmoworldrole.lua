@@ -323,7 +323,7 @@ function M.Init()
     GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_STOP_MOVE_CS, OnStopMove)
     GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_ATTACK_CS, OnAttack)
     GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_SKILL_CS, OnCastSkill)
-    LOG_INFO("MMO 业务协议注册完成")
+
 end
 
 return M

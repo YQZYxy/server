@@ -290,6 +290,4 @@ function M:PrintMRO()
     LOG_INFO("==========================================")
 end
 
-LOG_INFO("class 加载完成")
-
 return M

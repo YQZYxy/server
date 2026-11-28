@@ -1,6 +1,39 @@
 {
     "configurations": [
         {
+            "name": "gatewayserver",
+            "includePath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/gatewayserver/**",
+                "${workspaceFolder}/share",
+                "${workspaceFolder}/share/protobuf/src",
+                "${workspaceFolder}/share/abseil",
+                "${workspaceFolder}/share/protobuf/third_party/utf8_range",
+                "${workspaceFolder}/include"
+            ],
+            "defines": [
+                "WIN32",
+                "_WIN32",
+                "_WINDOWS",
+                "_CONSOLE",
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "_SCL_SECURE_NO_WARNINGS",
+                "_CRT_SECURE_NO_WARNINGS"
+            ],
+            "compilerPath": "cl.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-msvc-x64",
+            "browse": {
+                "path": [
+                    "${workspaceFolder}"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        },
+        {
             "name": "logicserver",
             "includePath": [
                 "${workspaceFolder}",
@@ -37,9 +70,11 @@
             }
         },
         {
-            "name": "gatewayserver",
+            "name": "globalserver",
             "includePath": [
                 "${workspaceFolder}",
+                "${workspaceFolder}/globalserver/**",
+                "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include",
                 "${workspaceFolder}/share",
                 "${workspaceFolder}/share/protobuf/src",
                 "${workspaceFolder}/share/abseil",
@@ -69,51 +104,17 @@
             }
         },
         {
-            "name": "globalserver",
-            "includePath": [
-                "${workspaceFolder}",
-                "${workspaceFolder}/globalserver/**",
-                "${workspaceFolder}/share",
-                "${workspaceFolder}/share/protobuf/src",
-                "${workspaceFolder}/share/abseil",
-                "${workspaceFolder}/share/protobuf/third_party/utf8_range",
-                "${workspaceFolder}/include",
-                "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include"
-            ],
-            "defines": [
-                "WIN32",
-                "_WIN32",
-                "_WINDOWS",
-                "_CONSOLE",
-                "_DEBUG",
-                "UNICODE",
-                "_UNICODE",
-                "_SCL_SECURE_NO_WARNINGS",
-                "_CRT_SECURE_NO_WARNINGS"
-            ],
-            "compilerPath": "cl.exe",
-            "cStandard": "c11",
-            "cppStandard": "c++17",
-            "intelliSenseMode": "windows-msvc-x64",
-            "browse": {
-                "path": [
-                    "${workspaceFolder}"
-                ],
-                "limitSymbolsToIncludedHeaders": true
-            }
-        },
-        {
             "name": "dbserver",
             "includePath": [
                 "${workspaceFolder}",
                 "${workspaceFolder}/dbserver/**",
+                "${workspaceFolder}/dbserver/mysqlconnector",
+                "${workspaceFolder}/include/db",
                 "${workspaceFolder}/share",
                 "${workspaceFolder}/share/protobuf/src",
                 "${workspaceFolder}/share/abseil",
                 "${workspaceFolder}/share/protobuf/third_party/utf8_range",
-                "${workspaceFolder}/share/mysqlconnector",
-                "${workspaceFolder}/include",
-                "${workspaceFolder}/include/db"
+                "${workspaceFolder}/include"
             ],
             "defines": [
                 "WIN32",
@@ -141,24 +142,32 @@
             "name": "allserver",
             "includePath": [
                 "${workspaceFolder}",
+                "${workspaceFolder}/gatewayserver/**",
                 "${workspaceFolder}/logicserver/**",
+                "${workspaceFolder}/dbserver/**",
+                "${workspaceFolder}/globalserver/**",
                 "${workspaceFolder}/share/lua",
                 "${workspaceFolder}/share/lua/lua-5.4",
                 "${workspaceFolder}/share/lua/lua-protobuf",
-                "${workspaceFolder}/globalserver/**",
-                "${workspaceFolder}/dbserver/**",
                 "${workspaceFolder}/share",
                 "${workspaceFolder}/share/protobuf/src",
                 "${workspaceFolder}/share/abseil",
                 "${workspaceFolder}/share/protobuf/third_party/utf8_range",
                 "${workspaceFolder}/include",
+                "${workspaceFolder}/dbserver/mysqlconnector",
                 "${workspaceFolder}/include/db",
                 "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include"
             ],
             "defines": [
-                "WIN32", "_WIN32", "_WINDOWS", "_CONSOLE", "_DEBUG",
-                "UNICODE", "_UNICODE",
-                "_SCL_SECURE_NO_WARNINGS", "_CRT_SECURE_NO_WARNINGS"
+                "WIN32",
+                "_WIN32",
+                "_WINDOWS",
+                "_CONSOLE",
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "_SCL_SECURE_NO_WARNINGS",
+                "_CRT_SECURE_NO_WARNINGS"
             ],
             "compilerPath": "cl.exe",
             "cStandard": "c11",

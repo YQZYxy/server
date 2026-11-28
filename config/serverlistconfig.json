@@ -1,0 +1,92 @@
+{
+    "deploy": {
+        "link": false,
+        "skip_existing": true,
+        "copy_pdb": true
+    },
+    "peers_ip": "127.0.0.1",
+    "global": {
+        "zone_id": 99,
+        "name": "全局服",
+        "hub": {
+            "name": "ha_0",
+            "server_id": 1,
+            "ports": {
+                "gateway": 0,
+                "logic": 0,
+                "ue": 0,
+                "db": 0,
+                "rpc": 38020
+            },
+            "db_name": "xy_ha"
+        },
+        "big_cross": {
+            "name": "bc_42001",
+            "server_id": 42001,
+            "ports": {
+                "gateway": 38015,
+                "logic": 38016,
+                "ue": 0,
+                "db": 38017,
+                "rpc": 38018
+            },
+            "db_name": "xy_bc_42001"
+        }
+    },
+    "zones": [
+        {
+            "zone_id": 1,
+            "name": "分区1",
+            "hub": {
+                "name": "h_1",
+                "server_id": 1,
+                "ports": {
+                    "gateway": 0,
+                    "logic": 0,
+                    "ue": 0,
+                    "db": 0,
+                    "rpc": 38019
+                },
+                "db_name": "xy_h_1"
+            },
+            "cross": {
+                "name": "c_40001",
+                "server_id": 40001,
+                "ports": {
+                    "gateway": 38011,
+                    "logic": 38012,
+                    "ue": 0,
+                    "db": 38013,
+                    "rpc": 38014
+                },
+                "db_name": "xy_c_40001"
+            },
+            "servers": [
+                {
+                    "name": "s1",
+                    "server_id": 1,
+                    "ports": {
+                        "gateway": 38001,
+                        "logic": 38002,
+                        "ue": 38003,
+                        "db": 38004,
+                        "rpc": 38005
+                    },
+                    "db_name": "xy_s1"
+                },
+                {
+                    "name": "s2",
+                    "server_id": 2,
+                    "ports": {
+                        "gateway": 38006,
+                        "logic": 38007,
+                        "ue": 38008,
+                        "db": 38009,
+                        "rpc": 38010
+                    },
+                    "db_name": "xy_s2"
+                }
+            ]
+        }
+    ]
+}

@@ -1,19 +1,20 @@
 {
-    "config_version": 2,
+    "config_version": 1,
     "project_root": "../..",
     "ui": {
         "theme": "vscode-light",
         "font_family": "Microsoft YaHei UI",
         "font_size": 10,
-        "module_list_font_size": 12,
+        "module_list_font_size": 10,
         "log_font_family": "Consolas",
         "log_font_size": 9
     },
     "paths": {
         "deploy_dir": "",
-        "blueprint": "config/crossconfig.json",
-        "baseconfig": "config/baseconfig.json",
-        "mysql_schema": "sql/xygame.sql",
+        "server_list": "config/serverlistconfig.json",
+        "baseconfig": "config/serverbaseconfig.json",
+        "mysql_schema": "sql/xy.sql",
+        "backup_dir": "backup",
         "logic_config_dir": "config/logicconfig",
         "luascript_dir": "luascript",
         "webui_dir": "client/webui",
@@ -28,6 +29,8 @@
         "cmake_generator": "",
         "windows_arch": "x64",
         "jobs": 0,
+        "debug_instance": "s1",
+        "release_instance": "s2",
         "sub_projects": [
             "globalserver",
             "gatewayserver",
@@ -39,9 +42,8 @@
     },
     "deploy": {
         "instances": [
-            "hub",
-            "cross",
-            "big_cross",
+            "h_1",
+            "c_40001",
             "s1",
             "s2"
         ],
@@ -50,6 +52,7 @@
         "copy_pdb": true,
         "create_database": true,
         "mysql_executable": "mysql",
+        "mysqldump_executable": "mysqldump",
         "mysql_port": 3306,
         "mysql_character_set": "utf8mb4",
         "windows_mysql_search_versions": [
@@ -62,14 +65,14 @@
         "instances": []
     },
     "service": {
-        "zone_group_size": 5,
         "start_instances": [
-            "hub",
-            "cross",
+            "h_1",
+            "c_40001",
             "s1",
             "s2"
         ],
         "stop_instances": [],
+        "clear_instances": [],
         "stop_webui": true,
         "start_delay": 0.0,
         "stop_timeout": 30.0,
@@ -77,17 +80,21 @@
         "log_view_lines": 0,
         "webui_enabled": false,
         "foreground": false,
-        "follow": true,
         "open_log_windows": true,
+        "log_services": [
+            "logicserver"
+        ],
         "default_log_service": "logicserver",
-        "default_log_instance": "s2",
         "log_auto_close": true,
         "default_clear_scope": "log",
         "default_validate_instance": "s1",
         "validate_work_dir": ".validate",
         "validate_timeout": 30,
         "validate_show_lines": 40,
-        "validate_keep_workdir": false
+        "validate_keep_workdir": false,
+        "log_instances": [
+            "s1"
+        ]
     },
     "protobuf": {
         "protoc_executable": "share/proto/protoc",
@@ -124,9 +131,9 @@
         ]
     },
     "mysql_def": {
-        "source_config": "config/baseconfig.json",
+        "source_config": "config/serverbaseconfig.json",
         "counter_path": "dbserver.Counter",
-        "database": "xygame_s1",
+        "database": "xy_s1",
         "port": 3306,
         "character_set": "utf8mb4",
         "output_header": "dbserver/db/mysqltabledef.hpp",
@@ -135,7 +142,6 @@
     },
     "config_table": {
         "dotnet": "dotnet",
-        "luban_dll": "config/配置表/luban/Luban.dll",
         "conf_file": "config/配置表/__luban__.conf",
         "outputs": [
             {
@@ -152,11 +158,23 @@
                 "output_key": "outputDataDir",
                 "gen_loader": false
             }
-        ]
+        ],
+        "data_dir": "config/配置表",
+        "luban_dll": "config/配置表/luban/Luban.dll"
     },
     "stress": {
         "proto_dir": "luascript/proto",
         "report_dir": "stress_reports",
         "state_file": "stress_gui.json"
+    },
+    "package": {
+        "output_dir": "release_pkg",
+        "archive_format": "zip",
+        "include_pdb": false,
+        "contents": [
+            "config",
+            "luascript",
+            "dist"
+        ]
     }
 }

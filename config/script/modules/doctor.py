@@ -6,10 +6,13 @@
 """
 
 import json
+import os
+import re
 import sys
 
 from ..core.errors import ModuleError
 from ..core.menu import Module
+from ..core.runner import ModuleRunner
 from ..core.theme import GetTheme
 from ..core.platform_utils import (
     IS_WINDOWS,
@@ -22,6 +25,60 @@ from ..core.platform_utils import (
 
 # Python 最低版本
 PYTHON_MIN_VERSION = (3, 8)
+
+# 脚本包目录, 扫描配置键引用时跳过第三方与产物目录
+SCRIPT_PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# 代码里读取配置的调用形式
+READ_KEY_PATTERN = re.compile(
+    r'(?:Require|Get|Path|OptionalPath|LocalValue|GetDeployDirRaw)\(\s*"([a-z0-9_.]+)"'
+)
+
+# Option 的 default_from 也指向配置键
+DEFAULT_FROM_PATTERN = re.compile(r'default_from\s*=\s*"([a-z0-9_.]+)"')
+
+
+def CollectUsedKeys(project_root):
+    """扫描脚本源码, 收集代码引用到的配置键
+
+    只扫 config/script 与入口 auto.py, 不扫项目根下的其它目录,
+    避免把临时脚本当成框架代码.
+    """
+    paths = []
+    script_root = os.path.join(project_root, "config", "script")
+    if os.path.isdir(script_root):
+        for base, _dirs, names in os.walk(script_root):
+            for name in names:
+                if name.endswith(".py"):
+                    paths.append(os.path.join(base, name))
+    entry_file = os.path.join(project_root, "auto.py")
+    if os.path.isfile(entry_file):
+        paths.append(entry_file)
+
+    used = set()
+    for path in paths:
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                text = handle.read()
+        except OSError:
+            continue
+        used.update(READ_KEY_PATTERN.findall(text))
+        used.update(DEFAULT_FROM_PATTERN.findall(text))
+    return used
+
+
+def CollectDefinedKeys(data, prefix=""):
+    """把配置展平成点分叶子键"""
+    keys = set()
+    if not isinstance(data, dict):
+        return keys
+    for key, value in data.items():
+        path = "%s.%s" % (prefix, key) if prefix else str(key)
+        if isinstance(value, dict):
+            keys.update(CollectDefinedKeys(value, path))
+        else:
+            keys.add(path)
+    return keys
 
 
 class DoctorModule(Module):
@@ -37,13 +94,11 @@ class DoctorModule(Module):
         return Doctor(context).Run()
 
 
-class Doctor(object):
+class Doctor(ModuleRunner):
     """逐项检查并汇总"""
 
     def __init__(self, context):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
+        super().__init__(context)
         self.m_errors = []
         self.m_warnings = []
 
@@ -56,7 +111,7 @@ class Doctor(object):
         self.m_console.Line("  [OK] 部署目录: %s" % self.m_settings.deploy_dir)
 
         self.m_console.Step("配置路径")
-        self.CheckPath("paths.blueprint", "实例清单")
+        self.CheckPath("paths.server_list", "分区清单")
         self.CheckPath("paths.baseconfig", "公共配置")
         self.CheckPath("paths.mysql_schema", "建表 SQL")
         self.CheckPath("paths.logic_config_dir", "逻辑配置")
@@ -66,6 +121,9 @@ class Doctor(object):
 
         self.m_console.Step("实例清单")
         self.CheckBlueprint()
+
+        self.m_console.Step("配置键一致性")
+        self.CheckConfigKeys()
 
         self.m_console.Step("界面主题")
         self.CheckTheme()
@@ -116,19 +174,46 @@ class Doctor(object):
         self.m_console.Line("  [OK] %-12s %s" % (label, path))
 
     def CheckBlueprint(self):
-        path = self.m_settings.Path("paths.blueprint", must_exist=True)
+        path = self.m_settings.Path("paths.server_list", must_exist=True)
         try:
             with open(path, "r", encoding="utf-8-sig") as handle:
                 data = json.load(handle)
         except Exception as error:
-            self.m_errors.append("实例清单解析失败: %s" % error)
+            self.m_errors.append("分区清单解析失败: %s" % error)
             return
-        nodes = data.get("nodes")
-        if not isinstance(nodes, list) or not nodes:
-            self.m_errors.append("实例清单缺少非空 nodes 数组")
+        zones = data.get("zones")
+        if not isinstance(zones, list) or not zones:
+            self.m_errors.append("分区清单缺少非空 zones 数组")
             return
-        names = ", ".join(str(node.get("name", "?")) for node in nodes)
-        self.m_console.Line("  [OK] 实例数量: %d (%s)" % (len(nodes), names))
+        total = 0
+        parts = []
+        raw_global = data.get("global")
+        if isinstance(raw_global, dict):
+            global_nodes = []
+            for key in ("hub", "big_cross"):
+                node = raw_global.get(key)
+                if isinstance(node, dict):
+                    global_nodes.append(str(node.get("name", "?")))
+            total += len(global_nodes)
+            parts.append("global[%s]" % ", ".join(global_nodes))
+        for zone in zones:
+            if not isinstance(zone, dict):
+                self.m_errors.append("分区清单 zones 元素必须是对象")
+                return
+            nodes = []
+            for key in ("hub", "cross"):
+                node = zone.get(key)
+                if isinstance(node, dict):
+                    nodes.append(str(node.get("name", "?")))
+            for node in zone.get("servers") or []:
+                if isinstance(node, dict):
+                    nodes.append(str(node.get("name", "?")))
+            total += len(nodes)
+            parts.append("zone%d[%s]" % (zone.get("zone_id", 0), ", ".join(nodes)))
+        self.m_console.Line(
+            "  [OK] 分区数量: %d, 实例数量: %d (%s)"
+            % (len(zones), total, "; ".join(parts))
+        )
 
     def CheckTool(self, key, label, required):
         try:
@@ -144,6 +229,21 @@ class Doctor(object):
                 self.m_warnings.append(message)
             return
         self.m_console.Line("  [OK] %-12s %s" % (label, path))
+
+    def CheckConfigKeys(self):
+        """校验代码引用的配置键都存在于配置文件
+
+        代码用 Require/Get 读取某个键而配置里没有, 只有在执行到那条路径时才会报错,
+        这里提前扫一遍源码, 把缺失的键列出来.
+        """
+        used = CollectUsedKeys(self.m_settings.project_root)
+        defined = CollectDefinedKeys(self.m_settings.data)
+        missing = sorted(key for key in used if key not in defined)
+        if not missing:
+            self.m_console.Line("  [OK] 代码引用的配置键全部存在 (%d 项)" % len(used))
+            return
+        for key in missing:
+            self.m_errors.append("配置缺少被代码引用的键: %s" % key)
 
     def CheckTheme(self):
         try:

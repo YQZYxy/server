@@ -199,6 +199,4 @@ function M.GetAllLineupTypes(role)
     return types
 end
 
-LOG_INFO(" Lineup 加载完成")
-
 return M

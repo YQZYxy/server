@@ -2,15 +2,13 @@
 # -*- coding: utf-8 -*-
 """统一配置加载与路径解析.
 
-配置文件: config/script/config.json
 规则:
-    1. 所有路径都相对 project_root 解析, project_root 相对基础配置文件目录解析.
+    1. 所有路径都相对 project_root 解析, project_root 相对脚本配置文件目录解析.
        这样部署时搬动仓库或修改目录名只需要改 project_root.
     2. 读取不到配置直接抛 ConfigError, 不做任何默认值兜底.
     3. 修改配置后调用 Save(), 写回文件并重新加载.
-    4. 仓库里的 config/script/config.json, config/baseconfig.json, config/crossconfig.json
-       只作为默认模板. 运行脚本时先复制到部署目录(由部署目录选择决定),
-       之后读写都针对副本, 原始默认配置不会被修改.
+    4. 仓库里的脚本配置与服务器公共配置只作为默认模板. 运行脚本时先复制到部署目录
+       (由部署目录选择决定), 之后读写都针对副本, 原始默认配置不会被修改.
 """
 
 import copy
@@ -21,7 +19,7 @@ import shutil
 from .errors import ConfigError
 
 # 支持的配置文件版本, 结构变化时同步修改
-CONFIG_VERSION = 2
+CONFIG_VERSION = 1
 
 # 部署目录常用预设, 仅用于启动时的交互选择
 DEPLOY_DIR_PRESETS = (
@@ -30,21 +28,28 @@ DEPLOY_DIR_PRESETS = (
 )
 
 # 本地记录文件
-LOCAL_STATE_FILE_NAME = "local.json"
+AUTO_LOCAL_STATE_FILE_NAME = "autolocalconfig.json"
 
-# 配置文件固定名称
-CONFIG_FILE_NAME = "config.json"
+# 脚本配置文件固定名称
+AUTO_CONFIG_FILE_NAME = "autoconfig.json"
 
-# 部署目录内的基础配置副本
-DEPLOY_SCRIPT_CONFIG_NAME = "config.json"
-DEPLOY_BASECONFIG_NAME = "baseconfig.json"
-DEPLOY_CROSSCONFIG_NAME = "crossconfig.json"
+# 实例服务器配置文件名, 与 C++ 侧 CONFIG_DIR_PREFIX 下的文件名保持一致
+SERVER_CONFIG_FILE_NAME = "serverconfig.json"
+
+# 服务器公共配置与分区清单文件名
+SERVER_BASE_CONFIG_FILE_NAME = "serverbaseconfig.json"
+SERVER_LIST_CONFIG_FILE_NAME = "serverlistconfig.json"
+
+# 部署目录内的配置副本
+DEPLOY_SCRIPT_CONFIG_NAME = AUTO_CONFIG_FILE_NAME
+DEPLOY_SERVER_BASE_CONFIG_NAME = SERVER_BASE_CONFIG_FILE_NAME
+DEPLOY_SERVER_LIST_CONFIG_NAME = SERVER_LIST_CONFIG_FILE_NAME
 
 # 需要重定向到部署目录副本的配置路径字段: 配置键 -> 副本文件名
 DEPLOY_COPY_PATH_KEYS = {
-    "paths.baseconfig": DEPLOY_BASECONFIG_NAME,
-    "paths.blueprint": DEPLOY_CROSSCONFIG_NAME,
-    "mysql_def.source_config": DEPLOY_BASECONFIG_NAME,
+    "paths.baseconfig": DEPLOY_SERVER_BASE_CONFIG_NAME,
+    "paths.server_list": DEPLOY_SERVER_LIST_CONFIG_NAME,
+    "mysql_def.source_config": DEPLOY_SERVER_BASE_CONFIG_NAME,
 }
 
 
@@ -92,8 +97,8 @@ class Settings(object):
     """配置访问器, 所有模块只通过它读取路径与参数
 
     config_file        实际读写的配置文件, 启用部署目录后指向副本
-    project_root_file  解析 project_root 的基准文件, 通常是仓库内的基础配置
-    deploy_dir         部署目录, 非空时基础配置路径全部指向目录内的副本
+    project_root_file  解析 project_root 的基准文件, 通常是仓库内的脚本配置模板
+    deploy_dir         部署目录, 非空时配置副本路径全部指向目录内
     """
 
     def __init__(self, config_file, project_root_file="", deploy_dir=""):
@@ -112,7 +117,7 @@ class Settings(object):
 
     @property
     def base_config_file(self):
-        """解析 project_root 的基准配置, 通常是仓库内的 config/script/config.json"""
+        """解析 project_root 的基准配置, 通常是仓库内的脚本配置模板"""
         return self.m_project_root_file
 
     @property
@@ -193,7 +198,7 @@ class Settings(object):
     def Path(self, key_path, must_exist=False):
         """读取路径字段并解析成绝对路径
 
-        启用部署目录后, 基础配置相关字段直接指向部署目录里的副本.
+        启用部署目录后, 配置副本相关字段直接指向部署目录里的副本.
         """
         raw = self.Require(key_path)
         if not isinstance(raw, str) or not raw.strip():
@@ -220,7 +225,7 @@ class Settings(object):
         return self.Path(key_path)
 
     def GetDeployDirRaw(self):
-        """读取部署目录: config/script/local.json 记录优先, 其次模板里的 paths.deploy_dir"""
+        """读取部署目录: AUTO_LOCAL_STATE_FILE_NAME 记录优先, 其次模板里的 paths.deploy_dir"""
         local_path = LocalStatePath(self.m_config_file)
         if os.path.isfile(local_path):
             state = load_json(local_path)
@@ -262,6 +267,35 @@ class Settings(object):
         walk(self.m_data, "")
         return result
 
+    def LocalValue(self, key_path, default=None):
+        """读取本地记录字段(AUTO_LOCAL_STATE_FILE_NAME), 缺失时返回默认值
+        """
+        state = LoadLocalState(self.base_config_file)
+        node = state
+        for part in key_path.split("."):
+            if not isinstance(node, dict) or part not in node:
+                return default
+            node = node[part]
+        return node
+
+    def SetLocalValues(self, values):
+        """批量写入本地记录字段, 支持点分路径新增子节点"""
+        if not values:
+            return
+        path = LocalStatePath(self.base_config_file)
+        state = LoadLocalState(self.base_config_file)
+        for key_path, value in values.items():
+            parts = key_path.split(".")
+            node = state
+            for part in parts[:-1]:
+                child = node.get(part)
+                if not isinstance(child, dict):
+                    child = {}
+                    node[part] = child
+                node = child
+            node[parts[-1]] = copy.deepcopy(value)
+        write_json(path, state)
+
     def SetValue(self, key_path, value):
         """修改已有字段, 不允许新增未知字段, 避免拼写错误写坏配置"""
         parts = key_path.split(".")
@@ -301,16 +335,16 @@ class Settings(object):
 
 
 def default_config_path(entry_file):
-    """从根入口脚本推导配置路径"""
+    """从根入口脚本推导脚本配置路径"""
     entry_dir = os.path.dirname(os.path.abspath(entry_file))
-    return os.path.join(entry_dir, "config", "script", CONFIG_FILE_NAME)
+    return os.path.join(entry_dir, "config", "script", AUTO_CONFIG_FILE_NAME)
 
 
 def package_config_path():
-    """从 config/script/core 反推 config/script/config.json"""
+    """从 script/core 反推脚本配置文件路径"""
     core_dir = os.path.dirname(os.path.abspath(__file__))
     script_dir = os.path.dirname(core_dir)
-    return os.path.join(script_dir, CONFIG_FILE_NAME)
+    return os.path.join(script_dir, AUTO_CONFIG_FILE_NAME)
 
 
 def ResolveDeployDir(settings, raw_value):
@@ -332,9 +366,9 @@ def DeriveBuildType(raw_value):
 
 
 def LocalStatePath(base_config_file):
-    """本地记录文件路径: config/script/local.json"""
+    """本地记录文件路径: AUTO_LOCAL_STATE_FILE_NAME"""
     return os.path.join(
-        os.path.dirname(os.path.abspath(base_config_file)), LOCAL_STATE_FILE_NAME
+        os.path.dirname(os.path.abspath(base_config_file)), AUTO_LOCAL_STATE_FILE_NAME
     )
 
 
@@ -371,7 +405,7 @@ def _ApplyDeploySelection(base_settings, settings, configured):
 
 
 def ApplyDeployDir(base_settings, raw_value):
-    """把部署目录选择写到 config/script/local.json, 不改动基础配置"""
+    """把部署目录选择写到 AUTO_LOCAL_STATE_FILE_NAME, 不改动基础配置"""
     value = str(raw_value or "").strip()
     if not value:
         raise ConfigError("部署目录不能为空")
@@ -442,7 +476,7 @@ def PromptDeployDir(base_settings, console):
 
 
 def prepare_deploy_copies(base_settings, deploy_dir):
-    """把仓库内的基础配置复制到部署目录, 已存在的副本不覆盖
+    """把仓库内的配置模板复制到部署目录, 已存在的副本不覆盖
 
     返回本次新建的副本列表
     """
@@ -451,11 +485,11 @@ def prepare_deploy_copies(base_settings, deploy_dir):
     except OSError as error:
         raise ConfigError("创建部署目录失败: %s (%s)" % (deploy_dir, error)) from error
 
-    # 基础配置是副本的源头, 缺少任何一份都直接报错
+    # 配置模板是副本的源头, 缺少任何一份都直接报错
     sources = (
         (DEPLOY_SCRIPT_CONFIG_NAME, base_settings.config_file),
-        (DEPLOY_BASECONFIG_NAME, base_settings.Path("paths.baseconfig", must_exist=True)),
-        (DEPLOY_CROSSCONFIG_NAME, base_settings.Path("paths.blueprint", must_exist=True)),
+        (DEPLOY_SERVER_BASE_CONFIG_NAME, base_settings.Path("paths.baseconfig", must_exist=True)),
+        (DEPLOY_SERVER_LIST_CONFIG_NAME, base_settings.Path("paths.server_list", must_exist=True)),
     )
 
     created = []
@@ -479,8 +513,8 @@ def prepare_deploy_copies(base_settings, deploy_dir):
 def open_settings(config_file, deploy_dir=""):
     """准备部署目录副本, 返回 (指向副本的 Settings, 新建副本列表)
 
-    仓库内的基础配置只当模板, 之后所有读写都针对部署目录里的副本.
-    部署目录选择记录在 config/script/local.json, 不修改基础配置.
+    仓库内的配置模板只当模板, 之后所有读写都针对部署目录里的副本.
+    部署目录选择记录在 AUTO_LOCAL_STATE_FILE_NAME, 不修改仓库配置模板.
     deploy_dir 非空时先更新本地记录, 再准备副本.
     """
     base_settings = Settings(config_file)

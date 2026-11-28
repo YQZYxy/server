@@ -17,10 +17,9 @@ import subprocess
 import threading
 import time
 
-from ..core.errors import ModuleError
+from ..core.errors import ModuleError, ScriptError
+from ..core.coredump import ReportCoreDumpStatus
 from ..core.instances import (
-    InstanceChoiceGroups,
-    InstanceChoiceTips,
     PickFollowTarget,
     ReadInstanceValue,
     SERVER_DB,
@@ -29,18 +28,21 @@ from ..core.instances import (
     SERVER_LOGIC,
     SERVER_WEBUI,
     LoadTargets,
+    SelectTargets,
+    ServiceNameItems,
     ServiceResources,
     SyncDirIfChanged,
-    SyncFileIfChanged,
-    SyncRuntimeLibs,
 )
 from ..core.log_follower import CurrentLogFile, LogFollower
 from ..core.menu import Module, Option
+from ..core.options import ConfirmOption, InstanceOption
 from ..core.platform_utils import (
     CREATE_NEW_CONSOLE,
-    EXE_SUFFIX,
     IS_WINDOWS,
+    LOG_WINDOW_ENV,
+    WINDOW_TITLE_ENV,
     EntryCommand,
+    RaiseNoFileLimit,
     ResolveTool,
     RunHidden,
     SetProcessTitle,
@@ -55,32 +57,292 @@ from ..core.process import (
     SendConsoleCtrlC,
     WritePidFile,
 )
+from ..core.runner import ModuleRunner
 
 # 轮询间隔
 POLL_INTERVAL = 0.25
 
-# 前台跟随的服务
-FOLLOW_SERVER = SERVER_LOGIC
+# 发起停止后等待进程退出的超时与轮询间隔, 端口释放前不能急着重新拉起
+STOP_WAIT_TIMEOUT = 5.0
+STOP_POLL_INTERVAL = 0.1
+
+# 启动后确认服务存活的等待时间: 端口占用/配置错误会在启动瞬间退出
+START_VERIFY_DELAY = 1.5
+
+# 启动失败时回显的日志尾部行数
+START_FAIL_LOG_LINES = 12
+
+# 回显日志时只读文件末尾这么多字节, 避免整份日志读进内存
+TAIL_READ_BYTES = 8192
+
+# 日志窗口进程的 pid 文件后缀, 与服务器进程 pid 文件区分
+LOG_WINDOW_PID_SUFFIX = ".tail"
+
+# 手动打开的跟随窗口用另一个后缀, 避免和启动流程开的日志窗口互相顶掉
+LOG_FOLLOW_PID_SUFFIX = ".follow"
+
+# 子进程通过这个环境变量知道自己的 pid 记录用哪个后缀
+LOG_PID_SUFFIX_ENV = "AUTO_LOG_PID_SUFFIX"
+
+# 日志窗口就绪标记后缀: 窗口完成首屏定位后写入, 启动流程等它出现再拉起服务器
+LOG_WINDOW_READY_SUFFIX = ".ready"
+
+# 日志窗口的等待启动标记, 由启动流程通过环境变量告诉窗口: 服务器还没起来, 先等着
+LOG_WAIT_START_ENV = "AUTO_LOG_WAIT_START"
+
+# 等待日志窗口就绪的超时秒数
+LOG_WINDOW_READY_TIMEOUT = 10.0
+
+# 日志窗口等待服务器进程出现的超时秒数
+LOG_WINDOW_START_TIMEOUT = 30.0
+
+# 服务停止后日志窗口保留的秒数, 留时间看清最后的报错
+LOG_WINDOW_CLOSE_DELAY = 3.0
+
+# 服务自己的日志目录(相对实例目录), 真正的报错只写在这里, runlog 只有控制台输出
+SERVICE_LOG_DIR = "log"
+
+# 读服务日志时向后多读的字节数, 崩溃栈可能比较长
+SERVICE_LOG_READ_BYTES = 65536
+
+
+def NewestLogFile(log_dir):
+    """取目录下最新的 .log 文件, 服务按天切日志时用来定位当前文件"""
+    try:
+        names = os.listdir(log_dir)
+    except OSError:
+        return None
+    newest = None
+    newest_time = -1.0
+    for name in names:
+        if not name.lower().endswith(".log"):
+            continue
+        path = os.path.join(log_dir, name)
+        try:
+            mtime = os.path.getmtime(path)
+        except OSError:
+            continue
+        if mtime > newest_time:
+            newest, newest_time = path, mtime
+    return newest
+
+
+def LogTailLines(log_path, count, offset=0, read_bytes=TAIL_READ_BYTES):
+    """读日志末尾若干行, 启动失败回显用: 优先给报错行, 没有报错就给最后几行
+
+    offset 用来跳过本轮启动之前写下的旧内容, 服务日志是追加写的.
+    """
+    if not log_path or not os.path.isfile(log_path):
+        return []
+    try:
+        size = os.path.getsize(log_path)
+        start = offset if 0 < offset <= size else 0
+        start = max(start, size - read_bytes)
+        with open(log_path, "rb") as handle:
+            handle.seek(start)
+            raw = handle.read()
+    except OSError:
+        return []
+    lines = raw.decode("utf-8", errors="replace").splitlines()
+    errors = [line for line in lines if "[E]" in line]
+    return (errors or lines)[-count:]
+
+
+def WaitPidExit(pid, timeout):
+    """等待 pid 退出, 超时返回 False"""
+    deadline = time.time() + max(timeout, 0.0)
+    while time.time() < deadline:
+        if not IsPidAlive(pid):
+            return True
+        time.sleep(STOP_POLL_INTERVAL)
+    return not IsPidAlive(pid)
+
+
+def ParseInstanceNames(value):
+    """把实例参数统一成名字列表: 兼容列表与逗号分隔字符串"""
+    if isinstance(value, (list, tuple)):
+        raw_items = value
+    else:
+        raw_items = str(value or "").replace(";", ",").split(",")
+    return [str(item).strip() for item in raw_items if str(item).strip()]
+
+
+def LogServiceItems(context):
+    """日志服务下拉: 实例清单里出现过的服务, 清单不可用时用配置值兜底"""
+    try:
+        items = ServiceNameItems(context)
+    except ScriptError:
+        items = []
+    current = str(context.settings.Require("service.default_log_service") or "").strip()
+    if current and current not in [value for _label, value in items]:
+        items.insert(0, (current, current))
+    return items
+
+
+# 日志窗口可选服务的固定顺序与显示名: 中心 -> 数据 -> 逻辑 -> 网关
+LOG_WINDOW_SERVICE_TITLES = (
+    (SERVER_GLOBAL, "中心服 globalserver"),
+    (SERVER_DB, "数据服 dbserver"),
+    (SERVER_LOGIC, "逻辑服 logicserver"),
+    (SERVER_GATEWAY, "网关 gatewayserver"),
+)
+
+
+def LogWindowServiceItems(context):
+    """日志窗口可勾选的服务: 只列出实例清单里实际存在的服务"""
+    try:
+        available = {value for _label, value in ServiceNameItems(context)}
+    except ScriptError:
+        available = set()
+    if not available:
+        return list(LOG_WINDOW_SERVICE_TITLES)
+    return [
+        (title, name)
+        for name, title in LOG_WINDOW_SERVICE_TITLES
+        if name in available
+    ]
+
+
+def LogPatternItems(context):
+    """日志过滤下拉: 常用正则, 也允许直接输入其它正则"""
+    return [
+        ("全部", ""),
+        ("只看错误", "error|错误"),
+        ("错误与警告", "error|warn|错误|警告"),
+        ("掉线/断连", "disconnect|timeout|超时"),
+    ]
+
+
+def ClosePreviousLogWindow(runlog_dir, service, suffix=LOG_WINDOW_PID_SUFFIX):
+    """结束上一轮留下的同一实例日志窗口
+
+    日志窗口的 pid 记在 <服务><suffix> 里; 每次启动服务器都会重新开窗口,
+    不清理的话旧窗口会一直累积.
+    """
+    name = service + suffix
+    pid = ReadPidFile(runlog_dir, name)
+    if pid is not None:
+        if IsPidAlive(pid) and pid != os.getpid():
+            # Windows 下直接结束进程树, 避免日志窗口残留
+            RunHidden(["taskkill", "/F", "/T", "/PID", str(pid)])
+        RemovePidFile(runlog_dir, name)
+    if suffix == LOG_WINDOW_PID_SUFFIX:
+        # 上一轮的就绪标记同样作废, 否则会被当成新窗口已就绪
+        RemovePidFile(runlog_dir, service + LOG_WINDOW_READY_SUFFIX)
+
+
+def WaitLogWindowReady(runlog_dir, service, popen=None, timeout=LOG_WINDOW_READY_TIMEOUT):
+    """等待日志窗口完成首屏定位
+
+    窗口必须先起来再拉服务器, 才能收到完整的启动日志. 窗口第一次轮询时
+    就确定了读取位置, 然后写下就绪标记, 这里等它出现即可.
+    popen 用来提前发现窗口已经异常退出, 不用干等到超时.
+    """
+    name = service + LOG_WINDOW_READY_SUFFIX
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        pid = ReadPidFile(runlog_dir, name)
+        if pid is not None and IsPidAlive(pid):
+            return True
+        if popen is not None and popen.poll() is not None:
+            return False
+        time.sleep(0.05)
+    return False
+
+
+def ResolveLogTarget(settings, instance_name, service):
+    """定位要跟随日志的实例
+
+    指定实例时按名字找; 未指定时取第一个运行该服务的实例.
+    """
+    targets, _root, _blueprint = LoadTargets(settings)
+    instance_name = str(instance_name or "").strip()
+
+    if instance_name:
+        for item in targets:
+            if item.name == instance_name:
+                if service not in item.services:
+                    raise ModuleError("实例 %s 没有启动 %s" % (item.name, service))
+                return item
+        raise ModuleError("找不到实例: %s" % instance_name)
+
+    for item in targets:
+        if service in item.services:
+            return item
+    target, _service = PickFollowTarget(targets)
+    if target is None:
+        target = targets[0]
+    raise ModuleError("没有实例运行 %s, 请先启动服务器" % service)
+
+
+def OpenFollowWindow(context, target, service, options, console):
+    """为单个实例打开独立控制台窗口跟随日志
+
+    """
+    runlog_dir = os.path.join(target.path, "runlog")
+    os.makedirs(runlog_dir, exist_ok=True)
+    # 同一实例同一服务只保留一个跟随窗口
+    ClosePreviousLogWindow(runlog_dir, service, LOG_FOLLOW_PID_SUFFIX)
+
+    title = "%s %s" % (target.name, service)
+    env = os.environ.copy()
+    # 子进程一启动就设置标题, 避免先显示默认的 cmd.exe
+    env[WINDOW_TITLE_ENV] = title
+    env[LOG_PID_SUFFIX_ENV] = LOG_FOLLOW_PID_SUFFIX
+    env[LOG_WINDOW_ENV] = "1"
+
+    child_options = dict(options)
+    child_options["instances"] = target.name
+    command = EntryCommand(context.entry_script, "logs", child_options)
+    try:
+        popen = subprocess.Popen(
+            command,
+            cwd=context.project_root,
+            env=env,
+            creationflags=CREATE_NEW_CONSOLE,
+        )
+    except OSError as error:
+        console.Error("[logs] 打开 %s 日志窗口失败: %s" % (title, error))
+        return False
+
+    WritePidFile(runlog_dir, service + LOG_FOLLOW_PID_SUFFIX, popen.pid)
+    return True
+
+
+def OpenFollowWindows(context, options, console):
+    """按勾选的服务器逐个打开日志窗口, 本进程只负责启动, 立即返回"""
+    service = str(options.get("service") or "").strip()
+    names = ParseInstanceNames(options.get("instances"))
+    if not names:
+        raise ModuleError("请至少选择一个服务器")
+
+    targets, _root, _blueprint = LoadTargets(context.settings)
+    selected = [target for target in targets if target.name in set(names)]
+
+    opened = 0
+    skipped = []
+    for target in selected:
+        if service not in target.services:
+            skipped.append(target.name)
+            continue
+        if OpenFollowWindow(context, target, service, options, console):
+            opened += 1
+            console.Line("  [logs] %s %s -> 独立窗口" % (target.name, service))
+
+    if skipped:
+        console.Warn("  [logs] 跳过未运行 %s 的实例: %s" % (service, ", ".join(skipped)))
+    if not opened:
+        raise ModuleError("没有可跟随的实例, 请确认勾选的服务器运行 %s" % service)
+
+    console.Success(
+        "[logs] 已打开 %d 个日志窗口, 关掉窗口或 Ctrl+C 结束" % opened
+    )
+    return 0
 
 
 def FilterTargets(context, targets, instance_names):
     """按选中的实例名过滤实例清单, 未选择时直接报错"""
-    names = [str(name).strip() for name in (instance_names or []) if str(name).strip()]
-    if not names:
-        raise ModuleError("请至少选择一个服务器")
-
-    selected_names = set(names)
-    known_names = {target.name for target in targets}
-    unknown = [name for name in names if name not in known_names]
-    if unknown:
-        context.console.Warn(
-            "  警告: 忽略实例清单中不存在的服务器: %s" % ", ".join(unknown)
-        )
-
-    selected = [target for target in targets if target.name in selected_names]
-    if not selected:
-        raise ModuleError("选择的服务器都不在实例清单中: %s" % ", ".join(names))
-    return selected
+    return SelectTargets(context, targets, instance_names)
 
 
 def SelectedTargets(context, instance_names, all_instances=False):
@@ -91,27 +353,36 @@ def SelectedTargets(context, instance_names, all_instances=False):
     return FilterTargets(context, targets, instance_names), root_dir
 
 
+def WebuiRunlogDir(targets):
+    """前端 Vite 的 pid 与日志目录, 一定落在实例目录下
+    """
+    for target in targets:
+        if SERVER_GATEWAY in target.services:
+            return os.path.join(target.path, "runlog")
+    if targets:
+        return os.path.join(targets[0].path, "runlog")
+    return ""
+
+
 class StartModule(Module):
     """启动选中的服务器实例"""
 
     ID = "start"
     TITLE = "启动服务器"
-    DESCRIPTION = "勾选要启动的服务器, 支持 Vite 开发服, 跟随日志和独立日志窗口"
+    DESCRIPTION = "勾选要启动的服务器, 支持 Vite 开发服和独立日志窗口"
 
     OPTIONS = (
         Option("webui", "启动前端 Vite 开发服务器", "bool",
                default_from="service.webui_enabled"),
         Option("foreground", "前台管理服务 (Ctrl+C 停止全部)", "bool",
                default_from="service.foreground"),
-        Option("follow", "跟随日志", "bool",
-               default_from="service.follow"),
-        Option("open_log_windows", "Windows 下每个逻辑服独立日志窗口", "bool",
+        Option("open_log_windows", "Windows 下开独立日志窗口", "bool",
                default_from="service.open_log_windows"),
-        Option("instances", "启动服务器", "multi_choice",
-               default_from="service.start_instances",
-               groups=InstanceChoiceGroups,
-               item_tips=InstanceChoiceTips,
-               layout="list"),
+        Option("log_services", "独立日志窗口的服务", "multi_choice",
+               default_from="service.log_services",
+               items=LogWindowServiceItems,
+               help_text="勾选的服务在启动时按实例各开一个窗口, 不勾则只跟随逻辑服"),
+        InstanceOption("启动服务器", "service.start_instances"),
     )
 
     def Run(self, context, options):
@@ -143,11 +414,7 @@ class StopModule(Module):
     OPTIONS = (
         Option("webui", "同时停止前端 Vite 开发服务器", "bool",
                default_from="service.stop_webui"),
-        Option("instances", "停止服务器", "multi_choice",
-               default_from="service.stop_instances",
-               groups=InstanceChoiceGroups,
-               item_tips=InstanceChoiceTips,
-               layout="list"),
+        InstanceOption("停止服务器", "service.stop_instances"),
     )
 
     def Run(self, context, options):
@@ -181,12 +448,35 @@ class RestartModule(Module):
     OPTIONS = StartModule.OPTIONS
 
     def Run(self, context, options):
-        StopServices(
+        stop_code = StopServices(
             context,
             options["instances"],
             stop_webui=bool(options["webui"]),
         )
+        if stop_code != 0:
+            # 旧进程还占着端口, 直接启动只会全部绑定失败
+            context.console.Error("[service] 旧进程未能全部停止, 已取消启动")
+            return stop_code
         return StartRunner(context, options).Run()
+
+
+class RestartAllModule(Module):
+    """一键重启全部服务器"""
+
+    ID = "restart_all"
+    TITLE = "重启全部服务器"
+    DESCRIPTION = "一键停止并重新启动分区清单中的全部服务器"
+
+    OPTIONS = tuple(
+        option for option in StartModule.OPTIONS if option.name != "instances"
+    )
+
+    def Run(self, context, options):
+        stop_code = StopServices(context, None, stop_webui=bool(options["webui"]))
+        if stop_code != 0:
+            context.console.Error("[service] 旧进程未能全部停止, 已取消启动")
+            return stop_code
+        return StartRunner(context, options, all_instances=True).Run()
 
 
 class ClearLogsModule(Module):
@@ -204,7 +494,8 @@ class ClearLogsModule(Module):
                    ("运行日志 runlog/", "runlog"),
                    ("全部", "all"),
                ]),
-        Option("assume_yes", "跳过删除确认", "bool", default=False),
+        InstanceOption("清理实例 (不选=全部)", "service.clear_instances"),
+        ConfirmOption("跳过删除确认"),
     )
 
     def Run(self, context, options):
@@ -216,38 +507,36 @@ class LogsModule(Module):
 
     ID = "logs"
     TITLE = "查看日志"
-    DESCRIPTION = "跟随实例日志, 支持服务类型与正则过滤"
+    DESCRIPTION = "勾选服务器, 为每个实例单独打开日志窗口"
 
     OPTIONS = (
-        Option("instance", "实例名 (空=第一个逻辑服)", "string",
-               default_from="service.default_log_instance"),
+        InstanceOption("查看日志的服务器", "service.log_instances"),
         Option("service", "服务名", "choice",
                default_from="service.default_log_service",
-               items=[
-                   ("logicserver", "logicserver"),
-                   ("globalserver", "globalserver"),
-                   ("dbserver", "dbserver"),
-                   ("gatewayserver", "gatewayserver"),
-               ]),
+               items=LogServiceItems),
         Option("lines", "首屏历史行数", "int",
                default_from="service.log_view_lines"),
-        Option("pattern", "正则过滤 (空=全部)", "string", default=""),
+        Option("pattern", "正则过滤", "choice",
+               default="",
+               items=LogPatternItems,
+               editable=True,
+               help_text="可选常用过滤, 也可直接输入正则; 空表示全部"),
         Option("auto_close", "服务停止后自动关闭", "bool",
                default_from="service.log_auto_close"),
     )
 
     def Run(self, context, options):
+        # 窗口子进程只在本窗口内跟随, 不再继续开新窗口
+        if os.environ.get(LOG_WINDOW_ENV) != "1" and IS_WINDOWS:
+            return OpenFollowWindows(context, options, context.console)
         return LogsRunner(context, options).Run()
 
 
-class StartRunner(object):
+class StartRunner(ModuleRunner):
     """启动流程"""
 
     def __init__(self, context, options, all_instances=False):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
+        super().__init__(context, options)
         self.m_all_instances = all_instances
         self.m_targets = []
         self.m_exe_dir = ""
@@ -273,8 +562,8 @@ class StartRunner(object):
             bool(self.m_options["webui"]),
         )
         return self.m_manager.Run(
-            bool(self.m_options["follow"]),
             bool(self.m_options["open_log_windows"]),
+            self.m_options.get("log_services"),
         )
 
 
@@ -287,40 +576,56 @@ class ServiceManager(object):
         self.m_console = context.console
         self.m_targets = targets
         self.m_exe_dir = exe_dir
-        self.m_runlog_dir = os.path.join(exe_dir, "runlog")
+        # 部署根只留可执行文件, 实例与公共配置, 前端 pid/日志归到网关实例目录
+        self.m_webui_runlog_dir = WebuiRunlogDir(targets)
         self.m_foreground = foreground
         self.m_webui = webui
         self.m_stop_event = threading.Event()
         self.m_processes = {}
+        # 本次启动的服务: key -> {"name","runlog_dir","log_path","managed"}
+        self.m_started = {}
+        # 启动阶段直接失败的服务名(可执行文件缺失等), 与运行中退出的一起汇报
+        self.m_start_failures = []
         self.m_log_windows = []
         self.m_stopped = False
         self.m_logic_exit_warned = False
+        # 前台跟随器与跟随目标, 在启动服务之前建立
+        self.m_follower = None
+        self.m_follow_target = None
 
-    def Run(self, follow, open_log_windows):
+    def Run(self, open_log_windows, log_services=None):
         self.Prepare()
+
+        # 日志窗口和前台跟随器都必须先于服务器建立, 否则 tail 从文件末尾开始,
+        # 启动过程写进去的日志会全部漏掉
+        if IS_WINDOWS and open_log_windows:
+            # 前台模式只需要一个窗口时, 直接在当前窗口跟随, 不开独立窗口
+            if not self.m_foreground or len(self.LogWindowPairs(log_services)) > 1:
+                self.OpenLogWindows(log_services)
+        if self.m_foreground:
+            self.PrepareFollow()
+
         self.StartAll()
+        failures = self.VerifyStarted()
 
         if not self.m_foreground:
-            if IS_WINDOWS and follow and open_log_windows:
-                self.OpenLogWindows()
             self.ReleaseHandles()
             self.m_console.Line()
+            if failures:
+                # 后台模式进程已脱离, 只能靠返回码让调用方知道这次启动失败
+                return 1
             self.m_console.Success("[service] 服务已在后台启动, 本窗口即将退出")
             self.m_console.Line(
                 "[service] 停止服务请运行: python auto.py --cli --module stop"
             )
             return 0
 
-        if IS_WINDOWS and follow and open_log_windows and self.LogicTargets():
-            if len(self.LogicTargets()) > 1:
-                self.OpenLogWindows()
-
         if self.m_context.is_cli:
             InstallSignalHandlers(self.m_stop_event)
             atexit.register(self.Shutdown)
 
         try:
-            self.Follow(follow)
+            self.Follow()
         finally:
             self.Shutdown()
         return 0
@@ -338,8 +643,13 @@ class ServiceManager(object):
                 "实例目录不存在: %s\n  请先运行创建服务器模块" % ", ".join(missing)
             )
 
-        os.makedirs(self.m_runlog_dir, exist_ok=True)
         self.SyncResources()
+
+        # Linux 崩溃现场交给内核 core dump, 限制与落盘位置必须在拉起进程前确认
+        ReportCoreDumpStatus(self.m_console)
+
+        # 网关每个客户端占 2 个 fd
+        RaiseNoFileLimit(self.m_console)
 
         self.m_console.Line("[service] 部署目录: %s" % self.m_exe_dir)
         for target in self.m_targets:
@@ -349,7 +659,8 @@ class ServiceManager(object):
         self.m_console.Line()
 
     def SyncResources(self):
-        """启动前同步 exe/运行库/配置/前端, 源有变化才覆盖"""
+        """启动前同步实例配置与资源目录, 源有变化才覆盖"""
+        """启动前同步实例配置与资源目录, 源有变化才覆盖"""
         changed = []
         for target in self.m_targets:
             changed.extend(self.SyncTarget(target))
@@ -363,21 +674,11 @@ class ServiceManager(object):
             self.m_console.Line("[sync] 实例文件已是最新")
 
     def SyncTarget(self, target):
-        """同步一个实例目录, 返回发生变化的项目"""
+        """同步一个实例目录的配置与资源, 返回发生变化的项目
+
+        可执行文件与运行库只在部署目录保留一份, 不再复制进实例目录.
+        """
         changed = []
-
-        # 可执行文件与调试符号
-        for service in target.services:
-            for suffix in (EXE_SUFFIX, ".pdb"):
-                src = os.path.join(self.m_exe_dir, service + suffix)
-                if not os.path.isfile(src):
-                    continue
-                if SyncFileIfChanged(src, os.path.join(target.path, service + suffix)):
-                    changed.append("%s/%s%s" % (target.name, service, suffix))
-
-        # 运行库
-        for name in SyncRuntimeLibs(self.m_settings, target.path):
-            changed.append("%s/%s" % (target.name, name))
 
         # 逻辑配置 / Lua / 前端产物
         resources = ServiceResources(self.m_settings)
@@ -388,55 +689,76 @@ class ServiceManager(object):
                 if SyncDirIfChanged(src_dir, os.path.join(target.path, dst_rel)):
                     changed.append("%s/%s" % (target.name, dst_rel))
 
-        # 网关的选服列表由实例清单生成
-        if SERVER_GATEWAY in target.services:
-            blueprint = self.m_settings.Path("paths.blueprint")
-            if os.path.isfile(blueprint):
-                blueprint_name = os.path.basename(blueprint)
-                dst = os.path.join(target.path, "config", blueprint_name)
-                if SyncFileIfChanged(blueprint, dst):
-                    changed.append("%s/config/%s" % (target.name, blueprint_name))
+        # 分区清单与公共配置放在部署根, 全部实例共用, 网关按 ../ 读取, 不再复制到实例
 
         return changed
 
-    def LogicTargets(self):
-        return [target for target in self.m_targets if SERVER_LOGIC in target.services]
+    def LogWindowPairs(self, services):
+        """按勾选的服务展开 (实例, 服务) 组合, 只保留实例真的会启动的服务"""
+        wanted = [str(item).strip() for item in (services or []) if str(item).strip()]
+        if not wanted:
+            return []
+        pairs = []
+        for target in self.m_targets:
+            for service in wanted:
+                if service in target.services:
+                    pairs.append((target, service))
+        return pairs
 
-    def OpenLogWindows(self):
-        """Windows 下为每个逻辑服实例单独开一个日志窗口"""
-        targets = self.LogicTargets()
-        if not targets:
+    def OpenLogWindows(self, services):
+        """Windows 下按勾选的服务为每个实例单独开日志窗口"""
+        pairs = self.LogWindowPairs(services)
+        if not pairs:
             return
 
         opened = 0
-        for target in targets:
-            if self.OpenLogWindow(target, FOLLOW_SERVER):
+        for target, service in pairs:
+            if self.OpenLogWindow(target, service):
                 opened += 1
 
         if opened:
-            self.m_console.Success("[service] 已为 %d 个逻辑服打开独立日志窗口" % opened)
+            self.m_console.Success("[service] 已打开 %d 个独立日志窗口" % opened)
         else:
             self.m_console.Warn("[service] 警告: 打开日志窗口失败, 改为当前窗口跟随")
 
     def OpenLogWindow(self, target, service):
         """启动独立控制台窗口跟随指定实例日志"""
+        runlog_dir = os.path.join(target.path, "runlog")
+        # 首次启动的实例还没有 runlog 目录, 窗口和 pid 文件都需要它
+        os.makedirs(runlog_dir, exist_ok=True)
+        # 先结束上一轮留下的同一实例日志窗口, 否则每次启动都会多留一个
+        ClosePreviousLogWindow(runlog_dir, service)
+
         options = {
-            "instance": target.name,
+            "instances": target.name,
             "service": service,
             "lines": str(self.m_settings.Require("service.tail_lines")),
             "auto_close": "true",
         }
         command = EntryCommand(self.m_context.entry_script, "logs", options)
+        env = os.environ.copy()
+        # 子进程一启动就设置标题, 避免 Windows Terminal 先显示默认的 cmd.exe
+        env[WINDOW_TITLE_ENV] = "%s %s" % (target.name, service)
+        # 本窗口只负责跟随, 不再自己开新的日志窗口
+        env[LOG_WINDOW_ENV] = "1"
+        env[LOG_PID_SUFFIX_ENV] = LOG_WINDOW_PID_SUFFIX
+        # 服务器随后才启动, 窗口要等进程出现而不是立刻判定"服务已停止"
+        env[LOG_WAIT_START_ENV] = "1"
         try:
             popen = subprocess.Popen(
                 command,
                 cwd=self.m_context.project_root,
+                env=env,
                 creationflags=CREATE_NEW_CONSOLE,
             )
         except OSError as error:
             self.m_console.Error("[service] 打开 %s 日志窗口失败: %s" % (target.name, error))
             return False
+        WritePidFile(runlog_dir, service + LOG_WINDOW_PID_SUFFIX, popen.pid)
         self.m_log_windows.append(popen)
+        # 等窗口定位好读取位置, 之后拉起的服务器日志才不会漏掉开头
+        if not WaitLogWindowReady(runlog_dir, service, popen):
+            self.m_console.Warn("[service] %s 日志窗口未就绪, 继续启动服务" % target.name)
         return True
 
     def StartAll(self):
@@ -467,14 +789,18 @@ class ServiceManager(object):
                 self.m_console.Line("[service] 未启动前端 Vite")
 
     def StartService(self, target, name):
-        exe_path = ExecutablePath(target.path, name)
+        # 可执行文件只有部署目录一份, 工作目录仍然是实例目录
+        exe_path = ExecutablePath(self.m_exe_dir, name)
         key = "%s/%s" % (target.name, name)
         if not os.path.isfile(exe_path):
             self.m_console.Warn("[service] 警告: 找不到可执行文件 %s, 跳过" % exe_path)
+            self.m_start_failures.append(key)
             return None
 
         runlog_dir = os.path.join(target.path, "runlog")
         os.makedirs(runlog_dir, exist_ok=True)
+        log_path = os.path.join(runlog_dir, name + ".log")
+        service_log, service_offset = self.SnapshotServiceLog(target.path, name)
 
         reused_pid = self.ReclaimPid(runlog_dir, name, exe_path)
         if reused_pid is not None:
@@ -485,29 +811,111 @@ class ServiceManager(object):
                 console=self.m_console,
             )
             self.m_processes[key] = managed
+            self.m_started[key] = {
+                "name": name,
+                "runlog_dir": runlog_dir,
+                "log_path": log_path,
+                "managed": managed,
+                "service_log": service_log,
+                "service_offset": service_offset,
+            }
             self.m_console.Line("%s 已在运行 (PID: %d), 复用" % (key, reused_pid))
             return managed
 
-        log_path = os.path.join(runlog_dir, name + ".log")
         managed = ManagedProcess(
             key, [exe_path], target.path, log_path,
             detached=not self.m_foreground,
             console=self.m_console,
+            # POSIX 下进程列表里显示为 debug/s1/logicserver,
+            argv0="%s/%s" % (target.path, name),
         )
         try:
             pid = managed.Start()
         except OSError as error:
             managed.Release()
             self.m_console.Error("[service] 错误: 启动 %s 失败: %s" % (key, error))
+            self.m_start_failures.append(key)
             return None
 
         WritePidFile(runlog_dir, name, pid)
         self.m_processes[key] = managed
+        self.m_started[key] = {
+            "name": name,
+            "runlog_dir": runlog_dir,
+            "log_path": log_path,
+            "managed": managed,
+            "service_log": service_log,
+            "service_offset": service_offset,
+        }
         self.m_console.Success(
             "%s 启动 (PID: %d) 日志: %s"
             % (key, pid, os.path.join(target.name, "runlog", name + ".log"))
         )
         return managed
+
+    def VerifyStarted(self):
+        """启动后确认服务还活着, 端口占用/配置错误会在启动瞬间退出
+
+        返回失败服务名列表; 失败服务的日志尾部已经打到控制台, 调用方据此报错.
+        """
+        failures = list(self.m_start_failures)
+        if self.m_started:
+            # 留出初始化时间, 进程没退出才认为是启动成功
+            self.SleepInterruptible(START_VERIFY_DELAY)
+
+        for key in sorted(self.m_started):
+            info = self.m_started[key]
+            if info["managed"].IsAlive():
+                continue
+            failures.append(key)
+            self.ReportStartFailure(key, info)
+
+        if failures:
+            self.m_console.Line()
+            self.m_console.Error(
+                "[service] 启动失败 %d 个服务: %s" % (len(failures), ", ".join(failures))
+            )
+            self.m_console.Error(
+                "[service] 请查看上面回显的日志, 修正配置或端口后重新启动"
+            )
+        return failures
+
+    def SnapshotServiceLog(self, instance_path, name):
+        """记录服务自身日志当前大小, 失败时只回显本轮新写入的部分"""
+        service_log = NewestLogFile(os.path.join(instance_path, SERVICE_LOG_DIR, name))
+        if not service_log:
+            return None, 0
+        try:
+            return service_log, os.path.getsize(service_log)
+        except OSError:
+            return service_log, 0
+
+    def ReportStartFailure(self, key, info):
+        """回显失败服务的日志尾部, 便于直接看到端口占用这类原因"""
+        managed = info["managed"]
+        pid_text = str(managed.pid) if managed.pid else "-"
+        self.m_console.Error(
+            "[service] %s 启动后已退出 (PID: %s), 日志: %s"
+            % (key, pid_text, info["log_path"])
+        )
+        for line in LogTailLines(info["log_path"], START_FAIL_LOG_LINES):
+            self.m_console.Line("    " + line)
+
+        # 控制台常常只有一句"模块启动失败", 真正的报错写在服务自己的日志文件里
+        instance_path = os.path.dirname(info["runlog_dir"])
+        current_log = NewestLogFile(os.path.join(instance_path, SERVICE_LOG_DIR, info["name"]))
+        offset = 0
+        if current_log and current_log == info.get("service_log"):
+            offset = info.get("service_offset", 0)
+        detail = LogTailLines(current_log, START_FAIL_LOG_LINES, offset, SERVICE_LOG_READ_BYTES)
+        if detail:
+            self.m_console.Error("[service] %s 服务日志 %s:" % (key, current_log))
+            for line in detail:
+                self.m_console.Line("    " + line)
+
+        # 已退出的进程没有复用价值, 清掉 pid 文件避免下次启动误判
+        RemovePidFile(info["runlog_dir"], info["name"])
+        managed.Release()
 
     def StartWebui(self):
         """启动前端 Vite 开发服务器"""
@@ -518,7 +926,13 @@ class ServiceManager(object):
             self.m_console.Warn("[service] 跳过 webui: %s" % error)
             return None
 
-        log_path = os.path.join(self.m_runlog_dir, SERVER_WEBUI + ".log")
+        if not self.m_webui_runlog_dir:
+            self.m_console.Warn("[service] 跳过 webui: 没有可用实例目录存放日志与 pid")
+            return None
+
+        # 前端日志和 pid 跟网关实例放一起, 部署根不留运行目录
+        os.makedirs(self.m_webui_runlog_dir, exist_ok=True)
+        log_path = os.path.join(self.m_webui_runlog_dir, SERVER_WEBUI + ".log")
         env = os.environ.copy()
         gateway_target = self.WebuiGatewayTarget()
         if gateway_target:
@@ -536,9 +950,12 @@ class ServiceManager(object):
             self.m_console.Error("[service] 错误: 启动 webui 失败: %s" % error)
             return None
 
-        WritePidFile(self.m_runlog_dir, SERVER_WEBUI, pid)
+        WritePidFile(self.m_webui_runlog_dir, SERVER_WEBUI, pid)
         self.m_processes[SERVER_WEBUI] = managed
-        self.m_console.Success("webui 启动 (PID: %d) 日志: runlog/%s.log" % (pid, SERVER_WEBUI))
+        self.m_console.Success(
+            "webui 启动 (PID: %d) 日志: %s"
+            % (pid, os.path.join(self.m_webui_runlog_dir, SERVER_WEBUI + ".log"))
+        )
         return managed
 
     def WebuiGatewayTarget(self):
@@ -561,25 +978,41 @@ class ServiceManager(object):
         RemovePidFile(runlog_dir, name)
         return None
 
-    def Follow(self, follow):
+    def PrepareFollow(self):
+        """启动服务前先建好前台跟随器
+
+        跟随器第一次轮询时就确定了读取位置, 必须在启动服务之前建立,
+        否则启动过程写入的日志会被跳过.
+        """
+        self.m_follower = None
+        self.m_follow_target = None
+        # 已经开了独立日志窗口就不在当前窗口跟随
+        if self.m_log_windows:
+            return
+        target, server_name = PickFollowTarget(self.m_targets)
+        if target is None:
+            return
+        log_dir = os.path.join(target.path, "log", server_name)
+        self.m_follower = LogFollower(
+            lambda: CurrentLogFile(log_dir),
+            int(self.m_settings.Require("service.tail_lines")),
+            False,
+            self.m_console,
+        )
+        self.m_follow_target = (target, server_name)
+        self.m_follower.Poll()
+
+    def Follow(self):
         """前台跟随日志, 同时轮询服务状态, 直到收到停止信号"""
         self.m_console.Line()
         self.m_console.Success("[service] 全部启动完成, Ctrl+C 停止全部服务")
 
-        follower = None
-        if self.m_log_windows:
+        follower = self.m_follower
+        if follower is not None:
+            target, server_name = self.m_follow_target
+            self.m_console.Line("[service] 跟随日志: %s/log/%s" % (target.name, server_name))
+        elif self.m_log_windows:
             self.m_console.Line("[service] 逻辑服日志已在独立窗口显示")
-        elif follow:
-            target, server_name = PickFollowTarget(self.m_targets)
-            if target is not None:
-                log_dir = os.path.join(target.path, "log", server_name)
-                follower = LogFollower(
-                    lambda: CurrentLogFile(log_dir),
-                    int(self.m_settings.Require("service.tail_lines")),
-                    False,
-                    self.m_console,
-                )
-                self.m_console.Line("[service] 跟随日志: %s/log/%s" % (target.name, server_name))
 
         while not self.m_stop_event.is_set():
             if follower is not None:
@@ -650,7 +1083,7 @@ class ServiceManager(object):
                 instance_name, _, service_name = key.partition("/")
                 RemovePidFile(os.path.join(self.m_exe_dir, instance_name, "runlog"), service_name)
             else:
-                RemovePidFile(self.m_runlog_dir, key)
+                RemovePidFile(self.m_webui_runlog_dir, key)
 
         if failed:
             self.m_console.Warn("[service] 警告: %s 仍未退出, 请手动检查" % ", ".join(failed))
@@ -678,10 +1111,10 @@ def CollectStopEntries(targets, stop_webui, root_dir):
     entries = []
     services = (SERVER_GATEWAY, SERVER_LOGIC, SERVER_GLOBAL, SERVER_DB)
 
-    # 前端 Vite 的 pid 写在部署目录的 runlog 下
+    # 前端 Vite 的 pid 跟网关实例放在一起
     if stop_webui:
-        webui_runlog = os.path.join(root_dir, "runlog")
-        webui_pid = ReadPidFile(webui_runlog, SERVER_WEBUI)
+        webui_runlog = WebuiRunlogDir(targets)
+        webui_pid = ReadPidFile(webui_runlog, SERVER_WEBUI) if webui_runlog else None
         if webui_pid is not None:
             entries.append((SERVER_WEBUI, webui_pid, root_dir, webui_runlog, SERVER_WEBUI))
 
@@ -709,7 +1142,8 @@ def StopPid(context, name, pid, working_dir):
             RunHidden(["taskkill", "/F", "/T", "/PID", str(pid)])
         except OSError:
             pass
-        return not IsPidAlive(pid)
+        # taskkill 返回时监听端口可能还没释放, 必须等进程真正退出再继续
+        return WaitPidExit(pid, STOP_WAIT_TIMEOUT)
 
     timeout = float(context.settings.Require("service.stop_timeout"))
     managed = ManagedProcess(
@@ -774,7 +1208,8 @@ def StopServices(context, instance_names=None, stop_webui=None):
             "[service] 警告: %s 仍未退出, pid 文件已保留, 可重试停止" % ", ".join(failed)
         )
     console.Success("[service] 已停止 %d 个服务进程" % stopped)
-    return 0
+    # 有进程没停下来时告诉调用方, 重启流程不该继续抢端口
+    return 1 if failed else 0
 
 
 def _FormatSize(size):
@@ -802,18 +1237,17 @@ def _CollectLogFiles(root_dir, only_log_suffix=False):
     return result
 
 
-class ClearLogsRunner(object):
+class ClearLogsRunner(ModuleRunner):
     """清理实例日志文件"""
 
-    def __init__(self, context, options):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
-
     def Run(self):
-        targets, root_dir, _blueprint = LoadTargets(self.m_settings)
+        targets, _root_dir, _blueprint = LoadTargets(self.m_settings)
         scope = self.m_options["scope"]
+        # 未勾选实例时清理全部, 勾选后只处理这些实例
+        selected = [str(name).strip() for name in (self.m_options.get("instances") or [])]
+        if selected:
+            selected_names = set(selected)
+            targets = [target for target in targets if target.name in selected_names]
         files = []
 
         if scope in ("log", "all"):
@@ -825,7 +1259,9 @@ class ClearLogsRunner(object):
             # runlog/ 下有 pid 文件, 只删除 .log
             for target in targets:
                 files.extend(_CollectLogFiles(os.path.join(target.path, "runlog"), True))
-            files.extend(_CollectLogFiles(os.path.join(root_dir, "runlog"), True))
+            webui_runlog = WebuiRunlogDir(targets)
+            if webui_runlog:
+                files.extend(_CollectLogFiles(webui_runlog, True))
 
         files = sorted(set(files))
         if not files:
@@ -869,43 +1305,28 @@ class ClearLogsRunner(object):
         return 0
 
 
-class LogsRunner(object):
-    """日志跟随流程"""
+class LogsRunner(ModuleRunner):
+    """在当前进程内跟随日志
 
-    def __init__(self, context, options):
-        self.m_context = context
-        self.m_settings = context.settings
-        self.m_console = context.console
-        self.m_options = options
+    只在没有独立窗口可用时使用: 非 Windows 命令行, 或日志窗口自己的子进程.
+    """
 
     def Run(self):
-        targets, _root, _blueprint = LoadTargets(self.m_settings)
         service = self.m_options["service"]
-        instance_name = str(self.m_options["instance"]).strip()
-        target = None
-        if instance_name:
-            for item in targets:
-                if item.name == instance_name:
-                    target = item
-                    break
-            if target is None:
-                raise ModuleError("找不到实例: %s" % instance_name)
-        else:
-            # 未指定实例时优先选第一个运行该服务的实例
-            for item in targets:
-                if service in item.services:
-                    target = item
-                    break
-            if target is None:
-                target, _service = PickFollowTarget(targets)
-            if target is None:
-                target = targets[0]
-
-        if service not in target.services:
-            raise ModuleError("实例 %s 没有启动 %s" % (target.name, service))
+        names = ParseInstanceNames(self.m_options.get("instances"))
+        target = ResolveLogTarget(
+            self.m_settings, names[0] if names else "", service
+        )
+        if len(names) > 1:
+            self.m_console.Warn(
+                "  当前环境只跟随第一个实例 %s, 其余请在有窗口的平台上查看"
+                % target.name
+            )
 
         log_dir = os.path.join(target.path, "log", service)
         runlog_dir = os.path.join(target.path, "runlog")
+        # 首次启动的实例还没有 runlog 目录, 就绪标记必须写进这里
+        os.makedirs(runlog_dir, exist_ok=True)
         self.m_console.Line("[tail] %s/%s" % (target.name, service))
         self.m_console.Line("[tail] 日志目录: %s" % log_dir)
         SetProcessTitle("%s %s" % (target.name, service))
@@ -926,15 +1347,34 @@ class LogsRunner(object):
         )
 
         auto_close = bool(self.m_options["auto_close"])
+        # 由启动流程打开的窗口会带这个标记: 服务器稍后才拉起, 先等进程出现
+        wait_start = os.environ.get(LOG_WAIT_START_ENV) == "1"
+        wait_deadline = time.time() + LOG_WINDOW_START_TIMEOUT if wait_start else 0
+        seen_running = False
         try:
+            # 先定位一次读取位置, 再告诉启动流程"窗口已就绪"
+            follower.Poll()
+            WritePidFile(runlog_dir, service + LOG_WINDOW_READY_SUFFIX, os.getpid())
             while True:
                 follower.Poll()
                 if auto_close:
                     pid = ReadPidFile(runlog_dir, service)
-                    if pid is None or not IsPidAlive(pid):
+                    if pid is not None and IsPidAlive(pid):
+                        seen_running = True
+                    elif seen_running:
                         self.m_console.Line("[tail] 服务已停止, 关闭窗口")
-                        time.sleep(1)
+                        time.sleep(LOG_WINDOW_CLOSE_DELAY)
+                        return 0
+                    elif wait_deadline and time.time() > wait_deadline:
+                        self.m_console.Line("[tail] 服务未启动, 关闭窗口")
+                        time.sleep(LOG_WINDOW_CLOSE_DELAY)
                         return 0
                 time.sleep(POLL_INTERVAL)
         except KeyboardInterrupt:
             return 0
+        finally:
+            # 窗口退出后清理自己的 pid 与就绪记录, 下次不会去结束一个空 pid
+            # 启动流程开的窗口用手动跟随用的后缀不同, 由环境变量区分
+            suffix = os.environ.get(LOG_PID_SUFFIX_ENV) or LOG_WINDOW_PID_SUFFIX
+            RemovePidFile(runlog_dir, service + suffix)
+            RemovePidFile(runlog_dir, service + LOG_WINDOW_READY_SUFFIX)

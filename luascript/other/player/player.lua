@@ -104,5 +104,4 @@ function Player:IsAlive()
     return self:GetHealth() > 0
 end
 
-LOG_INFO(' Player 加载完成')
 return M

@@ -82,5 +82,4 @@ function ArenaBattleModule:OnBattleResult(role, series, series_result)
     GLO.ArenaManager.OnArenaBattleEnd(role.uid, def_uid, series_result, report_key)
 end
 
-LOG_INFO(" ArenaBattleModule 加载完成")
 return M

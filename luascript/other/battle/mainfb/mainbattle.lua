@@ -119,5 +119,4 @@ function MainBattleModule:OnBattleResult(role, series, series_result)
     end
 end
 
-LOG_INFO(" MainBattleModule 加载完成")
 return M

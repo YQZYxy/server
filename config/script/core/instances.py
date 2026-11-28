@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""服务器实例清单与资源同步.
+"""服务器实例目标与资源同步.
 
-实例清单来自部署目录中的 crossconfig.json 副本, 启服/部署/日志模块共用:
-    读取实例清单
-    按勾选过滤实例
-    启动前同步可执行文件, 运行库与资源目录
+分区结构由 core/topology.py 解析, 这里提供面向模块的便捷封装:
+    读取拓扑并装饰成实例目标
+    按分区生成多选分组
+    读取实例生效配置
+    启动前同步资源目录
 """
 
 import json
@@ -13,35 +14,48 @@ import os
 import shutil
 
 from .errors import ModuleError
-from .platform_utils import RuntimeLibFiles
+from .settings import SERVER_CONFIG_FILE_NAME
+from .topology import (
+    ROLE_BIG_CROSS,
+    ROLE_GLOBAL_HUB,
+    ROLE_SERVER,
+    ROLE_ZONE_CROSS,
+    ROLE_ZONE_HUB,
+    SERVER_DB,
+    SERVER_GATEWAY,
+    SERVER_GLOBAL,
+    SERVER_LOGIC,
+    LoadTopology,
+    ResolveNodeDir,
+)
 
 # 服务名
-SERVER_DB = "dbserver"
-SERVER_GLOBAL = "globalserver"
-SERVER_LOGIC = "logicserver"
-SERVER_GATEWAY = "gatewayserver"
 SERVER_WEBUI = "webui"
 
-# server_id 分段, 与 share/share.hpp 保持一致
-NORMAL_MAX = 40000
-SMALL_CROSS_BEGIN = 40001
-SMALL_CROSS_END = 42000
-LARGE_CROSS_BEGIN = 42001
-LARGE_CROSS_END = 42800
+# 角色到旧版 kind 的映射, 供仍按 kind 分支的模块使用
+ROLE_KIND = {
+    ROLE_GLOBAL_HUB: "global_hub",
+    ROLE_ZONE_HUB: "zone_hub",
+    ROLE_ZONE_CROSS: "small_cross",
+    ROLE_BIG_CROSS: "big_cross",
+    ROLE_SERVER: "normal",
+}
 
 
 class InstanceTarget(object):
     """一个实例目录及其要启动的进程"""
 
-    def __init__(self, name, path, services, server_id):
-        self.m_name = name
-        self.m_path = path
-        self.m_services = services
-        self.m_server_id = server_id
+    def __init__(self, node, deploy_root):
+        self.m_node = node
+        self.m_path = node.instance_dir(deploy_root)
+
+    @property
+    def node(self):
+        return self.m_node
 
     @property
     def name(self):
-        return self.m_name
+        return self.m_node.name
 
     @property
     def path(self):
@@ -49,190 +63,136 @@ class InstanceTarget(object):
 
     @property
     def services(self):
-        return self.m_services
+        return self.m_node.executables
 
     @property
     def server_id(self):
-        return self.m_server_id
+        return self.m_node.server_id
+
+    @property
+    def zone_id(self):
+        return self.m_node.zone_id
+
+    @property
+    def role(self):
+        return self.m_node.role
 
     @property
     def kind(self):
-        if SERVER_GLOBAL in self.m_services:
-            return "hub"
-        if SMALL_CROSS_BEGIN <= self.m_server_id <= SMALL_CROSS_END:
-            return "small_cross"
-        if LARGE_CROSS_BEGIN <= self.m_server_id <= LARGE_CROSS_END:
-            return "big_cross"
-        return "normal"
-
-
-def ResolveInstanceRoot(settings, raw_value=""):
-    """实例根目录, 未指定时使用统一的部署目录"""
-    value = str(raw_value or "").strip()
-    if not value:
-        if not settings.deploy_dir:
-            raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
-        return settings.deploy_dir
-    if not os.path.isabs(value):
-        value = os.path.join(settings.project_root, value)
-    return os.path.normpath(value)
-
-
-def LoadBlueprint(settings):
-    """读取实例清单 JSON"""
-    blueprint_path = settings.Path("paths.blueprint", must_exist=True)
-    try:
-        with open(blueprint_path, "r", encoding="utf-8-sig") as handle:
-            blueprint = json.load(handle)
-    except json.JSONDecodeError as error:
-        raise ModuleError("实例清单 JSON 格式错误: %s (%s)" % (blueprint_path, error)) from error
-    except OSError as error:
-        raise ModuleError("读取实例清单失败: %s (%s)" % (blueprint_path, error)) from error
-
-    nodes = blueprint.get("nodes")
-    if not isinstance(nodes, list) or not nodes:
-        raise ModuleError("实例清单缺少非空 nodes 数组: %s" % blueprint_path)
-    return blueprint
+        return ROLE_KIND.get(self.m_node.role, "normal")
 
 
 def LoadTargets(settings, instance_root_raw=""):
-    """读取实例清单并解析出实例目录"""
-    blueprint = LoadBlueprint(settings)
-    instance_root = ResolveInstanceRoot(settings, instance_root_raw)
-    targets = []
-    for node in blueprint["nodes"]:
-        if not isinstance(node, dict):
-            raise ModuleError("实例清单 nodes 元素必须是对象")
-        name = node.get("name")
-        services = node.get("executables")
-        server_id = node.get("server_id")
-        if not isinstance(name, str) or not name:
-            raise ModuleError("实例清单节点缺少 name")
-        if not isinstance(services, list) or not services:
-            raise ModuleError("实例 %s 缺少 executables" % name)
-        if not isinstance(server_id, int):
-            raise ModuleError("实例 %s 的 server_id 必须是整数" % name)
-        targets.append(
-            InstanceTarget(name, os.path.join(instance_root, name), list(services), server_id)
-        )
-    return targets, instance_root, blueprint
+    """读取分区清单并解析出实例目录
+
+    返回 (实例目标列表, 实例根目录, 分区清单原始字典)
+    """
+    topology = LoadTopology(settings)
+    instance_root = ResolveNodeDir(settings, instance_root_raw)
+    targets = [InstanceTarget(node, instance_root) for node in topology.nodes]
+    return targets, instance_root, topology.blueprint
+
+
+def LoadBlueprint(settings):
+    """读取分区清单原始字典"""
+    return LoadTopology(settings).blueprint
+
+
+def SelectTargets(context, targets, instance_names, kind="服务器", unknown_hint=""):
+    """按勾选的名字过滤目标, 未选择时报错
+
+    kind 用于拼提示语; unknown_hint 可覆盖 "名字不在清单里" 的说明,
+    例如带数据服的场景下有些实例只是没有 dbserver.
+    """
+    names = [
+        str(name).strip()
+        for name in (instance_names or [])
+        if str(name).strip()
+    ]
+    if not names:
+        raise ModuleError("请至少选择一个%s" % kind)
+
+    selected_names = set(names)
+    known_names = {target.name for target in targets}
+    unknown = [name for name in names if name not in known_names]
+    if unknown:
+        hint = unknown_hint or ("忽略分区清单中不存在的%s" % kind)
+        context.console.Warn("  警告: %s: %s" % (hint, ", ".join(unknown)))
+
+    selected = [target for target in targets if target.name in selected_names]
+    if not selected:
+        raise ModuleError("选择的%s都不可用: %s" % (kind, ", ".join(names)))
+    return selected
 
 
 def BuildChoiceGroups(context, database_only=False):
-    """按中心服/跨服/大跨服/分区生成服务器分组"""
-    targets, _root, blueprint = LoadTargets(context.settings)
-    nodes = {
-        str(node.get("name")): node
-        for node in blueprint["nodes"]
-        if isinstance(node, dict) and node.get("name")
-    }
-    zone_size = int(context.settings.Require("service.zone_group_size"))
-    if zone_size <= 0:
-        raise ModuleError("service.zone_group_size 必须大于 0")
+    """按分区生成服务器多选分组
 
-    groups = {}
-    for target in targets:
-        if database_only and SERVER_DB not in target.services:
-            continue
-        node = nodes.get(target.name, {})
-        if target.kind == "hub":
-            title = "中心服"
-        elif target.kind == "small_cross":
-            title = "跨服"
-        elif target.kind == "big_cross":
-            title = "大跨服"
-        elif node.get("zone_enabled"):
-            zone_index = (max(target.server_id, 1) - 1) // zone_size + 1
-            title = "分区 cross_%d" % zone_index
-        else:
-            title = "普通服"
-        groups.setdefault(title, []).append((target.name, target.name))
-
-    def SortKey(title):
-        fixed = {"中心服": 0, "跨服": 1, "大跨服": 2, "普通服": 3}
-        if title in fixed:
-            return (fixed[title], 0)
-        if title.startswith("分区 cross_"):
-            try:
-                return (4, int(title.rsplit("_", 1)[1]))
-            except ValueError:
-                pass
-        return (9, title)
-
-    return [(title, groups[title]) for title in sorted(groups, key=SortKey)]
+    同一分区的中心服, 跨服与普通服放进同一组, 全局服单独一组.
+    """
+    topology = LoadTopology(context.settings)
+    groups = []
+    for group in topology.groups:
+        items = []
+        for node in group.nodes:
+            if database_only and SERVER_DB not in node.executables:
+                continue
+            items.append((node.name, node.name))
+        if items:
+            groups.append((group.name, items))
+    return groups
 
 
 def InstanceChoiceGroups(context):
-    """服务器多选列表: 按类型和分区分组"""
+    """服务器多选列表: 按分区分组"""
     return BuildChoiceGroups(context, database_only=False)
 
 
 def DatabaseChoiceGroups(context):
-    """带数据服的服务器多选列表: 按类型和分区分组"""
+    """带数据服的服务器多选列表: 按分区分组"""
     return BuildChoiceGroups(context, database_only=True)
-
-
-def InstanceChoiceItems(context):
-    """服务器多选列表: 只显示实例名"""
-    return [
-        item
-        for _title, items in InstanceChoiceGroups(context)
-        for item in items
-    ]
-
-
-def DatabaseChoiceItems(context):
-    """带数据服的实例多选列表: 只显示实例名"""
-    return [
-        item
-        for _title, items in DatabaseChoiceGroups(context)
-        for item in items
-    ]
 
 
 def InstanceChoiceTips(context):
     """服务器多选列表的鼠标提示: 显示该实例的部署配置"""
-    targets, _root, blueprint = LoadTargets(context.settings)
-    target_paths = {target.name: target.path for target in targets}
+    targets, _root, _blueprint = LoadTargets(context.settings)
     tips = {}
-    for node in blueprint["nodes"]:
-        name = str(node.get("name", ""))
-        if not name:
-            continue
-        services = node.get("executables") or []
+    for target in targets:
+        node = target.node
+        ports = node.ports
         lines = [
-            "实例: %s" % name,
-            "默认目录: %s" % target_paths.get(name, ""),
-            "server_id: %s" % node.get("server_id", ""),
-            "数据库: %s" % node.get("db_name", ""),
-            "进程: %s" % ", ".join(str(item) for item in services),
-            "端口: gateway=%s logic=%s battle=%s db=%s global=%s cluster=%s"
+            "实例: %s" % target.name,
+            "角色: %s" % node.role,
+            "分区: %d" % node.zone_id,
+            "默认目录: %s" % target.path,
+            "server_id: %d" % node.server_id,
+            "数据库: %s" % node.db_name,
+            "进程: %s" % ", ".join(node.executables),
+            "端口: gateway=%s logic=%s ue=%s db=%s rpc=%s"
             % (
-                node.get("gateway_port", ""),
-                node.get("logic_port", ""),
-                node.get("battle_port", ""),
-                node.get("db_port", ""),
-                node.get("global_port", ""),
-                node.get("cluster_port", ""),
+                ports.get("gateway", ""),
+                ports.get("logic", ""),
+                ports.get("ue", ""),
+                ports.get("db", ""),
+                ports.get("rpc", ""),
             ),
-            "分区: %s" % ("开启" if node.get("zone_enabled") else "关闭"),
         ]
-        tips[name] = "\n".join(lines)
+        tips[target.name] = "\n".join(lines)
     return tips
 
 
 def ReadInstanceValue(settings, instance_path, section, key):
-    """读取实例生效值: baseconfig 打底, 实例 config.json 覆盖"""
+    """读取实例生效值: 公共配置打底, 实例配置覆盖"""
     value = None
     base_path = settings.Path("paths.baseconfig", must_exist=True)
-    paths = (base_path, os.path.join(instance_path, "config", "config.json"))
+    paths = (base_path, os.path.join(instance_path, "config", SERVER_CONFIG_FILE_NAME))
     for path in paths:
         if not os.path.isfile(path):
             continue
         try:
             with open(path, "r", encoding="utf-8-sig") as handle:
                 data = json.load(handle)
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError):
             continue
         section_data = data.get(section)
         if isinstance(section_data, dict) and key in section_data:
@@ -322,15 +282,21 @@ def SyncDirIfChanged(src_dir, dst_dir, exclude=None):
     return changed
 
 
-def SyncRuntimeLibs(settings, instance_dir):
-    """同步运行库 lib/*.dll / *.so / *.dylib"""
-    lib_dir = settings.Path("paths.runtime_lib_dir", must_exist=True)
-    changed = []
-    for src in RuntimeLibFiles(lib_dir):
-        dst = os.path.join(instance_dir, os.path.basename(src))
-        if SyncFileIfChanged(src, dst):
-            changed.append(os.path.basename(src))
-    return changed
+def InstanceNameItems(context):
+    """实例名下拉项: 每个实例一条 (名称, 名称)"""
+    targets, _root, _blueprint = LoadTargets(context.settings)
+    return [(target.name, target.name) for target in targets]
+
+
+def ServiceNameItems(context):
+    """服务名下拉项: 汇总实例清单里出现的全部服务"""
+    targets, _root, _blueprint = LoadTargets(context.settings)
+    names = []
+    for target in targets:
+        for service in target.services:
+            if service not in names:
+                names.append(service)
+    return [(name, name) for name in names]
 
 
 def PickFollowTarget(targets):

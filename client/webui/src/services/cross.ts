@@ -61,18 +61,27 @@ export function authCrossServer(ticket: CrossTicket, roleUid = 0, timeoutMs = 80
     // 跨服票据里的地址也可能是回环地址, 统一换成当前页面能连到的主机
     const socket = createGameSocket(`ws://${resolveReachableHost(ticket.sceneIp)}:${ticket.scenePort}`, ticket.token)
     let timeoutTimer: number | null = null
-    let retryTimer: number | null = null
-    let retryCount = 0
 
     const cleanup = () =>
     {
       if (timeoutTimer) window.clearTimeout(timeoutTimer)
-      if (retryTimer) window.clearInterval(retryTimer)
+    }
+
+    // 网关到游戏服的 TCP 建立失败时立即报错, 不必等到超时
+    const onConnectResult = (body: any) =>
+    {
+      if (body?.success) return
+      socket.offMsg(MHT.MHT_CROSS_AUTH_SC, onAuth)
+      socket.offMsg(MHT.MHT_SERVER_CONNECT_RESULT, onConnectResult)
+      cleanup()
+      socket.disconnect()
+      reject(new Error(body?.error || '跨服连接失败'))
     }
 
     const onAuth = (body: any) =>
     {
       socket.offMsg(MHT.MHT_CROSS_AUTH_SC, onAuth)
+      socket.offMsg(MHT.MHT_SERVER_CONNECT_RESULT, onConnectResult)
       cleanup()
       if (body?.success)
       {
@@ -85,25 +94,16 @@ export function authCrossServer(ticket: CrossTicket, roleUid = 0, timeoutMs = 80
     }
 
     socket.onMsg(MHT.MHT_CROSS_AUTH_SC, onAuth)
-    // 网关与游戏服的 TCP 是异步建立的, 认证包要多发几次才不会丢
+    socket.onMsg(MHT.MHT_SERVER_CONNECT_RESULT, onConnectResult)
+    // 网关会在 TCP 就绪前缓存上行数据, WS 连上后发一次认证包即可, 不再重试
     socket.on('connected', () =>
     {
-      const send_auth = () =>
-      {
-        socket.sendMsg(MHT.MHT_CROSS_AUTH_CS, { role_uid: roleUid, token: ticket.token })
-      }
-      send_auth()
-      retryCount = 1
-      retryTimer = window.setInterval(() =>
-      {
-        if (retryCount >= 8) return
-        retryCount += 1
-        send_auth()
-      }, 400)
+      socket.sendMsg(MHT.MHT_CROSS_AUTH_CS, { role_uid: roleUid, token: ticket.token })
     })
     timeoutTimer = window.setTimeout(() =>
     {
       socket.offMsg(MHT.MHT_CROSS_AUTH_SC, onAuth)
+      socket.offMsg(MHT.MHT_SERVER_CONNECT_RESULT, onConnectResult)
       cleanup()
       socket.disconnect()
       reject(new Error('跨服认证超时'))

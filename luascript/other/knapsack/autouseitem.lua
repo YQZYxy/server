@@ -23,6 +23,4 @@ function M.Init(knapsack)
     return true
 end
 
-LOG_INFO("AutoUseItem 加载完成")
-
 return M

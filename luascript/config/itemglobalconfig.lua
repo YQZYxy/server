@@ -13,6 +13,5 @@ local M =
     max_knapsack_slots = 50,
 }
 
-LOG_INFO(" 加载完成")
 
 return M

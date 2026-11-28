@@ -75,6 +75,4 @@ function M.ListFields(message_type)
 	return cpp_ProtoListFields(message_type)
 end
 
-LOG_INFO("Protobuf 加载完成")
-
 return M
