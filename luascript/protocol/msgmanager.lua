@@ -73,7 +73,7 @@ function M.OnRecv(netid, msg_type, msg_str, uid)
 
     local t_end = NowUs()
     local cost = (t_end - t0) / 1000
-    if cost > 10 then
+    if cost > 50 then
         local decode_ms = (t_decode - t0) / 1000
         local handler_ms = (t_end - t_decode) / 1000
         local info = debug.getinfo(handler_func, "S")

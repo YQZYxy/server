@@ -13,7 +13,7 @@ import json
 import os
 import shutil
 
-from .errors import ModuleError
+from .errors import ModuleError, ScriptError
 from .settings import SERVER_CONFIG_FILE_NAME
 from .topology import (
     ROLE_BIG_CROSS,
@@ -26,6 +26,7 @@ from .topology import (
     SERVER_GLOBAL,
     SERVER_LOGIC,
     LoadTopology,
+    LoadTopologyFromPath,
     ResolveNodeDir,
 )
 
@@ -89,6 +90,29 @@ def LoadTargets(settings, instance_root_raw=""):
     """
     topology = LoadTopology(settings)
     instance_root = ResolveNodeDir(settings, instance_root_raw)
+    targets = [InstanceTarget(node, instance_root) for node in topology.nodes]
+    return targets, instance_root, topology.blueprint
+
+
+def LoadStopTargets(settings):
+    """加载停止流程需要的实例清单
+
+    部署目录被删后, 部署目录里的清单副本也一起消失; 停服只需要实例名和目录,
+    所以副本缺失时退回项目内的原始清单, 不能因为副本没了就停不掉旧进程.
+    """
+    try:
+        return LoadTargets(settings)
+    except ScriptError:
+        if not settings.deploy_dir:
+            raise
+
+    raw_path = str(settings.Require("paths.server_list") or "").strip()
+    if not raw_path:
+        raise ModuleError("配置缺少分区清单路径: paths.server_list")
+    if not os.path.isabs(raw_path):
+        raw_path = os.path.join(settings.project_root, raw_path)
+    topology = LoadTopologyFromPath(os.path.normpath(raw_path))
+    instance_root = os.path.normpath(settings.deploy_dir)
     targets = [InstanceTarget(node, instance_root) for node in topology.nodes]
     return targets, instance_root, topology.blueprint
 

@@ -261,9 +261,8 @@ def ResolveNodeDir(settings, raw_value=""):
     return os.path.normpath(value)
 
 
-def LoadBlueprint(settings):
-    """读取分区清单"""
-    blueprint_path = settings.Path("paths.server_list", must_exist=True)
+def LoadBlueprintFile(blueprint_path):
+    """读取并校验分区清单文件"""
     try:
         with open(blueprint_path, "r", encoding="utf-8-sig") as handle:
             blueprint = json.load(handle)
@@ -277,6 +276,11 @@ def LoadBlueprint(settings):
     if not isinstance(blueprint.get("zones"), list) or not blueprint["zones"]:
         raise ModuleError("分区清单缺少非空 zones 数组: %s" % blueprint_path)
     return blueprint
+
+
+def LoadBlueprint(settings):
+    """读取分区清单, 启用部署目录时读部署目录里的副本"""
+    return LoadBlueprintFile(settings.Path("paths.server_list", must_exist=True))
 
 
 def DefaultName(role, zone_id, server_id):
@@ -461,6 +465,11 @@ def LoadTopology(settings):
     """读取分区清单并构建拓扑"""
     blueprint = LoadBlueprint(settings)
     return BuildTopology(blueprint)
+
+
+def LoadTopologyFromPath(blueprint_path):
+    """按文件路径构建拓扑, 不经过配置里的部署副本映射"""
+    return BuildTopology(LoadBlueprintFile(blueprint_path))
 
 
 def LoadTargets(settings):

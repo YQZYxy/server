@@ -7,6 +7,7 @@
     deploy/   实例生成, 实例配置编辑, 部署目录
     data/     协议与配置表生成
     ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+    service/  服务器启停, 日志跟随, 日志清理
     update/   SVN 更新 / 热更 / 配置校验
 
 扩展新模块:
@@ -18,7 +19,7 @@
 import os
 
 # 功能域子包, 用于启动时检查目录是否完整
-SUBPACKAGES = ("builder", "data", "deploy", "ops", "update")
+SUBPACKAGES = ("builder", "data", "deploy", "ops", "service", "update")
 
 
 def CheckSubpackages():

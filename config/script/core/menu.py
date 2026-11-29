@@ -35,7 +35,8 @@ class Option(object):
     def __init__(self, name, title, kind, default_from=None, default=None,
                  items=None, help_text="", required=False, persist=True,
                  item_tips=None, groups=None, layout="auto", secret=False,
-                 local=False, editable=False, dir_from=None, dir_config_key=""):
+                 local=False, editable=False, dir_from=None, dir_config_key="",
+                 path_mode="dir"):
         self.m_name = name
         self.m_title = title
         self.m_kind = kind
@@ -53,6 +54,7 @@ class Option(object):
         self.m_editable = editable
         self.m_dir_from = dir_from
         self.m_dir_config_key = dir_config_key
+        self.m_path_mode = path_mode
 
     @property
     def name(self):
@@ -167,6 +169,11 @@ class Option(object):
     def editable(self):
         """下拉框可编辑: 既能从候选里选, 也能直接输入候选外的值"""
         return self.m_editable
+
+    @property
+    def path_mode(self):
+        """路径类参数的浏览方式: dir 选目录, file 选文件"""
+        return self.m_path_mode
 
     def Default(self, context):
         """读取默认值, 配置字段缺失时直接报错

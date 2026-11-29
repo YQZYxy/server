@@ -113,8 +113,7 @@
         "frontend_protobuf_runtime_version": "8.7.1",
         "frontend_protobuf_cli_version": "2.6.1",
         "copy_enabled": false,
-        "copy_source": "share/proto",
-        "copy_target": "",
+        "copy_target": "../battle_a/Source/LyraGame/Protobuf/proto",
         "copy_patterns": [
             "*.proto"
         ]

@@ -6,6 +6,9 @@
 m_param_body / m_scroll_frame / m_option_widgets 等成员.
 """
 
+import os
+
+from tkinter import filedialog
 
 from ..core.errors import ScriptError
 from ..core.menu import PersistOptionValues
@@ -266,6 +269,9 @@ class OptionFormMixin(object):
             self.m_option_widgets.append((option, "list", widget, None))
             return widget
 
+        if option.kind == "path":
+            return self.BuildPathWidget(option, default, row)
+
         variable = self.m_tk.StringVar(value="" if default is None else str(default))
         widget = self.m_ttk.Entry(
             self.m_param_frame,
@@ -277,6 +283,72 @@ class OptionFormMixin(object):
         widget.bind("<Return>", self.OnOptionChanged)
         self.m_option_widgets.append((option, "value", variable, None))
         return widget
+
+    def BuildPathWidget(self, option, default, row):
+        """路径参数: 输入框加浏览按钮, 保存时统一写成相对项目根的路径"""
+        holder = self.m_ttk.Frame(self.m_param_frame)
+        holder.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
+        holder.columnconfigure(0, weight=1)
+
+        variable = self.m_tk.StringVar(value="" if default is None else str(default))
+        entry = self.m_ttk.Entry(holder, textvariable=variable)
+        entry.grid(row=0, column=0, sticky="ew")
+        entry.bind("<FocusOut>", self.OnOptionChanged)
+        entry.bind("<Return>", self.OnOptionChanged)
+
+        button = self.m_ttk.Button(
+            holder,
+            text="浏览...",
+            width=6,
+            command=lambda: self.PickOptionPath(option, variable),
+        )
+        button.grid(row=0, column=1, padx=(6, 0))
+
+        self.m_option_widgets.append((option, "value", variable, None))
+        return holder
+
+    def PickOptionPath(self, option, variable):
+        """浏览选择目录或文件, 选完立即写回配置副本"""
+        current = variable.get().strip()
+        initial = self.ToAbsolutePath(current)
+        if option.path_mode == "file":
+            initial_dir = os.path.dirname(initial) if initial else ""
+            chosen = filedialog.askopenfilename(
+                parent=self.m_root,
+                initialdir=initial_dir or None,
+                title="选择文件",
+            )
+        else:
+            chosen = filedialog.askdirectory(
+                parent=self.m_root,
+                initialdir=initial or None,
+                mustexist=True,
+                title="选择目录",
+            )
+        if not chosen:
+            return
+        variable.set(self.ToConfigPath(chosen))
+        self.OnOptionChanged()
+
+    def ToAbsolutePath(self, path):
+        """配置里的相对路径按项目根解析"""
+        if not path:
+            return ""
+        if os.path.isabs(path):
+            return path
+        return os.path.join(self.m_context.settings.project_root, path)
+
+    def ToConfigPath(self, path):
+        """项目内的绝对路径转成相对项目根, 项目外保留绝对路径"""
+        root = os.path.abspath(self.m_context.settings.project_root)
+        absolute = os.path.abspath(path)
+        try:
+            relative = os.path.relpath(absolute, root)
+        except ValueError:
+            return absolute.replace("\\", "/")
+        if relative == os.pardir or relative.startswith(os.pardir + os.sep):
+            return absolute.replace("\\", "/")
+        return relative.replace("\\", "/")
 
     def CollectOptions(self):
         options = {}

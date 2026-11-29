@@ -92,9 +92,13 @@ if(NOT MSVC)
     set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O2 -DNDEBUG")
 endif()
 
-# 第三方头文件目录
+# 项目头文件目录
 include_directories(
     ${PROJECT_SOURCE_DIR}
+)
+
+# 第三方头文件目录按系统头处理 (-isystem), 屏蔽第三方头文件产生的告警
+include_directories(SYSTEM
     ${PROJECT_SOURCE_DIR}/include
     ${PROJECT_SOURCE_DIR}/include/db
 )

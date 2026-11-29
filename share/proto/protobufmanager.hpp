@@ -2,9 +2,10 @@
 #define __PROTOBUF_MANAGER_HPP__
 
 #include "google/protobuf/message.h"
-#include "share/module/socket/network.hpp"
+#include "share/module/network/network.hpp"
 #include <map>
 #include <memory>
+#include <mutex>
 #include <shared_mutex>
 
 #include "protocol/protobufmht.hpp"
