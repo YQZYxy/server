@@ -5,7 +5,6 @@
 import os
 
 from ....core.errors import ConfigError
-from ....core.settings import LoadLocalState
 from .constants import LOCAL_SVN_AUTH_KEY, SVN_USERNAME_ENV
 
 
@@ -38,7 +37,7 @@ def UsernameItems(context):
         names.append(env_name)
 
     try:
-        state = LoadLocalState(context.settings.base_config_file)
+        state = context.settings.load_local_state()
     except ConfigError:
         state = {}
     node = state.get(LOCAL_SVN_AUTH_KEY)

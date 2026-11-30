@@ -31,13 +31,8 @@ dbserver/db/mysqltabledef.hpp
 !share/protobuf/protoc.exe
 
 #///////////////额外忽略///////////////////
-share/protobuf/proto.bat
-config/script/autolocalconfig.json
 share/protobuf/pprotocolhead.proto
-share/protobuf/generate_protobuf.bat
-share/protobuf/cpy_proto.bat
-gateway.sh
-gateway.bat
+CMakePresets.json
 
 #webui
 tsconfig.tsbuildinfo
@@ -144,11 +139,3 @@ config/model/custom_weights.bin
 config/model/pytorch_model.bin
 lib/libmysql.dll
 lib/libmysql.lib
-
-# 由 auto.py 生成的 CMake 预设, 构建目录与输出目录跟随本地配置
-CMakePresets.json
-
-# 由 auto.py 生成的编辑器配置
-.vscode/launch.json
-.vscode/settings.json
-.vscode/c_cpp_properties.json

@@ -2,13 +2,12 @@
 # -*- coding: utf-8 -*-
 """编译产物的校验、补拷与运行库分发."""
 
-import filecmp
 import os
 import shutil
 
+from ....core import runtime_libs
 from ....core.errors import ModuleError
 from ....core.platform_utils import EXE_SUFFIX
-from .constants import IsRuntimeLibName
 
 
 def FindExecutable(build_dir, build_type, project):
@@ -38,24 +37,11 @@ def FindExecutable(build_dir, build_type, project):
 def CopyRuntimeLibs(settings, console, output_dir):
     """补齐 lib 下的动态库
 
-    CMake 编译后会通过 POST_BUILD 复制到输出目录, 这里是兜底, 内容一致就跳过.
+    切换部署目录时已复制过一次.
     """
     lib_dir = settings.Path("paths.runtime_lib_dir", must_exist=True)
-    if not os.path.isdir(lib_dir):
-        return
-    for name in sorted(os.listdir(lib_dir)):
-        source = os.path.join(lib_dir, name)
-        if not os.path.isfile(source):
-            continue
-        if not IsRuntimeLibName(name):
-            continue
-        target = os.path.join(output_dir, name)
-        if os.path.abspath(source) == os.path.abspath(target):
-            continue
-        if os.path.isfile(target) and filecmp.cmp(source, target, shallow=True):
-            continue
-        shutil.copy2(source, target)
-        console.Line("  %-24s copy" % name)
+    for name, action in runtime_libs.SyncRuntimeLibs(lib_dir, output_dir):
+        console.Line("  %-24s %s" % (name, action))
 
 
 def WarnLegacyOutput(settings, console, build_dir):

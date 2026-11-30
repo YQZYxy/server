@@ -135,9 +135,11 @@ def PrepareSettings(args, console, gui_ready=False):
             return None
         ApplyDeployDir(base_settings, value)
 
-    settings, created_copies = open_settings(config_file)
+    settings, created_copies, lib_actions = open_settings(config_file)
     for path in created_copies:
         console.Line("  已生成部署配置副本: %s" % path)
+    for name, _action in lib_actions:
+        console.Line("  已补齐运行库: %s" % name)
     return settings
 
 

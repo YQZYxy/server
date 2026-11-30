@@ -6,7 +6,7 @@
 
 部署目录布局:
   <deploy_dir>/                     可执行文件, PDB 与运行库只保留一份
-    <exe>  *.pdb  *.dll
+    <exe>  *.pdb  *.dll             运行库在切换部署目录时从仓库 lib 复制
     serverbaseconfig.json           公共骨架, 全部实例共用一份
     serverlistconfig.json           分区清单, 网关生成选服列表需要
   <deploy_dir>/<name>/              实例目录只放配置与资源

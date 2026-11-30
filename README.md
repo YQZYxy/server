@@ -92,7 +92,6 @@ python auto.py --cli --module backup_db --option instances=s1 --option schema_on
 ```text
 config/script/
   autoconfig.json       脚本配置模板 (不入库的部署副本由它复制)
-  autolocalconfig.json  本机记录: 部署目录与各模块上次填值
   core/                 通用层: 参数定义, 配置读写, 分区拓扑, 实例与数据库解析, 进程管理
   modules/              业务模块: 每个模块声明 OPTIONS 并实现 Run(context, options)
   gui/                  Windows Tk 界面: 按模块定义自动生成表单
@@ -106,10 +105,12 @@ config/script/
   deploy/   实例生成, 实例配置编辑, 部署目录
   data/     协议与配置表生成
   ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+  service/  服务器启停, 日志跟随, 日志清理
   update/   SVN 更新 / 热更 / 配置校验
+  doctor/   环境诊断
 ```
 
-顶层只留不属于某一功能域的单文件模块 (`service` `stress` `doctor` `settings`). 分层方向固定: `auto.py` → `core/` → `modules/` → `gui/` + `stress/`, `core/` 不反向依赖上层.
+顶层只留不属于某一功能域的单文件模块 (`stress` `settings`). 分层方向固定: `auto.py` → `core/` → `modules/` → `gui/` + `stress/`, `core/` 不反向依赖上层.
 
 ### 模块一览
 
@@ -117,7 +118,7 @@ config/script/
 |---|---|
 | 更新 | `svn_update` `hot_update` `validate_config` |
 | 构建 | `build` `package` |
-| 启停 | `start` `start_all` `stop` `stop_all` `restart` `logs` `clean_logs` `status` |
+| 启停 | `start` `start_all` `stop` `stop_all` `restart` `restart_all` `logs` `clean_logs` `status` |
 | 部署 | `deploy_dir` `deploy_config` `deploy` `reset_db` `workspace` |
 | 代码生成 | `protobuf` `lua_bindings` `mysql_def` `config_table` |
 | 数据库运维 | `backup_db` `restore_db` `sql_change` `merge_server` |
@@ -317,7 +318,7 @@ share/plugin       通用框架: 节点身份 / 集群 / 分区 / 跨服 / 场�
 
 ## 集群与跨服
 
-- 节点身份: `PluginNodeId{zone_id, server_id, node_type, instance_id}`, 全局角色 id 为 `zone(16) | server(16) | role(32)`.
+- 节点身份: `PluginNodeId{zone_id, server_id, node_type, instance_id}`.
 - `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; `ZoneManager` 负责分区拓扑与跨服节点选择.
 - 跨服组件: `CrossManager` (归属服打包快照、申请进场、下发票据、结算)、`CrossSceneService` (跨服分配场景、保存只读快照、回传结算)、`CrossDataQuery` (按 uid 中的归属服 RPC 查询).
 

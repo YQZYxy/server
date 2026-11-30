@@ -8,11 +8,12 @@
     <deploy_dir>/serverlistconfig.json    分区清单副本
     <deploy_dir>/<实例名>/                服务器实例
 
-切换后把三份配置副本重新准备到新目录, 并立即替换当前上下文配置.
+切换后把三份配置副本重新准备到新目录, 并立即把仓库下的运行库复制过去.
 """
 
 from ...core.menu import Module
 from ...core.runner import ModuleRunner
+from ...core.runtime_libs import ACTION_UPDATE
 from ...core.settings import (
     ApplyDeployDir,
     PromptDeployDir,
@@ -50,11 +51,15 @@ class DeployDirRunner(ModuleRunner):
         base_settings = Settings(self.m_settings.base_config_file)
         value = PromptDeployDir(base_settings, console)
         ApplyDeployDir(base_settings, value)
-        settings, created = open_settings(base_settings.config_file)
+        settings, created, lib_actions = open_settings(base_settings.config_file)
         self.m_context.SetSettings(settings)
 
         for path in created:
             console.Line("  已生成部署配置副本: %s" % path)
+        for name, action in lib_actions:
+            console.Line(
+                "  已%s运行库: %s" % ("覆盖" if action == ACTION_UPDATE else "复制", name)
+            )
         console.Success("  部署目录已切换: %s" % settings.deploy_dir)
         console.Line("  默认构建类型: %s" % settings.Require("build.default_type"))
         return 0

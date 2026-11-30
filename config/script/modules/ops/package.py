@@ -16,6 +16,7 @@ import os
 import shutil
 import time
 
+from ...core import runtime_libs
 from ...core.errors import ModuleError
 from ...core.instances import (
     InstanceNameItems,
@@ -108,6 +109,7 @@ class PackageRunner(ModuleRunner):
         self.m_console.Line("  输出目录: %s" % output_dir)
 
         try:
+            self.SyncRuntimeLibs(deploy_dir)
             self.StageFiles(deploy_dir, target, stage_dir)
             archive_base = os.path.join(output_dir, "%s_%s" % (instance_name, version))
             archive_path = shutil.make_archive(
@@ -124,6 +126,15 @@ class PackageRunner(ModuleRunner):
             "  打包完成: %s (%.1f MB)" % (archive_path, size / (1024.0 * 1024.0))
         )
         return 0
+
+    def SyncRuntimeLibs(self, deploy_dir):
+        """打包前补齐部署目录的运行库
+
+        正常情况下切换部署目录时已经复制过, 这里只兜底
+        """
+        lib_dir = self.m_settings.Path("paths.runtime_lib_dir")
+        for name, _action in runtime_libs.SyncRuntimeLibs(lib_dir, deploy_dir):
+            self.m_console.Line("  补齐运行库: %s" % name)
 
     def ResolveOutputDir(self):
         """输出目录, 相对路径按仓库根解析"""

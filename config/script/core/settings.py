@@ -17,6 +17,7 @@ import os
 import shutil
 
 from .errors import ConfigError
+from .runtime_libs import SyncRuntimeLibs
 
 # 支持的配置文件版本, 结构变化时同步修改
 CONFIG_VERSION = 1
@@ -27,8 +28,9 @@ DEPLOY_DIR_PRESETS = (
     ("生产环境 (release)", "release"),
 )
 
-# 本地记录文件
+# 本地记录文件生成在仓库根auto.py运行路径的
 AUTO_LOCAL_STATE_FILE_NAME = "autolocalconfig.json"
+AUTO_LOCAL_STATE_DIR_NAME = ".vscode"
 
 # 脚本配置文件固定名称
 AUTO_CONFIG_FILE_NAME = "autoconfig.json"
@@ -226,7 +228,7 @@ class Settings(object):
 
     def GetDeployDirRaw(self):
         """读取部署目录: AUTO_LOCAL_STATE_FILE_NAME 记录优先, 其次模板里的 paths.deploy_dir"""
-        local_path = LocalStatePath(self.m_config_file)
+        local_path = self.local_state_path()
         if os.path.isfile(local_path):
             state = load_json(local_path)
             if isinstance(state, dict):
@@ -267,10 +269,18 @@ class Settings(object):
         walk(self.m_data, "")
         return result
 
+    def local_state_path(self):
+        """本地记录文件路径"""
+        return LocalStatePath(self.base_config_file, self.m_project_root)
+
+    def load_local_state(self):
+        """读取本地记录文件, 不存在时返回空字典"""
+        return LoadLocalState(self.base_config_file, self.m_project_root)
+
     def LocalValue(self, key_path, default=None):
         """读取本地记录字段(AUTO_LOCAL_STATE_FILE_NAME), 缺失时返回默认值
         """
-        state = LoadLocalState(self.base_config_file)
+        state = self.load_local_state()
         node = state
         for part in key_path.split("."):
             if not isinstance(node, dict) or part not in node:
@@ -282,8 +292,8 @@ class Settings(object):
         """批量写入本地记录字段, 支持点分路径新增子节点"""
         if not values:
             return
-        path = LocalStatePath(self.base_config_file)
-        state = LoadLocalState(self.base_config_file)
+        path = self.local_state_path()
+        state = self.load_local_state()
         for key_path, value in values.items():
             parts = key_path.split(".")
             node = state
@@ -365,16 +375,27 @@ def DeriveBuildType(raw_value):
     return ""
 
 
-def LocalStatePath(base_config_file):
-    """本地记录文件路径: AUTO_LOCAL_STATE_FILE_NAME"""
+def LocalStateDir(base_config_file, project_root=""):
+    """本地记录文件所在目录
+
+    优先用 project_root (仓库根, 即入口脚本 auto.py 所在目录)
+    """
+    base_dir = os.path.normpath(project_root) if project_root else os.path.dirname(
+        os.path.abspath(base_config_file)
+    )
+    return os.path.join(base_dir, AUTO_LOCAL_STATE_DIR_NAME)
+
+
+def LocalStatePath(base_config_file, project_root=""):
+    """本地记录文件路径: 仓库根/AUTO_LOCAL_STATE_DIR_NAME/AUTO_LOCAL_STATE_FILE_NAME"""
     return os.path.join(
-        os.path.dirname(os.path.abspath(base_config_file)), AUTO_LOCAL_STATE_FILE_NAME
+        LocalStateDir(base_config_file, project_root), AUTO_LOCAL_STATE_FILE_NAME
     )
 
 
-def LoadLocalState(base_config_file):
+def LoadLocalState(base_config_file, project_root=""):
     """读取本地记录, 文件不存在时返回空字典"""
-    path = LocalStatePath(base_config_file)
+    path = LocalStatePath(base_config_file, project_root)
     if not os.path.isfile(path):
         return {}
     data = load_json(path)
@@ -385,7 +406,7 @@ def LoadLocalState(base_config_file):
 
 def _ApplyDeploySelection(base_settings, settings, configured):
     """把当前选择同步到副本, 并消费一次性的默认构建类型记录"""
-    state = LoadLocalState(base_settings.config_file)
+    state = base_settings.load_local_state()
     pending = str(state.get("build_type") or "").strip()
     changed = False
 
@@ -401,7 +422,7 @@ def _ApplyDeploySelection(base_settings, settings, configured):
 
     if pending:
         state.pop("build_type", None)
-        write_json(LocalStatePath(base_settings.config_file), state)
+        write_json(base_settings.local_state_path(), state)
 
 
 def ApplyDeployDir(base_settings, raw_value):
@@ -410,7 +431,7 @@ def ApplyDeployDir(base_settings, raw_value):
     if not value:
         raise ConfigError("部署目录不能为空")
 
-    state = LoadLocalState(base_settings.config_file)
+    state = base_settings.load_local_state()
     if state.get("deploy_dir") == value:
         return value
 
@@ -420,7 +441,7 @@ def ApplyDeployDir(base_settings, raw_value):
         state["build_type"] = build_type
     else:
         state.pop("build_type", None)
-    write_json(LocalStatePath(base_settings.config_file), state)
+    write_json(base_settings.local_state_path(), state)
     return value
 
 
@@ -510,8 +531,27 @@ def prepare_deploy_copies(base_settings, deploy_dir):
     return created
 
 
+def prepare_deploy_runtime_libs(base_settings, deploy_dir):
+    """把仓库里的运行库复制到部署目录
+
+    """
+    try:
+        source_dir = base_settings.Path("paths.runtime_lib_dir")
+    except ConfigError:
+        return []
+    if not os.path.isdir(source_dir):
+        return []
+    try:
+        return SyncRuntimeLibs(source_dir, deploy_dir)
+    except OSError as error:
+        raise ConfigError(
+            "复制运行库失败: %s -> %s (%s)\n  请先停止正在使用该目录的服务后重试"
+            % (source_dir, deploy_dir, error)
+        ) from error
+
+
 def open_settings(config_file, deploy_dir=""):
-    """准备部署目录副本, 返回 (指向副本的 Settings, 新建副本列表)
+    """准备部署目录副本, 返回 (指向副本的 Settings, 新建配置副本列表, 运行库动作列表)
 
     仓库内的配置模板只当模板, 之后所有读写都针对部署目录里的副本.
     部署目录选择记录在 AUTO_LOCAL_STATE_FILE_NAME, 不修改仓库配置模板.
@@ -531,10 +571,11 @@ def open_settings(config_file, deploy_dir=""):
 
     deploy_dir_path = ResolveDeployDir(base_settings, configured)
     created = prepare_deploy_copies(base_settings, deploy_dir_path)
+    lib_actions = prepare_deploy_runtime_libs(base_settings, deploy_dir_path)
     settings = Settings(
         os.path.join(deploy_dir_path, DEPLOY_SCRIPT_CONFIG_NAME),
         project_root_file=base_settings.config_file,
         deploy_dir=deploy_dir_path,
     )
     _ApplyDeploySelection(base_settings, settings, configured)
-    return settings, created
+    return settings, created, lib_actions

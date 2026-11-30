@@ -5,13 +5,13 @@
  Source Server Type    : MySQL
  Source Server Version : 80032
  Source Host           : localhost:3306
- Source Schema         : xy
+ Source Schema         : xy_s1
 
  Target Server Type    : MySQL
  Target Server Version : 80032
  File Encoding         : 65001
 
- Date: 21/11/2026 22:06:06
+ Date: 30/11/2026 23:54:33
 */
 
 SET NAMES utf8mb4;
@@ -52,6 +52,7 @@ CREATE TABLE `arena`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `chat`;
 CREATE TABLE `chat`  (
+  `server_id` int NOT NULL,
   `type` int NOT NULL,
   `chat_id` bigint NOT NULL,
   `uid` bigint NOT NULL,
@@ -59,7 +60,7 @@ CREATE TABLE `chat`  (
   `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `time` bigint NULL DEFAULT NULL,
   `chat_msg` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL,
-  PRIMARY KEY (`type`, `chat_id`) USING BTREE
+  PRIMARY KEY (`server_id`, `type`, `chat_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -67,10 +68,11 @@ CREATE TABLE `chat`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `global_data`;
 CREATE TABLE `global_data`  (
+  `server_id` int NOT NULL,
   `key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `data` longblob NULL,
-  PRIMARY KEY (`key`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`server_id`, `key`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for item_list
@@ -147,13 +149,13 @@ CREATE TABLE `role_rank`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `server_data`;
 CREATE TABLE `server_data`  (
-  `id` bigint NOT NULL,
+  `server_id` bigint NOT NULL,
   `server_begin_timestamp` bigint UNSIGNED NULL DEFAULT NULL,
   `next_month_timestamp` bigint UNSIGNED NULL DEFAULT NULL,
   `next_week_timestamp` bigint UNSIGNED NULL DEFAULT NULL,
   `last_update_dayid` bigint UNSIGNED NULL DEFAULT NULL,
   `server_global_data` longblob NULL,
-  PRIMARY KEY (`id`) USING BTREE
+  PRIMARY KEY (`server_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 SET FOREIGN_KEY_CHECKS = 1;

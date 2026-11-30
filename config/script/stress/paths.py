@@ -43,7 +43,7 @@ def _load_settings():
     与 auto.py 一致, 读取部署目录里的配置副本.
     """
     try:
-        settings, _created = open_settings(_CONFIG_FILE)
+        settings, _created, _libs = open_settings(_CONFIG_FILE)
         return settings
     except ConfigError as error:
         raise StressStartupError("读取压测配置失败: %s" % error) from error

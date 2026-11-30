@@ -6,13 +6,13 @@ import os
 
 from ....core.errors import ConfigError
 from ....core.platform_utils import IS_WINDOWS
-from ....core.settings import LoadLocalState, LocalStatePath, write_json
+from ....core.settings import write_json
 from .constants import LOCAL_SVN_AUTH_KEY
 
 
 def LocalAuthPath(settings):
-    """local.json 路径, 固定跟随基础配置, 不落到部署目录副本里"""
-    return LocalStatePath(settings.base_config_file)
+    """本地记录路径"""
+    return settings.local_state_path()
 
 
 def RestrictFileMode(path):
@@ -30,7 +30,7 @@ def LoadLocalSvnAuth(settings, key):
     if not key:
         return {}
     try:
-        state = LoadLocalState(settings.base_config_file)
+        state = settings.load_local_state()
     except ConfigError:
         return {}
 
@@ -47,7 +47,7 @@ def SaveLocalSvnAuth(settings, key, username, password):
         return False
 
     try:
-        state = LoadLocalState(settings.base_config_file)
+        state = settings.load_local_state()
         node = state.get(LOCAL_SVN_AUTH_KEY)
         if not isinstance(node, dict):
             node = {}
@@ -71,7 +71,7 @@ def RemoveLocalSvnAuth(settings, key):
     if not key:
         return
     try:
-        state = LoadLocalState(settings.base_config_file)
+        state = settings.load_local_state()
     except ConfigError:
         return
 
