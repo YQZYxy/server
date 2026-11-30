@@ -19,6 +19,7 @@ client/webui/dist
 # 协议生成模块输出, 无需纳入版本管理
 share/protocol/
 luascript/proto/
+!luascript/proto/protobufmht.lua
 client/webui/src/types/protobuf/
 
 # 数据库表定义模块输出, 无需纳入版本管理
