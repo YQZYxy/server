@@ -1,84 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { SseParser } from '@/services/sse'
-import * as agentApi from '@/services/agent'
-import { loadConfig, saveConfig, getAgentBaseUrl } from '@/services/agent-config'
-import type { AgentConfig, ToolCallRecord, SkillInfo, ToolInfo, SessionInfo } from '@/types'
-import type { MessageData, AssistantBlock } from '@/components/agent/message-list-panel'
+import * as agentApi from '@/services/agent/agent'
+import { loadConfig, saveConfig, getAgentBaseUrl, getDefaultConfig } from '@/services/agent/agent-config'
+import { ExtractTags, ResolveAgentConfig } from '@/services/agent/agent-filter'
+import { useAgentStream } from '@/hooks/use-agent-stream'
+import type {
+  AgentConfig,
+  ToolCallRecord,
+  SkillInfo,
+  ToolInfo,
+  SessionInfo,
+  MessageData,
+  AssistantBlock,
+} from '@/types'
 import SessionPanel from '@/components/agent/session-panel'
 import SidebarPanel from '@/components/agent/sidebar-panel'
 import MessageListPanel from '@/components/agent/message-list-panel'
 
-// 提取标签列表
-function extractTags(items: Array<{ tags?: string[] }>): string[] {
-  const set = new Set<string>()
-  items.forEach((item) => (item.tags || []).forEach((t) => set.add(t)))
-  return Array.from(set).sort()
-}
-
-// 根据筛选模式解析实际要发送的工具/技能配置
-function resolveAgentConfig(
-  cfg: AgentConfig,
-  allSkillTags: string[],
-  allToolTags: string[]
-): {
-  skillTags: string[] | null
-  skillNames: string[] | null
-  toolTags: string[] | null
-  toolNames: string[] | null
-} {
-  if (cfg.agentMode !== 'agent') {
-    return { skillTags: null, skillNames: null, toolTags: null, toolNames: null }
-  }
-
-  let skillTags: string[] | null = null
-  let skillNames: string[] | null = null
-  const skillMode = cfg.skillFilterMode || 'all'
-  if (skillMode === 'tag') {
-    skillTags = (cfg.skillTags && cfg.skillTags.length > 0) ? cfg.skillTags : null
-  } else if (skillMode === 'manual') {
-    skillNames = (cfg.skillNames && cfg.skillNames.length > 0) ? cfg.skillNames : null
-  } else {
-    // all 模式: 发送全部标签
-    skillTags = (allSkillTags && allSkillTags.length > 0) ? allSkillTags : null
-  }
-
-  let toolTags: string[] | null = null
-  let toolNames: string[] | null = null
-  const toolMode = cfg.toolFilterMode || 'all'
-  if (toolMode === 'tag') {
-    toolTags = (cfg.toolTags && cfg.toolTags.length > 0) ? cfg.toolTags : null
-  } else if (toolMode === 'manual') {
-    toolNames = (cfg.toolNames && cfg.toolNames.length > 0) ? cfg.toolNames : null
-  } else {
-    // all 模式: 发送全部标签
-    toolTags = (allToolTags && allToolTags.length > 0) ? allToolTags : null
-  }
-
-  return { skillTags, skillNames, toolTags, toolNames }
-}
-
 export default function AgentPage() {
   // 会话状态
   const [sessionId, setSessionId] = useState<string | null>(null)
-  const [messages, setMessages] = useState<MessageData[]>([])
-  const [config, setConfig] = useState<AgentConfig>({
-    apiUrl: '',
-    apiKey: '',
-    model: '',
-    agentHost: '127.0.0.1',
-    agentPort: 9527,
-    temperature: 0,
-    maxTokens: 0,
-    agentMode: 'chat',
-    customInstructions: '',
-    skillFilterMode: 'all',
-    skillTags: null,
-    skillNames: null,
-    toolFilterMode: 'all',
-    toolTags: null,
-    toolNames: null,
-  })
-  const [isStreaming, setIsStreaming] = useState(false)
+  const [config, setConfig] = useState<AgentConfig>(getDefaultConfig())
   const [showSidebar, setShowSidebar] = useState(false)
   const [showSessionPanel, setShowSessionPanel] = useState(false)
   const [allSkillTags, setAllSkillTags] = useState<string[]>([])
@@ -88,18 +29,14 @@ export default function AgentPage() {
   const [serverReady, setServerReady] = useState(false)
   const [llmConnected, setLlmConnected] = useState(false)
 
-  // 流式解析器引用
-  const parserRef = useRef<SseParser | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
+  const { messages, setMessages, isStreaming, sendMessage, stopStreaming } = useAgentStream({
+    config,
+    allSkillTags,
+    allToolTags,
+  })
+
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const messageListRef = useRef<HTMLDivElement>(null)
-
-  // 当前正在构建的 assistant 消息 (blocks 保持 思考→工具→思考→工具→... 的顺序)
-  const currentAssistantRef = useRef<{
-    content: string
-    blocks: AssistantBlock[]
-    streaming: boolean
-  } | null>(null)
 
   // 加载配置
   useEffect(() => {
@@ -116,9 +53,9 @@ export default function AgentPage() {
       agentApi.fetchTools(),
     ])
     setSkills(skillList)
-    setAllSkillTags(extractTags(skillList))
+    setAllSkillTags(ExtractTags(skillList))
     setTools(toolList)
-    setAllToolTags(extractTags(toolList))
+    setAllToolTags(ExtractTags(toolList))
   }, [])
 
   // 定期检查服务器连接状态
@@ -127,7 +64,7 @@ export default function AgentPage() {
       const res = await fetch(getAgentBaseUrl() + '/agent/status')
       if (res.ok) {
         const data = await res.json()
-        setLlmConnected(data.llm_connected || false)
+        setLlmConnected(data.llm_connected)
         if (!serverReady) {
           setServerReady(true)
           loadSkillsAndTools()
@@ -136,7 +73,8 @@ export default function AgentPage() {
       } else {
         setLlmConnected(false)
       }
-    } catch {
+    } catch (error) {
+      console.error('[Agent] 状态检测失败:', error)
       setLlmConnected(false)
     }
   }, [serverReady, loadSkillsAndTools])
@@ -184,7 +122,7 @@ export default function AgentPage() {
             rendered.push(renderAssistantGroup(assistantBuffer))
             assistantBuffer = []
           }
-          rendered.push({ role: 'user', content: msg.content || '' })
+          rendered.push({ role: 'user', content: msg.content! })
         } else {
           assistantBuffer.push(msg)
         }
@@ -218,9 +156,9 @@ export default function AgentPage() {
         blocks.push({
           type: 'tool_call',
           tool: {
-            name: m.name || m.tool_call_id || 'tool',
+            name: m.name!,
             input: m.tool_input,
-            output: m.content || '',
+            output: m.content!,
             status: 'done',
           },
         })
@@ -249,7 +187,7 @@ export default function AgentPage() {
     const cfg = config
     if (!cfg.agentMode) return
 
-    const resolved = resolveAgentConfig(cfg, allSkillTags, allToolTags)
+    const resolved = ResolveAgentConfig(cfg, allSkillTags, allToolTags)
 
     if (cfg.agentMode === 'agent') {
       agentApi.updateSessionConfig({
@@ -270,231 +208,22 @@ export default function AgentPage() {
     }
   }, [config, allSkillTags, allToolTags])
 
-  // 停止流式
-  const stopStreaming = useCallback(() => {
-    if (currentAssistantRef.current) {
-      const msg = currentAssistantRef.current
-      setMessages((prev) => {
-        const next = [...prev]
-        if (next.length > 0) {
-          next[next.length - 1] = {
-            role: 'assistant',
-            content: msg.content || '已取消',
-            isStreaming: false,
-            blocks: [...msg.blocks],
-          }
-        }
-        return next
-      })
-    }
-
-    setIsStreaming(false)
-    parserRef.current?.abort()
-    agentApi.cancelReq()
-    abortRef.current?.abort()
-    parserRef.current = null
-    abortRef.current = null
-    currentAssistantRef.current = null
-  }, [])
-
   // 发送消息
-  const sendMessage = useCallback(async () => {
+  const handleSend = useCallback(() => {
     const input = inputRef.current
     if (!input) return
     const text = input.value.trim()
     if (!text || isStreaming) return
-
     input.value = ''
     input.style.height = 'auto'
-
-    // 添加用户消息
-    setMessages((prev) => [...prev, { role: 'user', content: text }])
-
-    // 创建 assistant 占位
-    let reasoningIdCounter = 0
-    const assistantMsg = {
-      content: '',
-      blocks: [] as AssistantBlock[],
-      streaming: true,
-    }
-    currentAssistantRef.current = assistantMsg
-    setMessages((prev) => [
-      ...prev,
-      { role: 'assistant', content: '', isStreaming: true },
-    ])
-
-    setIsStreaming(true)
-    abortRef.current = new AbortController()
-
-    try {
-      const cfg = config
-      const resolved = resolveAgentConfig(cfg, allSkillTags, allToolTags)
-      const response = await agentApi.sendChatMessage(text, {
-        toolTags: resolved.toolTags,
-        toolNames: resolved.toolNames,
-        customInstructions: cfg.customInstructions || '',
-        temperature: cfg.temperature ?? 0.0,
-        maxTokens: cfg.maxTokens ?? 0,
-        model: cfg.model || '',
-        skillNames: resolved.skillNames,
-        skillTags: resolved.skillTags,
-        signal: abortRef.current.signal,
-      })
-
-      if (!response.ok) {
-        let errorMsg = `HTTP ${response.status}`
-        try {
-          const err = await response.json()
-          errorMsg = err.error || errorMsg
-        } catch { /* ignore */ }
-        throw new Error(errorMsg)
-      }
-
-      const parser = new SseParser({
-        onReasoningContent: (data) => {
-          const msg = currentAssistantRef.current
-          if (!msg) return
-          // 如果最后一个 block 不是 reasoning, 新增一个
-          const lastBlock = msg.blocks[msg.blocks.length - 1]
-          if (!lastBlock || lastBlock.type !== 'reasoning') {
-            reasoningIdCounter++
-            msg.blocks.push({
-              type: 'reasoning' as const,
-              id: reasoningIdCounter,
-              label: '正在思考...',
-              content: data.content,
-            })
-          } else {
-            lastBlock.content += data.content
-          }
-          flushAssistantMsg()
-        },
-        onReasoningDone: (data) => {
-          const msg = currentAssistantRef.current
-          if (!msg) return
-          // 找到最后一个 reasoning block 并标记完成
-          for (let i = msg.blocks.length - 1; i >= 0; i--) {
-            const block = msg.blocks[i]
-            if (block.type === 'reasoning') {
-              block.label = '思考完成'
-              if (data.full_reasoning) {
-                block.content = data.full_reasoning
-              }
-              break
-            }
-          }
-          flushAssistantMsg()
-        },
-        onContent: (content) => {
-          const msg = currentAssistantRef.current
-          if (!msg) return
-          msg.content += content
-          flushAssistantMsg()
-        },
-        onToolStart: (data) => {
-          const msg = currentAssistantRef.current
-          if (!msg) return
-          msg.blocks.push({
-            type: 'tool_call' as const,
-            tool: {
-              name: data.tool,
-              status: 'running',
-              input: data.input,
-            },
-          })
-          flushAssistantMsg()
-        },
-        onToolEnd: (data) => {
-          const msg = currentAssistantRef.current
-          if (!msg) return
-          // 从后往前找最后一个同名 running 的 tool block
-          for (let i = msg.blocks.length - 1; i >= 0; i--) {
-            const block = msg.blocks[i]
-            if (block.type === 'tool_call' && block.tool.name === data.tool && block.tool.status === 'running') {
-              block.tool.status = data.type === 'error' ? 'error' : 'done'
-              block.tool.output = data.output
-              break
-            }
-          }
-          flushAssistantMsg()
-        },
-        onDone: (data) => {
-          const msg = currentAssistantRef.current
-          if (msg && data.content && data.content.length > msg.content.length) {
-            msg.content = data.content
-          }
-          if (msg) msg.streaming = false
-          flushAssistantMsg()
-          setIsStreaming(false)
-          currentAssistantRef.current = null
-        },
-        onError: (errorMsg) => {
-          const msg = currentAssistantRef.current
-          if (msg) {
-            msg.content = `❌ ${errorMsg}`
-            msg.streaming = false
-            flushAssistantMsg()
-          }
-          setIsStreaming(false)
-          currentAssistantRef.current = null
-        },
-      })
-
-      parserRef.current = parser
-      await parser.parse(response.body!, abortRef.current.signal)
-
-      // 空响应
-      const msg = currentAssistantRef.current
-      if (msg && !msg.content) {
-        msg.content = '(无响应)'
-        msg.streaming = false
-        flushAssistantMsg()
-        setIsStreaming(false)
-        currentAssistantRef.current = null
-      }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        // 已由 stopStreaming 处理
-      } else {
-        const msg = currentAssistantRef.current
-        if (msg) {
-          msg.content = `❌ ${error.message}`
-          msg.streaming = false
-          flushAssistantMsg()
-        }
-        setIsStreaming(false)
-        currentAssistantRef.current = null
-      }
-    } finally {
-      setIsStreaming(false)
-      abortRef.current = null
-      parserRef.current = null
-    }
-  }, [config, isStreaming, allSkillTags, allToolTags])
-
-  // 刷新 assistant 消息到 state
-  const flushAssistantMsg = useCallback(() => {
-    const msg = currentAssistantRef.current
-    if (!msg) return
-    setMessages((prev) => {
-      const next = [...prev]
-      if (next.length > 0) {
-        next[next.length - 1] = { // 更新最后一条消息 占位消息
-          role: 'assistant',
-          content: msg.content,
-          isStreaming: msg.streaming,
-          blocks: [...msg.blocks],
-        }
-      }
-      return next
-    })
-  }, [])
+    sendMessage(text)
+  }, [isStreaming, sendMessage])
 
   // 处理 Enter 发送
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      sendMessage()
+      handleSend()
     }
   }
 
@@ -509,26 +238,26 @@ export default function AgentPage() {
   // 获取当前启用的技能列表
   const getActiveSkills = useCallback(() => {
     if (config.agentMode !== 'agent') return []
-    const mode = config.skillFilterMode || 'all'
+    const mode = config.skillFilterMode
     if (mode === 'all') return skills
     if (mode === 'tag') {
-      const tags = config.skillTags || []
-      return skills.filter((s) => (s.tags || []).some((t) => tags.includes(t)))
+      const tags = config.skillTags!
+      return skills.filter((s) => (s.tags).some((t) => tags.includes(t)))
     }
-    const names = config.skillNames || []
+    const names = config.skillNames!
     return skills.filter((s) => names.includes(s.name))
   }, [config, skills])
 
   // 获取当前启用的工具列表
   const getActiveTools = useCallback(() => {
     if (config.agentMode !== 'agent') return []
-    const mode = config.toolFilterMode || 'all'
+    const mode = config.toolFilterMode
     if (mode === 'all') return tools
     if (mode === 'tag') {
-      const tags = config.toolTags || []
-      return tools.filter((t) => (t.tags || []).some((g) => tags.includes(g)))
+      const tags = config.toolTags!
+      return tools.filter((t) => (t.tags).some((g) => tags.includes(g)))
     }
-    const names = config.toolNames || []
+    const names = config.toolNames!
     return tools.filter((t) => names.includes(t.name))
   }, [config, tools])
 
@@ -674,7 +403,7 @@ export default function AgentPage() {
             </div>
             <button
               className="agent-btn-send"
-              onClick={sendMessage}
+              onClick={handleSend}
               disabled={isStreaming}
             >
               {isStreaming ? (

@@ -2,7 +2,7 @@
 //  战斗系统类型与常量
 // ============================================================
 
-import { getCachedConfig } from '@/services/configmanager'
+import { getCachedConfig } from '@/services/config/configmanager'
 import type { BattlestageConfig, BattlemonstergroupConfig } from './config'
 
 // ==================== 战斗类型 ====================
@@ -108,28 +108,18 @@ export function getBattlemonstergroupConfig(): BattlemonstergroupConfig[] | unde
 
 /** 从配置构建战斗模式关卡列表 */
 export async function buildBattleModes(): Promise<BattleModeConfig[]> {
-  try {
-    const stages = getBattlestageConfig()
+  const stages = getBattlestageConfig()!
 
-    const modes: BattleModeConfig[] = BATTLE_MODE_TEMPLATES.map(t => ({ ...t, levels: [] }))
+  const modes: BattleModeConfig[] = BATTLE_MODE_TEMPLATES.map(t => ({ ...t, levels: [] }))
 
-    if (stages && stages.length > 0) {
-      const mainMode = modes.find(m => m.id === 'main')
-      if (mainMode) {
-        mainMode.levels = stages.map(s => ({
-          id: s.level_id,
-          label: s.name,
-          desc: s.desc,
-        }))
-      }
-    }
+  const mainMode = modes.find(m => m.id === 'main')!
+  mainMode.levels = stages.map(s => ({
+    id: s.level_id,
+    label: s.name,
+    desc: s.desc,
+  }))
 
-    // 过滤掉没有关卡的模式
-    BATTLE_MODES = modes.filter(m => m.levels.length > 0)
-    return BATTLE_MODES
-  } catch (err) {
-    console.warn('buildBattleModes加载配置失败,使用默认模式', err)
-    BATTLE_MODES = BATTLE_MODE_TEMPLATES.filter(m => m.id === 'main')
-    return BATTLE_MODES
-  }
+  // 过滤掉没有关卡的模式
+  BATTLE_MODES = modes.filter(m => m.levels.length > 0)
+  return BATTLE_MODES
 }

@@ -7,7 +7,7 @@
     stress.report_dir  压测报告输出目录
     stress.state_file  界面状态(地址/端口/历史目标)
 
-proto_dir 相对仓库根解析, report_dir/state_file 相对统一部署目录解析
+proto_dir 相对仓库根解析, report_dir/state_file 相对统一工作目录解析
 """
 
 import glob
@@ -16,7 +16,7 @@ import os
 from ..core.errors import ConfigError, ScriptError
 from ..core.settings import open_settings, package_config_path
 
-# 基础脚本配置路径 (运行时使用部署目录里的副本)
+# 基础脚本配置路径 (运行时使用工作目录里的副本)
 _CONFIG_FILE = package_config_path()
 
 # 解析结果缓存, 一次进程只读一次
@@ -30,7 +30,7 @@ class StressStartupError(ScriptError):
 def config_path():
     """主配置文件完整路径, 供错误提示使用
 
-    配置已加载时返回部署副本, 否则返回基础配置.
+    配置已加载时返回工作目录副本, 否则返回基础配置.
     """
     if _CONFIG_CACHE is not None:
         return _CONFIG_CACHE["settings"].config_file
@@ -40,7 +40,7 @@ def config_path():
 def _load_settings():
     """加载主配置, 配置错误统一转成 StressStartupError
 
-    与 auto.py 一致, 读取部署目录里的配置副本.
+    与 auto.py 一致, 读取工作目录里的配置副本.
     """
     try:
         settings, _created, _libs = open_settings(_CONFIG_FILE)
@@ -77,9 +77,9 @@ def load_config():
     config = {
         "project_root": settings.project_root,
         "proto_dir": proto_dir,
-        # 压测报告与界面状态都放在统一部署目录下
-        "report_dir": settings.DeployPath(settings.Require("stress.report_dir")),
-        "state_file": settings.DeployPath(settings.Require("stress.state_file")),
+        # 压测报告与界面状态都放在统一工作目录下
+        "report_dir": settings.WorkPath(settings.Require("stress.report_dir")),
+        "state_file": settings.WorkPath(settings.Require("stress.state_file")),
         # 界面主题等模块直接复用主配置对象
         "settings": settings,
     }

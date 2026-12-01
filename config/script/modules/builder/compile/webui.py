@@ -20,7 +20,7 @@ def MirrorDirectory(source, target):
 
 
 def BuildWebui(settings, console, build_mode):
-    """构建前端, 产物只同步进实例目录, 部署根不放前端资源"""
+    """构建前端, 产物只同步进实例目录, 工作目录不放前端资源"""
     webui_dir = settings.Path("paths.webui_dir", must_exist=True)
     dist_dir = settings.Path("paths.webui_dist")
     if not os.path.isdir(webui_dir):
@@ -47,7 +47,7 @@ def BuildWebui(settings, console, build_mode):
 
     if not os.path.isdir(dist_dir):
         raise ModuleError("前端构建完成但未找到产物目录: %s" % dist_dir)
-    # 部署根只留可执行文件, 实例与公共配置, 前端产物只同步进各实例目录
+    # 工作目录只留可执行文件, 实例与公共配置, 前端产物只同步进各实例目录
     console.Success("  前端产物已就绪: %s" % dist_dir)
 
 

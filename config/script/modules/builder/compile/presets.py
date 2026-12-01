@@ -38,7 +38,7 @@ def WriteFileIfChanged(console, path, text):
 def SyncPresets(settings, console):
     """按当前配置生成 CMakePresets.json
 
-    presets 是派生文件, 唯一来源是构建配置与 local.json 里的部署目录;
+    presets 是派生文件, 唯一来源是构建配置与 local.json 里的工作目录;
     生成后 VS / VS Code / 脚本共用同一份, 保证构建目录与输出目录一致.
     """
     cmake = FindCMake(settings, str(settings.Require("build.cmake_executable")))
@@ -52,7 +52,7 @@ def SyncPresets(settings, console):
         )
 
     build_root = settings.Path("build.build_root")
-    output_dir = settings.deploy_dir
+    output_dir = settings.work_dir
 
     base = {
         "name": "base",
@@ -92,9 +92,9 @@ def SyncPresets(settings, console):
                 "binaryDir": PresetPath(settings, os.path.join(build_root, build_type)),
                 "cacheVariables": {
                     "CMAKE_BUILD_TYPE": configuration,
-                    # 可执行文件直接输出到部署目录
+                    # 可执行文件直接输出到工作目录
                     "SERVER_OUTPUT_DIR": PresetPath(settings, output_dir),
-                    "SERVER_DEPLOY_DIR": PresetPath(settings, output_dir),
+                    "SERVER_WORK_DIR": PresetPath(settings, output_dir),
                     # VS / CMake Tools 调试工作目录的实例子目录
                     "SERVER_DEBUG_INSTANCE": settings.Require(
                         instance_keys[build_type]

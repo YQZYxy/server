@@ -79,7 +79,7 @@ def _check_protoc():
 
     if not protoc_path:
         raise ModuleError(
-            "未找到 protoc 编译器\n  已尝试: %s\n  请修改部署目录中 %s 副本的 protobuf.protoc_executable"
+            "未找到 protoc 编译器\n  已尝试: %s\n  请修改工作目录中 %s 副本的 protobuf.protoc_executable"
             % (", ".join(searched), CONFIG["CONFIG_NAME"])
         )
 

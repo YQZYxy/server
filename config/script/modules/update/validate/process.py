@@ -37,7 +37,7 @@ class ValidateProcess(object):
         self.m_output_lock = threading.Lock()
 
     def Start(self):
-        """用部署根的可执行文件启动验证进程, 工作目录是隔离的临时目录"""
+        """用工作目录的可执行文件启动验证进程, 工作目录是隔离的临时目录"""
         env = os.environ.copy()
         # 运行库与 exe 同级, 加入 PATH 兼容按名称加载的情况
         env["PATH"] = self.m_exe_dir + os.pathsep + env.get("PATH", "")

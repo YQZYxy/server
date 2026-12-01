@@ -65,32 +65,32 @@ export const arenaStore = create<ArenaState>((set, get) => ({
   selectedOpponent: null,
 
   setArenaInfo: (data) => set({
-    score: data.score ?? 0,
-    dailyChallengeCount: data.daily_challenge_count ?? 0,
-    dailyRefreshCount: data.daily_refresh_count ?? 0,
-    opponents: data.opponents ?? [],
+    score: data.score!,
+    dailyChallengeCount: data.daily_challenge_count!,
+    dailyRefreshCount: data.daily_refresh_count!,
+    opponents: data.opponents!,
   }),
 
   setOpponents: (opponents) => set({ opponents }),
 
   // 从PPArenaBattleLog_SC设置战斗日志
   setBattleLogsData: (data) => set({
-    battleLogs: data.battle_logs ?? [],
+    battleLogs: data.battle_logs!,
   }),
 
   // 从PPArenaRank_SC设置排行榜
   setRankListData: (data, append) => {
     if (append) {
       set(state => ({
-        rankList: [...state.rankList, ...(data.rank_list ?? [])],
-        rankHasMore: data.has_more ?? false,
-        rankTotal: data.total ?? state.rankTotal,
+        rankList: [...state.rankList, ...data.rank_list!],
+        rankHasMore: data.has_more!,
+        rankTotal: data.total!,
       }))
     } else {
       set({
-        rankList: data.rank_list ?? [],
-        rankHasMore: data.has_more ?? false,
-        rankTotal: data.total ?? 0,
+        rankList: data.rank_list!,
+        rankHasMore: data.has_more!,
+        rankTotal: data.total!,
       })
     }
   },

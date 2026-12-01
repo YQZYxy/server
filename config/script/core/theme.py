@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tkinter 主题.
+"""Tkinter 主题与界面尺寸.
 
-主题由部署目录中配置副本的 ui 节点选择:
+主题, 字体, 窗口尺寸与布局参数都由工作目录中配置副本的 ui 节点提供:
     ui.theme             vscode-dark / vscode-light
     ui.font_family       界面字体
     ui.font_size         界面字号
     ui.log_font_family   日志字体
     ui.log_font_size     日志字号
+    ui.window.*          主窗口初始尺寸, 最小尺寸, 屏幕预留与下限
+    ui.editor_window.*   独立编辑器窗口尺寸
+    ui.layout.*          分隔条, 参数区布局与文本截断长度
 
 新增主题: 在 THEMES 里增加一份颜色表即可, 界面代码只读取颜色键.
 """
@@ -83,8 +86,44 @@ THEMES = {
 }
 
 
+def ReadLayout(settings):
+    """读取窗口尺寸与布局参数, 字段必须存在于配置副本"""
+    layout = {
+        "window_width": settings.Get("ui.window.width", int),
+        "window_height": settings.Get("ui.window.height", int),
+        "window_min_width": settings.Get("ui.window.min_width", int),
+        "window_min_height": settings.Get("ui.window.min_height", int),
+        "screen_margin_width": settings.Get("ui.window.screen_margin_width", int),
+        "screen_margin_height": settings.Get("ui.window.screen_margin_height", int),
+        "window_floor_width": settings.Get("ui.window.floor_width", int),
+        "window_floor_height": settings.Get("ui.window.floor_height", int),
+        "editor_width": settings.Get("ui.editor_window.width", int),
+        "editor_height": settings.Get("ui.editor_window.height", int),
+        "splitter_width": settings.Get("ui.layout.splitter_width", int),
+        "splitter_min_left": settings.Get("ui.layout.splitter_min_left", int),
+        "splitter_min_right": settings.Get("ui.layout.splitter_min_right", int),
+        "splitter_min_options": settings.Get("ui.layout.splitter_min_options", int),
+        "splitter_min_editor": settings.Get("ui.layout.splitter_min_editor", int),
+        "splitter_min_log": settings.Get("ui.layout.splitter_min_log", int),
+        "list_min_height": settings.Get("ui.layout.list_min_height", int),
+        "list_settle_delay": settings.Get("ui.layout.list_settle_delay", int),
+        "param_fit_delay": settings.Get("ui.layout.param_fit_delay", int),
+        "param_row_padding": settings.Get("ui.layout.param_row_padding", int),
+        "help_summary_limit": settings.Get("ui.layout.help_summary_limit", int),
+        "short_path_limit": settings.Get("ui.layout.short_path_limit", int),
+    }
+    for key, value in layout.items():
+        # 参数行间距允许为 0, 其余布局尺寸必须大于 0
+        if key == "param_row_padding":
+            if value < 0:
+                raise ConfigError("ui.layout.param_row_padding 不能为负: %d" % value)
+        elif value <= 0:
+            raise ConfigError("界面布局参数必须大于 0: %s = %d" % (key, value))
+    return layout
+
+
 def GetTheme(settings):
-    """从配置读取主题与字体, 返回完整颜色字典"""
+    """从配置读取主题, 字体与界面布局, 返回完整颜色字典"""
     name = str(settings.Require("ui.theme")).strip()
     base = THEMES.get(name)
     if base is None:
@@ -103,6 +142,7 @@ def GetTheme(settings):
         raise ConfigError("ui.font_size / ui.log_font_size 必须大于 0")
     if theme["module_list_font_size"] <= 0:
         raise ConfigError("ui.module_list_font_size 必须大于 0")
+    theme["layout"] = ReadLayout(settings)
     return theme
 
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """配置查看与修改模块.
 
-支持在命令行窗口里直接修改部署目录中的脚本配置副本:
+支持在命令行窗口里直接修改工作目录中的脚本配置副本:
     修改后立即写回并重新校验, 校验失败会恢复原配置.
 """
 
@@ -19,7 +19,7 @@ class SettingsModule(Module):
 
     ID = "settings"
     TITLE = "auto配置"
-    DESCRIPTION = "查看/修改部署目录中的配置副本, 支持路径热调整"
+    DESCRIPTION = "查看/修改工作目录中的配置副本, 支持路径热调整"
 
     OPTIONS = ()
     # GUI 下直接在右侧嵌入 JSON 配置编辑器
@@ -63,9 +63,9 @@ class SettingsEditor(ModuleRunner):
 
     def PrintItems(self):
         self.m_console.Step("当前配置")
-        if self.m_settings.deploy_dir:
-            self.m_console.Line("  部署目录: %s" % self.m_settings.deploy_dir)
-            self.m_console.Line("  切换部署目录请使用“部署目录”模块, 全部模块统一以它为准")
+        if self.m_settings.work_dir:
+            self.m_console.Line("  工作目录: %s" % self.m_settings.work_dir)
+            self.m_console.Line("  切换工作目录请使用“工作目录”模块, 全部模块统一以它为准")
         for key, value in self.m_settings.FlatItems():
             text = json.dumps(value, ensure_ascii=False)
             self.m_console.Line("  %-48s = %s" % (key, text))
@@ -74,9 +74,9 @@ class SettingsEditor(ModuleRunner):
         key = key.strip()
         if not key:
             return
-        if key == "paths.deploy_dir":
+        if key == "paths.work_dir":
             raise ModuleError(
-                "paths.deploy_dir 由“部署目录”模块维护, 请在那里切换部署目录"
+                "paths.work_dir 由“工作目录”模块维护, 请在那里切换工作目录"
             )
         try:
             current = self.m_settings.Require(key)

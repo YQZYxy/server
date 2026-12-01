@@ -9,14 +9,14 @@ from ....core.instances import SERVER_GATEWAY, LoadTargets
 from ....core.platform_utils import EXE_SUFFIX
 
 
-def DeployPrefix(settings):
-    """部署目录在 json 里的写法, 项目内用 ${workspaceFolder} 相对路径"""
-    deploy_dir = str(settings.deploy_dir or "").strip()
-    if not deploy_dir:
-        raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
+def WorkDirPrefix(settings):
+    """工作目录在 json 里的写法, 项目内用 ${workspaceFolder} 相对路径"""
+    work_dir = str(settings.work_dir or "").strip()
+    if not work_dir:
+        raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
 
     root = os.path.abspath(settings.project_root)
-    target = os.path.abspath(deploy_dir)
+    target = os.path.abspath(work_dir)
     try:
         relative = os.path.relpath(target, root)
     except ValueError:
@@ -58,7 +58,7 @@ def FixedLaunchConfigs(local):
 def BuildLaunchConfig(settings, local):
     """按分区清单生成 launch.json"""
     targets, _root, _blueprint = LoadTargets(settings)
-    prefix = DeployPrefix(settings)
+    prefix = WorkDirPrefix(settings)
 
     configurations = FixedLaunchConfigs(local)
     compounds = []
@@ -72,7 +72,7 @@ def BuildLaunchConfig(settings, local):
                     "name": name,
                     "type": "cppvsdbg",
                     "request": "launch",
-                    # 与实例无关, 可执行文件只有部署根一份
+                    # 与实例无关, 可执行文件只有工作目录一份
                     "program": "%s/%s%s" % (prefix, service, EXE_SUFFIX),
                     "args": [],
                     "console": "integratedTerminal",

@@ -321,6 +321,12 @@ function cpp_SendMsg(...) end
 function cpp_SendMsgToUid(...) end
 
 ---@param ... any
+function cpp_SendMsgToUids(...) end
+
+---@param ... any
+function cpp_SendMsgToAll(...) end
+
+---@param ... any
 function cpp_SendDBMsg(...) end
 
 ---@param ... any

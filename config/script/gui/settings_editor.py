@@ -14,10 +14,6 @@ from ..core.errors import ScriptError
 from ..core.platform_utils import ApplyDarkTitleBar, CenterWindow
 from ..core.theme import ThemeText
 
-# 独立窗口默认尺寸
-WINDOW_WIDTH = 900
-WINDOW_HEIGHT = 640
-
 
 class SettingsEditor(object):
     """JSON 配置编辑器"""
@@ -27,6 +23,7 @@ class SettingsEditor(object):
         self.m_parent = parent
         self.m_context = context
         self.m_theme = theme
+        self.m_layout = theme["layout"]
         self.m_console = console
         self.m_on_saved = on_saved
         self.m_on_closed = on_closed
@@ -44,7 +41,9 @@ class SettingsEditor(object):
             self.m_window = tk.Toplevel(parent)
             self.m_dialog_parent = self.m_window
             self.m_window.title("编辑配置 - 脚本配置")
-            self.m_window.geometry("%dx%d" % (WINDOW_WIDTH, WINDOW_HEIGHT))
+            self.m_window.geometry(
+                "%dx%d" % (self.m_layout["editor_width"], self.m_layout["editor_height"])
+            )
             self.m_window.configure(background=theme["window_bg"])
             self.m_window.protocol("WM_DELETE_WINDOW", self.Close)
 

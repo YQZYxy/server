@@ -12,8 +12,8 @@ from .instances import SERVER_DB, LoadTargets, SelectTargets
 
 
 def BackupDir(settings):
-    """备份目录, 相对部署目录解析"""
-    return settings.DeployPath(settings.Require("paths.backup_dir"))
+    """备份目录, 相对工作目录解析"""
+    return settings.WorkPath(settings.Require("paths.backup_dir"))
 
 
 def NodeMap(targets):

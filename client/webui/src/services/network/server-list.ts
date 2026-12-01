@@ -2,7 +2,9 @@
 //  选服列表与归属服地址
 // ====================================================================
 
-// 服务器条目, 由默认服 /api/servers 下发
+import { STORAGE_KEYS } from '@/shared/constants/network'
+
+/** 服务器条目, 由默认服 /api/servers 下发 */
 export interface ServerInfo
 {
   name: string
@@ -11,10 +13,7 @@ export interface ServerInfo
   port: number
 }
 
-// 已选服务器在 sessionStorage 的键
-const SELECTED_SERVER_KEY = 'selected_server_target'
-
-// 请求默认服的选服列表, 失败直接抛错
+/** 请求默认服的选服列表, 失败直接抛错 */
 export async function fetchServerList(): Promise<ServerInfo[]>
 {
   const res = await fetch('/api/servers')
@@ -35,27 +34,27 @@ export async function fetchServerList(): Promise<ServerInfo[]>
 // 这类地址统一换成当前页面使用的主机名
 export function resolveReachableHost(ip: string): string
 {
-  const host = (ip || '').trim()
+  const host = ip.trim()
   const isLocalOnly = !host || host === '0.0.0.0' || host === 'localhost'
     || host === '::1' || host.startsWith('127.')
-  return isLocalOnly ? (location.hostname || '127.0.0.1') : host
+  return isLocalOnly ? location.hostname : host
 }
 
-// 网关地址, 选服后 WebSocket 直连该网关
+/** 网关地址, 选服后 WebSocket 直连该网关 */
 export function serverBaseUrl(server: ServerInfo): string
 {
   return `http://${resolveReachableHost(server.ip)}:${server.port}`
 }
 
-// 保存选中的服务器, 页面刷新后仍连回同一台服
+/** 保存选中的服务器, 页面刷新后仍连回同一台服 */
 export function selectServer(server: ServerInfo): void
 {
-  sessionStorage.setItem(SELECTED_SERVER_KEY, JSON.stringify(server))
+  sessionStorage.setItem(STORAGE_KEYS.SELECTED_SERVER, JSON.stringify(server))
 }
 
-// 读取已选服务器, 未选服时返回 null
+/** 读取已选服务器, 未选服时返回 null */
 export function getSelectedServer(): ServerInfo | null
 {
-  const raw = sessionStorage.getItem(SELECTED_SERVER_KEY)
+  const raw = sessionStorage.getItem(STORAGE_KEYS.SELECTED_SERVER)
   return raw ? (JSON.parse(raw) as ServerInfo) : null
 }

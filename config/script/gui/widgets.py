@@ -17,17 +17,11 @@ from tkinter import ttk
 
 from ..core.theme import ThemeListbox
 
-# 帮助文本摘要默认长度, 超过后截断, 完整说明放到悬停提示
-HELP_SUMMARY_LIMIT = 16
-
 # 摘要截断时优先断开的标点
 HELP_BREAK_CHARS = ",;，。;:： 、"
 
-# 路径提示保留的字符数, 超出后保留首尾
-SHORT_PATH_LIMIT = 60
 
-
-def ShortPath(path, limit=SHORT_PATH_LIMIT):
+def ShortPath(path, limit):
     """路径过长时保留开头与结尾, 中间用省略号"""
     text = str(path or "")
     if len(text) <= limit:
@@ -37,7 +31,7 @@ def ShortPath(path, limit=SHORT_PATH_LIMIT):
     return "%s...%s" % (text[:head], text[-tail:])
 
 
-def ShortHelp(text, limit=HELP_SUMMARY_LIMIT):
+def ShortHelp(text, limit):
     """把帮助文本压缩成一行摘要, 完整内容由悬停提示展示"""
     value = " ".join(str(text or "").split())
     if not value or len(value) <= limit:
@@ -977,7 +971,7 @@ class FileListBox(tk.Frame):
         # 当前目录单独一行, 太长时截断, 完整路径见悬停提示
         hint = ttk.Label(
             self,
-            text=ShortPath(self.m_directory),
+            text=ShortPath(self.m_directory, self.m_theme["layout"]["short_path_limit"]),
             foreground=self.m_theme["muted"],
         )
         hint.pack(fill="x", pady=(0, 4))

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """发布打包模块.
 
-把部署目录里的单实例打成一个可分发的压缩包:
+把工作目录里的单实例打成一个可分发的压缩包:
     <实例>/
       *.exe  *.dll  (*.pdb)      可执行文件与运行库
       config/                    实例配置
@@ -78,9 +78,9 @@ class PackageRunner(ModuleRunner):
     """打包流程"""
 
     def Run(self):
-        deploy_dir = self.m_settings.deploy_dir
-        if not deploy_dir:
-            raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
+        work_dir = self.m_settings.work_dir
+        if not work_dir:
+            raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
 
         instance_name = str(self.m_options["instance"] or "").strip()
         if not instance_name:
@@ -109,8 +109,8 @@ class PackageRunner(ModuleRunner):
         self.m_console.Line("  输出目录: %s" % output_dir)
 
         try:
-            self.SyncRuntimeLibs(deploy_dir)
-            self.StageFiles(deploy_dir, target, stage_dir)
+            self.SyncRuntimeLibs(work_dir)
+            self.StageFiles(work_dir, target, stage_dir)
             archive_base = os.path.join(output_dir, "%s_%s" % (instance_name, version))
             archive_path = shutil.make_archive(
                 archive_base,
@@ -127,13 +127,13 @@ class PackageRunner(ModuleRunner):
         )
         return 0
 
-    def SyncRuntimeLibs(self, deploy_dir):
-        """打包前补齐部署目录的运行库
+    def SyncRuntimeLibs(self, work_dir):
+        """打包前补齐工作目录的运行库
 
-        正常情况下切换部署目录时已经复制过, 这里只兜底
+        正常情况下切换工作目录时已经复制过, 这里只兜底
         """
         lib_dir = self.m_settings.Path("paths.runtime_lib_dir")
-        for name, _action in runtime_libs.SyncRuntimeLibs(lib_dir, deploy_dir):
+        for name, _action in runtime_libs.SyncRuntimeLibs(lib_dir, work_dir):
             self.m_console.Line("  补齐运行库: %s" % name)
 
     def ResolveOutputDir(self):
@@ -145,7 +145,7 @@ class PackageRunner(ModuleRunner):
             return os.path.normpath(raw)
         return os.path.normpath(os.path.join(self.m_settings.project_root, raw))
 
-    def StageFiles(self, deploy_dir, target, stage_dir):
+    def StageFiles(self, work_dir, target, stage_dir):
         """把可执行文件, 运行库与可选资源复制到临时目录"""
         shutil.rmtree(stage_dir, ignore_errors=True)
         os.makedirs(stage_dir, exist_ok=True)
@@ -153,10 +153,10 @@ class PackageRunner(ModuleRunner):
         include_pdb = bool(self.m_options["include_pdb"])
         copied = 0
         for service in target.services:
-            exe_path = os.path.join(deploy_dir, service + EXE_SUFFIX)
+            exe_path = os.path.join(work_dir, service + EXE_SUFFIX)
             if not os.path.isfile(exe_path):
                 raise ModuleError(
-                    "部署目录缺少可执行文件: %s\n  请先运行编译打包模块" % exe_path
+                    "工作目录缺少可执行文件: %s\n  请先运行编译打包模块" % exe_path
                 )
             shutil.copy2(exe_path, os.path.join(stage_dir, os.path.basename(exe_path)))
             copied += 1
@@ -167,11 +167,11 @@ class PackageRunner(ModuleRunner):
                     shutil.copy2(pdb_path, os.path.join(stage_dir, os.path.basename(pdb_path)))
                     copied += 1
 
-        # 部署根下的运行库
-        for name in sorted(os.listdir(deploy_dir)):
+        # 工作目录下的运行库
+        for name in sorted(os.listdir(work_dir)):
             if not name.lower().endswith((".dll", ".so", ".dylib")):
                 continue
-            source = os.path.join(deploy_dir, name)
+            source = os.path.join(work_dir, name)
             if os.path.isfile(source):
                 shutil.copy2(source, os.path.join(stage_dir, name))
                 copied += 1

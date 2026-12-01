@@ -7,10 +7,38 @@
         "font_size": 10,
         "module_list_font_size": 10,
         "log_font_family": "Consolas",
-        "log_font_size": 9
+        "log_font_size": 9,
+        "window": {
+            "width": 1120,
+            "height": 900,
+            "min_width": 760,
+            "min_height": 480,
+            "screen_margin_width": 32,
+            "screen_margin_height": 96,
+            "floor_width": 480,
+            "floor_height": 360
+        },
+        "editor_window": {
+            "width": 900,
+            "height": 640
+        },
+        "layout": {
+            "splitter_width": 6,
+            "splitter_min_left": 180,
+            "splitter_min_right": 480,
+            "splitter_min_options": 120,
+            "splitter_min_editor": 320,
+            "splitter_min_log": 80,
+            "list_min_height": 90,
+            "list_settle_delay": 120,
+            "param_fit_delay": 80,
+            "param_row_padding": 1,
+            "help_summary_limit": 16,
+            "short_path_limit": 60
+        }
     },
     "paths": {
-        "deploy_dir": "",
+        "work_dir": "",
         "server_list": "config/serverlistconfig.json",
         "baseconfig": "config/serverbaseconfig.json",
         "mysql_schema": "sql/xy.sql",

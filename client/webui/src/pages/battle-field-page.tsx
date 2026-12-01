@@ -11,7 +11,7 @@ import BattleSeriesPanel from '@/components/battle/battle-series-panel'
 export default function BattleFieldPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const state = (location.state as any) ?? {}
+  const state = location.state as any
   const result = state.battleResult as PB_BattleMatchResult | undefined
   const series = state.battleSeries as BattleSeriesResult | undefined
 
@@ -25,10 +25,9 @@ export default function BattleFieldPage() {
     )
   }
 
-  // 没有单场战斗数据时跳回
+  // 没有单场战斗数据时直接报错
   if (!result) {
-    navigate('/login', { replace: true })
-    return null
+    throw new Error('战况页面缺少战斗数据')
   }
 
   // 单场战斗

@@ -5,7 +5,7 @@
 import { useCallback } from 'react'
 import { BattleResult, RESULT_LABELS, type PB_BattleMatchResult } from '@/types'
 import { computeFinalHeroes } from '@/services/battle'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 
 interface ResultPanelProps {
   onClose?: () => void
@@ -14,11 +14,12 @@ interface ResultPanelProps {
 }
 
 export function ResultPanel({ onClose, data: propData }: ResultPanelProps = {}) {
-  const rawText = (propData?.replay_text as string) || ''
-  const heroList = rawText ? computeFinalHeroes(rawText) : []
+  if (!propData) throw new Error('战斗结果面板缺少战斗数据')
+  const rawText = propData.replay_text as string
+  const heroList = computeFinalHeroes(rawText)
 
-  const resultType = (propData?.result_type ?? 0) as BattleResult
-  const label = RESULT_LABELS[resultType] || '未知'
+  const resultType = propData.result_type as unknown as BattleResult
+  const label = RESULT_LABELS[resultType]
 
   // 统计
   const playerHeroes = heroList.filter(h => h.teamSide === 1)

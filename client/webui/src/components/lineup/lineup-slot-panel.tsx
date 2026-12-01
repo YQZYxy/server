@@ -3,8 +3,7 @@
 // ====================================================================
 
 import { useCallback } from 'react'
-import { getHeroConfig } from '@/types'
-import { Job, JOB_ICONS, DEFAULT_HERO_ICON } from '@/types'
+import { GetHeroIcon, GetHeroName } from '@/services/hero'
 import { useDroppable, useDraggable } from '@/hooks/use-drag-system'
 
 interface LineupSlotPanelProps {
@@ -12,17 +11,6 @@ interface LineupSlotPanelProps {
   heroId: number | null
   onSlotClick: (slotIndex: number) => void
   onDropHero: (slotIndex: number, heroId: number) => void
-}
-
-function getHeroIcon(heroId: number): string {
-  const configs = getHeroConfig()
-  const job = configs?.find(c => c.hero_id === heroId)?.job
-  return JOB_ICONS[(job ?? 0) as Job] ?? DEFAULT_HERO_ICON
-}
-
-function getHeroName(heroId: number): string {
-  const configs = getHeroConfig()
-  return configs?.find(c => c.hero_id === heroId)?.name || `英雄#${heroId}`
 }
 
 export default function LineupSlotPanel({ slotIndex, heroId, onSlotClick, onDropHero }: LineupSlotPanelProps) {
@@ -52,8 +40,8 @@ export default function LineupSlotPanel({ slotIndex, heroId, onSlotClick, onDrop
     >
       {heroId != null ? (
         <div ref={contentDragRef} className="lineup-slot-content">
-          <span className="lineup-slot-icon">{getHeroIcon(heroId)}</span>
-          <span className="lineup-slot-name">{getHeroName(heroId)}</span>
+          <span className="lineup-slot-icon">{GetHeroIcon(heroId)}</span>
+          <span className="lineup-slot-name">{GetHeroName(heroId)}</span>
           <span className="lineup-slot-remove" onClick={(e) => { e.stopPropagation(); onSlotClick(slotIndex) }}>✕</span>
         </div>
       ) : (

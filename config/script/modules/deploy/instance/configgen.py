@@ -61,7 +61,7 @@ def build_instance_config(node, topology, base):
 
     ports = node.ports
     config = {
-        # 实例目录 deploy_dir/<name>/config, 公共骨架在部署根, 需要往上两层
+        # 实例目录 work_dir/<name>/config, 公共骨架在工作目录, 需要往上两层
         "extends": "../../%s" % runtime.BASECONFIG_PATH.name,
     }
     # 只写本实例实际启动进程的配置段: 中心服只有 globalserver, 不再写网关/逻辑/数据段

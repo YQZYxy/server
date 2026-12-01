@@ -8,6 +8,8 @@ import { gameStore } from '@/store/game-store'
 import { BattleType, BATTLE_MODES, buildBattleModes } from '@/types'
 import { getPagePanels, getPanelsBySlot, registerActivePanel } from '@/components/registry'
 import { sendBattle } from '@/services/battle'
+import SideButton from '@/components/common/side-button'
+import { SWIPE_THRESHOLD_PX } from '@/shared/constants/ui'
 
 // 各位置按钮
 const BATTLE_PANELS = getPagePanels('battle')
@@ -48,7 +50,7 @@ export default function BattlePage() {
     const len = BATTLE_MODES.length
     if (len === 0) return
     const diff = modeTouchY.current - e.changedTouches[0].clientY
-    if (Math.abs(diff) > 50) {
+    if (Math.abs(diff) > SWIPE_THRESHOLD_PX) {
       setBattleModeIndex(diff > 0
         ? (modeIdx + 1) % len    // 上滑 → 下一个
         : (modeIdx - 1 + len) % len)  // 下滑 → 上一个
@@ -61,7 +63,7 @@ export default function BattlePage() {
   const onLevelTouchEnd = useCallback((e: React.TouchEvent) => {
     if (!mode) return
     const diff = e.changedTouches[0].clientX - levelTouchX.current
-    if (Math.abs(diff) > 50) {
+    if (Math.abs(diff) > SWIPE_THRESHOLD_PX) {
       setBattleLevelIndex(diff < 0
         ? (levelIdx + 1) % mode.levels.length
         : (levelIdx - 1 + mode.levels.length) % mode.levels.length)
@@ -69,8 +71,8 @@ export default function BattlePage() {
   }, [mode, levelIdx, setBattleLevelIndex])
 
   const reqBattle = useCallback(() => {
-    if (!level) return
-    sendBattle(mode?.battle_type ?? BattleType.MAIN_BATTLE, level.id)
+    if (!level) throw new Error('未选择战斗关卡')
+    sendBattle(mode!.battle_type, level.id)
     setLoading(true)
   }, [level, mode, setLoading])
 
@@ -79,7 +81,7 @@ export default function BattlePage() {
     return (
       <div className="battle-select-page">
         <div className="battle-topbar">
-          <div className="battle-topbar-left"><h2>{username ? `${username} 的战斗` : '战斗'}</h2></div>
+          <div className="battle-topbar-left"><h2>{username}</h2></div>
         </div>
         <div className="battle-body" style={{ justifyContent: 'center', alignItems: 'center', display: 'flex' }}>
           <span>加载关卡配置中...</span>
@@ -98,7 +100,7 @@ export default function BattlePage() {
 
       {/* ---- 顶部栏 ---- */}
       <div className="battle-topbar">
-        <div className="battle-topbar-left"><h2>{username ? `${username}` : '战斗'}</h2></div>
+        <div className="battle-topbar-left"><h2>{username}</h2></div>
         <div className="battle-topbar-right">
           {BATTLE_TOP_BTNS
             .filter((btn) => btn.panel === 'mode')
@@ -121,18 +123,12 @@ export default function BattlePage() {
           {BATTLE_LEFT_BTNS.map((btn) => {
             const def = BATTLE_PANELS.find((p) => p.id === btn.panel)
             return (
-              <button
+              <SideButton
                 key={btn.panel}
-                className="side-btn"
-                onClick={() => {
-                  if (def?.navigateTo) {
-                    navigate(def.navigateTo)
-                  }
-                }}
-              >
-                <span className="side-btn-icon">{btn.icon}</span>
-                <span className="side-btn-label">{btn.label}</span>
-              </button>
+                icon={btn.icon}
+                label={btn.label}
+                onClick={() => def?.navigateTo && navigate(def.navigateTo)}
+              />
             )
           })}
         </div>
@@ -152,8 +148,8 @@ export default function BattlePage() {
 
             {/* 当前模式大图标 */}
             <div className="battle-mode-icon-wrap">
-              <span className="battle-mode-icon">{mode?.icon || '⚔️'}</span>
-              <span className="battle-mode-label">{mode?.label || '未知'}</span>
+              <span className="battle-mode-icon">{mode!.icon}</span>
+              <span className="battle-mode-label">{mode!.label}</span>
             </div>
 
             {/* 下箭头 */}
@@ -226,18 +222,12 @@ export default function BattlePage() {
           {BATTLE_RIGHT_BTNS.map((btn) => {
             const def = BATTLE_PANELS.find((p) => p.id === btn.panel)
             return (
-              <button
+              <SideButton
                 key={btn.panel}
-                className="side-btn"
-                onClick={() => {
-                  if (def?.navigateTo) {
-                    navigate(def.navigateTo)
-                  }
-                }}
-              >
-                <span className="side-btn-icon">{btn.icon}</span>
-                <span className="side-btn-label">{btn.label}</span>
-              </button>
+                icon={btn.icon}
+                label={btn.label}
+                onClick={() => def?.navigateTo && navigate(def.navigateTo)}
+              />
             )
           })}
         </div>

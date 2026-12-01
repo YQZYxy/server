@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""部署目录校验、实例资源复制与节点过滤."""
+"""工作目录校验、实例资源复制与节点过滤."""
 
 import shutil
 from pathlib import Path
@@ -11,22 +11,22 @@ from . import runtime
 from .consts import EXE_EXT
 
 
-def resolve_deploy_dir(settings):
-    """返回 (部署目录, 错误说明)"""
-    raw = str(settings.deploy_dir or "").strip()
+def resolve_work_dir(settings):
+    """返回 (工作目录, 错误说明)"""
+    raw = str(settings.work_dir or "").strip()
     if not raw:
-        return None, "尚未选择部署目录"
-    deploy_dir = Path(raw)
-    if not deploy_dir.is_dir():
-        return None, "%s 目录不存在" % deploy_dir
+        return None, "尚未选择工作目录"
+    work_dir = Path(raw)
+    if not work_dir.is_dir():
+        return None, "%s 目录不存在" % work_dir
 
     # 按构建产物清单检查, 避免 Linux 下 glob("*") 把配置目录误认为可执行文件
     sub_projects = settings.Get("build.sub_projects", list)
     if not sub_projects:
         return None, "build.sub_projects 必须是非空数组"
-    if not any((deploy_dir / (str(name) + EXE_EXT)).is_file() for name in sub_projects):
-        return None, "%s 目录里没有可执行文件" % deploy_dir
-    return deploy_dir, ""
+    if not any((work_dir / (str(name) + EXE_EXT)).is_file() for name in sub_projects):
+        return None, "%s 目录里没有可执行文件" % work_dir
+    return work_dir, ""
 
 
 def remove_path(path):

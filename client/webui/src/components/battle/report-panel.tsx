@@ -19,7 +19,7 @@ import {
   type BattleEvent,
   type NameMap,
 } from '@/services/battle'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 
 interface ReportPanelProps {
   reportText?: string
@@ -101,14 +101,14 @@ function decodeEvent(evt: BattleEvent, names: NameMap): string {
 }
 
 export function ReportPanel({ reportText: propText, onClose, data: propData }: ReportPanelProps = {}) {
-  const reportText = propText ?? ((propData?.replay_text as string) || '')
+  const reportText = propText ?? (propData!.replay_text as string)
+  if (!reportText) throw new Error('战报面板缺少战报文本')
 
   const handleClose = useCallback(() => {
     onClose?.()
   }, [onClose])
 
   const { rawText, heroes, frames, metas, names } = useMemo(() => {
-    if (!reportText) return { rawText: '', heroes: [], frames: [], metas: [], names: {} }
     const text = typeof reportText === 'string' ? reportText : new TextDecoder().decode(reportText)
     const events = parseReplayText(text)
     const h = computeFinalHeroes(text)
@@ -167,8 +167,8 @@ export function ReportPanel({ reportText: propText, onClose, data: propData }: R
         <div className="report-event-list">
           {frames.map((frame, fi) => {
             const evt = frame.events[0]
-            const typeName = EVENT_NAMES[evt.type] || `T${evt.type}`
-            const color = EVENT_COLORS[evt.type] || '#9E9E9E'
+            const typeName = EVENT_NAMES[evt.type]
+            const color = EVENT_COLORS[evt.type]
 
             // 回合切换时插入回合头
             const isNewTurn = fi === 0 || frame.turn !== frames[fi - 1].turn

@@ -22,14 +22,6 @@ from .widgets import (
     ToolTip,
 )
 
-# 参数区布局常量
-LIST_MIN_HEIGHT = LIST_MIN_HEIGHT = 90
-LIST_SETTLE_DELAY = LIST_SETTLE_DELAY = 120
-PARAM_FIT_DELAY = PARAM_FIT_DELAY = 80
-PARAM_ROW_PADDING = PARAM_ROW_PADDING = 1
-SPLITTER_MIN_LOG = SPLITTER_MIN_LOG = 80
-SPLITTER_WIDTH = SPLITTER_WIDTH = 6
-
 
 class OptionFormMixin(object):
     """模块参数区的构建与取值"""
@@ -49,7 +41,7 @@ class OptionFormMixin(object):
         title = self.m_ttk.Label(parent, text=option.title)
         title.pack(side="left", anchor="w")
         labels = [title]
-        summary = ShortHelp(option.help_text)
+        summary = ShortHelp(option.help_text, self.m_layout["help_summary_limit"])
         if summary:
             summary_label = self.m_ttk.Label(
                 parent,
@@ -83,7 +75,10 @@ class OptionFormMixin(object):
     def BuildParamRow(self, option, cached, row):
         """固定参数行: 左侧标题与摘要, 右侧控件"""
         label_box = self.m_ttk.Frame(self.m_param_frame)
-        label_box.grid(row=row, column=0, sticky="w", padx=(0, 10), pady=PARAM_ROW_PADDING)
+        label_box.grid(
+            row=row, column=0, sticky="w", padx=(0, 10),
+            pady=self.m_layout["param_row_padding"],
+        )
         label_widgets = self.CreateOptionLabel(label_box, option)
 
         default = self.ResolveOptionDefault(option, cached)
@@ -96,7 +91,10 @@ class OptionFormMixin(object):
                 text="加载失败: %s" % error,
                 foreground=self.m_theme["error"],
             )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
+            widget.grid(
+                row=row, column=1, sticky="w",
+                pady=self.m_layout["param_row_padding"],
+            )
         # 多选列表的每个条目有自己的悬停提示, 这里只给标题挂参数说明
         if option.kind != "multi_choice":
             self.AttachOptionTip(option, label_widgets + [widget])
@@ -205,7 +203,7 @@ class OptionFormMixin(object):
                 self.m_theme,
                 command=self.OnOptionChanged,
             )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
+            widget.grid(row=row, column=1, sticky="w", pady=self.m_layout["param_row_padding"])
             self.m_option_widgets.append((option, "bool", variable, None))
             return widget
 
@@ -228,7 +226,7 @@ class OptionFormMixin(object):
                 visible_rows=6,
                 compact=True,
             )
-            widget.grid(row=row, column=1, sticky="w", pady=PARAM_ROW_PADDING)
+            widget.grid(row=row, column=1, sticky="w", pady=self.m_layout["param_row_padding"])
             self.m_option_widgets.append((option, "multi_choice", widget, groups))
             return widget
 
@@ -253,7 +251,7 @@ class OptionFormMixin(object):
                 values=labels,
                 state="normal" if option.editable else "readonly",
             )
-            widget.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
+            widget.grid(row=row, column=1, sticky="ew", pady=self.m_layout["param_row_padding"])
             widget.bind("<<ComboboxSelected>>", self.OnOptionChanged)
             self.m_option_widgets.append((option, "choice", variable, mapping))
             return widget
@@ -265,7 +263,7 @@ class OptionFormMixin(object):
                 self.m_theme,
                 command=self.OnOptionChanged,
             )
-            widget.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
+            widget.grid(row=row, column=1, sticky="ew", pady=self.m_layout["param_row_padding"])
             self.m_option_widgets.append((option, "list", widget, None))
             return widget
 
@@ -278,7 +276,7 @@ class OptionFormMixin(object):
             textvariable=variable,
             show="*" if option.secret else "",
         )
-        widget.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
+        widget.grid(row=row, column=1, sticky="ew", pady=self.m_layout["param_row_padding"])
         widget.bind("<FocusOut>", self.OnOptionChanged)
         widget.bind("<Return>", self.OnOptionChanged)
         self.m_option_widgets.append((option, "value", variable, None))
@@ -287,7 +285,7 @@ class OptionFormMixin(object):
     def BuildPathWidget(self, option, default, row):
         """路径参数: 输入框加浏览按钮, 保存时统一写成相对项目根的路径"""
         holder = self.m_ttk.Frame(self.m_param_frame)
-        holder.grid(row=row, column=1, sticky="ew", pady=PARAM_ROW_PADDING)
+        holder.grid(row=row, column=1, sticky="ew", pady=self.m_layout["param_row_padding"])
         holder.columnconfigure(0, weight=1)
 
         variable = self.m_tk.StringVar(value="" if default is None else str(default))
@@ -415,7 +413,9 @@ class OptionFormMixin(object):
                 self.m_root.after_cancel(self.m_param_fit_job)
             except self.m_tk.TclError:
                 pass
-        self.m_param_fit_job = self.m_root.after(PARAM_FIT_DELAY, self.EnsureParamFit)
+        self.m_param_fit_job = self.m_root.after(
+            self.m_layout["param_fit_delay"], self.EnsureParamFit
+        )
 
     def EnsureParamFit(self):
         """参数装得下时用自然高度, 装不下时占满剩余空间并滚动
@@ -454,12 +454,12 @@ class OptionFormMixin(object):
         # 布局尚未完成时不做调整, 避免把日志区一次压到底
         if total_height <= 1 or list_height <= 1:
             return
-        if list_height >= LIST_MIN_HEIGHT:
+        if list_height >= self.m_layout["list_min_height"]:
             return
 
-        log_height = total_height - sash_y - SPLITTER_WIDTH
-        movable = max(0, log_height - SPLITTER_MIN_LOG)
-        move = min(LIST_MIN_HEIGHT - list_height, movable)
+        log_height = total_height - sash_y - self.m_layout["splitter_width"]
+        movable = max(0, log_height - self.m_layout["splitter_min_log"])
+        move = min(self.m_layout["list_min_height"] - list_height, movable)
         if move <= 0:
             return
         self.m_split_v.sash_place(0, sash_x, sash_y + move)
@@ -471,5 +471,7 @@ class OptionFormMixin(object):
                 self.m_root.after_cancel(self.m_list_settle_job)
             except self.m_tk.TclError:
                 pass
-        self.m_list_settle_job = self.m_root.after(LIST_SETTLE_DELAY, self.EnsureListVisible)
+        self.m_list_settle_job = self.m_root.after(
+            self.m_layout["list_settle_delay"], self.EnsureListVisible
+        )
 

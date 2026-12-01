@@ -4,7 +4,7 @@
 
 模块按功能域放在子包里, 顶层只留不属于某一功能域的单文件模块:
     builder/  编译, 编辑器配置生成
-    deploy/   实例生成, 实例配置编辑, 部署目录
+    deploy/   实例生成, 实例配置编辑, 工作目录
     data/     协议与配置表生成
     ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
     service/  服务器启停, 日志跟随, 日志清理
@@ -52,7 +52,7 @@ from .data.protobuf import ProtobufModule
 from .data.schema import MysqlDefModule
 from .data.table import ConfigTableModule
 from .deploy.config import DeployConfigModule
-from .deploy.directory import DeployDirModule
+from .deploy.workdir import WorkDirModule
 from .deploy.instance import DeployModule, ResetDatabaseModule
 from .doctor import DoctorModule
 from .ops.backup import BackupDbModule, RestoreDbModule
@@ -102,7 +102,7 @@ def create_modules():
         StressModule(),
         DoctorModule(),
         SettingsModule(),
-        DeployDirModule(),
+        WorkDirModule(),
         DeployConfigModule(),
         DeployModule(),
         ResetDatabaseModule(),

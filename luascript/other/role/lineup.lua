@@ -5,42 +5,16 @@
 local GLO = GLO
 local M = {}
 local BattleDef = GLO.BattleDef
+local HeroModule = GLO.HeroModule
 
 -- 默认阵容最大英雄数
 local DEFAULT_LINEUP_MAX = 5
 -- 每个战斗类型最大阵容槽位数(多阵容nvn用)
 local DEFAULT_LINEUP_SLOT_MAX = 3
 
--- 英雄模块
-local s_hero_module = nil
-
--- 初始化
--- hero_module HeroModule, 提供角色英雄数据访问
-function M.Init(hero_module)
-    if not hero_module then
-        LOG_ERROR("Lineup.Init: 英雄模块未加载")
-        return false
-    end
-
-    s_hero_module = hero_module
-    return true
-end
-
--- 取英雄模块
-local function GetHeroModule()
-    if not s_hero_module then
-        LOG_ERROR("Lineup: 英雄模块未初始化")
-    end
-    return s_hero_module
-end
-
 -- 取角色英雄与阵容数据
 local function GetOrSetHeroData(role)
-    local hero_module = GetHeroModule()
-    if not hero_module then
-        return nil
-    end
-    return hero_module.GetOrSetHeroData(role)
+    return HeroModule.GetOrSetHeroData(role)
 end
 
 -- ==================== 阵容管理 ====================
@@ -51,14 +25,14 @@ function M.InitDefaultLineup(role)
     if not data then
         return
     end
-    if not M.GetLineup(role, BattleDef.BattleType.MAIN_BATTLE) and s_hero_module then
-        if not s_hero_module.DEFAULT_HERO_ID then
+    if not M.GetLineup(role, BattleDef.BattleType.MAIN_BATTLE) then
+        if not HeroModule.DEFAULT_HERO_ID then
             error("heromodule 缺少 DEFAULT_HERO_ID 配置")
         end
         table.insert(data.lineup.lineups, {
             battle_type = BattleDef.BattleType.MAIN_BATTLE,
             slot = 0,
-            hero_ids = {s_hero_module.DEFAULT_HERO_ID},
+            hero_ids = {HeroModule.DEFAULT_HERO_ID},
         })
     end
 end
@@ -143,7 +117,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
         end
         seen[hid] = true
         -- 直接用已取的 data 查英雄, 不再每次都走 GetOrSetHeroData
-        if not s_hero_module or not s_hero_module.FindHeroInList(heroes, hid) then
+        if not HeroModule.FindHeroInList(heroes, hid) then
             LOG_WARN("阵容中的英雄未拥有 hero_id:%d", hid)
             return false
         end
@@ -180,7 +154,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
 
     -- 主线阵容变更时更新主线战力排行榜
     if BattleDef.BattleType.MAIN_BATTLE == battle_type then
-        s_hero_module.UpdateMainBattleRank(role)
+        HeroModule.UpdateMainBattleRank(role)
     end
 
     return true

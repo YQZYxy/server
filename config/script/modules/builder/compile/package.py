@@ -37,7 +37,7 @@ def FindExecutable(build_dir, build_type, project):
 def CopyRuntimeLibs(settings, console, output_dir):
     """补齐 lib 下的动态库
 
-    切换部署目录时已复制过一次.
+    切换工作目录时已复制过一次.
     """
     lib_dir = settings.Path("paths.runtime_lib_dir", must_exist=True)
     for name, action in runtime_libs.SyncRuntimeLibs(lib_dir, output_dir):
@@ -62,9 +62,9 @@ def WarnLegacyOutput(settings, console, build_dir):
 
 
 def Package(settings, console, output_dir, build_dir, build_type):
-    """校验部署目录里的可执行文件与运行库
+    """校验工作目录里的可执行文件与运行库
 
-    可执行文件由 CMake 直接输出到部署目录 (SERVER_OUTPUT_DIR), 正常情况下这里
+    可执行文件由 CMake 直接输出到工作目录 (SERVER_OUTPUT_DIR), 正常情况下这里
     只做校验; 遇到未设置输出目录的旧构建则回退为从构建目录复制一次.
     """
     console.Step("检查打包产物")

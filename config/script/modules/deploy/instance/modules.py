@@ -16,7 +16,7 @@ from . import runtime
 from .configgen import build_instance_config, load_json, merge_json, validate_merged
 from .consts import EXE_EXT
 from .mysql import db_nodes, prepare_databases, reset_database
-from .resources import deploy_resources, filter_nodes, remove_path, resolve_deploy_dir
+from .resources import deploy_resources, filter_nodes, remove_path, resolve_work_dir
 
 
 class DeployModule(Module):
@@ -73,10 +73,10 @@ class DeployRunner(ModuleRunner):
         topology = LoadTopology(self.m_context.settings)
         base = load_json(runtime.BASECONFIG_PATH)
 
-        deploy_dir, resolve_error = resolve_deploy_dir(self.m_context.settings)
-        if deploy_dir is None:
+        work_dir, resolve_error = resolve_work_dir(self.m_context.settings)
+        if work_dir is None:
             raise ModuleError(
-                "部署目录不可用 (%s)\n"
+                "工作目录不可用 (%s)\n"
                 "  当前项目根目录: %s\n"
                 "  请确认编译打包与创建服务器在同一个仓库目录/运行环境下执行"
                 % (resolve_error, self.m_context.settings.project_root)
@@ -105,14 +105,14 @@ class DeployRunner(ModuleRunner):
 
         self.m_console.Line("  分区清单: %s" % runtime.SERVER_LIST_PATH)
         self.m_console.Line(
-            "  部署目录: %s (link=%s, force=%s, dry_run=%s)"
-            % (deploy_dir, use_link, self.m_options["force"], dry_run)
+            "  工作目录: %s (link=%s, force=%s, dry_run=%s)"
+            % (work_dir, use_link, self.m_options["force"], dry_run)
         )
 
         created = 0
         skipped = 0
         for node, instance_config in plans:
-            instance_dir = deploy_dir / node.name
+            instance_dir = work_dir / node.name
             if instance_dir.exists() and skip_existing:
                 if self.m_options["update_config"] and not dry_run and (instance_dir / "config").is_dir():
                     write_json(instance_dir / "config" / SERVER_CONFIG_FILE_NAME, instance_config)
@@ -133,11 +133,11 @@ class DeployRunner(ModuleRunner):
                 remove_path(instance_dir)
             instance_dir.mkdir(parents=True, exist_ok=True)
 
-            # 可执行文件与运行库只在部署根保留一份
+            # 可执行文件与运行库只在工作目录保留一份
             missing = [
                 exe + EXE_EXT
                 for exe in node.executables
-                if not (deploy_dir / (exe + EXE_EXT)).is_file()
+                if not (work_dir / (exe + EXE_EXT)).is_file()
             ]
             if missing:
                 raise ModuleError("%s: 缺少可执行文件 %s" % (node.name, ", ".join(missing)))

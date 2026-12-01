@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { PB_ChatData, ChatChannelType } from '@/types'
-import { MHT } from '@/types'
-import gameSocket from '@/services/socket'
+import { CHAT_CHANNELS, MHT } from '@/types'
+import gameSocket from '@/services/network/connection'
 
 const PAGE_SIZE = 20
 
@@ -39,6 +39,15 @@ function createEmptyChannel(): ChannelState {
   }
 }
 
+// 初始化所有频道, 保证页面首帧就能拿到频道状态
+function createInitialChannels(): Record<number, ChannelState> {
+  const channels: Record<number, ChannelState> = {}
+  for (const def of CHAT_CHANNELS) {
+    channels[def.type] = createEmptyChannel()
+  }
+  return channels
+}
+
 // ==================== 请求跟踪 ====================
 // 用于全局处理器区分"请求响应"和"服务器推送广播"
 
@@ -51,7 +60,7 @@ function setPendingReq(type: number, mode: 'latest' | 'more') {
 // ==================== Store ====================
 
 export const chatStore = create<ChatState>((set, get) => ({
-  channels: {},
+  channels: createInitialChannels(),
   currentType: 0, // WORLD
 
   switchChannel: (type) => {
@@ -80,7 +89,7 @@ export const chatStore = create<ChatState>((set, get) => ({
       },
     }))
     setPendingReq(type, 'latest')
-    gameSocket.sendMsg(MHT.MHT_CHAT_CS, {
+    gameSocket.send(MHT.MHT_CHAT_CS, {
       req_type: 1,
       type,
       begin_id: 0,
@@ -99,7 +108,7 @@ export const chatStore = create<ChatState>((set, get) => ({
       },
     }))
     setPendingReq(type, 'more')
-    gameSocket.sendMsg(MHT.MHT_CHAT_CS, {
+    gameSocket.send(MHT.MHT_CHAT_CS, {
       req_type: 1,
       type,
       begin_id: ch.oldest_loaded_id,
@@ -111,7 +120,7 @@ export const chatStore = create<ChatState>((set, get) => ({
     set(s => {
       const ch = s.channels[type] || createEmptyChannel()
       const has_more = begin_id > 1
-      const oldest = messages.length > 0 ? (messages[0].chat_id ?? 0) : 0
+      const oldest = messages.length > 0 ? messages[0].chat_id! : 0
       return {
         channels: {
           ...s.channels,
@@ -131,7 +140,7 @@ export const chatStore = create<ChatState>((set, get) => ({
     set(s => {
       const ch = s.channels[type] || createEmptyChannel()
       const has_more = begin_id > 1
-      const oldest = messages.length > 0 ? (messages[0].chat_id ?? 0) : ch.oldest_loaded_id
+      const oldest = messages.length > 0 ? messages[0].chat_id! : ch.oldest_loaded_id
       return {
         channels: {
           ...s.channels,
@@ -152,8 +161,8 @@ export const chatStore = create<ChatState>((set, get) => ({
 // 处理两种场景:
 // 其他玩家发送消息的服务器推送广播(仅当前频道追加)
 
-gameSocket.onMsg(MHT.MHT_CHAT_SC, (body: any) => {
-  const type = body.type ?? 0
+gameSocket.onMessage(MHT.MHT_CHAT_SC, (body: any) => {
+  const type = body.type
   const msgs = body.chat_msgs as PB_ChatData[] | undefined
 
   // 请求响应
@@ -163,9 +172,9 @@ gameSocket.onMsg(MHT.MHT_CHAT_SC, (body: any) => {
     // 服务器返回顺序为新→旧,翻转为旧→新
     const sorted = msgs ? [...msgs].reverse() : []
     if (mode === 'latest') {
-      chatStore.getState().handleLatest(type, sorted, body.begin_id ?? 0, body.end_id ?? 0)
+      chatStore.getState().handleLatest(type, sorted, body.begin_id, body.end_id)
     } else {
-      chatStore.getState().handleMore(type, sorted, body.begin_id ?? 0)
+      chatStore.getState().handleMore(type, sorted, body.begin_id)
     }
     return
   }
@@ -177,7 +186,7 @@ gameSocket.onMsg(MHT.MHT_CHAT_SC, (body: any) => {
       const newMsg = msgs[0]
       // 去重 避免请求响应和广播都包含同一条消息
       const ch = state.channels[type]
-      if (ch && ch.messages.some(m => (m.chat_id ?? 0) > 0 && m.chat_id === newMsg.chat_id)) {
+      if (ch && ch.messages.some(m => m.chat_id! > 0 && m.chat_id === newMsg.chat_id)) {
         return
       }
       chatStore.setState(s => {

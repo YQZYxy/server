@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """部署配置图形编辑器.
 
-一个独立窗口同时编辑部署目录中的配置副本:
+一个独立窗口同时编辑工作目录中的配置副本:
     serverbaseconfig.json  公共配置
     serverlistconfig.json   分区清单
 
@@ -25,7 +25,7 @@ from ..core.deploy_config import (
 from ..core.errors import ConfigError
 from ..core.platform_utils import ApplyDarkTitleBar, CenterWindow
 from ..core.theme import ThemeListbox
-from .widgets import Checkbox
+from .widgets import Checkbox, ScrollFrame
 
 
 class FieldBinding(object):
@@ -141,6 +141,7 @@ class DeployConfigEditor(object):
         self.m_cross_bindings = []
         self.m_node_bindings = []
         self.m_node_index = None
+        self.m_node_scroll = None
         self.m_suppress_changes = False
         self.m_dirty = False
         self.m_embedded = bool(embedded)
@@ -235,7 +236,11 @@ class DeployConfigEditor(object):
         for _key, title, fields in BASE_TABS:
             frame = self.m_ttk.Frame(inner, padding=8)
             inner.add(frame, text=title)
-            self.m_base_bindings.extend(self.BuildFields(frame, fields))
+            # 字段较多的页签放进可滚动容器, 窗口变矮时也能完整查看
+            scroll = ScrollFrame(frame, self.m_theme, expand=True)
+            scroll.pack(fill="both", expand=True)
+            self.m_base_bindings.extend(self.BuildFields(scroll.body, fields))
+            scroll.BindWheelTree()
 
     def BuildCrossTab(self):
         tab = self.m_ttk.Frame(self.m_notebook, padding=8)
@@ -245,26 +250,39 @@ class DeployConfigEditor(object):
 
         general_tab = self.m_ttk.Frame(inner, padding=8)
         inner.add(general_tab, text="部署选项")
-        general = self.m_ttk.LabelFrame(general_tab, text="基础连接与部署策略", padding=8)
+        general = self.m_ttk.Frame(general_tab)
         general.pack(fill="x")
-        self.m_cross_bindings.extend(self.BuildFields(general, SERVER_LIST_FIELDS))
+        # 全局字段同样放进可滚动容器, 保持与其他页签一致的滚动行为
+        general_scroll = ScrollFrame(general, self.m_theme, expand=True)
+        general_scroll.pack(fill="x")
+        self.m_cross_bindings.extend(
+            self.BuildFields(general_scroll.body, SERVER_LIST_FIELDS)
+        )
+        general_scroll.BindWheelTree()
 
         nodes_tab = self.m_ttk.Frame(inner, padding=8)
         inner.add(nodes_tab, text="实例节点")
-        nodes = self.m_ttk.LabelFrame(nodes_tab, text="节点列表与参数", padding=8)
+        nodes = self.m_ttk.Frame(nodes_tab)
         nodes.pack(fill="both", expand=True)
 
         left = self.m_ttk.Frame(nodes, width=420)
         left.pack(side="left", fill="y")
         left.pack_propagate(False)
 
+        list_body = self.m_ttk.Frame(left)
+        list_body.pack(fill="both", expand=True)
         self.m_node_list = tk.Listbox(
-            left,
+            list_body,
             exportselection=False,
             font=(self.m_theme["font_family"], self.m_theme["font_size"]),
         )
         ThemeListbox(self.m_node_list, self.m_theme)
-        self.m_node_list.pack(fill="both", expand=True)
+        node_vbar = self.m_ttk.Scrollbar(
+            list_body, orient="vertical", command=self.m_node_list.yview
+        )
+        self.m_node_list.configure(yscrollcommand=node_vbar.set)
+        self.m_node_list.pack(side="left", fill="both", expand=True)
+        node_vbar.pack(side="right", fill="y")
         self.m_node_list.bind("<<ListboxSelect>>", self.OnNodeSelected)
 
         buttons = self.m_ttk.Frame(left)
@@ -273,11 +291,16 @@ class DeployConfigEditor(object):
         self.m_ttk.Button(buttons, text="复制", command=self.DuplicateNode).pack(side="left", padx=(4, 0))
         self.m_ttk.Button(buttons, text="删除", command=self.RemoveNode).pack(side="left", padx=(4, 0))
 
-        right = self.m_ttk.LabelFrame(nodes, text="节点参数", padding=8)
+        right = self.m_ttk.Frame(nodes)
         right.pack(side="left", fill="both", expand=True, padx=(10, 0))
         # 节点字段按角色动态生成: 中心服只有 RPC 端口, 其余节点含各服务端口
-        self.m_node_form = self.m_ttk.Frame(right)
-        self.m_node_form.pack(fill="both", expand=True)
+        # 字段随角色重建, 放进可滚动容器避免窗口变矮时被裁掉
+        self.m_node_scroll = ScrollFrame(right, self.m_theme, expand=True)
+        self.m_node_scroll.pack(fill="both", expand=True)
+        self.m_node_form = self.m_ttk.Frame(self.m_node_scroll.body)
+        self.m_node_form.pack(fill="x")
+        # 表单空白处也要能驱动滚动
+        self.m_node_scroll.BindWheel(self.m_node_form)
         self.m_node_role = None
 
     def BuildFields(self, parent, fields):
@@ -342,6 +365,9 @@ class DeployConfigEditor(object):
         self.m_node_bindings = []
         self.m_node_role = role
         self.m_node_bindings.extend(self.BuildFields(self.m_node_form, NodeFields(role)))
+        # 重建字段后只给新控件绑定滚轮, 避免重复绑定时滚轮一次跳多行
+        for child in self.m_node_form.winfo_children():
+            self.m_node_scroll.BindWheelTree(child)
 
     def RefreshNodeList(self, select_index=0):
         """刷新实例列表"""

@@ -62,6 +62,7 @@ elseif(APPLE)
     add_compile_options(
         -Wall -Wextra
         -Wno-unused-parameter -Wno-unused-function
+        -Wno-unknown-warning-option
     )
 
 elseif(MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -70,6 +71,7 @@ elseif(MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         -Wall -Wextra
         -Wno-unused-parameter -Wno-unused-function
         $<$<COMPILE_LANGUAGE:CXX>:-fopenmp>
+        $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-unknown-warning-option>
     )
 
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -111,10 +113,10 @@ link_directories(
 # 动态/静态链接选项
 option(BUILD_SHARED_LIBS "使用动态链接库 (DLL)，OFF 则为静态链接" OFF)
 
-# 可执行文件输出目录: 留空时输出到 <构建目录>/bin, 由脚本打包复制到部署目录
+# 可执行文件输出目录: 留空时输出到 <构建目录>/bin, 由脚本打包复制到工作目录
 set(SERVER_OUTPUT_DIR "" CACHE PATH "可执行文件输出目录, 留空使用 <构建目录>/bin")
 # 服务器运行目录: 留空时 Debug/Release 分别使用源码目录下的 debug/release
-set(SERVER_DEPLOY_DIR "" CACHE PATH "服务器运行目录(VS 调试工作目录), 留空按配置使用 debug/release")
+set(SERVER_WORK_DIR "" CACHE PATH "服务器运行目录(VS 调试工作目录), 留空按配置使用 debug/release")
 # 所以调试必须进入实例目录
 set(SERVER_DEBUG_INSTANCE "" CACHE STRING "调试工作目录的实例子目录名(如 s1), 留空直接使用服务器运行目录")
 
@@ -146,8 +148,8 @@ function(set_output_directory target_name)
         )
     endif()
     if(MSVC)
-        if(SERVER_DEPLOY_DIR)
-            set(debugger_dir "${SERVER_DEPLOY_DIR}")
+        if(SERVER_WORK_DIR)
+            set(debugger_dir "${SERVER_WORK_DIR}")
         else()
             set(debugger_dir "$<IF:$<CONFIG:Debug>,${CMAKE_SOURCE_DIR}/debug,${CMAKE_SOURCE_DIR}/release>")
         endif()

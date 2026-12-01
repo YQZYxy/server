@@ -15,7 +15,7 @@ import {
   type AnimationFrame,
 } from '@/services/battle'
 
-import { JOB_ICONS, DEFAULT_HERO_ICON, Job, ENEMY_ICONS, DEFAULT_ENEMY_ICONS,
+import { JOB_ICONS, Job, ENEMY_ICONS,
   ANIMATION_SPEED, getAbilityConfig, getBattleTypeConfig 
 } from '@/types'
 import type { PB_BattleMatchResult } from '@/types'
@@ -24,11 +24,15 @@ const BATTLE_FIELD_PANELS = getPagePanels('battle_field')
 
 function getHeroIcon(hero: BattleHeroState) {
   if (hero.isMonster) {
-    // 敌方: 按 playerId 取图标,不在映射表中使用默认
-    return ENEMY_ICONS[hero.playerId ?? -1] || DEFAULT_ENEMY_ICONS[0]
+    // 敌方: 按 playerId 取图标
+    const icon = ENEMY_ICONS[hero.playerId!]
+    if (!icon) throw new Error(`敌人图标配置缺失: ${hero.playerId}`)
+    return icon
   }
-  // 己方: 按 playerId(职业ID)取图标,找不到用默认
-  return JOB_ICONS[hero.playerId as Job] || DEFAULT_HERO_ICON
+  // 己方: 按 playerId(职业ID)取图标
+  const icon = JOB_ICONS[hero.playerId as Job]
+  if (!icon) throw new Error(`职业图标配置缺失: ${hero.playerId}`)
+  return icon
 }
 
 interface BattleFieldPanelProps {
@@ -41,7 +45,7 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
   const setActivePanel = gameStore(s => s.setActivePanel)
 
   // 单场详情
-  const battleType = result.battle_type ?? 0
+  const battleType = result.battle_type!
 
   const [animFrames, setAnimFrames] = useState<AnimationFrame[]>([])
   const [animIndex, setAnimIndex] = useState(-1)
@@ -59,8 +63,7 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
 
   // ---- 解析战报 ----
   useEffect(() => {
-    const rawText = (result.replay_text as string) || ''
-    if (!rawText) return
+    const rawText = result.replay_text as string
 
     const events = parseReplayText(rawText)
     const heroes = parseHeroesFromReport(rawText)
@@ -151,17 +154,14 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
           const success = getField(evt, 'success')
           if (!success) continue
           // 从配置表获取技能名和消耗
-          let abilityName = ''
-          let abilityCfg: { name?: string; cost_attrs?: [number, number][] } | undefined
-          try {
-            const cfgs = getAbilityConfig()
-            abilityCfg = cfgs?.find(c => c.ability_id === abilityId)
-            abilityName = abilityCfg?.name || ''
-          } catch (_) { /* 配置未加载 */ }
+          const cfgs = getAbilityConfig()!
+          const abilityCfg = cfgs.find(c => c.ability_id === abilityId)
+          if (!abilityCfg) throw new Error(`技能配置缺失: ${abilityId}`)
+          const abilityName = abilityCfg.name
           // 扣除技能消耗的法力值
           const srcPid = getField(evt, 'source')
           const srcHero = updated.find(h => h.pid === srcPid)
-          if (srcHero && abilityCfg?.cost_attrs) {
+          if (srcHero && abilityCfg.cost_attrs) {
             for (const [attrId, cost] of abilityCfg.cost_attrs) {
               if (attrId === Attr.MANA) {
                 srcHero.mp = Math.max(0, srcHero.mp - cost)
@@ -169,7 +169,7 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
             }
           }
           floats.push({
-            id: floatIdRef.current++, text: `⚡ ${abilityName || abilityId}`, type: 'info',
+            id: floatIdRef.current++, text: `⚡ ${abilityName}`, type: 'info',
             x: floatX, y: floatY,
           })
         } else if (evt.type === EventType.TURN) {
@@ -344,10 +344,10 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
         <div className="battle-topbar-center">
           {animIndex >= animFrames.length - 1 ? (
             <button className="btn-view-result" onClick={() => setActivePanel('result')}>
-              🏆 {getBattleTypeConfig(battleType)?.label ?? '战斗'}结果
+              🏆 {getBattleTypeConfig(battleType)!.label}结果
             </button>
           ) : (
-            <h2>{getBattleTypeConfig(battleType)?.label ?? '战斗'}战斗中</h2>
+            <h2>{getBattleTypeConfig(battleType)!.label}战斗中</h2>
           )}
         </div>
         <div className="battle-topbar-right">

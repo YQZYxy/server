@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import * as agentApi from '@/services/agent'
+import * as agentApi from '@/services/agent/agent'
 import type { SessionInfo } from '@/types'
 import { useDragResize } from '@/hooks/use-drag-resize'
 
@@ -138,9 +138,9 @@ export default function SessionPanel({
               onClick={() => onSwitchSession(s.session_id)}
             >
               <span className="agent-session-title" title={s.title}>
-                {s.title || '新对话'}
+                {s.title}
               </span>
-              <span className="agent-session-msg-count">{s.message_count || 0}</span>
+              <span className="agent-session-msg-count">{s.message_count!}</span>
               <button
                 className="agent-session-delete-btn"
                 title="删除"

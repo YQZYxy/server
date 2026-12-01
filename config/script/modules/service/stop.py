@@ -3,8 +3,8 @@
 """停止服务.
 
 两类 pid 来源:
-    1. 部署目录实例 runlog 下的 pid 文件(正常情况)
-    2. 按实例目录扫描进程表(pid 文件随部署目录被删时的兜底)
+    1. 工作目录实例 runlog 下的 pid 文件(正常情况)
+    2. 按实例目录扫描进程表(pid 文件随工作目录被删时的兜底)
 """
 
 import os
@@ -77,7 +77,7 @@ def CollectStopEntries(targets, stop_webui, root_dir, process_index):
 def CollectScannedEntries(targets, processes, known_pids):
     """按实例目录扫描进程表, 补充 pid 文件已经丢失的进程
 
-    部署目录被删除后 pid 文件不复存在, 但进程的 argv0(POSIX)与工作目录
+    工作目录被删除后 pid 文件不复存在, 但进程的 argv0(POSIX)与工作目录
     (Windows)仍然指向实例目录, 所以只凭分区清单就能把旧进程找回来.
     known_pids 里已有的进程不重复收集.
     """
@@ -129,7 +129,7 @@ def StopServices(context, instance_names=None, stop_webui=None):
     """停止勾选的实例服务并清理 pid 文件.
 
     instance_names 为 None 时表示全部实例; stop_webui 默认只在停止全部时关闭 Vite.
-    pid 文件缺失时按实例目录扫描进程表, 保证部署目录被删后旧进程仍能停止.
+    pid 文件缺失时按实例目录扫描进程表, 保证工作目录被删后旧进程仍能停止.
     """
     settings = context.settings
     console = context.console

@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
 import { arenaStore } from '@/store/arena/arena-store'
-import gameSocket from '@/services/socket'
-import { MHT, BattleType } from '@/types'
+import gameSocket from '@/services/network/connection'
+import { MHT, BattleType, ARENA_MAX_DAILY_CHALLENGE, ARENA_MAX_DAILY_REFRESH } from '@/types'
 import type { P_Arena_SC } from '@/types'
 import OpponentCardPanel from '@/components/arena/opponent-card-panel'
 import OpponentDetailPanel from '@/components/arena/opponent-detail-panel'
@@ -40,12 +40,12 @@ export default function ArenaPage() {
       if (body.req_type === 1 && body.ret === 1) {
         setArenaInfo(body)
       } else if (body.req_type === 2 && body.ret === 1) {
-        setOpponents(body.opponents || [])
-        arenaStore.setState({ dailyRefreshCount: body.daily_refresh_count ?? 0 })
+        setOpponents(body.opponents!)
+        arenaStore.setState({ dailyRefreshCount: body.daily_refresh_count! })
       }
     }
 
-    gameSocket.onMsg(MHT.MHT_ARENA_SC, arenaHandler)
+    const offArena = gameSocket.onMessage(MHT.MHT_ARENA_SC, arenaHandler)
 
     // 注册竞技场战报回调
     const unsub = onBattleResult((body) => {
@@ -63,21 +63,18 @@ export default function ArenaPage() {
     // 首次挂载进入竞技场
     if (!enterDoneRef.current) {
       enterDoneRef.current = true
-      gameSocket.sendMsg(MHT.MHT_ARENA_CS, { req_type: 1 })
+      gameSocket.send(MHT.MHT_ARENA_CS, { req_type: 1 })
     }
 
     return () => {
-      gameSocket.offMsg(MHT.MHT_ARENA_SC, arenaHandler)
+      offArena()
       unsub()
     }
   }, [setArenaInfo, setOpponents])
 
   // 计算剩余次数
-  const maxChallenge = 5
-  const maxRefresh = 3
-  const remainingChallenges = Math.max(0, maxChallenge - dailyChallengeCount)
-  const remainingRefresh = Math.max(0, maxRefresh - dailyRefreshCount)
-  const maxDailyChallenge = 5
+  const remainingChallenges = Math.max(0, ARENA_MAX_DAILY_CHALLENGE - dailyChallengeCount)
+  const remainingRefresh = Math.max(0, ARENA_MAX_DAILY_REFRESH - dailyRefreshCount)
 
   // 刷新对手
   const handleRefresh = useCallback(() => {
@@ -85,7 +82,7 @@ export default function ArenaPage() {
       gameStore.getState().showToast('免费刷新次数已用完', 'error')
       return
     }
-    gameSocket.sendMsg(MHT.MHT_ARENA_CS, { req_type: 2 })
+    gameSocket.send(MHT.MHT_ARENA_CS, { req_type: 2 })
   }, [remainingRefresh])
 
   // 挑战对手
@@ -189,7 +186,7 @@ export default function ArenaPage() {
           <div className="arena-info-display">
             <div className="arena-info-item">
               <span>挑战次数</span>
-              <span className="arena-info-value">{remainingChallenges}/{maxDailyChallenge}</span>
+              <span className="arena-info-value">{remainingChallenges}/{ARENA_MAX_DAILY_CHALLENGE}</span>
             </div>
           </div>
         </div>

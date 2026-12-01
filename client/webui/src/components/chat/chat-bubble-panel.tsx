@@ -13,11 +13,11 @@ interface ChatBubblePanelProps {
 
 export default function ChatBubblePanel({ message }: ChatBubblePanelProps) {
   const [showPopover, setShowPopover] = useState(false)
-  const uid = gameStore(s => s.roleInfo?.role_base_info?.uid ?? 0)
+  const uid = gameStore(s => s.roleInfo!.role_base_info!.uid)
 
   const isSelf = message.uid === uid
-  const timeStr = (message.time ?? 0) > 0
-    ? new Date((message.time ?? 0) * 1000).toLocaleTimeString()
+  const timeStr = (message.time!) > 0
+    ? new Date((message.time!) * 1000).toLocaleTimeString()
     : ''
 
   return (

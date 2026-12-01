@@ -27,9 +27,9 @@ import './styles/rank.css'
 // 竞技场
 import './styles/arena.css'
 // 断线重连
-import './services/reconnect'
+import './services/network/reconnect'
 // 预加载配置
-import { preloadAllConfigs } from './services/configmanager'
+import { preloadAllConfigs } from './services/config/configmanager'
 
 const root = document.getElementById('root')!
 preloadAllConfigs().then(() => {

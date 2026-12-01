@@ -5,8 +5,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
-import { getAgentBaseUrl } from '@/services/agent-config'
+import gameSocket from '@/services/network/connection'
+import { getAgentBaseUrl } from '@/services/agent/agent-config'
 
 export default function InfoPage() {
   const navigate = useNavigate()
@@ -33,7 +33,7 @@ export default function InfoPage() {
         </div>
         <div className="info-item">
           <span className="info-label">用户名</span>
-          <span className="info-value">{username || '-'}</span>
+          <span className="info-value">{username}</span>
         </div>
         <div className="info-item">
           <span className="info-label">小鱼</span>

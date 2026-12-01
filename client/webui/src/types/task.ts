@@ -3,7 +3,7 @@
 //  对应 share/protobuf/roledata.proto
 // ============================================================
 
-import { getCachedConfig } from '@/services/configmanager'
+import { getCachedConfig } from '@/services/config/configmanager'
 import type { TaskConfig, TaskGlobalConfig, TaskObjConfig } from './config'
 
 /** 获取任务配置(同步,需已缓存) */

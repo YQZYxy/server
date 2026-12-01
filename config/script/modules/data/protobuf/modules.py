@@ -39,7 +39,7 @@ class ProtobufModule(Module):
     TITLE = "生成协议"
     DESCRIPTION = "编译 proto, 生成 C++/Lua/TypeScript 协议代码与协议号常量"
 
-    # 全部参数持久化到部署目录里的配置副本, 与手工编辑配置等价
+    # 全部参数持久化到工作目录里的配置副本, 与手工编辑配置等价
     OPTIONS = (
         Option("source_dir", "协议源目录", "path",
                default_from="protobuf.source_dir", path_mode="dir",

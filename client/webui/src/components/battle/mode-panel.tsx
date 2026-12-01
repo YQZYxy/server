@@ -4,7 +4,7 @@
 
 import { gameStore } from '@/store/game-store'
 import { BATTLE_MODES } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 
 export function ModePanel() {
   const modeIdx = gameStore(s => s.battleModeIndex)

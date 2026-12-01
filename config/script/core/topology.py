@@ -127,8 +127,8 @@ class TopologyNode(object):
     def Port(self, key):
         return int(self.m_ports.get(key, 0))
 
-    def instance_dir(self, deploy_root):
-        return os.path.join(deploy_root, self.m_name)
+    def instance_dir(self, work_dir):
+        return os.path.join(work_dir, self.m_name)
 
 
 class ZoneGroup(object):
@@ -250,12 +250,12 @@ class Topology(object):
 
 
 def ResolveNodeDir(settings, raw_value=""):
-    """实例根目录, 未指定时使用统一的部署目录"""
+    """实例根目录, 未指定时使用统一的工作目录"""
     value = str(raw_value or "").strip()
     if not value:
-        if not settings.deploy_dir:
-            raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
-        return settings.deploy_dir
+        if not settings.work_dir:
+            raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
+        return settings.work_dir
     if not os.path.isabs(value):
         value = os.path.join(settings.project_root, value)
     return os.path.normpath(value)
@@ -279,7 +279,7 @@ def LoadBlueprintFile(blueprint_path):
 
 
 def LoadBlueprint(settings):
-    """读取分区清单, 启用部署目录时读部署目录里的副本"""
+    """读取分区清单, 启用工作目录时读工作目录里的副本"""
     return LoadBlueprintFile(settings.Path("paths.server_list", must_exist=True))
 
 
@@ -468,7 +468,7 @@ def LoadTopology(settings):
 
 
 def LoadTopologyFromPath(blueprint_path):
-    """按文件路径构建拓扑, 不经过配置里的部署副本映射"""
+    """按文件路径构建拓扑, 不经过配置里的工作目录副本映射"""
     return BuildTopology(LoadBlueprintFile(blueprint_path))
 
 

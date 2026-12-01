@@ -5,14 +5,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import {
   fetchServerList,
   getSelectedServer,
   selectServer,
   serverBaseUrl,
-} from '@/services/server-list'
-import type { ServerInfo } from '@/services/server-list'
+} from '@/services/network/server-list'
+import type { ServerInfo } from '@/services/network/server-list'
 
 export default function ServerSelectPage()
 {

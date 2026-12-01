@@ -115,25 +115,11 @@ GLO.ArenaManager = require("other.arena.arenamanager")
 GLO.ArenaBattleModule = require("other.battle.arena.arenabattle")
 GLO.GmArena = require("other.arena.gmarena")
 -- MMO 世界
-GLO.MmoWorldModule = require("other.mmoworld.mmoworld")
+GLO.MmoWorld = require("other.mmoworld.mmoworld")
 GLO.MmoWorldRole = require("other.mmoworld.mmoworldrole")
 -- 活动
 GLO.ActivityData = require("other.activity.activitydata")
 GLO.ActivityManager = require("other.activity.activitymanager")
-
-
-
-
-
--- ============== 初始化 ==============
-
-GLO.AutoUseItem.Init(GLO.Knapsack)
-GLO.TaskObj.Init(GLO.Task)
-GLO.TaskEvent.Init(GLO.Task)
-GLO.Lineup.Init(GLO.HeroModule)
-GLO.MmoWorldModule.Init()
-GLO.MmoWorldRole.Init()
-GLO.ActivityManager.Init()
 
 -- ============== C++调用全局函数 ==============
 

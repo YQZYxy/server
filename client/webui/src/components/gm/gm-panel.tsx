@@ -4,9 +4,9 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 
 const HISTORY_KEY = 'gm_history'
 const MAX_HISTORY = 50
@@ -16,8 +16,8 @@ const SHORTCUTS = [
 ]
 
 function loadHistory(): string[] {
-  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') }
-  catch { return [] }
+  const raw = localStorage.getItem(HISTORY_KEY)
+  return raw ? JSON.parse(raw) : []
 }
 
 function saveHistory(cmd: string): void {
@@ -38,8 +38,7 @@ export default function GMPanel() {
 
   useEffect(() => {
     const handler = (body: any) => addGMLog(JSON.stringify(body, null, 2))
-    gameSocket.onMsg(MHT.MHT_GM_SC, handler)
-    return () => gameSocket.offMsg(MHT.MHT_GM_SC, handler)
+    return gameSocket.onMessage(MHT.MHT_GM_SC, handler)
   }, [addGMLog])
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export default function GMPanel() {
     setHistoryIndex(-1)
     saveHistory(params)
     addGMLog('> ' + params)
-    gameSocket.sendMsg(MHT.MHT_GM_CS, { params })
+    gameSocket.send(MHT.MHT_GM_CS, { params })
   }, [input, addGMLog])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -74,7 +73,7 @@ export default function GMPanel() {
       if (historyIndex >= h.length - 1) { setHistoryIndex(-1); setInput(''); return }
       const idx = historyIndex < 0 ? 0 : historyIndex + 1
       setHistoryIndex(idx)
-      setInput(h[idx] || '')
+      setInput(h[idx]!)
       return
     }
   }

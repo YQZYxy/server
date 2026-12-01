@@ -5,7 +5,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { getAttrConfig } from '@/types'
 import type { PB_HeroData, AttrConfig } from '@/types'
-import { Attr, ATTR_NAMES_FALLBACK, getHeroConfig, getAbilityConfig } from '@/types'
+import { Attr } from '@/types'
+import { GetAbilityName, GetHeroName } from '@/services/hero'
 
 interface HeroDetailPanelProps {
   hero: PB_HeroData
@@ -15,33 +16,27 @@ interface HeroDetailPanelProps {
 export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) {
   // 属性配置由 preloadAllConfigs 统一预加载,直接同步构建映射
   const attrConfigs = useMemo(() => {
-    const arr = getAttrConfig()
-    if (!arr) return null
+    const arr = getAttrConfig()!
     const map: Record<number, AttrConfig> = {}
     for (const c of arr) map[c.attr_id] = c
     return map
   }, [])
 
-  // 获取属性名: 优先从配置, 否则用后备
+  // 获取属性名
   const getAttrName = useCallback((id: number): string => {
-    const attrId = id as Attr
-    return attrConfigs?.[id]?.name || ATTR_NAMES_FALLBACK[attrId] || `属性#${id}`
+    const cfg = attrConfigs[id]
+    if (!cfg) throw new Error(`属性配置缺失: ${id}`)
+    return cfg.name
   }, [attrConfigs])
 
   // 英雄名和技能名配置查找
-  const heroName = useMemo(() => {
-    const configs = getHeroConfig()
-    return configs?.find(c => c.hero_id === hero.hero_id)?.name || `英雄#${hero.hero_id}`
-  }, [hero.hero_id])
+  const heroName = GetHeroName(hero.hero_id!)
 
-  const getAbilityName = useCallback((id: number): string => {
-    const configs = getAbilityConfig()
-    return configs?.find(c => c.ability_id === id)?.name || `技能#${id}`
-  }, [])
+  const getAbilityName = useCallback((id: number): string => GetAbilityName(id), [])
 
-  const attrPairs = useMemo(() => hero?.attrs?.attrs ?? [], [hero])
-  const abilityIds = useMemo(() => hero?.abilities?.ability_ids ?? [], [hero])
-  const combatPower = useMemo(() => hero.combat_power ?? 0, [hero])
+  const attrPairs = hero.attrs!.attrs!
+  const abilityIds = hero.abilities!.ability_ids!
+  const combatPower = hero.combat_power!
 
   // 属性分组(仅决定展示顺序与分组, 百分比与否由配置的 is_per 决定)
   const attrGroups = useMemo(() => {
@@ -55,7 +50,9 @@ export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) 
 
   // 百分比属性按百分比展示, 其余按整数
   const formatAttrValue = useCallback((id: number, v: number): string => {
-    return attrConfigs?.[id]?.is_per === 1 ? `${(v * 100).toFixed(1)}%` : v.toFixed(0)
+    const cfg = attrConfigs[id]
+    if (!cfg) throw new Error(`属性配置缺失: ${id}`)
+    return cfg.is_per === 1 ? `${(v * 100).toFixed(1)}%` : v.toFixed(0)
   }, [attrConfigs])
 
   const handleOverlayClick = useCallback((e: React.MouseEvent) => {
@@ -90,11 +87,11 @@ export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) 
               </div>
               <div className="hero-detail-item">
                 <span className="detail-label">等级</span>
-                <span className="detail-value">Lv.{hero.level ?? 1}</span>
+                <span className="detail-value">Lv.{hero.level!}</span>
               </div>
               <div className="hero-detail-item">
                 <span className="detail-label">经验</span>
-                <span className="detail-value">{hero.exp ?? 0}</span>
+                <span className="detail-value">{hero.exp!}</span>
               </div>
             </div>
           </div>
@@ -102,7 +99,7 @@ export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) 
           {/* 属性 */}
           {attrGroups.map(group => {
             const items = group.ids
-              .map(id => ({ id, name: getAttrName(id), val: attrPairs.find(a => a.attr_id === id)?.value ?? 0 }))
+              .map(id => ({ id, name: getAttrName(id), val: attrPairs.find(a => a.attr_id === id)!.value! }))
             if (items.length === 0) return null
             return (
               <div key={group.label} className="hero-detail-section">

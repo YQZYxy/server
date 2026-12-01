@@ -17,7 +17,7 @@ class SyncMixin(object):
         """检查实例目录并同步资源"""
         if not os.path.isdir(self.m_exe_dir):
             raise ModuleError(
-                "找不到部署目录 %s\n  请先运行创建服务器模块" % self.m_exe_dir
+                "找不到工作目录 %s\n  请先运行创建服务器模块" % self.m_exe_dir
             )
 
         missing = [target.name for target in self.m_targets if not os.path.isdir(target.path)]
@@ -34,7 +34,7 @@ class SyncMixin(object):
         # 网关每个客户端占 2 个 fd
         RaiseNoFileLimit(self.m_console)
 
-        self.m_console.Line("[service] 部署目录: %s" % self.m_exe_dir)
+        self.m_console.Line("[service] 工作目录: %s" % self.m_exe_dir)
         for target in self.m_targets:
             self.m_console.Line(
                 "[service] 实例: %-10s %s" % (target.name, ", ".join(target.services))
@@ -58,7 +58,7 @@ class SyncMixin(object):
     def SyncTarget(self, target):
         """同步一个实例目录的配置与资源, 返回发生变化的项目
 
-        可执行文件与运行库只在部署目录保留一份, 不再复制进实例目录.
+        可执行文件与运行库只在工作目录保留一份, 不再复制进实例目录.
         """
         changed = []
 
@@ -71,6 +71,6 @@ class SyncMixin(object):
                 if SyncDirIfChanged(src_dir, os.path.join(target.path, dst_rel)):
                     changed.append("%s/%s" % (target.name, dst_rel))
 
-        # 分区清单与公共配置放在部署根, 全部实例共用, 网关按 ../ 读取, 不再复制到实例
+        # 分区清单与公共配置放在工作目录, 全部实例共用, 网关按 ../ 读取, 不再复制到实例
 
         return changed

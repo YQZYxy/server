@@ -68,7 +68,7 @@ config/script/            自动化脚本 (见「自动化脚本」)
 sql/                      建表 SQL
 lib/ include/             预编译库与第三方头文件
 build/<类型>/              编译中间产物 (CMake 构建目录)
-debug/ release/           部署目录: 二进制单份 + 各实例目录
+debug/ release/           工作目录: 二进制单份 + 各实例目录
 ```
 
 ## 自动化脚本
@@ -91,7 +91,7 @@ python auto.py --cli --module backup_db --option instances=s1 --option schema_on
 
 ```text
 config/script/
-  autoconfig.json       脚本配置模板 (不入库的部署副本由它复制)
+  autoconfig.json       脚本配置模板 (不入库的工作目录副本由它复制)
   core/                 通用层: 参数定义, 配置读写, 分区拓扑, 实例与数据库解析, 进程管理
   modules/              业务模块: 每个模块声明 OPTIONS 并实现 Run(context, options)
   gui/                  Windows Tk 界面: 按模块定义自动生成表单
@@ -102,7 +102,7 @@ config/script/
 
 ```text
   builder/  编译, 编辑器配置生成
-  deploy/   实例生成, 实例配置编辑, 部署目录
+  deploy/   实例生成, 实例配置编辑, 工作目录
   data/     协议与配置表生成
   ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
   service/  服务器启停, 日志跟随, 日志清理
@@ -119,14 +119,14 @@ config/script/
 | 更新 | `svn_update` `hot_update` `validate_config` |
 | 构建 | `build` `package` |
 | 启停 | `start` `start_all` `stop` `stop_all` `restart` `restart_all` `logs` `clean_logs` `status` |
-| 部署 | `deploy_dir` `deploy_config` `deploy` `reset_db` `workspace` |
+| 部署 | `work_dir` `deploy_config` `deploy` `reset_db` `workspace` |
 | 代码生成 | `protobuf` `lua_bindings` `mysql_def` `config_table` |
 | 数据库运维 | `backup_db` `restore_db` `sql_change` `merge_server` |
 | 其它 | `gm` `stress` `doctor` `settings` |
 
 ### 配置
 
-[config/script/autoconfig.json](config/script/autoconfig.json) 只是模板, 首次运行复制到部署目录, 之后读写部署副本.
+[config/script/autoconfig.json](config/script/autoconfig.json) 只是模板, 首次运行复制到工作目录, 之后读写工作目录副本.
 
 | 节点 | 说明 |
 |---|---|
@@ -138,7 +138,7 @@ config/script/
 | `protobuf.*` `lua_bindings.*` `mysql_def.*` | 各类代码生成的输入输出路径 |
 | `config_table.*` | 配置表目录, Luban 路径与各输出目标 |
 | `stress.*` `package.*` | 压测与打包参数 |
-| `ui.*` | 主题与字体 |
+| `ui.*` | 主题, 字体, 窗口尺寸与分隔条/参数区布局 |
 
 模块参数自动回写配置, GUI 改过的值下次打开继续生效. `.vscode` 下三个编辑器配置文件由 `workspace` 模块生成, 不入库.
 
@@ -180,10 +180,10 @@ python auto.py --cli --module logs --option instances=s1,s2 --option service=log
 python auto.py --cli --module reset_db --option instances=s2 --option assume_yes=true
 ```
 
-部署目录结构 (以 s1 为例, 可执行文件与运行库只在部署根保留一份):
+工作目录结构 (以 s1 为例, 可执行文件与运行库只在工作目录保留一份):
 
 ```text
-<deploy_dir>/                     # 只放可执行文件, 实例目录与公共配置
+<work_dir>/                       # 只放可执行文件, 实例目录与公共配置
   autoconfig.json                 # 脚本配置副本
   serverbaseconfig.json           # 公共骨架
   serverlistconfig.json           # 分区清单
@@ -226,7 +226,7 @@ python auto.py --cli --module reset_db --option instances=s2 --option assume_yes
 - 已存在目录默认跳过; 数据库初始化只创建不存在的库, 清库使用 `reset_db`.
 - 启动前同步 `config/logicconfig`、`luascript`、`client/webui/dist`, 源有变化才覆盖.
 - `stop` 默认同时关闭 Vite, 可用 `--option webui=false` 保留.
-- 配置验证: `python auto.py --cli --module validate_config --option instance=s1`, 在 `<部署目录>/.validate/` 隔离启动一次 logicserver.
+- 配置验证: `python auto.py --cli --module validate_config --option instance=s1`, 在 `<工作目录>/.validate/` 隔离启动一次 logicserver.
 - 压测: `python auto.py --cli --module stress`, 场景在 [config/script/stress/scenarios.py](config/script/stress/scenarios.py) 注册.
 
 ## 开发工作流
@@ -271,7 +271,7 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 ## 配置体系
 
 - [config/serverbaseconfig.json](config/serverbaseconfig.json) 是公共骨架, [config/serverlistconfig.json](config/serverlistconfig.json) 是分区清单 (分区结构/实例名称/端口/数据库).
-- 实例配置用 `extends` 继承骨架, 相对路径以配置文件所在目录为基准. 实例在 `<deploy_dir>/<名>/config/` 下, 骨架在部署根.
+- 实例配置用 `extends` 继承骨架, 相对路径以配置文件所在目录为基准. 实例在 `<work_dir>/<名>/config/` 下, 骨架在工作目录.
 - 对象递归合并, 数组和标量整体覆盖, 支持 `"extends": ["a.json","b.json"]`.
 - `plugin.service` 声明进程身份后, 平铺的 `node/rpc/zone` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
 - `ListenIP` 为本进程监听标识, `ConnectIP` 为其它进程连接本进程的地址, 单机部署两者一致.

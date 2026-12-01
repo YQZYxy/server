@@ -27,12 +27,12 @@ export default function BattleSeriesPanel({ series, onBack }: BattleSeriesPanelP
   const [cur, setCur] = useState(0)
   const setActivePanel = gameStore(s => s.setActivePanel)
 
-  const total = series.total || 1
+  const total = series.total
   // 防止越界
   const safeCur = Math.min(cur, total - 1)
   const meta = SERIES_RESULT_META[series.seriesResult]
   // 当前场次详情
-  const currentMatch = ((series.sc as any).matches?.[safeCur] as PB_BattleMatchResult) ?? null
+  const currentMatch = (series.sc as any).matches[safeCur] as PB_BattleMatchResult
 
   // 切换场次: 关闭覆盖层面板并重置当前场次
   const switchMatch = (i: number) => {
@@ -48,7 +48,7 @@ export default function BattleSeriesPanel({ series, onBack }: BattleSeriesPanelP
           <button className="arena-back-btn" onClick={onBack}>← 返回</button>
         </div>
         <div className="battle-series-center">
-          {meta ? <span className={`series-result-badge ${meta.cls}`}>{meta.text}</span> : null}
+          <span className={`series-result-badge ${meta.cls}`}>{meta.text}</span>
           <span className="series-score">胜场 {series.win}/{total}</span>
         </div>
         <div className="battle-series-right">

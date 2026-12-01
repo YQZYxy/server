@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { arenaStore } from '@/store/arena/arena-store'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 import HeroDetailPanel from '@/components/hero/hero-detail-panel'
 import { LineupSlotListPanel } from '@/components/lineup/lineup-slot-list-panel'
 import type { PB_HeroData } from '@/types'
@@ -18,7 +18,7 @@ export default function OpponentDetailPanel({ onChallenge }: OpponentDetailPanel
 
   if (!opponent) return null
 
-  const totalPower = opponent.heroes?.reduce((sum, h) => sum + (h.combat_power || 0), 0) || 0
+  const totalPower = opponent.heroes!.reduce((sum, h) => sum + h.combat_power!, 0)
 
   // 如果有选中的英雄详情,显示英雄详情面板
   if (detailHero) {
@@ -43,15 +43,15 @@ export default function OpponentDetailPanel({ onChallenge }: OpponentDetailPanel
 
         {/* 阵容英雄 */}
         <div className="arena-detail-section">
-          <h4>阵容英雄 ({opponent.heroes?.length || 0})</h4>
-          <LineupSlotListPanel heroes={opponent.heroes ?? undefined} onHeroClick={(h) => setDetailHero(h)} />
+          <h4>阵容英雄 ({opponent.heroes!.length})</h4>
+          <LineupSlotListPanel heroes={opponent.heroes!} onHeroClick={(h) => setDetailHero(h)} />
         </div>
 
         {/* 挑战按钮 */}
         <div className="arena-detail-action">
           <button
             className="arena-challenge-btn"
-            onClick={() => onChallenge(opponent.uid ?? 0)}
+            onClick={() => onChallenge(opponent.uid!)}
           >
             ⚔️ 挑战
           </button>

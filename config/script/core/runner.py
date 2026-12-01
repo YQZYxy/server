@@ -10,7 +10,7 @@
 class ModuleRunner(object):
     """模块执行器基类: 持有上下文, 配置, 输出与本次参数
 
-    没有参数的模块(如部署目录查看)调用时可以不传 options.
+    没有参数的模块(如工作目录查看)调用时可以不传 options.
     """
 
     def __init__(self, context, options=None):

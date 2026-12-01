@@ -4,10 +4,10 @@
 
 import { useState, useRef, useCallback, useEffect, type ReactNode } from 'react'
 import { MHT, RANK_PAGE_SIZE, RankType } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 import HeroDetailPanel from '@/components/hero/hero-detail-panel'
 import { LineupSlotListPanel } from '@/components/lineup/lineup-slot-list-panel'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import type { PB_HeroData } from '@/types'
 
 export interface RankItemProps<T> {
@@ -18,8 +18,7 @@ export interface RankItemProps<T> {
 // 读取节点的uid
 function readRankUid(item: any): number
 {
-  const uid = item?.uid ?? item?.base?.uid ?? 0
-  return typeof uid === 'number' ? uid : 0
+  return item.uid ?? item.base!.uid
 }
 
 interface RankPanelProps<T> {
@@ -87,7 +86,7 @@ export default function RankPanel<T>({
     inFlightRef.current = true
     pendingOffsetsRef.current.push(offset)
     setLoading(true)
-    gameSocket.sendMsg(MHT.MHT_RANK_CS, { rank_type: rankType, rank_offset: offset })
+    gameSocket.send(MHT.MHT_RANK_CS, { rank_type: rankType, rank_offset: offset })
   }, [rankType])
 
   // 监听响应 + 首次请求
@@ -140,7 +139,7 @@ export default function RankPanel<T>({
       setTotal(t)
     }
 
-    gameSocket.onMsg(msgId, handler)
+    const off = gameSocket.onMessage(msgId, handler)
 
     if (!initialDoneRef.current) {
       initialDoneRef.current = true
@@ -151,9 +150,7 @@ export default function RankPanel<T>({
       fetchPage(0)
     }
 
-    return () => {
-      gameSocket.offMsg(msgId, handler)
-    }
+    return off
   }, [msgId, fetchPage, transformResponse])
 
   // 加载更多
@@ -272,12 +269,12 @@ export default function RankPanel<T>({
 
   // 获取排名字段
   const getItemRank = useCallback((item: T): number => {
-    return (item as any).rank ?? (item as any).base?.rank ?? 0
+    return (item as any).rank ?? (item as any).base!.rank
   }, [])
 
   // 获取名字字段
   const getItemName = useCallback((item: T): string => {
-    return (item as any).name || (item as any).base?.name || ''
+    return (item as any).name ?? (item as any).base!.name
   }, [])
 
   // 获取 uid 字段(用作列表 key)
@@ -285,6 +282,7 @@ export default function RankPanel<T>({
 
   // 格式化排名
   const getRankDisplay = (rank: number): string => {
+    if (rank <= 0) throw new Error(`排行榜名次非法: ${rank}`)
     if (rank <= 3) return ['🥇', '🥈', '🥉'][rank - 1]
     return `#${rank}`
   }
@@ -296,8 +294,8 @@ export default function RankPanel<T>({
 
   // 阵容弹窗
   if (lineupItem && getHeroes) {
-    const heroes = getHeroes(lineupItem)?.filter(h => h.hero_id) || []
-    const totalPower = heroes.reduce((sum, h) => sum + (h.combat_power || 0), 0)
+    const heroes = getHeroes(lineupItem)!.filter(h => h.hero_id)
+    const totalPower = heroes.reduce((sum, h) => sum + h.combat_power!, 0)
     const name = getItemName(lineupItem)
     return (
       <PanelShell title={`${name} - 阵容`} onClose={() => setLineupItem(null)}>

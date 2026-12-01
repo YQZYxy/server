@@ -13,7 +13,7 @@ def FilterTargets(context, targets, instance_names):
 
 
 def SelectedTargets(context, instance_names, all_instances=False):
-    """读取实例清单并按勾选结果返回目标, 实例根目录统一使用部署目录"""
+    """读取实例清单并按勾选结果返回目标, 实例根目录统一使用工作目录"""
     targets, root_dir, _blueprint = LoadTargets(context.settings)
     if all_instances:
         return targets, root_dir

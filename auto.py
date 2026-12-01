@@ -6,7 +6,7 @@
     python auto.py                          Windows 自动打开 GUI, 其它平台进入命令行菜单
     python auto.py --cli                    强制命令行菜单
     python auto.py --gui                    强制 GUI (仅 Windows 可用)
-    python auto.py --deploy-dir debug       指定部署目录
+    python auto.py --work-dir debug         指定工作目录
     python auto.py --list                   列出全部模块
     python auto.py --module build --option build_type=release
     python auto.py --module deploy_config
@@ -18,7 +18,7 @@
 新增模块只需要修改 config/script/modules/__init__.py, 入口菜单会自动出现.
 
 仓库里的脚本配置、服务器公共配置与实例清单只作为默认模板:
-启动时先确定部署目录(未设置时交互选择), 再复制到该目录, 之后读写都针对副本.
+启动时先确定工作目录(未设置时交互选择), 再复制到该目录, 之后读写都针对副本.
 """
 
 import argparse
@@ -43,8 +43,8 @@ from config.script.core.platform_utils import (  # noqa: E402
 )
 from config.script.core.settings import (  # noqa: E402
     AUTO_CONFIG_FILE_NAME,
-    ApplyDeployDir,
-    PromptDeployDir,
+    ApplyWorkDir,
+    PromptWorkDir,
     Settings,
     default_config_path,
     open_settings,
@@ -61,7 +61,7 @@ def ParseArgs(argv=None):
         "--config", default="",
         help="脚本配置文件路径, 默认 config/script/%s" % AUTO_CONFIG_FILE_NAME,
     )
-    parser.add_argument("--deploy-dir", default="", help="部署目录, 例如 debug / release / bin")
+    parser.add_argument("--work-dir", default="", help="工作目录, 例如 debug / release / bin")
     parser.add_argument("--cli", action="store_true", help="强制命令行模式")
     parser.add_argument("--gui", action="store_true", help="强制 GUI 模式 (仅 Windows)")
     parser.add_argument("--list", action="store_true", help="列出全部模块")
@@ -95,7 +95,7 @@ def PrintModules(modules):
 
 
 def IsInteractiveInput():
-    """判断标准输入是否是可交互终端, 管道/重定向时不弹部署目录选择"""
+    """判断标准输入是否是可交互终端, 管道/重定向时不弹工作目录选择"""
     stream = sys.stdin
     checker = getattr(stream, "isatty", None)
     if checker is None:
@@ -107,37 +107,37 @@ def IsInteractiveInput():
 
 
 def PrepareSettings(args, console, gui_ready=False):
-    """确定部署目录并准备配置副本, 未设置时启动阶段先让用户选择
+    """确定工作目录并准备配置副本, 未设置时启动阶段先让用户选择
 
     有控制台时在终端里选择; pythonw 双击启动没有控制台, 改用弹窗.
     """
     config_file = args.config.strip() or default_config_path(__file__)
     base_settings = Settings(config_file)
 
-    override = args.deploy_dir.strip()
+    override = args.work_dir.strip()
     if override:
-        if base_settings.GetDeployDirRaw() != override:
-            ApplyDeployDir(base_settings, override)
-    elif not base_settings.GetDeployDirRaw():
+        if base_settings.GetWorkDirRaw() != override:
+            ApplyWorkDir(base_settings, override)
+    elif not base_settings.GetWorkDirRaw():
         if IsInteractiveInput():
-            value = PromptDeployDir(base_settings, console)
+            value = PromptWorkDir(base_settings, console)
         elif gui_ready:
-            from config.script.core.dialogs import PromptDeployDirDialog
-            value = PromptDeployDirDialog(base_settings.GetDeployDirRaw())
+            from config.script.core.dialogs import PromptWorkDirDialog
+            value = PromptWorkDirDialog(base_settings.GetWorkDirRaw())
         else:
             raise ConfigError(
-                "尚未选择部署目录: %s\n"
-                "  请先运行 python auto.py 选择, 或使用 --deploy-dir 指定 (例如 debug / release)"
+                "尚未选择工作目录: %s\n"
+                "  请先运行 python auto.py 选择, 或使用 --work-dir 指定 (例如 debug / release)"
                 % config_file
             )
         if not value:
-            console.Line("未选择部署目录, 已取消")
+            console.Line("未选择工作目录, 已取消")
             return None
-        ApplyDeployDir(base_settings, value)
+        ApplyWorkDir(base_settings, value)
 
     settings, created_copies, lib_actions = open_settings(config_file)
     for path in created_copies:
-        console.Line("  已生成部署配置副本: %s" % path)
+        console.Line("  已生成工作目录配置副本: %s" % path)
     for name, _action in lib_actions:
         console.Line("  已补齐运行库: %s" % name)
     return settings
@@ -164,11 +164,11 @@ def RunMain(args):
         return 0
 
     want_gui = args.gui or (IS_WINDOWS and not args.cli)
-    # 单次执行模块不启动 GUI, 双击且未选择部署目录时仍可用弹窗选择
+    # 单次执行模块不启动 GUI, 双击且未选择工作目录时仍可用弹窗选择
     needs_gui = not args.module
     gui_ready = bool(IS_WINDOWS and want_gui and needs_gui and IsGuiAvailable())
 
-    # 先确定部署目录, 之后所有模块都以它为准
+    # 先确定工作目录, 之后所有模块都以它为准
     settings = PrepareSettings(args, console, gui_ready)
     if settings is None:
         return 0

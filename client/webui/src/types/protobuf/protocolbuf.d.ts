@@ -12930,525 +12930,525 @@ export namespace P_MmoRoleState_SC {
 }
 
 /**
- * Properties of a P_CrossEnter_CS.
- * @deprecated Use P_CrossEnter_CS.$Properties instead.
+ * Properties of a P_SceneEnter_CS.
+ * @deprecated Use P_SceneEnter_CS.$Properties instead.
  */
-export interface IP_CrossEnter_CS extends P_CrossEnter_CS.$Properties {
+export interface IP_SceneEnter_CS extends P_SceneEnter_CS.$Properties {
 }
 
-/** Represents a P_CrossEnter_CS. */
-export class P_CrossEnter_CS {
+/** Represents a P_SceneEnter_CS. */
+export class P_SceneEnter_CS {
 
     /**
-     * Constructs a new P_CrossEnter_CS.
+     * Constructs a new P_SceneEnter_CS.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_CrossEnter_CS.$Properties);
+    constructor(properties?: P_SceneEnter_CS.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_CrossEnter_CS cross_type. */
-    cross_type?: (number|null);
+    /** P_SceneEnter_CS scene_id. */
+    scene_id?: (number|null);
 
-    /** P_CrossEnter_CS activity_id. */
+    /** P_SceneEnter_CS activity_id. */
     activity_id?: (number|null);
 
     /**
-     * Creates a new P_CrossEnter_CS instance using the specified properties.
+     * Creates a new P_SceneEnter_CS instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_CrossEnter_CS instance
+     * @returns P_SceneEnter_CS instance
      */
-    static create(properties: P_CrossEnter_CS.$Shape): P_CrossEnter_CS & P_CrossEnter_CS.$Shape;
-    static create(properties?: P_CrossEnter_CS.$Properties): P_CrossEnter_CS;
+    static create(properties: P_SceneEnter_CS.$Shape): P_SceneEnter_CS & P_SceneEnter_CS.$Shape;
+    static create(properties?: P_SceneEnter_CS.$Properties): P_SceneEnter_CS;
 
     /**
-     * Encodes the specified P_CrossEnter_CS message. Does not implicitly {@link P_CrossEnter_CS.verify|verify} messages.
-     * @param message P_CrossEnter_CS message or plain object to encode
+     * Encodes the specified P_SceneEnter_CS message. Does not implicitly {@link P_SceneEnter_CS.verify|verify} messages.
+     * @param message P_SceneEnter_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_CrossEnter_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_SceneEnter_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_CrossEnter_CS message, length delimited. Does not implicitly {@link P_CrossEnter_CS.verify|verify} messages.
-     * @param message P_CrossEnter_CS message or plain object to encode
+     * Encodes the specified P_SceneEnter_CS message, length delimited. Does not implicitly {@link P_SceneEnter_CS.verify|verify} messages.
+     * @param message P_SceneEnter_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_CrossEnter_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_SceneEnter_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_CrossEnter_CS message from the specified reader or buffer.
+     * Decodes a P_SceneEnter_CS message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_CrossEnter_CS & P_CrossEnter_CS.$Shape} P_CrossEnter_CS
+     * @returns {P_SceneEnter_CS & P_SceneEnter_CS.$Shape} P_SceneEnter_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_CrossEnter_CS & P_CrossEnter_CS.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneEnter_CS & P_SceneEnter_CS.$Shape;
 
     /**
-     * Decodes a P_CrossEnter_CS message from the specified reader or buffer, length delimited.
+     * Decodes a P_SceneEnter_CS message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_CrossEnter_CS & P_CrossEnter_CS.$Shape} P_CrossEnter_CS
+     * @returns {P_SceneEnter_CS & P_SceneEnter_CS.$Shape} P_SceneEnter_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_CrossEnter_CS & P_CrossEnter_CS.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_SceneEnter_CS & P_SceneEnter_CS.$Shape;
 
     /**
-     * Verifies a P_CrossEnter_CS message.
+     * Verifies a P_SceneEnter_CS message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_CrossEnter_CS message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_SceneEnter_CS message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_CrossEnter_CS
+     * @returns P_SceneEnter_CS
      */
-    static fromObject(object: { [k: string]: any }): P_CrossEnter_CS;
+    static fromObject(object: { [k: string]: any }): P_SceneEnter_CS;
 
     /**
-     * Creates a plain object from a P_CrossEnter_CS message. Also converts values to other types if specified.
-     * @param message P_CrossEnter_CS
+     * Creates a plain object from a P_SceneEnter_CS message. Also converts values to other types if specified.
+     * @param message P_SceneEnter_CS
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_CrossEnter_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_SceneEnter_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_CrossEnter_CS to JSON.
+     * Converts this P_SceneEnter_CS to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_CrossEnter_CS
+     * Gets the type url for P_SceneEnter_CS
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_CrossEnter_CS {
+export namespace P_SceneEnter_CS {
 
-    /** Properties of a P_CrossEnter_CS. */
+    /** Properties of a P_SceneEnter_CS. */
     interface $Properties {
 
-        /** P_CrossEnter_CS cross_type */
-        cross_type?: (number|null);
+        /** P_SceneEnter_CS scene_id */
+        scene_id?: (number|null);
 
-        /** P_CrossEnter_CS activity_id */
+        /** P_SceneEnter_CS activity_id */
         activity_id?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_CrossEnter_CS. */
-    type $Shape = P_CrossEnter_CS.$Properties;
+    /** Shape of a P_SceneEnter_CS. */
+    type $Shape = P_SceneEnter_CS.$Properties;
 }
 
 /**
- * Properties of a P_CrossEnter_SC.
- * @deprecated Use P_CrossEnter_SC.$Properties instead.
+ * Properties of a P_SceneEnter_SC.
+ * @deprecated Use P_SceneEnter_SC.$Properties instead.
  */
-export interface IP_CrossEnter_SC extends P_CrossEnter_SC.$Properties {
+export interface IP_SceneEnter_SC extends P_SceneEnter_SC.$Properties {
 }
 
-/** Represents a P_CrossEnter_SC. */
-export class P_CrossEnter_SC {
+/** Represents a P_SceneEnter_SC. */
+export class P_SceneEnter_SC {
 
     /**
-     * Constructs a new P_CrossEnter_SC.
+     * Constructs a new P_SceneEnter_SC.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_CrossEnter_SC.$Properties);
+    constructor(properties?: P_SceneEnter_SC.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_CrossEnter_SC success. */
+    /** P_SceneEnter_SC success. */
     success?: (boolean|null);
 
-    /** P_CrossEnter_SC error. */
+    /** P_SceneEnter_SC error. */
     error?: (string|null);
 
-    /** P_CrossEnter_SC scene_ip. */
+    /** P_SceneEnter_SC scene_ip. */
     scene_ip?: (string|null);
 
-    /** P_CrossEnter_SC scene_port. */
+    /** P_SceneEnter_SC scene_port. */
     scene_port?: (number|null);
 
-    /** P_CrossEnter_SC token. */
+    /** P_SceneEnter_SC token. */
     token?: (string|null);
 
-    /** P_CrossEnter_SC expire_time. */
+    /** P_SceneEnter_SC expire_time. */
     expire_time?: (number|null);
 
-    /** P_CrossEnter_SC cross_type. */
-    cross_type?: (number|null);
+    /** P_SceneEnter_SC scene_id. */
+    scene_id?: (number|null);
 
     /**
-     * Creates a new P_CrossEnter_SC instance using the specified properties.
+     * Creates a new P_SceneEnter_SC instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_CrossEnter_SC instance
+     * @returns P_SceneEnter_SC instance
      */
-    static create(properties: P_CrossEnter_SC.$Shape): P_CrossEnter_SC & P_CrossEnter_SC.$Shape;
-    static create(properties?: P_CrossEnter_SC.$Properties): P_CrossEnter_SC;
+    static create(properties: P_SceneEnter_SC.$Shape): P_SceneEnter_SC & P_SceneEnter_SC.$Shape;
+    static create(properties?: P_SceneEnter_SC.$Properties): P_SceneEnter_SC;
 
     /**
-     * Encodes the specified P_CrossEnter_SC message. Does not implicitly {@link P_CrossEnter_SC.verify|verify} messages.
-     * @param message P_CrossEnter_SC message or plain object to encode
+     * Encodes the specified P_SceneEnter_SC message. Does not implicitly {@link P_SceneEnter_SC.verify|verify} messages.
+     * @param message P_SceneEnter_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_CrossEnter_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_SceneEnter_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_CrossEnter_SC message, length delimited. Does not implicitly {@link P_CrossEnter_SC.verify|verify} messages.
-     * @param message P_CrossEnter_SC message or plain object to encode
+     * Encodes the specified P_SceneEnter_SC message, length delimited. Does not implicitly {@link P_SceneEnter_SC.verify|verify} messages.
+     * @param message P_SceneEnter_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_CrossEnter_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_SceneEnter_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_CrossEnter_SC message from the specified reader or buffer.
+     * Decodes a P_SceneEnter_SC message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_CrossEnter_SC & P_CrossEnter_SC.$Shape} P_CrossEnter_SC
+     * @returns {P_SceneEnter_SC & P_SceneEnter_SC.$Shape} P_SceneEnter_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_CrossEnter_SC & P_CrossEnter_SC.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneEnter_SC & P_SceneEnter_SC.$Shape;
 
     /**
-     * Decodes a P_CrossEnter_SC message from the specified reader or buffer, length delimited.
+     * Decodes a P_SceneEnter_SC message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_CrossEnter_SC & P_CrossEnter_SC.$Shape} P_CrossEnter_SC
+     * @returns {P_SceneEnter_SC & P_SceneEnter_SC.$Shape} P_SceneEnter_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_CrossEnter_SC & P_CrossEnter_SC.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_SceneEnter_SC & P_SceneEnter_SC.$Shape;
 
     /**
-     * Verifies a P_CrossEnter_SC message.
+     * Verifies a P_SceneEnter_SC message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_CrossEnter_SC message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_SceneEnter_SC message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_CrossEnter_SC
+     * @returns P_SceneEnter_SC
      */
-    static fromObject(object: { [k: string]: any }): P_CrossEnter_SC;
+    static fromObject(object: { [k: string]: any }): P_SceneEnter_SC;
 
     /**
-     * Creates a plain object from a P_CrossEnter_SC message. Also converts values to other types if specified.
-     * @param message P_CrossEnter_SC
+     * Creates a plain object from a P_SceneEnter_SC message. Also converts values to other types if specified.
+     * @param message P_SceneEnter_SC
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_CrossEnter_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_SceneEnter_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_CrossEnter_SC to JSON.
+     * Converts this P_SceneEnter_SC to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_CrossEnter_SC
+     * Gets the type url for P_SceneEnter_SC
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_CrossEnter_SC {
+export namespace P_SceneEnter_SC {
 
-    /** Properties of a P_CrossEnter_SC. */
+    /** Properties of a P_SceneEnter_SC. */
     interface $Properties {
 
-        /** P_CrossEnter_SC success */
+        /** P_SceneEnter_SC success */
         success?: (boolean|null);
 
-        /** P_CrossEnter_SC error */
+        /** P_SceneEnter_SC error */
         error?: (string|null);
 
-        /** P_CrossEnter_SC scene_ip */
+        /** P_SceneEnter_SC scene_ip */
         scene_ip?: (string|null);
 
-        /** P_CrossEnter_SC scene_port */
+        /** P_SceneEnter_SC scene_port */
         scene_port?: (number|null);
 
-        /** P_CrossEnter_SC token */
+        /** P_SceneEnter_SC token */
         token?: (string|null);
 
-        /** P_CrossEnter_SC expire_time */
+        /** P_SceneEnter_SC expire_time */
         expire_time?: (number|null);
 
-        /** P_CrossEnter_SC cross_type */
-        cross_type?: (number|null);
+        /** P_SceneEnter_SC scene_id */
+        scene_id?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_CrossEnter_SC. */
-    type $Shape = P_CrossEnter_SC.$Properties;
+    /** Shape of a P_SceneEnter_SC. */
+    type $Shape = P_SceneEnter_SC.$Properties;
 }
 
 /**
- * Properties of a P_CrossAuth_CS.
- * @deprecated Use P_CrossAuth_CS.$Properties instead.
+ * Properties of a P_SceneAuth_CS.
+ * @deprecated Use P_SceneAuth_CS.$Properties instead.
  */
-export interface IP_CrossAuth_CS extends P_CrossAuth_CS.$Properties {
+export interface IP_SceneAuth_CS extends P_SceneAuth_CS.$Properties {
 }
 
-/** Represents a P_CrossAuth_CS. */
-export class P_CrossAuth_CS {
+/** Represents a P_SceneAuth_CS. */
+export class P_SceneAuth_CS {
 
     /**
-     * Constructs a new P_CrossAuth_CS.
+     * Constructs a new P_SceneAuth_CS.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_CrossAuth_CS.$Properties);
+    constructor(properties?: P_SceneAuth_CS.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_CrossAuth_CS role_uid. */
+    /** P_SceneAuth_CS role_uid. */
     role_uid?: (number|null);
 
-    /** P_CrossAuth_CS token. */
+    /** P_SceneAuth_CS token. */
     token?: (string|null);
 
     /**
-     * Creates a new P_CrossAuth_CS instance using the specified properties.
+     * Creates a new P_SceneAuth_CS instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_CrossAuth_CS instance
+     * @returns P_SceneAuth_CS instance
      */
-    static create(properties: P_CrossAuth_CS.$Shape): P_CrossAuth_CS & P_CrossAuth_CS.$Shape;
-    static create(properties?: P_CrossAuth_CS.$Properties): P_CrossAuth_CS;
+    static create(properties: P_SceneAuth_CS.$Shape): P_SceneAuth_CS & P_SceneAuth_CS.$Shape;
+    static create(properties?: P_SceneAuth_CS.$Properties): P_SceneAuth_CS;
 
     /**
-     * Encodes the specified P_CrossAuth_CS message. Does not implicitly {@link P_CrossAuth_CS.verify|verify} messages.
-     * @param message P_CrossAuth_CS message or plain object to encode
+     * Encodes the specified P_SceneAuth_CS message. Does not implicitly {@link P_SceneAuth_CS.verify|verify} messages.
+     * @param message P_SceneAuth_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_CrossAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_SceneAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_CrossAuth_CS message, length delimited. Does not implicitly {@link P_CrossAuth_CS.verify|verify} messages.
-     * @param message P_CrossAuth_CS message or plain object to encode
+     * Encodes the specified P_SceneAuth_CS message, length delimited. Does not implicitly {@link P_SceneAuth_CS.verify|verify} messages.
+     * @param message P_SceneAuth_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_CrossAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_SceneAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_CrossAuth_CS message from the specified reader or buffer.
+     * Decodes a P_SceneAuth_CS message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_CrossAuth_CS & P_CrossAuth_CS.$Shape} P_CrossAuth_CS
+     * @returns {P_SceneAuth_CS & P_SceneAuth_CS.$Shape} P_SceneAuth_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_CrossAuth_CS & P_CrossAuth_CS.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneAuth_CS & P_SceneAuth_CS.$Shape;
 
     /**
-     * Decodes a P_CrossAuth_CS message from the specified reader or buffer, length delimited.
+     * Decodes a P_SceneAuth_CS message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_CrossAuth_CS & P_CrossAuth_CS.$Shape} P_CrossAuth_CS
+     * @returns {P_SceneAuth_CS & P_SceneAuth_CS.$Shape} P_SceneAuth_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_CrossAuth_CS & P_CrossAuth_CS.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_SceneAuth_CS & P_SceneAuth_CS.$Shape;
 
     /**
-     * Verifies a P_CrossAuth_CS message.
+     * Verifies a P_SceneAuth_CS message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_CrossAuth_CS message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_SceneAuth_CS message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_CrossAuth_CS
+     * @returns P_SceneAuth_CS
      */
-    static fromObject(object: { [k: string]: any }): P_CrossAuth_CS;
+    static fromObject(object: { [k: string]: any }): P_SceneAuth_CS;
 
     /**
-     * Creates a plain object from a P_CrossAuth_CS message. Also converts values to other types if specified.
-     * @param message P_CrossAuth_CS
+     * Creates a plain object from a P_SceneAuth_CS message. Also converts values to other types if specified.
+     * @param message P_SceneAuth_CS
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_CrossAuth_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_SceneAuth_CS, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_CrossAuth_CS to JSON.
+     * Converts this P_SceneAuth_CS to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_CrossAuth_CS
+     * Gets the type url for P_SceneAuth_CS
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_CrossAuth_CS {
+export namespace P_SceneAuth_CS {
 
-    /** Properties of a P_CrossAuth_CS. */
+    /** Properties of a P_SceneAuth_CS. */
     interface $Properties {
 
-        /** P_CrossAuth_CS role_uid */
+        /** P_SceneAuth_CS role_uid */
         role_uid?: (number|null);
 
-        /** P_CrossAuth_CS token */
+        /** P_SceneAuth_CS token */
         token?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_CrossAuth_CS. */
-    type $Shape = P_CrossAuth_CS.$Properties;
+    /** Shape of a P_SceneAuth_CS. */
+    type $Shape = P_SceneAuth_CS.$Properties;
 }
 
 /**
- * Properties of a P_CrossAuth_SC.
- * @deprecated Use P_CrossAuth_SC.$Properties instead.
+ * Properties of a P_SceneAuth_SC.
+ * @deprecated Use P_SceneAuth_SC.$Properties instead.
  */
-export interface IP_CrossAuth_SC extends P_CrossAuth_SC.$Properties {
+export interface IP_SceneAuth_SC extends P_SceneAuth_SC.$Properties {
 }
 
-/** Represents a P_CrossAuth_SC. */
-export class P_CrossAuth_SC {
+/** Represents a P_SceneAuth_SC. */
+export class P_SceneAuth_SC {
 
     /**
-     * Constructs a new P_CrossAuth_SC.
+     * Constructs a new P_SceneAuth_SC.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_CrossAuth_SC.$Properties);
+    constructor(properties?: P_SceneAuth_SC.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_CrossAuth_SC success. */
+    /** P_SceneAuth_SC success. */
     success?: (boolean|null);
 
-    /** P_CrossAuth_SC error. */
+    /** P_SceneAuth_SC error. */
     error?: (string|null);
 
     /**
-     * Creates a new P_CrossAuth_SC instance using the specified properties.
+     * Creates a new P_SceneAuth_SC instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_CrossAuth_SC instance
+     * @returns P_SceneAuth_SC instance
      */
-    static create(properties: P_CrossAuth_SC.$Shape): P_CrossAuth_SC & P_CrossAuth_SC.$Shape;
-    static create(properties?: P_CrossAuth_SC.$Properties): P_CrossAuth_SC;
+    static create(properties: P_SceneAuth_SC.$Shape): P_SceneAuth_SC & P_SceneAuth_SC.$Shape;
+    static create(properties?: P_SceneAuth_SC.$Properties): P_SceneAuth_SC;
 
     /**
-     * Encodes the specified P_CrossAuth_SC message. Does not implicitly {@link P_CrossAuth_SC.verify|verify} messages.
-     * @param message P_CrossAuth_SC message or plain object to encode
+     * Encodes the specified P_SceneAuth_SC message. Does not implicitly {@link P_SceneAuth_SC.verify|verify} messages.
+     * @param message P_SceneAuth_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_CrossAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_SceneAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Encodes the specified P_CrossAuth_SC message, length delimited. Does not implicitly {@link P_CrossAuth_SC.verify|verify} messages.
-     * @param message P_CrossAuth_SC message or plain object to encode
+     * Encodes the specified P_SceneAuth_SC message, length delimited. Does not implicitly {@link P_SceneAuth_SC.verify|verify} messages.
+     * @param message P_SceneAuth_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encodeDelimited(message: P_CrossAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encodeDelimited(message: P_SceneAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_CrossAuth_SC message from the specified reader or buffer.
+     * Decodes a P_SceneAuth_SC message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_CrossAuth_SC & P_CrossAuth_SC.$Shape} P_CrossAuth_SC
+     * @returns {P_SceneAuth_SC & P_SceneAuth_SC.$Shape} P_SceneAuth_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_CrossAuth_SC & P_CrossAuth_SC.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneAuth_SC & P_SceneAuth_SC.$Shape;
 
     /**
-     * Decodes a P_CrossAuth_SC message from the specified reader or buffer, length delimited.
+     * Decodes a P_SceneAuth_SC message from the specified reader or buffer, length delimited.
      * @param reader Reader or buffer to decode from
-     * @returns {P_CrossAuth_SC & P_CrossAuth_SC.$Shape} P_CrossAuth_SC
+     * @returns {P_SceneAuth_SC & P_SceneAuth_SC.$Shape} P_SceneAuth_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_CrossAuth_SC & P_CrossAuth_SC.$Shape;
+    static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): P_SceneAuth_SC & P_SceneAuth_SC.$Shape;
 
     /**
-     * Verifies a P_CrossAuth_SC message.
+     * Verifies a P_SceneAuth_SC message.
      * @param message Plain object to verify
      * @returns `null` if valid, otherwise the reason why it is not
      */
     static verify(message: { [k: string]: any }): (string|null);
 
     /**
-     * Creates a P_CrossAuth_SC message from a plain object. Also converts values to their respective internal types.
+     * Creates a P_SceneAuth_SC message from a plain object. Also converts values to their respective internal types.
      * @param object Plain object
-     * @returns P_CrossAuth_SC
+     * @returns P_SceneAuth_SC
      */
-    static fromObject(object: { [k: string]: any }): P_CrossAuth_SC;
+    static fromObject(object: { [k: string]: any }): P_SceneAuth_SC;
 
     /**
-     * Creates a plain object from a P_CrossAuth_SC message. Also converts values to other types if specified.
-     * @param message P_CrossAuth_SC
+     * Creates a plain object from a P_SceneAuth_SC message. Also converts values to other types if specified.
+     * @param message P_SceneAuth_SC
      * @param [options] Conversion options
      * @returns Plain object
      */
-    static toObject(message: P_CrossAuth_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
+    static toObject(message: P_SceneAuth_SC, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
     /**
-     * Converts this P_CrossAuth_SC to JSON.
+     * Converts this P_SceneAuth_SC to JSON.
      * @returns JSON object
      */
     toJSON(): { [k: string]: any };
 
     /**
-     * Gets the type url for P_CrossAuth_SC
+     * Gets the type url for P_SceneAuth_SC
      * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
      * @returns The type url
      */
     static getTypeUrl(prefix?: string): string;
 }
 
-export namespace P_CrossAuth_SC {
+export namespace P_SceneAuth_SC {
 
-    /** Properties of a P_CrossAuth_SC. */
+    /** Properties of a P_SceneAuth_SC. */
     interface $Properties {
 
-        /** P_CrossAuth_SC success */
+        /** P_SceneAuth_SC success */
         success?: (boolean|null);
 
-        /** P_CrossAuth_SC error */
+        /** P_SceneAuth_SC error */
         error?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_CrossAuth_SC. */
-    type $Shape = P_CrossAuth_SC.$Properties;
+    /** Shape of a P_SceneAuth_SC. */
+    type $Shape = P_SceneAuth_SC.$Properties;
 }
 
 /**

@@ -188,20 +188,8 @@ export type P_ClusterNodeList = _proto.P_ClusterNodeList.$Properties
 export const P_ClusterRpcReply = _proto.P_ClusterRpcReply
 export type P_ClusterRpcReply = _proto.P_ClusterRpcReply.$Properties
 
-export const P_CrossAuth_CS = _proto.P_CrossAuth_CS
-export type P_CrossAuth_CS = _proto.P_CrossAuth_CS.$Properties
-
-export const P_CrossAuth_SC = _proto.P_CrossAuth_SC
-export type P_CrossAuth_SC = _proto.P_CrossAuth_SC.$Properties
-
 export const P_CrossEnterApply = _proto.P_CrossEnterApply
 export type P_CrossEnterApply = _proto.P_CrossEnterApply.$Properties
-
-export const P_CrossEnter_CS = _proto.P_CrossEnter_CS
-export type P_CrossEnter_CS = _proto.P_CrossEnter_CS.$Properties
-
-export const P_CrossEnter_SC = _proto.P_CrossEnter_SC
-export type P_CrossEnter_SC = _proto.P_CrossEnter_SC.$Properties
 
 export const P_CrossLeave = _proto.P_CrossLeave
 export type P_CrossLeave = _proto.P_CrossLeave.$Properties
@@ -310,6 +298,18 @@ export type P_SaveRoleData_C = _proto.P_SaveRoleData_C.$Properties
 
 export const P_SaveRoleData_S = _proto.P_SaveRoleData_S
 export type P_SaveRoleData_S = _proto.P_SaveRoleData_S.$Properties
+
+export const P_SceneAuth_CS = _proto.P_SceneAuth_CS
+export type P_SceneAuth_CS = _proto.P_SceneAuth_CS.$Properties
+
+export const P_SceneAuth_SC = _proto.P_SceneAuth_SC
+export type P_SceneAuth_SC = _proto.P_SceneAuth_SC.$Properties
+
+export const P_SceneEnter_CS = _proto.P_SceneEnter_CS
+export type P_SceneEnter_CS = _proto.P_SceneEnter_CS.$Properties
+
+export const P_SceneEnter_SC = _proto.P_SceneEnter_SC
+export type P_SceneEnter_SC = _proto.P_SceneEnter_SC.$Properties
 
 export const P_ServerConnectResult = _proto.P_ServerConnectResult
 export type P_ServerConnectResult = _proto.P_ServerConnectResult.$Properties

@@ -65,7 +65,7 @@ class LaunchMixin(object):
 
     def StartService(self, target, name):
         """拉起一个服务进程"""
-        # 可执行文件只有部署目录一份, 工作目录仍然是实例目录
+        # 可执行文件只有工作目录一份, 工作目录仍然是实例目录
         exe_path = ExecutablePath(self.m_exe_dir, name)
         key = "%s/%s" % (target.name, name)
         if not os.path.isfile(exe_path):
@@ -206,7 +206,7 @@ class LaunchMixin(object):
             self.m_console.Warn("[service] 跳过 webui: 没有可用实例目录存放日志与 pid")
             return None
 
-        # 前端日志和 pid 跟网关实例放一起, 部署根不留运行目录
+        # 前端日志和 pid 跟网关实例放一起, 工作目录不留运行目录
         os.makedirs(self.m_webui_runlog_dir, exist_ok=True)
         log_path = os.path.join(self.m_webui_runlog_dir, SERVER_WEBUI + ".log")
         env = os.environ.copy()

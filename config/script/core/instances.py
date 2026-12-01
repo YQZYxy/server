@@ -46,9 +46,9 @@ ROLE_KIND = {
 class InstanceTarget(object):
     """一个实例目录及其要启动的进程"""
 
-    def __init__(self, node, deploy_root):
+    def __init__(self, node, work_dir):
         self.m_node = node
-        self.m_path = node.instance_dir(deploy_root)
+        self.m_path = node.instance_dir(work_dir)
 
     @property
     def node(self):
@@ -97,13 +97,13 @@ def LoadTargets(settings, instance_root_raw=""):
 def LoadStopTargets(settings):
     """加载停止流程需要的实例清单
 
-    部署目录被删后, 部署目录里的清单副本也一起消失; 停服只需要实例名和目录,
+    工作目录被删后, 工作目录里的清单副本也一起消失; 停服只需要实例名和目录,
     所以副本缺失时退回项目内的原始清单, 不能因为副本没了就停不掉旧进程.
     """
     try:
         return LoadTargets(settings)
     except ScriptError:
-        if not settings.deploy_dir:
+        if not settings.work_dir:
             raise
 
     raw_path = str(settings.Require("paths.server_list") or "").strip()
@@ -112,7 +112,7 @@ def LoadStopTargets(settings):
     if not os.path.isabs(raw_path):
         raw_path = os.path.join(settings.project_root, raw_path)
     topology = LoadTopologyFromPath(os.path.normpath(raw_path))
-    instance_root = os.path.normpath(settings.deploy_dir)
+    instance_root = os.path.normpath(settings.work_dir)
     targets = [InstanceTarget(node, instance_root) for node in topology.nodes]
     return targets, instance_root, topology.blueprint
 

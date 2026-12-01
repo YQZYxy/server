@@ -75,3 +75,32 @@ export interface ToolCallRecord {
   output?: string
   input?: string
 }
+
+/** 思考过程区块 */
+export interface ReasoningContent {
+  label: string
+  content: string
+}
+
+// 有序块: 保持 思考→工具→思考→工具→... 的顺序
+export type AssistantBlock =
+  | { type: 'reasoning'; id: number; label: string; content: string }
+  | { type: 'tool_call'; tool: ToolCallRecord }
+
+/** 正在流式构建的 assistant 消息 */
+export interface AssistantMsgState {
+  content: string
+  blocks: AssistantBlock[]
+  streaming: boolean
+}
+
+/** 聊天消息渲染数据 */
+export interface MessageData {
+  role: 'user' | 'assistant'
+  content: string
+  isStreaming?: boolean
+  blocks?: AssistantBlock[]
+  // 向下兼容
+  reasoning?: ReasoningContent | null
+  toolCalls?: ToolCallRecord[]
+}

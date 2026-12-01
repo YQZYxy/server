@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Windows: 可执行文件路径 + 进程工作目录.
 
-Windows 没有 argv0 改写, 部署根下各实例共用同一份可执行文件,
+Windows 没有 argv0 改写, 工作目录下各实例共用同一份可执行文件,
 只能靠工作目录区分实例, 因此从 PEB 的 ProcessParameters 里读当前目录.
 """
 

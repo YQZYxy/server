@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import type { AgentConfig, SkillInfo, ToolInfo } from '@/types'
-import * as agentApi from '@/services/agent'
-import { loadConfig, saveConfig, syncConfigToServer, getUrlHistory, saveUrlToHistory, getApiKeyHistory, saveApiKeyToHistory, getModelHistory, saveModelToHistory } from '@/services/agent-config'
+import * as agentApi from '@/services/agent/agent'
+import { loadConfig, saveConfig, syncConfigToServer, getUrlHistory, saveUrlToHistory, getApiKeyHistory, saveApiKeyToHistory, getModelHistory, saveModelToHistory } from '@/services/agent/agent-config'
 import { useDragResize } from '@/hooks/use-drag-resize'
 
 interface SidebarPanelProps {
@@ -12,9 +12,9 @@ interface SidebarPanelProps {
   collapsed?: boolean
 }
 
-function extractTags(items: Array<{ tags?: string[] }>): string[] {
+function extractTags(items: Array<{ tags: string[] }>): string[] {
   const set = new Set<string>()
-  items.forEach((item) => (item.tags || []).forEach((t) => set.add(t)))
+  items.forEach((item) => (item.tags).forEach((t) => set.add(t)))
   return Array.from(set).sort()
 }
 
@@ -160,7 +160,7 @@ export default function SidebarPanel({ config, onConfigChange, onClose, onSyncSu
     if (mode === 'all') return skills
     if (mode === 'tag') {
       const tags = localConfig.skillTags || []
-      return skills.filter((s) => (s.tags || []).some((t) => tags.includes(t)))
+      return skills.filter((s) => (s.tags).some((t) => tags.includes(t)))
     }
     const names = localConfig.skillNames || []
     return skills.filter((s) => names.includes(s.name))
@@ -171,7 +171,7 @@ export default function SidebarPanel({ config, onConfigChange, onClose, onSyncSu
     if (mode === 'all') return tools
     if (mode === 'tag') {
       const tags = localConfig.toolTags || []
-      return tools.filter((t) => (t.tags || []).some((g) => tags.includes(g)))
+      return tools.filter((t) => (t.tags).some((g) => tags.includes(g)))
     }
     const names = localConfig.toolNames || []
     return tools.filter((t) => names.includes(t.name))
@@ -384,7 +384,7 @@ export default function SidebarPanel({ config, onConfigChange, onClose, onSyncSu
                       />
                       <span>{t.name}</span>
                       <span style={{ fontSize: 9, color: 'var(--text-muted)', marginLeft: 'auto' }}>
-                        {(t.tags || []).join(', ')}
+                        {(t.tags).join(', ')}
                       </span>
                     </label>
                   ))}

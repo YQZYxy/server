@@ -7,6 +7,7 @@ local GLO = GLO
 local M = {}
 
 local EventManager = GLO.EventManager
+local MsgManager = GLO.MsgManager
 local Protobuf = GLO.Protobuf
 local MHT = GLO.MHT
 local MmoDef = GLO.MmoWorldDef
@@ -271,59 +272,56 @@ local function OnCastSkill(netid, role, msg_data)
     MmoWorld.CastSkill(role.uid, msg_data.skill_id, target_uid)
 end
 
--- 归属服: 客户端申请进入跨服玩法
-local function OnCrossEnterRequest(netid, role, msg_data)
+-- 归属服: 客户端申请进入场景
+local function OnSceneEnterRequest(netid, role, msg_data)
     if not role then
-        LOG_WARN("跨服进场失败, 角色未绑定连接 netid:" .. tostring(netid))
+        LOG_WARN("进入场景失败, 角色未绑定连接 netid:" .. tostring(netid))
         return
     end
 
-    local cross_type = msg_data.cross_type
-    if not cross_type or cross_type <= 0 then
-        cross_type = 1
+    local scene_id = msg_data.scene_id
+    if not scene_id or scene_id <= 0 then
+        scene_id = 1
     end
     local activity_id = msg_data.activity_id or 0
     if activity_id <= 0 then
         activity_id = 1
     end
 
-    LOG_INFO("申请进入跨服 uid:%d cross_type:%d activity:%d", role.uid, cross_type, activity_id)
-    if not cpp_CrossApplyEnter(role.uid, cross_type, activity_id) then
-        Protobuf.SendMsgToUid(role.uid, MHT.MHT_CROSS_ENTER_SC,
-            { success = false, error = "跨服申请失败" })
+    LOG_INFO("申请进入场景 uid:%d scene_id:%d activity:%d", role.uid, scene_id, activity_id)
+    if not cpp_CrossApplyEnter(role.uid, scene_id, activity_id) then
+        Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC,
+            { success = false, error = "场景申请失败" })
     end
 end
 
--- 归属服: 跨服申请结果, 下发跨服地址与令牌给客户端
-local function OnCrossEnterResult(event_data)
+-- 归属服: 场景申请结果, 下发场景网关地址与令牌给客户端
+local function OnSceneEnterResult(event_data)
     local role_uid = event_data.role_uid
     if not role_uid or role_uid <= 0 then
         return
     end
 
-    Protobuf.SendMsgToUid(role_uid, MHT.MHT_CROSS_ENTER_SC, {
+    Protobuf.SendMsgToUid(role_uid, MHT.MHT_SCENE_ENTER_SC, {
         success = event_data.success == 1,
         error = event_data.error or "",
         scene_ip = event_data.scene_ip or "",
         scene_port = event_data.scene_port or 0,
         token = event_data.token or "",
         expire_time = event_data.expire_time or 0,
-        cross_type = event_data.cross_type or 0,
+        scene_id = event_data.scene_id or 0,
     })
 end
 
-function M.Init()
-    EventManager.RegisterListener(EventManager.cpp_OnMmoEvent, OnRoleMmoEvent)
-    EventManager.RegisterListener(EventManager.cpp_OnCrossEnterResult, OnCrossEnterResult)
+EventManager.RegisterListener(EventManager.cpp_OnMmoEvent, OnRoleMmoEvent)
+EventManager.RegisterListener(EventManager.cpp_OnCrossEnterResult, OnSceneEnterResult)
 
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_ENTER_SCENE_CS, OnEnterScene)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_CROSS_ENTER_CS, OnCrossEnterRequest)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_LEAVE_SCENE_CS, OnLeaveScene)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_MOVE_CS, OnMove)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_STOP_MOVE_CS, OnStopMove)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_ATTACK_CS, OnAttack)
-    GLO.MsgManager.RegisterMsg(MHT.MHT_MMO_SKILL_CS, OnCastSkill)
-
-end
+MsgManager.RegisterMsg(MHT.MHT_MMO_ENTER_SCENE_CS, OnEnterScene)
+MsgManager.RegisterMsg(MHT.MHT_SCENE_ENTER_CS, OnSceneEnterRequest)
+MsgManager.RegisterMsg(MHT.MHT_MMO_LEAVE_SCENE_CS, OnLeaveScene)
+MsgManager.RegisterMsg(MHT.MHT_MMO_MOVE_CS, OnMove)
+MsgManager.RegisterMsg(MHT.MHT_MMO_STOP_MOVE_CS, OnStopMove)
+MsgManager.RegisterMsg(MHT.MHT_MMO_ATTACK_CS, OnAttack)
+MsgManager.RegisterMsg(MHT.MHT_MMO_SKILL_CS, OnCastSkill)
 
 return M

@@ -56,104 +56,94 @@ export function parseReplayText(text: string): BattleEvent[] {
 
 // 获取英雄初始状态
 export function parseHeroesFromReport(rawText: string): BattleHeroState[] {
-  const defaults: BattleHeroState[] = [
-    { pid: 1, name: '英雄', hp: 500, maxHp: 500, mp: 200, maxMp: 200, teamSide: 1, isMonster: false, alive: true },
-    { pid: 2, name: '敌人', hp: 300, maxHp: 300, mp: 100, maxMp: 100, teamSide: 2, isMonster: true, alive: true },
-  ]
+  // 按解析顺序收集参与者
+  const participantList: { pid: number; objId: number; objType: number; name: string; level: number; team_id: number; team_name: string; teamSide: number; hp: number; maxHp: number; mp: number; maxMp: number }[] = []
 
-  try {
-    // 按解析顺序收集参与者
-    const participantList: { pid: number; objId: number; objType: number; name: string; level: number; team_id: number; team_name: string; teamSide: number; hp: number; maxHp: number; mp: number; maxMp: number }[] = []
+  for (const _line of rawText.split('\n')) {
+    const line = _line.trim()
+    if (!line) continue
 
+    // #PARTICIPANT: pid obj_id obj_type name level team_id team_name team_side [#sym:attrs ...]
+    if (line.startsWith('#PARTICIPANT:')) {
+      const content = line.substring('#PARTICIPANT:'.length)
+      const parts = content.split(/\s+/)
+      const pid = parseInt(parts[0])
+      const objId = parseInt(parts[1])    // obj_id(对象配置ID)
+      const objType = parseInt(parts[2])  // obj_type(对象类型)
+      const name = parts[3]
+      const level = parseInt(parts[4])
+      const team_id = parseInt(parts[5])  // team_id(玩家UID或怪物队伍ID)
+      const team_name = parts[6]          // team_name(队伍名称)
+      const teamSide = parseInt(parts[7])
+
+      // 解析 #sym:attrs attr=val,...
+      let hp = 0, maxHp = 0, mp = 0, maxMp = 0
+      const attrsIdx = content.indexOf('#sym:attrs')
+      if (attrsIdx >= 0) {
+        const after = content.substring(attrsIdx + '#sym:attrs'.length).trim()
+        // 取到下一个 #sym: 或行尾
+        const endIdx = after.indexOf('#sym:')
+        const attrsStr = endIdx >= 0 ? after.substring(0, endIdx).trim() : after
+        for (const pair of attrsStr.split(',')) {
+          const eq = pair.indexOf('=')
+          if (eq < 0) continue
+          const id = parseInt(pair.substring(0, eq).trim())
+          const val = parseFloat(pair.substring(eq + 1).trim())
+          if (id === Attr.HEALTH) hp = val
+          else if (id === Attr.MAX_HEALTH) maxHp = val
+          else if (id === Attr.MANA) mp = val
+          else if (id === Attr.MAX_MANA) maxMp = val
+        }
+      }
+
+      participantList.push({ pid, objId, objType, name, level, team_id, team_name, teamSide, hp, maxHp, mp, maxMp })
+      continue
+    }
+  }
+
+  if (participantList.length === 0) throw new Error('战报缺少 PARTICIPANT 数据')
+
+  // 按pid排序
+  participantList.sort((a, b) => a.pid - b.pid)
+
+  const heroMap = new Map<number, BattleHeroState>()
+  for (let i = 0; i < participantList.length; i++) {
+    const p = participantList[i]
+    const isMonster = p.objType === 2  // OBJ_TYPE_MONSTER
+
+    heroMap.set(p.pid, {
+      pid: p.pid, name: p.name,
+      hp: p.hp, maxHp: p.maxHp, mp: p.mp, maxMp: p.maxMp,
+      teamSide: p.teamSide, isMonster, alive: true, level: p.level,
+      playerType: p.objType,
+      playerId: p.objId,
+      teamId: p.team_id > 0 ? p.team_id : undefined,
+      teamName: p.team_name || undefined,
+    })
+  }
+
+  // 如果有hp=0的英雄,尝试从DAMAGE事件补全初始HP
+  if (heroMap.size > 0) {
     for (const _line of rawText.split('\n')) {
       const line = _line.trim()
-      if (!line) continue
-
-      // #PARTICIPANT: pid obj_id obj_type name level team_id team_name team_side [#sym:attrs ...]
-      if (line.startsWith('#PARTICIPANT:')) {
-        const content = line.substring('#PARTICIPANT:'.length)
-        const parts = content.split(/\s+/)
-        const pid = parseInt(parts[0]) || 0
-        const objId = parseInt(parts[1]) || 0    // obj_id(对象配置ID)
-        const objType = parseInt(parts[2]) || 0  // obj_type(对象类型)
-        const name = parts[3] || `英雄${pid}`
-        const level = parseInt(parts[4]) || 1
-        const team_id = parseInt(parts[5]) || 0  // team_id(玩家UID或怪物队伍ID)
-        const team_name = parts[6] || ''           // team_name(队伍名称)
-        const teamSide = parseInt(parts[7]) || 1
-
-        // 解析 #sym:attrs attr=val,...
-        let hp = 0, maxHp = 0, mp = 0, maxMp = 0
-        const attrsIdx = content.indexOf('#sym:attrs')
-        if (attrsIdx >= 0) {
-          const after = content.substring(attrsIdx + '#sym:attrs'.length).trim()
-          // 取到下一个 #sym: 或行尾
-          const endIdx = after.indexOf('#sym:')
-          const attrsStr = endIdx >= 0 ? after.substring(0, endIdx).trim() : after
-          for (const pair of attrsStr.split(',')) {
-            const eq = pair.indexOf('=')
-            if (eq < 0) continue
-            const id = parseInt(pair.substring(0, eq).trim())
-            const val = parseFloat(pair.substring(eq + 1).trim())
-            if (id === Attr.HEALTH) hp = val
-            else if (id === Attr.MAX_HEALTH) maxHp = val
-            else if (id === Attr.MANA) mp = val
-            else if (id === Attr.MAX_MANA) maxMp = val
-          }
-        }
-
-        participantList.push({ pid, objId, objType, name, level, team_id, team_name, teamSide, hp, maxHp, mp, maxMp })
-        continue
-      }
-    }
-
-    if (participantList.length === 0) return defaults
-
-    // 按pid排序
-    participantList.sort((a, b) => a.pid - b.pid)
-
-    const heroMap = new Map<number, BattleHeroState>()
-    for (let i = 0; i < participantList.length; i++) {
-      const p = participantList[i]
-      const isMonster = p.objType === 2  // OBJ_TYPE_MONSTER
-
-      heroMap.set(p.pid, {
-        pid: p.pid, name: p.name,
-        hp: p.hp, maxHp: p.maxHp, mp: p.mp, maxMp: p.maxMp,
-        teamSide: p.teamSide, isMonster, alive: true, level: p.level,
-        playerType: p.objType,
-        playerId: p.objId,
-        teamId: p.team_id > 0 ? p.team_id : undefined,
-        teamName: p.team_name || undefined,
-      })
-    }
-
-    // 如果有hp=0的英雄,尝试从DAMAGE事件补全初始HP
-    if (heroMap.size > 0) {
-      for (const _line of rawText.split('\n')) {
-        const line = _line.trim()
-        if (!line || line.startsWith('#')) continue
-        const parts = line.split(/\s+/)
-        const typeId = parseInt(parts[0])
-        if (typeId === EventType.DAMAGE && parts.length >= 8) {
-          const targetPid = parseInt(parts[2])
-          const hero = heroMap.get(targetPid)
-          if (hero && hero.hp === 0) {
-            const hpBefore = parseFloat(parts[6])
-            if (hpBefore > 0) {
-              hero.hp = hpBefore
-              hero.maxHp = Math.max(hero.maxHp, hpBefore)
-            }
+      if (!line || line.startsWith('#')) continue
+      const parts = line.split(/\s+/)
+      const typeId = parseInt(parts[0])
+      if (typeId === EventType.DAMAGE && parts.length >= 8) {
+        const targetPid = parseInt(parts[2])
+        const hero = heroMap.get(targetPid)
+        if (hero && hero.hp === 0) {
+          const hpBefore = parseFloat(parts[6])
+          if (hpBefore > 0) {
+            hero.hp = hpBefore
+            hero.maxHp = Math.max(hero.maxHp, hpBefore)
           }
         }
       }
     }
-
-    return Array.from(heroMap.values()).sort((a, b) => a.pid - b.pid)
-  } catch (e) {
-    console.warn('[BattleParser] 解析英雄数据失败:', e)
   }
-  return defaults
+
+  return Array.from(heroMap.values()).sort((a, b) => a.pid - b.pid)
 }
 
 // 事件分组(逐事件)
@@ -242,7 +232,7 @@ export function describeEvent(evt: BattleEvent, names: NameMap): string {
     const attr = getField(evt, 'attr_id')
     const oldV = getField(evt, 'old')
     const newV = getField(evt, 'new')
-    return `${n(pid)} ${ATTR_NAMES_FALLBACK[attr as Attr] || `属性${attr}`} ${oldV} → ${newV}`
+    return `${n(pid)} ${ATTR_NAMES_FALLBACK[attr as Attr]} ${oldV} → ${newV}`
   }
   if (t === EventType.CUSTOM) {
     return `${evt.line}`
@@ -279,7 +269,7 @@ export function logParsedReport(rawText: string, label = '战报解析'): void {
 
   for (const evt of events) {
     if (evt.type === EventType.BATTLE) {
-      const bf = SCHEMA_FIELDS[EventType.BATTLE] || []
+      const bf = SCHEMA_FIELDS[EventType.BATTLE]
       const parts: string[] = []
       for (let fi = 0; fi < bf.length && fi < evt.fields.length; fi++) {
         parts.push(`${bf[fi]}=${evt.fields[fi]}`)
@@ -316,7 +306,7 @@ export function logParsedReport(rawText: string, label = '战报解析'): void {
     } else {
       detail = evt.line
     }
-    const color = EVENT_COLORS[evt.type] || '#9E9E9E'
+    const color = EVENT_COLORS[evt.type]
     ++frameIdx
     console.log(`%c  [#${frameIdx}][${evt.type}][${typeName}] ${detail}`, `color:${color}`)
   }

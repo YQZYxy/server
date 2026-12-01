@@ -20,8 +20,8 @@ def ShowErrorDialog(title, message):
         pass
 
 
-def PromptDeployDirDialog(current=""):
-    """无控制台时用弹窗选择部署目录
+def PromptWorkDirDialog(current=""):
+    """无控制台时用弹窗选择工作目录
 
     返回输入的原始值, 取消返回空字符串.
     """
@@ -32,16 +32,16 @@ def PromptDeployDirDialog(current=""):
         return ""
 
     # 延迟导入, 避免 GUI 弹窗模块依赖配置模块的加载顺序
-    from .settings import DEPLOY_DIR_PRESETS
+    from .settings import WORK_DIR_PRESETS
 
-    items = list(DEPLOY_DIR_PRESETS) + [("自定义目录", "custom")]
+    items = list(WORK_DIR_PRESETS) + [("自定义目录", "custom")]
     default_index = 1
     if current == "release":
         default_index = 2
     elif current:
         default_index = len(items)
 
-    lines = ["请选择部署目录 (输入编号):", ""]
+    lines = ["请选择工作目录 (输入编号):", ""]
     for index, (label, _value) in enumerate(items, start=1):
         lines.append("%d. %s" % (index, label))
 
@@ -50,7 +50,7 @@ def PromptDeployDirDialog(current=""):
     try:
         while True:
             raw = simpledialog.askstring(
-                "选择部署目录", "\n".join(lines),
+                "选择工作目录", "\n".join(lines),
                 initialvalue=str(default_index), parent=root,
             )
             if raw is None:
@@ -59,18 +59,18 @@ def PromptDeployDirDialog(current=""):
             try:
                 index = int(text) if text else default_index
             except ValueError:
-                messagebox.showerror("部署目录", "请输入列表中的数字", parent=root)
+                messagebox.showerror("工作目录", "请输入列表中的数字", parent=root)
                 continue
             if 1 <= index <= len(items):
                 break
-            messagebox.showerror("部署目录", "选择超出范围: %s" % text, parent=root)
+            messagebox.showerror("工作目录", "选择超出范围: %s" % text, parent=root)
 
         value = items[index - 1][1]
         if value != "custom":
             return value
 
         path = simpledialog.askstring(
-            "自定义部署目录", "相对仓库根或绝对路径:",
+            "自定义工作目录", "相对仓库根或绝对路径:",
             initialvalue=current or "debug", parent=root,
         )
         if path is None:

@@ -127,8 +127,6 @@ function M.StopByConfig(config_id)
     return cpp_ActivityStopByConfig(config_id)
 end
 
-function M.Init()
-    EventManager.RegisterListener(EventManager.cpp_OnActivityStateChange, OnStateChange)
-end
+EventManager.RegisterListener(EventManager.cpp_OnActivityStateChange, OnStateChange)
 
 return M

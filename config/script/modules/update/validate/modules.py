@@ -169,14 +169,14 @@ class ValidateConfigRunner(ModuleRunner):
         self.m_luascript_dir = self.m_settings.Path(
             "paths.luascript_dir", must_exist=True
         )
-        self.m_exe_dir = self.m_settings.deploy_dir
+        self.m_exe_dir = self.m_settings.work_dir
         if not self.m_exe_dir:
-            raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
+            raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
         self.m_exe_path = self.FindExecutable(self.m_exe_dir, "logicserver")
         if not os.path.isfile(self.m_exe_path):
             raise ModuleError(
                 "找不到 logicserver 可执行文件: %s\n"
-                "  请先运行编译打包模块, 把可执行文件打包到部署目录"
+                "  请先运行编译打包模块, 把可执行文件打包到工作目录"
                 % self.m_exe_path
             )
 
@@ -203,7 +203,7 @@ class ValidateConfigRunner(ModuleRunner):
 
     def PrepareWorkDir(self, target):
         """创建独立验证目录, 不占用实例目录"""
-        work_root = self.m_settings.DeployPath(
+        work_root = self.m_settings.WorkPath(
             self.m_settings.Require("service.validate_work_dir")
         )
         stamp = time.strftime("%Y%m%d_%H%M%S")

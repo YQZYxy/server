@@ -3,7 +3,7 @@
 // ====================================================================
 
 import { logParsedReport } from './replay-parser'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
 import { gameStore } from '@/store/game-store'
 import type { P_GasBattle_SC, PB_BattleMatchResult } from '@/types'
@@ -49,12 +49,12 @@ export interface BattleSeriesResult {
 
 // 将 SC.matches[] 中各场战报字节串转字符串
 function stringifyMatches(sc: P_GasBattle_SC): P_GasBattle_SC {
-  const matches = ((sc as any).matches ?? []).map((m: any) => {
+  const matches = (sc as any).matches.map((m: any) => {
     logParsedReport(bytesToString(m.replay_text), '战报解析')
     return {
       ...m,
       replay_text: bytesToString(m.replay_text),
-      report_key: bytesToString(m.report_key) || '',
+      report_key: bytesToString(m.report_key),
     }
   })
   return { ...sc, matches } as P_GasBattle_SC
@@ -66,7 +66,7 @@ export function sendBattle(battleType: number, targetId: number, reportKey = '')
   const isReplay = reportKey !== ''
   _battleSendTime = performance.now()
   console.log(`[Battle] 发送战斗请求: battle_type=${battleType}, target_id=${targetId}, t=${_battleSendTime.toFixed(2)}ms`)
-  gameSocket.sendMsg(MHT.MHT_GAS_BATTLE_CS, {
+  gameSocket.send(MHT.MHT_GAS_BATTLE_CS, {
     req_type: isReplay ? 1 : 0,
     battle_type: isReplay ? 0 : battleType,
     target_id: targetId,
@@ -75,7 +75,7 @@ export function sendBattle(battleType: number, targetId: number, reportKey = '')
 }
 
 // 模块加载时直接注册,确保任何战斗响应都能被收到
-gameSocket.onMsg(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
+gameSocket.onMessage(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   const recvTime = performance.now()
   const costMs = _battleSendTime > 0 ? (recvTime - _battleSendTime).toFixed(2) : '?'
   console.log(`[Battle] 收到战报响应: t=${recvTime.toFixed(2)}ms, 距发送=${costMs}ms`)
@@ -87,13 +87,13 @@ gameSocket.onMsg(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
 
   // 战报统一从 matches 数组取(单场1个, 系列N个, 战报查询1个), 战报字节转字符串
   const sc = stringifyMatches(body)
-  const matches = ((sc as any).matches ?? []) as PB_BattleMatchResult[]
-  const total = sc.total_matches ?? matches.length
+  const matches = (sc as any).matches as PB_BattleMatchResult[]
+  if (matches.length === 0) throw new Error('战报响应缺少 matches')
+  const total = sc.total_matches!
 
   // ---- 战报回放 / 单场: 只有 1 场----
   if (sc.ret_type == 1 || matches.length <= 1) {
-    const single = matches.length > 0 ? matches[0] : null
-    _navigate?.('/battle-field', { state: { battleResult: single } })
+    _navigate?.('/battle-field', { state: { battleResult: matches[0] } })
     return
   }
 
@@ -101,8 +101,8 @@ gameSocket.onMsg(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   const series: BattleSeriesResult = {
     sc,
     total,
-    win: sc.win_matches ?? 0,
-    seriesResult: sc.series_result ?? 0,
+    win: sc.win_matches!,
+    seriesResult: sc.series_result!,
   }
   console.log(`[Battle] 系列战斗结果: total=${series.total}, win=${series.win}, result=${series.seriesResult}`)
   _navigate?.('/battle-field', { state: { battleSeries: series } })

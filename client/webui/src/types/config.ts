@@ -1,5 +1,5 @@
 
-import { getCachedConfig } from '@/services/configmanager'
+import { getCachedConfig } from '@/services/config/configmanager'
 
 // ============================================================
 //  配置表类型 (从 Luban 导出的 JSON 配置)

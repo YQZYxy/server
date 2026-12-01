@@ -10,7 +10,7 @@ PROC_STATE_UNKNOWN = 2
 # 可执行文件名里的后缀, 跨平台统一去掉后再比服务名
 EXE_NAME_SUFFIX = ".exe"
 
-# Linux /proc 里已删除文件的后缀, 部署目录被删时 cwd 链接会带上它
+# Linux /proc 里已删除文件的后缀, 工作目录被删时 cwd 链接会带上它
 LINUX_DELETED_SUFFIX = " (deleted)"
 
 # 系统进程表枚举缓冲与路径长度

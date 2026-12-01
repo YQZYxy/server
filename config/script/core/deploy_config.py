@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """部署配置读写与校验.
 
-统一管理两份部署配置副本(部署目录, 默认 debug):
-    <deploy_dir>/serverbaseconfig.json   公共配置
-    <deploy_dir>/serverlistconfig.json   分区清单
+统一管理两份配置副本(工作目录, 默认 debug):
+    <work_dir>/serverbaseconfig.json   公共配置
+    <work_dir>/serverlistconfig.json   分区清单
 
 仓库里的 config/serverbaseconfig.json, config/serverlistconfig.json 只作为默认模板.
 GUI 编辑器和命令行向导共用这里的字段定义与校验规则, 避免两套逻辑漂移.

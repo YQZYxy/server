@@ -419,38 +419,38 @@ message P_MmoRoleState_SC
 	optional int32 value				= 6;	// 附加数值(伤害飘字/恢复生命)
 }
 
-// 客户端 -> 归属服: 申请进入跨服玩法
-// MHT_CROSS_ENTER_CS = 20012
-message P_CrossEnter_CS
+// 客户端 -> 归属服: 申请进入场景
+// MHT_SCENE_ENTER_CS = 20012
+message P_SceneEnter_CS
 {
-	optional int32 cross_type	= 1;	// 1小跨服 2大跨服
+	optional uint32 scene_id	= 1;	// 场景id, 由服务器据此决定目标网关
 	optional uint32 activity_id	= 2;	// 关联活动, 0表示默认场景
 }
 
-// 归属服 -> 客户端: 跨服进场票据(跨服地址与令牌)
-// MHT_CROSS_ENTER_SC = 20013
-message P_CrossEnter_SC
+// 归属服 -> 客户端: 场景网关地址与令牌
+// MHT_SCENE_ENTER_SC = 20013
+message P_SceneEnter_SC
 {
 	optional bool success		= 1;	// 是否成功
 	optional string error		= 2;	// 失败原因
-	optional string scene_ip	= 3;	// 跨服客户端入口ip
-	optional uint32 scene_port	= 4;	// 跨服客户端入口端口
-	optional string token		= 5;	// 连接跨服的认证令牌
+	optional string scene_ip	= 3;	// 场景网关入口ip
+	optional uint32 scene_port	= 4;	// 场景网关入口端口
+	optional string token		= 5;	// 进入场景网关的认证令牌
 	optional uint64 expire_time	= 6;	// 票据过期时间
-	optional int32 cross_type	= 7;	// 跨服类型
+	optional uint32 scene_id	= 7;	// 场景id
 }
 
-// 客户端 -> 跨服: 会话认证
-// MHT_CROSS_AUTH_CS = 20014
-message P_CrossAuth_CS
+// 客户端 -> 场景网关: 会话认证
+// MHT_SCENE_AUTH_CS = 20014
+message P_SceneAuth_CS
 {
 	optional uint64 role_uid	= 1;	// 角色uid
 	optional string token		= 2;	// 归属服下发的令牌
 }
 
-// 跨服 -> 客户端: 跨服会话认证结果
-// MHT_CROSS_AUTH_SC = 20015
-message P_CrossAuth_SC
+// 场景网关 -> 客户端: 会话认证结果
+// MHT_SCENE_AUTH_SC = 20015
+message P_SceneAuth_SC
 {
 	optional bool success		= 1;	// 是否成功
 	optional string error		= 2;	// 失败原因

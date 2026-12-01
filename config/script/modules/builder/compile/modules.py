@@ -19,7 +19,7 @@ class BuildModule(Module):
 
     ID = "build"
     TITLE = "编译打包"
-    DESCRIPTION = "CMake 配置/编译, 校验部署目录产物, 构建前端资源"
+    DESCRIPTION = "CMake 配置/编译, 校验工作目录产物, 构建前端资源"
 
     OPTIONS = (
         Option("build_type", "构建类型 (debug/release)", "choice",
@@ -53,12 +53,12 @@ class BuildRunner(ModuleRunner):
 
         build_root = self.m_settings.Path("build.build_root")
         build_dir = os.path.join(build_root, self.m_build_type)
-        output_dir = self.m_settings.deploy_dir
+        output_dir = self.m_settings.work_dir
         if not output_dir:
-            raise ModuleError("尚未选择部署目录, 请先运行 python auto.py 选择")
+            raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
 
         console.Line("  项目根目录: %s" % self.m_root)
-        console.Line("  部署目录: %s" % output_dir)
+        console.Line("  工作目录: %s" % output_dir)
 
         if bool(self.m_options["webui_only"]):
             self.BuildWebuiOnly(output_dir)

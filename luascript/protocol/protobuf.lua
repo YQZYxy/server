@@ -40,6 +40,23 @@ function M.SendMsgToUid(uid, msg_type, body)
 	return cpp_SendMsgToUid(uid, msg_type, body_encoded)
 end
 
+-- 按角色 uid 批量发送同一条消息
+function M.SendMsgToUids(uids, msg_type, body)
+	if not uids or #uids <= 0 then
+		return 0
+	end
+	local body_encoded = M.EncodeBody(msg_type, body)
+	if not body_encoded then return 0 end
+	return cpp_SendMsgToUids(uids, msg_type, body_encoded)
+end
+
+-- 推送给全服在线玩家
+function M.SendMsgToAll(msg_type, body)
+	local body_encoded = M.EncodeBody(msg_type, body)
+	if not body_encoded then return 0 end
+	return cpp_SendMsgToAll(msg_type, body_encoded)
+end
+
 -- 按角色role发送消息
 function M.SendMsgToRole(role, msg_type, body)
 	if not role or not role.uid or role.uid <= 0 then

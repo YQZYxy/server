@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
 import { chatStore } from '@/store/chat-store'
 import { ChatBubblePanel, ChatTypeSwitchPanel } from '@/components/chat'
@@ -28,9 +28,9 @@ export default function ChatPage() {
   const anchorMsgIdRef = useRef(0) // loadMore前可见的第一条消息id
 
   const channel = channels[currentType]
-  const messages = channel?.messages ?? []
-  const loading = channel?.loading ?? false
-  const has_more = channel?.has_more ?? true
+  const messages = channel!.messages
+  const loading = channel!.loading
+  const has_more = channel!.has_more
 
   // 每次进入都从服务器拉最新
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function ChatPage() {
     if (!text) return
 
     setInput('')
-    gameSocket.sendMsg(MHT.MHT_CHAT_CS, {
+    gameSocket.send(MHT.MHT_CHAT_CS, {
       req_type: 0,
       type: currentType,
       chat_msg: text,

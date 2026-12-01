@@ -13,7 +13,7 @@ SCRIPT_PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 代码里读取配置的调用形式
 READ_KEY_PATTERN = re.compile(
-    r'(?:Require|Get|Path|OptionalPath|LocalValue|GetDeployDirRaw)\(\s*"([a-z0-9_.]+)"'
+    r'(?:Require|Get|Path|OptionalPath|LocalValue|GetWorkDirRaw)\(\s*"([a-z0-9_.]+)"'
 )
 
 # Option 的 default_from 也指向配置键

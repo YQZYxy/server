@@ -4,33 +4,22 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
-import { getHeroConfig } from '@/types'
-import { Job, JOB_ICONS, DEFAULT_HERO_ICON } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import PanelShell from '@/components/common/panel-shell'
 import HeroDetailPanel from './hero-detail-panel'
 
 // 注册协议
-gameSocket.onMsg(MHT.MHT_SYNC_HERO_DATA_SC, (body) => gameStore.setState({ heroData: body }))
-gameSocket.onMsg(MHT.MHT_SYNC_LINEUP_DATA_SC, (body) => gameStore.setState({ lineupData: body }))
-
-/** 从配置获取英雄名 (同步) */
-function getHeroName(heroId: number): string {
-  const configs = getHeroConfig()
-  return configs?.find(c => c.hero_id === heroId)?.name || `英雄#${heroId}`
-}
-
-/** 从配置获取英雄图标 (角色职业映射) */
-function getHeroIcon(heroId: number): string {
-  const configs = getHeroConfig()
-  const job = configs?.find(c => c.hero_id === heroId)?.job
-  return JOB_ICONS[(job ?? 0) as Job] ?? DEFAULT_HERO_ICON
-}
+gameSocket.onMessage(MHT.MHT_SYNC_HERO_DATA_SC, (body) => gameStore.setState({ heroData: body }))
+gameSocket.onMessage(MHT.MHT_SYNC_LINEUP_DATA_SC, (body) => gameStore.setState({ lineupData: body }))
 
 export default function HeroPanel() {
   const heroData = gameStore(s => s.heroData)
-  const heroes = useMemo(() => heroData?.hero_data?.heroes ?? [], [heroData])
+  const heroes = useMemo(() => {
+    if (!heroData) throw new Error('英雄数据未同步')
+    return heroData.hero_data!.heroes!
+  }, [heroData])
 
   // 当前选中英雄索引
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -43,7 +32,7 @@ export default function HeroPanel() {
     }
   }, [heroes.length, currentIndex])
 
-  const currentHero = heroes[currentIndex] ?? null
+  const currentHero = heroes[currentIndex]
 
   // 触摸滑动
   const touchStartX = useRef(0)
@@ -68,15 +57,15 @@ export default function HeroPanel() {
 
   // 经验进度百分比
   const expPercent = useMemo(() => {
-    if (!currentHero?.exp) return 0
-    const level = currentHero.level ?? 1
+    if (!currentHero) return 0
+    const level = currentHero.level!
+    if (level < 1) throw new Error(`英雄等级非法: ${level}`)
     const expForNext = Math.floor(100 * Math.pow(1.5, level - 1))
-    if (expForNext <= 0) return 0
-    return Math.min(100, ((currentHero.exp ?? 0) / expForNext) * 100)
+    return Math.min(100, (currentHero.exp! / expForNext) * 100)
   }, [currentHero])
 
   // 战斗力(以服务端下发的为准)
-  const combatPower = useMemo(() => currentHero?.combat_power ?? 0, [currentHero])
+  const combatPower = useMemo(() => currentHero ? currentHero.combat_power! : 0, [currentHero])
 
   if (!currentHero) {
     return (
@@ -97,15 +86,15 @@ export default function HeroPanel() {
           {/* 英雄展示区 */}
           <div className="hero-display-area">
             <div className="hero-main-avatar">
-              <span className="hero-main-icon">{getHeroIcon(currentHero.hero_id ?? 0)}</span>
+              <span className="hero-main-icon">{GetHeroIcon(currentHero.hero_id!)}</span>
             </div>
-            <div className="hero-main-name">{getHeroName(currentHero.hero_id ?? 0)}</div>
+            <div className="hero-main-name">{GetHeroName(currentHero.hero_id!)}</div>
           </div>
 
           {/* 等级/经验 */}
           <div className="hero-level-area">
             <div className="hero-level-row">
-              <span className="hero-level-text">Lv.{currentHero.level ?? 1}</span>
+              <span className="hero-level-text">Lv.{currentHero.level!}</span>
               <button className="hero-detail-btn" onClick={() => setShowDetail(true)}>
                 📋 详细信息
               </button>
@@ -114,7 +103,7 @@ export default function HeroPanel() {
               <div className="exp-bar-track">
                 <div className="exp-bar-fill" style={{ width: `${expPercent}%` }} />
               </div>
-              <span className="hero-exp-text">{currentHero.exp ?? 0} / {Math.floor(100 * Math.pow(1.5, (currentHero.level ?? 1) - 1))}</span>
+              <span className="hero-exp-text">{currentHero.exp!} / {Math.floor(100 * Math.pow(1.5, currentHero.level! - 1))}</span>
             </div>
           </div>
 
@@ -130,12 +119,12 @@ export default function HeroPanel() {
             <div className="hero-list-icons">
               {heroes.map((h, idx) => (
                 <div
-                  key={h.hero_id ?? idx}
+                  key={h.hero_id!}
                   className={`hero-list-icon ${idx === currentIndex ? 'active' : ''}`}
                   onClick={() => switchHero(idx)}
                 >
-                  <span className="hero-list-emoji">{getHeroIcon(h.hero_id ?? 0)}</span>
-                  <span className="hero-list-level">Lv.{h.level ?? 1}</span>
+                  <span className="hero-list-emoji">{GetHeroIcon(h.hero_id!)}</span>
+                  <span className="hero-list-level">Lv.{h.level!}</span>
                 </div>
               ))}
             </div>

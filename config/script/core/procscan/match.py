@@ -41,7 +41,7 @@ def _MatchesServiceName(exe_name, service_name):
 def ServiceProcessState(process, instance_path, service_name):
     """进程是否属于指定实例的指定服务
 
-    先确认可执行文件名, 再确认目录: Windows 的可执行文件是部署根下共用的一份,
+    先确认可执行文件名, 再确认目录: Windows 的可执行文件是工作目录下共用的一份,
     只能靠工作目录区分实例; POSIX 的 argv0 本身就是 "实例目录/服务名".
     """
     exe_name = process.ExecutableName()

@@ -1,31 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
-import type { ToolCallRecord } from '@/types'
-
-interface ReasoningSection {
-  label: string
-  content: string
-}
-
-// 有序块: 保持 思考→工具→思考→工具→... 的顺序
-type AssistantBlock =
-  | { type: 'reasoning'; id: number; label: string; content: string }
-  | { type: 'tool_call'; tool: ToolCallRecord }
-
-interface AssistantMsgState {
-  content: string
-  blocks: AssistantBlock[]
-  streaming: boolean
-}
-
-interface MessageData {
-  role: 'user' | 'assistant'
-  content: string
-  isStreaming?: boolean
-  blocks?: AssistantBlock[]
-  // 向下兼容
-  reasoning?: ReasoningSection | null
-  toolCalls?: ToolCallRecord[]
-}
+import type {
+  AssistantBlock,
+  AssistantMsgState,
+  MessageData,
+  ReasoningContent,
+  ToolCallRecord,
+} from '@/types'
 
 function ToolCard({ tool }: { tool: ToolCallRecord }) {
   const [collapsed, setCollapsed] = useState(true)
@@ -63,7 +43,7 @@ function ToolCard({ tool }: { tool: ToolCallRecord }) {
   )
 }
 
-function ReasoningSection({ label, content }: ReasoningSection) {
+function ReasoningSection({ label, content }: ReasoningContent) {
   const [collapsed, setCollapsed] = useState(true)
 
   return (
@@ -158,8 +138,8 @@ export default function MessageListPanel({ messages, scrollRef }: MessageListPro
             key={i}
             msg={{
               content: msg.content,
-              blocks: msg.blocks ?? [],
-              streaming: msg.isStreaming ?? false,
+              blocks: msg.blocks!,
+              streaming: msg.isStreaming!,
             }}
           />
         )
@@ -169,4 +149,3 @@ export default function MessageListPanel({ messages, scrollRef }: MessageListPro
   )
 }
 
-export type { MessageData, AssistantMsgState, ReasoningSection, AssistantBlock }

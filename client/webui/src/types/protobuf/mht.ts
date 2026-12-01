@@ -46,10 +46,10 @@ export const MHT = {
   MHT_MMO_SKILL_CS: 20009,  // 释放技能请求
   MHT_MMO_DAMAGE_SC: 20010,  // 伤害同步
   MHT_MMO_ROLE_STATE_SC: 20011,  // 角色状态同步
-  MHT_CROSS_ENTER_CS: 20012,  // 客户端 -> 归属服: 申请进入跨服玩法
-  MHT_CROSS_ENTER_SC: 20013,  // 归属服 -> 客户端: 跨服进场票据(跨服地址与令牌)
-  MHT_CROSS_AUTH_CS: 20014,  // 客户端 -> 跨服: 会话认证
-  MHT_CROSS_AUTH_SC: 20015,  // 跨服 -> 客户端: 跨服会话认证结果
+  MHT_SCENE_ENTER_CS: 20012,  // 客户端 -> 归属服: 申请进入场景
+  MHT_SCENE_ENTER_SC: 20013,  // 归属服 -> 客户端: 场景网关地址与令牌
+  MHT_SCENE_AUTH_CS: 20014,  // 客户端 -> 场景网关: 会话认证
+  MHT_SCENE_AUTH_SC: 20015,  // 场景网关 -> 客户端: 会话认证结果
   MHT_LOGIN_CS: 30001,  // 角色登录请求
   MHT_LOGIN_SC: 30002,  // 角色登录返回
   MHT_GM_CS: 30003,  // GM指令请求
@@ -121,10 +121,10 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   20009: 'P_MmoSkill_CS',
   20010: 'P_MmoDamage_SC',
   20011: 'P_MmoRoleState_SC',
-  20012: 'P_CrossEnter_CS',
-  20013: 'P_CrossEnter_SC',
-  20014: 'P_CrossAuth_CS',
-  20015: 'P_CrossAuth_SC',
+  20012: 'P_SceneEnter_CS',
+  20013: 'P_SceneEnter_SC',
+  20014: 'P_SceneAuth_CS',
+  20015: 'P_SceneAuth_SC',
   30001: 'P_LoginReq_CS',
   30002: 'P_LoginReq_SC',
   30003: 'P_GM_CS',

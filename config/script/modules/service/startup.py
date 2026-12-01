@@ -65,7 +65,7 @@ class ServiceManager(SyncMixin, LogWindowMixin, LaunchMixin, FollowMixin):
         self.m_console = context.console
         self.m_targets = targets
         self.m_exe_dir = exe_dir
-        # 部署根只留可执行文件, 实例与公共配置, 前端 pid/日志归到网关实例目录
+        # 工作目录只留可执行文件, 实例与公共配置, 前端 pid/日志归到网关实例目录
         self.m_webui_runlog_dir = WebuiRunlogDir(targets)
         self.m_foreground = foreground
         self.m_webui = webui

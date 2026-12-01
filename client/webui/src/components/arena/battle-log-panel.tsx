@@ -3,9 +3,9 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import { arenaStore } from '@/store/arena/arena-store'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT, BattleType } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 import { sendBattle } from '@/services/battle'
 import type { P_ArenaBattleLog_SC } from '@/types'
 
@@ -26,15 +26,13 @@ export default function BattleLogPanel({ onClose }: BattleLogPanelProps) {
       }
     }
 
-    gameSocket.onMsg(MHT.MHT_ARENA_BATTLE_LOG_SC, handler)
+    const offLog = gameSocket.onMessage(MHT.MHT_ARENA_BATTLE_LOG_SC, handler)
     if (!mountedRef.current) {
       mountedRef.current = true
-      gameSocket.sendMsg(MHT.MHT_ARENA_CS, { req_type: 3 })
+      gameSocket.send(MHT.MHT_ARENA_CS, { req_type: 3 })
     }
 
-    return () => {
-      gameSocket.offMsg(MHT.MHT_ARENA_BATTLE_LOG_SC, handler)
-    }
+    return offLog
   }, [setBattleLogsData])
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -60,7 +58,7 @@ export default function BattleLogPanel({ onClose }: BattleLogPanelProps) {
           sortedLogs.map((log, idx) => (
             <div key={idx} className={`arena-log-item ${log.is_win ? 'arena-log-win' : 'arena-log-lose'}`}>
               <div className="arena-log-header">
-                <span className="arena-log-time">{formatTime(log.time ?? 0)}</span>
+                <span className="arena-log-time">{formatTime(log.time!)}</span>
                 <span className={`arena-log-result ${log.is_win ? 'win' : 'lose'}`}>
                   {log.is_win ? '胜利' : '失败'}
                 </span>
@@ -69,8 +67,8 @@ export default function BattleLogPanel({ onClose }: BattleLogPanelProps) {
                 <span className="arena-log-opponent">
                   对手: {log.opponent_name || `UID:${log.opponent_uid}`}
                 </span>
-                <span className={`arena-log-score ${(log.score_change || 0) >= 0 ? 'positive' : 'negative'}`}>
-                  {(log.score_change ?? 0) >= 0 ? '+' : ''}{log.score_change ?? 0}分
+                <span className={`arena-log-score ${(log.score_change!) >= 0 ? 'positive' : 'negative'}`}>
+                  {(log.score_change!) >= 0 ? '+' : ''}{log.score_change}分
                   <span className="arena-log-score-after"> ({log.score_after}分)</span>
                 </span>
                 <button

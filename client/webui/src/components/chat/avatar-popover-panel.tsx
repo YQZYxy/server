@@ -27,7 +27,7 @@ export default function AvatarPopoverPanel({ data: sender, onClose }: AvatarPopo
     <div className="avatar-popover" ref={ref}>
       <div className="avatar-popover-header">
         <span className="avatar-popover-icon">🧙</span>
-        <span className="avatar-popover-name">{sender.name || '未知'}</span>
+        <span className="avatar-popover-name">{sender.name}</span>
       </div>
       <div className="avatar-popover-info">
         <div>UID: {sender.uid}</div>

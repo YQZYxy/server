@@ -162,7 +162,7 @@ class Option(object):
 
     @property
     def local(self):
-        """默认值与写回都针对本地记录文件, 而不是部署目录里的配置副本"""
+        """默认值与写回都针对本地记录文件, 而不是工作目录里的配置副本"""
         return self.m_local
 
     @property
@@ -421,7 +421,7 @@ def PersistOptionValues(context, module, options, quiet=False):
         1. Option 声明了 default_from
         2. Option.persist 为 True
         3. 本次值与配置当前值不同
-    Option.local 为 True 时写回本地记录文件, 其余写回部署目录里的配置副本.
+    Option.local 为 True 时写回本地记录文件, 其余写回工作目录里的配置副本.
     这样 force/dry_run/server_id 之类的临时开关不会被保存.
     """
     settings = context.settings
@@ -514,8 +514,8 @@ class MenuRunner(object):
         context = self.m_context
         console = context.console
         console.Title("服务器脚本工具  (%s)" % PlatformName())
-        console.Line("  工作目录: %s" % context.project_root)
-        console.Line("  部署目录: %s" % (context.settings.deploy_dir or "未设置"))
+        console.Line("  项目根目录: %s" % context.project_root)
+        console.Line("  工作目录: %s" % (context.settings.work_dir or "未设置"))
         console.Line("  配置文件: %s" % context.settings.config_file)
         console.Line()
         for index, module in enumerate(self.m_modules, start=1):

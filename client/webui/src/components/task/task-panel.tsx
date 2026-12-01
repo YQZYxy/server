@@ -4,29 +4,29 @@
 
 import { useState } from 'react'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
+import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
 import { getTaskConfig, TaskStatus, TASK_STATUS } from '@/types'
 import type { PB_TaskSaveData } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import PanelShell from '@/components/common/panel-shell'
 
 // 注册任务数据协议
-gameSocket.onMsg(MHT.MHT_SYNC_TASK_DATA_SC, (body) => gameStore.setState({ task: body }))
+gameSocket.onMessage(MHT.MHT_SYNC_TASK_DATA_SC, (body) => gameStore.setState({ task: body }))
 
 /** 从配置查找任务名 (同步,需要已缓存) */
 function getTaskName(id: number): string {
-  const configs = getTaskConfig()
-  const cfg = configs?.find(c => c.task_id === id)
-  if (cfg) return cfg.name
-  return `任务#${id}`
+  const configs = getTaskConfig()!
+  const cfg = configs.find(c => c.task_id === id)
+  if (!cfg) throw new Error(`任务配置缺失: ${id}`)
+  return cfg.name
 }
 
 /** 从配置查找任务描述 */
 function getTaskDesc(id: number): string {
-  const configs = getTaskConfig()
-  const cfg = configs?.find(c => c.task_id === id)
-  if (cfg) return cfg.description
-  return ''
+  const configs = getTaskConfig()!
+  const cfg = configs.find(c => c.task_id === id)
+  if (!cfg) throw new Error(`任务配置缺失: ${id}`)
+  return cfg.description
 }
 
 export default function TaskPanel() {
@@ -34,8 +34,9 @@ export default function TaskPanel() {
   const [tab, setTab] = useState<'active' | 'completed'>('active')
 
   const taskData = task?.task_data
-  const activeTasks = taskData?.active_tasks || {}
-  const completedIds = taskData?.completed_tasks || []
+  if (!taskData) throw new Error('任务数据未同步')
+  const activeTasks = taskData.active_tasks!
+  const completedIds = taskData.completed_tasks!
 
   // 进行中任务列表
   const activeList = Object.entries(activeTasks)
@@ -58,7 +59,7 @@ export default function TaskPanel() {
           <span className="task-stat-label">已完成</span>
         </div>
         <div className="task-stat">
-          <span className="task-stat-value">{taskData?.max_active ?? 10}</span>
+          <span className="task-stat-value">{taskData.max_active}</span>
           <span className="task-stat-label">上限</span>
         </div>
       </div>
@@ -87,16 +88,16 @@ export default function TaskPanel() {
           ) : (
             <div className="task-list">
               {activeList.map(({ id, data }) => {
-                const objList = data?.objectives || []
+                const objList = data.objectives!
                 const total = objList.length
-                const done = objList.filter((o) => o?.completed)?.length || 0
+                const done = objList.filter((o) => o.completed).length
                 const pct = total > 0 ? (done / total) * 100 : 0
                 return (
                   <div key={id} className="task-card">
                     <div className="task-card-header">
                       <span className="task-name">{getTaskName(id)}</span>
-                      <span className="task-badge" style={{ color: TASK_STATUS[(data?.status ?? 0) as TaskStatus]?.color }}>
-                        {TASK_STATUS[(data?.status ?? 0) as TaskStatus]?.label || '未知'}
+                      <span className="task-badge" style={{ color: TASK_STATUS[data.status as TaskStatus].color }}>
+                        {TASK_STATUS[data.status as TaskStatus].label}
                       </span>
                     </div>
                     <div className="task-desc">{getTaskDesc(id)}</div>
@@ -111,10 +112,10 @@ export default function TaskPanel() {
                     {objList.length > 0 && (
                       <div className="task-obj-list">
                         {objList.map((obj, i) => (
-                          <div key={i} className={`task-obj ${obj?.completed ? 'done' : ''}`}>
-                            <span className="task-obj-icon">{obj?.completed ? '✅' : '⬜'}</span>
+                          <div key={i} className={`task-obj ${obj.completed ? 'done' : ''}`}>
+                            <span className="task-obj-icon">{obj.completed ? '✅' : '⬜'}</span>
                             <span className="task-obj-text">
-                              目标 {i + 1}: {obj?.current_count ?? 0}/{obj?.current_count ?? '?'}
+                              目标 {i + 1}: {obj.current_count}/{obj.current_count}
                             </span>
                           </div>
                         ))}

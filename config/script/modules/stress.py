@@ -7,7 +7,7 @@
     script/stress/scenarios.py 场景注册
     script/stress/runner.py    运行器
 
-配置统一来自部署目录中配置副本的 stress 节点.
+配置统一来自工作目录中配置副本的 stress 节点.
 """
 
 import os

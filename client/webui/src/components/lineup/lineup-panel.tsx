@@ -4,26 +4,15 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
-import { MHT, BattleType, BATTLE_TYPE_CONFIGS, getHeroConfig, Job, JOB_ICONS, DEFAULT_HERO_ICON, MAX_LINEUP_SLOTS, MAX_LINEUP_SLOT_COUNT } from '@/types'
-import PanelShell from '@/components/panel-shell'
+import gameSocket from '@/services/network/connection'
+import { MHT, BattleType, BATTLE_TYPE_CONFIGS, MAX_LINEUP_SLOTS, MAX_LINEUP_SLOT_COUNT } from '@/types'
+import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import PanelShell from '@/components/common/panel-shell'
 import { useDraggable } from '@/hooks/use-drag-system'
 import LineupSlotPanel from './lineup-slot-panel'
 
 // 阵容类型选择列表
 const BATTLE_TYPES = BATTLE_TYPE_CONFIGS
-
-// 获取英雄图标(从配置的角色职业映射)
-function getHeroIcon(heroId: number): string {
-  const configs = getHeroConfig()
-  const job = configs?.find(c => c.hero_id === heroId)?.job
-  return JOB_ICONS[(job ?? 0) as Job] ?? DEFAULT_HERO_ICON
-}
-
-function getHeroName(heroId: number): string {
-  const configs = getHeroConfig()
-  return configs?.find(c => c.hero_id === heroId)?.name || `英雄#${heroId}`
-}
 
 // ---- 可拖拽英雄卡片子组件 ----
 function HeroCard({
@@ -50,8 +39,8 @@ function HeroCard({
       className={`lineup-hero-card ${inLineup ? 'in-lineup' : ''} ${inOtherLineup ? 'in-other-lineup' : ''} ${selectedSlot >= 0 && !inLineup ? 'selectable' : ''}`}
       onClick={() => onClick(heroId)}
     >
-      <span className="lineup-hero-icon">{getHeroIcon(heroId)}</span>
-      <span className="lineup-hero-name">{getHeroName(heroId)}</span>
+      <span className="lineup-hero-icon">{GetHeroIcon(heroId)}</span>
+      <span className="lineup-hero-name">{GetHeroName(heroId)}</span>
       <span className="lineup-hero-level">Lv.{level}</span>
       {inLineup && <span className="lineup-hero-badge">已上阵</span>}
       {inOtherLineup && <span className="lineup-hero-badge other">他队</span>}
@@ -63,8 +52,14 @@ export default function LineupPanel() {
   const heroData = gameStore(s => s.heroData)
   const lineupData = gameStore(s => s.lineupData)
 
-  const heroes = useMemo(() => heroData?.hero_data?.heroes ?? [], [heroData])
-  const lineups = useMemo(() => lineupData?.lineup_data?.lineups ?? [], [lineupData])
+  const heroes = useMemo(() => {
+    if (!heroData) throw new Error('英雄数据未同步')
+    return heroData.hero_data!.heroes!
+  }, [heroData])
+  const lineups = useMemo(() => {
+    if (!lineupData) throw new Error('阵容数据未同步')
+    return lineupData.lineup_data!.lineups!
+  }, [lineupData])
 
   // 当前选中的战斗类型
   const [selectedBattleType, setSelectedBattleType] = useState<BattleType>(BattleType.MAIN_BATTLE)
@@ -85,8 +80,8 @@ export default function LineupPanel() {
   }
 
   const [localSlots, setLocalSlots] = useState<number[]>(() => {
-    const lineup = lineups.find(l => l.battle_type === selectedBattleType && (l.slot ?? 0) === 0)
-    return toFixedSlots(lineup?.hero_ids ?? [])
+    const lineup = lineups.find(l => l.battle_type === selectedBattleType && l.slot! === 0)
+    return toFixedSlots(lineup!.hero_ids!)
   })
 
   const [isDirty, setIsDirty] = useState(false)
@@ -99,8 +94,8 @@ export default function LineupPanel() {
   const otherLineupIds = useMemo(() => {
     const s = new Set<number>()
     for (const l of lineups) {
-      if (l.battle_type === selectedBattleType && (l.slot ?? 0) !== selectedLineupSlot) {
-        for (const id of l.hero_ids ?? []) if (id > 0) s.add(id)
+      if (l.battle_type === selectedBattleType && l.slot! !== selectedLineupSlot) {
+        for (const id of l.hero_ids!) if (id > 0) s.add(id)
       }
     }
     return s
@@ -108,8 +103,8 @@ export default function LineupPanel() {
 
   // 加载指定 (battle_type, slot) 阵容到本地编辑
   const loadLineup = useCallback((bt: BattleType, slotIdx: number) => {
-    const lineup = lineups.find(l => l.battle_type === bt && (l.slot ?? 0) === slotIdx)
-    setLocalSlots(toFixedSlots(lineup?.hero_ids ?? []))
+    const lineup = lineups.find(l => l.battle_type === bt && l.slot! === slotIdx)
+    setLocalSlots(toFixedSlots(lineup!.hero_ids!))
     setSelectedSlot(-1)
     setIsDirty(false)
   }, [lineups])
@@ -222,7 +217,7 @@ export default function LineupPanel() {
 
   // 保存
   const handleSave = useCallback(() => {
-    gameSocket.sendMsg(MHT.MHT_SYNC_LINEUP_UPDATE_CS, {
+    gameSocket.send(MHT.MHT_SYNC_LINEUP_UPDATE_CS, {
       battle_type: selectedBattleType,
       slot: selectedLineupSlot,
       hero_ids: localSlots,
@@ -240,23 +235,20 @@ export default function LineupPanel() {
   // 监听阵容变更响应
   useEffect(() => {
     const handler = (body: any) => {
-      if (body?.lineup_data?.lineups) {
-        gameStore.setState({ lineupData: body })
-        const bt = battleTypeRef.current
-        const slotIdx = lineupSlotRef.current
-        const lineup = body.lineup_data.lineups.find(
-          (l: any) => l.battle_type === bt && (l.slot ?? 0) === slotIdx,
-        )
-        if (lineup) {
-          setSelectedBattleType(bt)
-          setSelectedLineupSlot(slotIdx)
-          setLocalSlots(toFixedSlots(lineup.hero_ids ?? []))
-          setIsDirty(false)
-        }
+      gameStore.setState({ lineupData: body })
+      const bt = battleTypeRef.current
+      const slotIdx = lineupSlotRef.current
+      const lineup = body.lineup_data.lineups.find(
+        (l: any) => l.battle_type === bt && l.slot! === slotIdx,
+      )
+      if (lineup) {
+        setSelectedBattleType(bt)
+        setSelectedLineupSlot(slotIdx)
+        setLocalSlots(toFixedSlots(lineup.hero_ids!))
+        setIsDirty(false)
       }
     }
-    gameSocket.onMsg(MHT.MHT_SYNC_LINEUP_DATA_SC, handler)
-    return () => { gameSocket.offMsg(MHT.MHT_SYNC_LINEUP_DATA_SC, handler) }
+    return gameSocket.onMessage(MHT.MHT_SYNC_LINEUP_DATA_SC, handler)
   }, [])
 
   return (
@@ -321,12 +313,12 @@ export default function LineupPanel() {
         ) : (
           <div className="lineup-hero-grid">
             {heroes.map((h) => {
-              const heroId = h.hero_id ?? 0
+              const heroId = h.hero_id!
               return (
                 <HeroCard
                   key={heroId}
                   heroId={heroId}
-                  level={h.level ?? 1}
+                  level={h.level!}
                   linedUpIds={linedUpIds}
                   inOtherLineup={otherLineupIds.has(heroId)}
                   selectedSlot={selectedSlot}

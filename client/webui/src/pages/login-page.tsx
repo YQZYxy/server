@@ -5,8 +5,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
-import gameSocket from '@/services/socket'
-import { getSelectedServer } from '@/services/server-list'
+import gameSocket from '@/services/network/connection'
+import { getSelectedServer } from '@/services/network/server-list'
+import { SERVER_CONNECT_TIMEOUT_MS } from '@/shared/constants/network'
+import { RequiredString } from '@/shared/utils/protocol'
 import { MHT } from '@/types'
 
 export default function LoginPage() {
@@ -45,38 +47,44 @@ export default function LoginPage() {
     store.setLoading(true)
     store.setUsername(username)
 
-    const doSendLogin = () => {
+    const doSendLogin = () =>
+    {
       setStatus('已连接, 正在登录...')
-      gameSocket.sendMsg(MHT.MHT_LOGIN_CS, { login_user_name: username })
+      gameSocket.send(MHT.MHT_LOGIN_CS, { login_user_name: username })
       setStatus('登录已发起, 等待服务器响应...')
     }
 
     // TCP 已连, 直接发登录
-    if (gameSocket.gameConnected) {
+    if (gameSocket.gameConnected)
+    {
       doSendLogin()
       return
     }
 
-    gameSocket.onceMsg(MHT.MHT_SERVER_CONNECT_RESULT, (body: any) => {
-      if (body.success) {
+    if (!gameSocket.connected)
+    {
+      setStatus('正在连接服务器...')
+      gameSocket.connect()
+    }
+
+    // 网关在 WS 连接后自动创建 TCP, 等待连接结果后发登录
+    gameSocket.onceMessage<any>(MHT.MHT_SERVER_CONNECT_RESULT, SERVER_CONNECT_TIMEOUT_MS)
+      .then((body) =>
+      {
+        if (!body?.success)
+        {
+          throw new Error(RequiredString(body.error, 'SERVER_CONNECT_RESULT.error'))
+        }
         doSendLogin()
-      } else {
+      })
+      .catch((err: Error) =>
+      {
         setLoggingIn(false)
         isLoggingInRef.current = false
         store.setLoading(false)
-        setStatus(body.error || '连接服务器失败')
-        store.showToast('连接失败: ' + (body.error || '未知错误'), 'error')
-      }
-    })
-
-    if (!gameSocket.connected) {
-      setStatus('正在连接服务器...')
-      gameSocket.once('connected', () => {
-        // 网关自动创建 TCP, onceMsg 会收到结果
+        setStatus(err.message)
+        store.showToast('连接失败: ' + err.message, 'error')
       })
-      gameSocket.connect()
-    }
-    // 如果 WS 已连但 TCP 未连, onceMsg 会自动收到结果
   }, [username, store])
 
   // 登录结果
@@ -92,8 +100,7 @@ export default function LoginPage() {
         store.showToast('登录失败: ' + err, 'error')
       }
     }
-    gameSocket.onMsg(MHT.MHT_LOGIN_SC, handler)
-    return () => gameSocket.offMsg(MHT.MHT_LOGIN_SC, handler)
+    return gameSocket.onMessage(MHT.MHT_LOGIN_SC, handler)
   }, [navigate, store])
 
 
@@ -107,7 +114,7 @@ export default function LoginPage() {
         <h1>我的小鱼</h1>
         <div className="login-server">
           <span className="login-server-label">当前服务器</span>
-          <span className="login-server-name">{selectedServer?.name ?? ''}</span>
+          <span className="login-server-name">{selectedServer!.name}</span>
           <button className="login-server-switch" onClick={() => navigate('/servers')}>
             切换
           </button>

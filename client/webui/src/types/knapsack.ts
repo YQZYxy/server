@@ -3,7 +3,7 @@
 //  对应 share/protobuf/data.proto, roledata.proto
 // ============================================================
 
-import { getCachedConfig } from '@/services/configmanager'
+import { getCachedConfig } from '@/services/config/configmanager'
 import type { ItemConfig, ItemGlobalConfig } from './config'
 
 /** 获取道具配置(同步,需已缓存) */

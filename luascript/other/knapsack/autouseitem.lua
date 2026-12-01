@@ -2,25 +2,17 @@
 -- 道具使用效果
 -- ====================================================================
 
+local GLO = GLO
 local M = {}
+local Knapsack = GLO.Knapsack
 
--- 注册全部使用类型处理器
-function M.Init(knapsack)
-    if not knapsack then
-        LOG_ERROR("AutoUseItem.Init: 背包模块未加载")
+-- 增加角色经验
+Knapsack.RegisterUseHandler(Knapsack.USE_TYPE.ADD_EXP, function(role, item_config, num)
+    if not role then
         return false
     end
-
-    -- 增加角色经验
-    knapsack.RegisterUseHandler(knapsack.USE_TYPE.ADD_EXP, function(role, item_config, num)
-        if not role then
-            return false
-        end
-        role:AddExp(num)
-        return true
-    end)
-
+    role:AddExp(num)
     return true
-end
+end)
 
 return M

@@ -27,7 +27,7 @@ def Configure(settings, console, build_type, output_dir):
     """执行 CMake 配置
 
     走脚本生成的 CMakePresets.json, 与 VS Code / VS 共用同一份生成器, 架构与
-    构建目录; 部署目录再传一次, 保证 cache 始终跟随当前选择.
+    构建目录; 工作目录再传一次, 保证 cache 始终跟随当前选择.
     """
     console.Step("配置项目")
     cmake = FindCMake(settings, str(settings.Require("build.cmake_executable")))
@@ -36,8 +36,8 @@ def Configure(settings, console, build_type, output_dir):
         cmake,
         "--preset", build_type,
         "-DSERVER_OUTPUT_DIR=%s" % output_dir,
-        # VS 调试工作目录跟随部署目录
-        "-DSERVER_DEPLOY_DIR=%s" % output_dir,
+        # VS 调试工作目录与输出目录保持一致
+        "-DSERVER_WORK_DIR=%s" % output_dir,
     ]
 
     code = RunStreaming(command, settings.project_root, console)

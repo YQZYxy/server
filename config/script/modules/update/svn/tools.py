@@ -40,7 +40,7 @@ def FindSvn(settings):
 def SvnSetting(settings, key):
     """读取可选的配置项 svn.<key>, 缺省返回空字符串
 
-    svn 节点是可选的, 老部署目录的配置副本里可能没有, 这里不做强制校验.
+    svn 节点是可选的, 老工作目录的配置副本里可能没有, 这里不做强制校验.
     """
     section = settings.data.get("svn")
     if not isinstance(section, dict) or key not in section:

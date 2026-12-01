@@ -36,47 +36,37 @@ from .widgets import (
     ToolTip,
 )
 
-# 默认窗口尺寸与最小尺寸, 启动时保持原有比例
-DEFAULT_WINDOW_WIDTH = 1120
-DEFAULT_WINDOW_HEIGHT = 900
-DEFAULT_MIN_WIDTH = 760
-DEFAULT_MIN_HEIGHT = 480
-
-# 预留标题栏与任务栏, 避免初始窗口超出屏幕后边框拖不到
-SCREEN_MARGIN_WIDTH = 32
-SCREEN_MARGIN_HEIGHT = 96
-
-# 屏幕再小也保留的最小可用尺寸
-WINDOW_FLOOR_WIDTH = 480
-WINDOW_FLOOR_HEIGHT = 360
-
 # 嵌入主界面上方的编辑器类型, 与模块的 GUI_EDITOR 声明对应
 EDITOR_KINDS = ("deploy_config", "settings")
-# 分隔条宽度与最小可拖范围
-SPLITTER_WIDTH = 6
-SPLITTER_MIN_LEFT = 180
-SPLITTER_MIN_RIGHT = 480
-SPLITTER_MIN_OPTIONS = 120
-# 嵌入部署配置编辑器时上方区域的最低高度, 保证底部操作条不被拖没
-SPLITTER_MIN_EDITOR = 320
-SPLITTER_MIN_LOG = 80
 
-def ScreenMargin(root):
+def ScreenMargin(root, layout):
     """标题栏与任务栏的预留尺寸, 按 DPI 缩放换算"""
     scale = float(root.tk.call("tk", "scaling")) / (96.0 / 72.0)
-    return int(SCREEN_MARGIN_WIDTH * scale), int(SCREEN_MARGIN_HEIGHT * scale)
+    return (
+        int(layout["screen_margin_width"] * scale),
+        int(layout["screen_margin_height"] * scale),
+    )
 
-def InitialWindowSize(root):
+def InitialWindowSize(root, layout):
     """计算初始窗口尺寸与最小尺寸, 屏幕放不下时收窄到可见区域
 
     返回 (宽, 高, 最小宽, 最小高)
     """
-    margin_width, margin_height = ScreenMargin(root)
-    max_width = max(root.winfo_screenwidth() - margin_width, WINDOW_FLOOR_WIDTH)
-    max_height = max(root.winfo_screenheight() - margin_height, WINDOW_FLOOR_HEIGHT)
-    width = min(DEFAULT_WINDOW_WIDTH, max_width)
-    height = min(DEFAULT_WINDOW_HEIGHT, max_height)
-    return width, height, min(DEFAULT_MIN_WIDTH, width), min(DEFAULT_MIN_HEIGHT, height)
+    margin_width, margin_height = ScreenMargin(root, layout)
+    max_width = max(
+        root.winfo_screenwidth() - margin_width, layout["window_floor_width"]
+    )
+    max_height = max(
+        root.winfo_screenheight() - margin_height, layout["window_floor_height"]
+    )
+    width = min(layout["window_width"], max_width)
+    height = min(layout["window_height"], max_height)
+    return (
+        width,
+        height,
+        min(layout["window_min_width"], width),
+        min(layout["window_min_height"], height),
+    )
 
 
 def CenterGeometry(root, width, height):
@@ -111,6 +101,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_run_failed = False
         self.m_centered = False
         self.m_theme = GetTheme(context.settings)
+        self.m_layout = self.m_theme["layout"]
         self.m_embedded_editor = None
         self.m_editor_kind = ""
         self.m_suppress_editor_auto = False
@@ -120,7 +111,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_menu_buttons = []
 
         root.title("服务器脚本工具")
-        width, height, min_width, min_height = InitialWindowSize(root)
+        width, height, min_width, min_height = InitialWindowSize(root, self.m_layout)
         # 启动时居中显示, 避免出现在屏幕左上角或上次的随机位置
         root.geometry(CenterGeometry(root, width, height))
         root.minsize(min_width, min_height)
@@ -135,7 +126,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         # 左侧模块列表与右侧内容之间用分隔条, 可以拖动调整宽度
         self.m_split_h = tk.PanedWindow(
             main, orient="horizontal",
-            sashwidth=SPLITTER_WIDTH, sashrelief="flat",
+            sashwidth=self.m_layout["splitter_width"], sashrelief="flat",
             sashcursor="sb_h_double_arrow", opaqueresize=True, bd=0,
             background=self.m_theme["border"],
         )
@@ -143,7 +134,10 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
 
         left = ttk.Frame(self.m_split_h, width=200)
         left.pack_propagate(False)
-        self.m_split_h.add(left, minsize=SPLITTER_MIN_LEFT, stretch="never")
+        self.m_split_h.add(
+            left, minsize=self.m_layout["splitter_min_left"], stretch="never"
+        )
+        self.m_left_panel = left
 
         ttk.Label(
             left, text="模块",
@@ -160,7 +154,10 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
             self.m_listbox.insert("end", "%2d. %s" % (index, module.TITLE))
 
         right = ttk.Frame(self.m_split_h)
-        self.m_split_h.add(right, minsize=SPLITTER_MIN_RIGHT, stretch="always")
+        self.m_split_h.add(
+            right, minsize=self.m_layout["splitter_min_right"], stretch="always"
+        )
+        self.m_right_panel = right
         right.columnconfigure(0, weight=1)
         right.rowconfigure(2, weight=1)
         self.m_title = ttk.Label(
@@ -179,7 +176,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         # 参数区与日志区之间同样用分隔条, 可以拖动调整日志高度
         self.m_split_v = tk.PanedWindow(
             right, orient="vertical",
-            sashwidth=SPLITTER_WIDTH, sashrelief="flat",
+            sashwidth=self.m_layout["splitter_width"], sashrelief="flat",
             sashcursor="sb_v_double_arrow", opaqueresize=True, bd=0,
             background=self.m_theme["border"],
         )
@@ -187,13 +184,18 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
 
         # 上方参数区/编辑器共用一个容器, 下方始终保留输出日志
         self.m_top_host = ttk.Frame(self.m_split_v)
-        self.m_split_v.add(self.m_top_host, minsize=SPLITTER_MIN_OPTIONS, stretch="always")
+        self.m_split_v.add(
+            self.m_top_host, minsize=self.m_layout["splitter_min_options"], stretch="always"
+        )
         self.m_option_frame = ttk.Frame(self.m_top_host, padding=8)
         self.m_option_frame.pack(fill="both", expand=True)
         self.m_editor_frame = ttk.Frame(self.m_top_host)
 
         log_frame = ttk.LabelFrame(self.m_split_v, text="输出日志", padding=4)
-        self.m_split_v.add(log_frame, minsize=SPLITTER_MIN_LOG, stretch="never")
+        self.m_split_v.add(
+            log_frame, minsize=self.m_layout["splitter_min_log"], stretch="never"
+        )
+        self.m_log_frame = log_frame
 
         self.m_log = self.CreateLogText(log_frame)
         self.m_log.tag_configure("error", foreground=self.m_theme["error"])
@@ -216,6 +218,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         root.protocol("WM_DELETE_WINDOW", self.OnClose)
         root.bind("<Configure>", self.OnWindowConfigure, add="+")
         root.bind("<Map>", self.OnWindowMapped, add="+")
+        self.ApplyLayout()
         self.ApplyWindowTheme()
         self.m_listbox.selection_set(0)
         self.OnSelectModule(None)
@@ -241,6 +244,30 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
     def ApplyWindowTheme(self):
         """系统标题栏跟随主题, 只在 Windows 生效"""
         ApplyDarkTitleBar(self.m_root, bool(self.m_theme.get("dark")))
+
+    def TopPaneMinSize(self):
+        """上方区域的最小高度: 编辑器比参数区高, 避免拖拽时裁掉操作条"""
+        if self.m_embedded_editor is not None:
+            return self.m_layout["splitter_min_editor"]
+        return self.m_layout["splitter_min_options"]
+
+    def ApplyLayout(self):
+        """把配置里的分隔条宽度与各区域最小尺寸同步到当前窗口"""
+        splitter_width = self.m_layout["splitter_width"]
+        self.m_split_h.configure(sashwidth=splitter_width)
+        self.m_split_v.configure(sashwidth=splitter_width)
+        self.m_split_h.paneconfigure(
+            self.m_left_panel, minsize=self.m_layout["splitter_min_left"]
+        )
+        self.m_split_h.paneconfigure(
+            self.m_right_panel, minsize=self.m_layout["splitter_min_right"]
+        )
+        self.m_split_v.paneconfigure(
+            self.m_top_host, minsize=self.TopPaneMinSize()
+        )
+        self.m_split_v.paneconfigure(
+            self.m_log_frame, minsize=self.m_layout["splitter_min_log"]
+        )
 
     def OnWindowMapped(self, event):
         """窗口显示后再应用一次, 避免标题栏属性丢在未映射的窗口上"""
@@ -274,8 +301,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_console.Success("主题已切换: %s" % theme_name)
 
     def RefreshTheme(self):
-        """配置里的 ui.* 变化后重新应用主题"""
+        """配置里的 ui.* 变化后重新应用主题与布局"""
         self.m_theme = GetTheme(self.m_context.settings)
+        self.m_layout = self.m_theme["layout"]
         if hasattr(self, "m_theme_var"):
             self.m_theme_var.set(self.m_theme["name"])
         ApplyTkTheme(self.m_root, self.m_theme)
@@ -297,6 +325,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_desc.configure(foreground=self.m_theme["muted"])
         self.m_status.configure(foreground=self.m_theme["muted"])
         self.RefreshMenuTheme()
+        self.ApplyLayout()
         self.ApplyWindowTheme()
         if self.m_current is not None:
             self.ShowModule(self.m_current)
@@ -506,7 +535,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_editor_kind = kind
         self.m_run_button.configure(state="disabled")
         # 编辑器比参数区高, 抬高上方最小高度避免拖拽时裁掉操作条
-        self.m_split_v.paneconfigure(self.m_top_host, minsize=SPLITTER_MIN_EDITOR)
+        self.m_split_v.paneconfigure(
+            self.m_top_host, minsize=self.m_layout["splitter_min_editor"]
+        )
         try:
             if kind == "deploy_config":
                 from .deploy_config_editor import OpenDeployConfigEditor
@@ -551,7 +582,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
             child.destroy()
         self.m_editor_frame.pack_forget()
         self.m_option_frame.pack(fill="both", expand=True)
-        self.m_split_v.paneconfigure(self.m_top_host, minsize=SPLITTER_MIN_OPTIONS)
+        self.m_split_v.paneconfigure(
+            self.m_top_host, minsize=self.m_layout["splitter_min_options"]
+        )
         self.m_run_button.configure(state="normal")
 
     def OnEmbeddedEditorClosed(self, editor):
