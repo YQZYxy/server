@@ -3,7 +3,29 @@
 // ============================================================
 
 import { getCachedConfig } from '@/services/config/configmanager'
-import type { BattlestageConfig, BattlemonstergroupConfig } from './config'
+
+// 怪物组条目(每个怪物实例的属性)
+export interface MonsterGroupEntry {
+  monster_id: number
+  count: number
+  level: number
+  attr_scale: number
+}
+
+// 主线关卡配置 (battlestageconfig.json)
+export interface BattlestageConfig {
+  level_id: number
+  name: string
+  desc: string
+  monster_group_ids: number[]
+}
+
+// 怪物组配置 (battlemonstergroupconfig.json)
+export interface BattlemonstergroupConfig {
+  monster_group_id: number
+  desc: string
+  monster_ids: MonsterGroupEntry[]
+}
 
 // ==================== 战斗类型 ====================
 

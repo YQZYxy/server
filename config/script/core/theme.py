@@ -9,9 +9,10 @@
     ui.log_font_family   日志字体
     ui.log_font_size     日志字号
     ui.window.*          主窗口初始尺寸, 最小尺寸, 屏幕预留与下限
-    ui.editor_window.*   独立编辑器窗口尺寸
+    ui.editor_window.*   右侧面板尺寸 (面板高度)
     ui.layout.*          分隔条, 参数区布局与文本截断长度
 
+以上字段都支持运行中修改配置后重新加载: GUI 会重新读取并立即应用.
 新增主题: 在 THEMES 里增加一份颜色表即可, 界面代码只读取颜色键.
 """
 

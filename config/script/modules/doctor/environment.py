@@ -90,12 +90,12 @@ def CheckTheme(settings, errors, console):
     )
 
 
-def CheckStress(warnings, console):
+def CheckStress(settings, warnings, console):
     """检查压测配置可读"""
     try:
         from ...stress.paths import load_config as load_stress_config
 
-        config = load_stress_config()
+        config = load_stress_config(settings)
     except Exception as error:
         warnings.append("压测配置不可用: %s" % error)
         return

@@ -22,8 +22,12 @@ class SettingsModule(Module):
     DESCRIPTION = "查看/修改工作目录中的配置副本, 支持路径热调整"
 
     OPTIONS = ()
-    # GUI 下直接在右侧嵌入 JSON 配置编辑器
-    GUI_EDITOR = "settings"
+
+    def CreatePanel(self, parent, context, theme, console):
+        # 延迟导入, 命令行模式下不加载 tkinter
+        from ..gui.settings_panel import SettingsPanel
+
+        return SettingsPanel(parent, context, theme, console)
 
     def Run(self, context, options):
         return SettingsEditor(context).Run()

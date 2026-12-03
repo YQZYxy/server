@@ -10,7 +10,7 @@
     python auto.py --list                   列出全部模块
     python auto.py --module build --option build_type=release
     python auto.py --module deploy_config
-    python auto.py --module validate_config --option instance=s1
+    python auto.py --module validate_config --option instances=s1
     python auto.py --module svn_update
     python auto.py --module hot_update --option instances=s1,s2 --option content=lua,config
     python auto.py --config path/to/scriptconfig.json

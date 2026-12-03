@@ -7,7 +7,7 @@
     <work_dir>/serverlistconfig.json    分区清单
 
 仓库里的 config/serverbaseconfig.json, config/serverlistconfig.json 只作为默认模板.
-GUI 模式打开独立编辑器, 命令行模式使用分步向导; 两者共用同一份字段定义与校验规则.
+GUI 模式在主界面右侧打开面板, 命令行模式使用分步向导; 两者共用同一份字段定义与校验规则.
 
 按职责拆分:
     fields.py    字段的命令行输入与解析

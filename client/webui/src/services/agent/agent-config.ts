@@ -1,6 +1,5 @@
 import type { AgentConfig } from '@/types'
-
-const STORAGE_KEY = 'xiaoyu_config'
+import { LOCAL_STORAGE_KEYS } from '@/shared/constants/storage'
 
 const DEFAULT_CONFIG: AgentConfig = {
   apiUrl: 'https://api.deepseek.com/v1',
@@ -24,7 +23,7 @@ let cachedConfig: AgentConfig | null = null
 
 export function loadConfig(): AgentConfig {
   if (cachedConfig) return { ...cachedConfig }
-  const raw = localStorage.getItem(STORAGE_KEY)
+  const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.AGENT_CONFIG)
   const saved: Partial<AgentConfig> = raw ? JSON.parse(raw) : {}
   cachedConfig = { ...DEFAULT_CONFIG, ...saved }
   return { ...cachedConfig }
@@ -32,7 +31,7 @@ export function loadConfig(): AgentConfig {
 
 export function saveConfig(config: AgentConfig): void {
   cachedConfig = { ...config }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+  localStorage.setItem(LOCAL_STORAGE_KEYS.AGENT_CONFIG, JSON.stringify(config))
 }
 
 export function getDefaultConfig(): AgentConfig {
@@ -58,18 +57,14 @@ function saveToHistory(storageKey: string, value: string): void {
   localStorage.setItem(storageKey, JSON.stringify(updated))
 }
 
-const URL_HISTORY_KEY = 'xiaoyu_url_history'
-const KEY_HISTORY_KEY = 'xiaoyu_key_history'
-const MODEL_HISTORY_KEY = 'xiaoyu_model_history'
+export function getUrlHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_URL_HISTORY) }
+export function saveUrlToHistory(url: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_URL_HISTORY, url) }
 
-export function getUrlHistory(): string[] { return getHistory(URL_HISTORY_KEY) }
-export function saveUrlToHistory(url: string): void { saveToHistory(URL_HISTORY_KEY, url) }
+export function getApiKeyHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_KEY_HISTORY) }
+export function saveApiKeyToHistory(key: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_KEY_HISTORY, key) }
 
-export function getApiKeyHistory(): string[] { return getHistory(KEY_HISTORY_KEY) }
-export function saveApiKeyToHistory(key: string): void { saveToHistory(KEY_HISTORY_KEY, key) }
-
-export function getModelHistory(): string[] { return getHistory(MODEL_HISTORY_KEY) }
-export function saveModelToHistory(model: string): void { saveToHistory(MODEL_HISTORY_KEY, model) }
+export function getModelHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_MODEL_HISTORY) }
+export function saveModelToHistory(model: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_MODEL_HISTORY, model) }
 
 export async function syncConfigToServer(
   apiUrl: string,

@@ -15,17 +15,36 @@ function bytesToString(val: unknown): string {
   return new TextDecoder('utf-8').decode(u8)
 }
 
-// 外部模块回调 (模块在此注册,收到战报后回调)
-const _battleCallbacks = new Set<(body: P_GasBattle_SC) => void>()
+// 外部模块回调: 按战斗类型分组, 避免各模块收到无关类型的战报
+const _battleCallbacks = new Map<number, Set<(body: P_GasBattle_SC) => void>>()
 
-/** 注册战报回调(收到战报协议后调用,此时 body.matches[].replay_text 已转字符串) */
-export function onBattleResult(cb: (body: P_GasBattle_SC) => void): () => void {
-  _battleCallbacks.add(cb)
-  return () => { _battleCallbacks.delete(cb) }
+/** 注册指定战斗类型的战报回调(收到战报协议后调用) */
+export function onBattleResult(
+  battleType: number,
+  cb: (body: P_GasBattle_SC) => void,
+): () => void {
+  let callbacks = _battleCallbacks.get(battleType)
+  if (!callbacks) {
+    callbacks = new Set()
+    _battleCallbacks.set(battleType, callbacks)
+  }
+  callbacks.add(cb)
+  return () => offBattleResult(battleType, cb)
 }
 
-export function offBattleResult(cb: (body: P_GasBattle_SC) => void): void {
-  _battleCallbacks.delete(cb)
+/** 移除指定战斗类型的战报回调 */
+export function offBattleResult(battleType: number, cb: (body: P_GasBattle_SC) => void): void {
+  const callbacks = _battleCallbacks.get(battleType)
+  if (!callbacks) return
+  callbacks.delete(cb)
+  if (callbacks.size === 0) _battleCallbacks.delete(battleType)
+}
+
+/** 按战斗类型分发战报, 只回调对应类型的监听者 */
+function dispatchBattleResult(body: P_GasBattle_SC): void {
+  const callbacks = _battleCallbacks.get(body.battle_type ?? 0)
+  if (!callbacks) return
+  callbacks.forEach(cb => cb(body))
 }
 
 // 路由跳转(收到战报后自动跳到 /battle-field)
@@ -44,7 +63,7 @@ export interface BattleSeriesResult {
   sc: P_GasBattle_SC       // 合并下发的 SC
   total: number            // 总场次
   win: number              // 已获胜场数
-  seriesResult: number     // 总结果: PB_BattleResultType(1=胜 2=负 4=平)
+  seriesResult: number     // 总结果: PE_BattleResultType(1=胜 2=负 4=平)
 }
 
 // 将 SC.matches[] 中各场战报字节串转字符串
@@ -83,7 +102,7 @@ gameSocket.onMessage(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   gameStore.getState().setLoading(false)
 
   // 1 战报回放不回调外部 0是战斗
-  if (body.ret_type == 0) _battleCallbacks.forEach(cb => cb(body))
+  if (body.ret_type == 0) dispatchBattleResult(body)
 
   // 战报统一从 matches 数组取(单场1个, 系列N个, 战报查询1个), 战报字节转字符串
   const sc = stringifyMatches(body)

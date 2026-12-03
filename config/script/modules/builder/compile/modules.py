@@ -28,7 +28,8 @@ class BuildModule(Module):
         Option("build_mode", "构建模式", "choice",
                default_from="build.default_mode",
                items=[("增量编译", "incremental"), ("完全重编", "clean")]),
-        Option("webui_only", "只构建前端 (跳过服务端编译)", "bool", default=False),
+        Option("webui_only", "只构建前端 (跳过服务端编译)", "bool",
+               default_from="build.webui_only", default=False),
         Option("jobs", "并行任务数 (0=自动)", "int",
                default_from="build.jobs"),
     )

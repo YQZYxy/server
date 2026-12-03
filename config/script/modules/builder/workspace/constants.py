@@ -12,7 +12,7 @@ LAUNCH_FILE_NAME = "launch.json"
 SETTINGS_FILE_NAME = "settings.json"
 CPP_PROPERTIES_FILE_NAME = "c_cpp_properties.json"
 
-# 本地记录键前缀, 编辑器参数写在 AUTO_LOCAL_STATE_FILE_NAME 的 workspace 节点下
+# 编辑器参数在 autoconfig.json 副本里的键前缀, 统一落在 workspace 节点下
 LOCAL_PREFIX = "workspace"
 
 # 服务的默认源码目录

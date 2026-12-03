@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""压力测试工具包(GUI).
+"""压力测试业务包.
 
-入口:
-    python -m config.script.stress          # 终端启动
-    python -m config.script.stress --check  # 只校验配置与协议路径
+面板入口在主界面右侧 (modules/stress.py 的 CreatePanel), 本包只提供业务:
+    paths.py      配置路径解析
+    protocol.py   proto 描述符与消息编解码
+    metrics.py    指标与延迟统计
+    bot.py        机器人连接与登录
+    scenarios.py  场景注册
+    runner.py     压测编排
+    sysmon.py     服务端进程采样
 
-Windows 下由主工具的“压测工具”模块用 pythonw 启动, 不会出现控制台黑框.
-
-配置: 工作目录中配置副本的 stress 节点
-扩展场景: 在 stress/scenarios.py 里用 @register_scenario 注册新类, 界面自动识别
+扩展场景: 在 stress/scenarios.py 里用 @register_scenario 注册新类, 面板自动识别.
 """
 
 __all__ = [
@@ -20,5 +22,4 @@ __all__ = [
     "scenarios",
     "runner",
     "sysmon",
-    "gui",
 ]

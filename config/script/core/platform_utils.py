@@ -628,18 +628,6 @@ def ConsolePythonExecutable():
     return executable
 
 
-def GuiPythonExecutable():
-    """返回启动 GUI 子进程用的解释器.
-
-    Windows 优先 pythonw.exe, 避免压测窗口再附带一个控制台.
-    """
-    if IS_WINDOWS:
-        candidate = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-        if os.path.isfile(candidate):
-            return candidate
-    return sys.executable
-
-
 def EntryCommand(entry_script, module_id, options):
     """构造通过根入口执行指定模块的命令行"""
     command = [ConsolePythonExecutable(), entry_script, "--cli", "--module", module_id]

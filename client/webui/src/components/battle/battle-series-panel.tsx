@@ -10,7 +10,7 @@ import type { PB_BattleMatchResult } from '@/types'
 import type { BattleSeriesResult } from '@/services/battle'
 import BattleFieldPanel from './battle-field-panel'
 
-// 系列总结果文案(对应 PB_BattleResultType)
+// 系列总结果文案(对应 PE_BattleResultType)
 const SERIES_RESULT_META: Record<number, { text: string; cls: string }> = {
   1: { text: '系列胜利', cls: 'series-win' },
   2: { text: '系列失败', cls: 'series-lose' },

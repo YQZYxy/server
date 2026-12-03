@@ -6,9 +6,10 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
+import { LOCAL_STORAGE_KEYS } from '@/shared/constants/storage'
 import PanelShell from '@/components/common/panel-shell'
 
-const HISTORY_KEY = 'gm_history'
+// GM 指令历史最大保存条数
 const MAX_HISTORY = 50
 const SHORTCUTS = [
   { label: '热更lua', cmd: 'reloadlua' },
@@ -16,7 +17,7 @@ const SHORTCUTS = [
 ]
 
 function loadHistory(): string[] {
-  const raw = localStorage.getItem(HISTORY_KEY)
+  const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.GM_HISTORY)
   return raw ? JSON.parse(raw) : []
 }
 
@@ -24,7 +25,7 @@ function saveHistory(cmd: string): void {
   let list = loadHistory()
   list = [cmd, ...list.filter(c => c !== cmd)]
   if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY)
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(list))
+  localStorage.setItem(LOCAL_STORAGE_KEYS.GM_HISTORY, JSON.stringify(list))
 }
 
 export default function GMPanel() {

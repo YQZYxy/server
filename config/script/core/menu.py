@@ -6,6 +6,8 @@
     1. 在 modules 下新建模块类, 继承 Module
     2. 在 modules/__init__.py 的 create_modules() 里追加实例
     3. 入口菜单会自动出现对应编号, GUI 也会自动出现对应列表项
+
+需要自定义界面的模块覆盖 Module.CreatePanel 返回统一的面板类.
 """
 
 import traceback
@@ -35,7 +37,7 @@ class Option(object):
     def __init__(self, name, title, kind, default_from=None, default=None,
                  items=None, help_text="", required=False, persist=True,
                  item_tips=None, groups=None, layout="auto", secret=False,
-                 local=False, editable=False, dir_from=None, dir_config_key="",
+                 editable=False, dir_from=None, dir_config_key="",
                  path_mode="dir"):
         self.m_name = name
         self.m_title = title
@@ -50,7 +52,6 @@ class Option(object):
         self.m_groups = groups
         self.m_layout = layout
         self.m_secret = secret
-        self.m_local = local
         self.m_editable = editable
         self.m_dir_from = dir_from
         self.m_dir_config_key = dir_config_key
@@ -161,11 +162,6 @@ class Option(object):
         return self.m_persist
 
     @property
-    def local(self):
-        """默认值与写回都针对本地记录文件, 而不是工作目录里的配置副本"""
-        return self.m_local
-
-    @property
     def editable(self):
         """下拉框可编辑: 既能从候选里选, 也能直接输入候选外的值"""
         return self.m_editable
@@ -176,13 +172,8 @@ class Option(object):
         return self.m_path_mode
 
     def Default(self, context):
-        """读取默认值, 配置字段缺失时直接报错
-
-        local 为 True 时从本地记录文件读取, 缺失则回退到声明里的默认值.
-        """
-        if self.m_default_from and self.m_local:
-            value = context.settings.LocalValue(self.m_default_from, self.m_default)
-        elif self.m_default_from:
+        """读取默认值, 配置字段缺失时直接报错"""
+        if self.m_default_from:
             value = context.settings.Require(self.m_default_from)
         else:
             value = self.m_default
@@ -190,8 +181,8 @@ class Option(object):
         if self.m_kind == "choice" and value is not None:
             value = str(value)
             values = [item[1] for item in self.ResolveItems(context)]
-            # 可编辑下拉或回调候选允许配置里保存候选外的值
-            if values and not self.m_editable and value not in values:
+            # 允许空值表示未选择, 可编辑下拉或回调候选则允许候选外的值
+            if value and values and not self.m_editable and value not in values:
                 raise ModuleError(
                     "配置默认值不在可选范围内: %s = %s" % (self.m_default_from or self.m_name, value)
                 )
@@ -421,25 +412,15 @@ def PersistOptionValues(context, module, options, quiet=False):
         1. Option 声明了 default_from
         2. Option.persist 为 True
         3. 本次值与配置当前值不同
-    Option.local 为 True 时写回本地记录文件, 其余写回工作目录里的配置副本.
+    所有参数统一写回工作目录里的配置副本.
     这样 force/dry_run/server_id 之类的临时开关不会被保存.
     """
     settings = context.settings
     changed = []
-    local_values = {}
-    config_changed = False
     for option in module.OPTIONS:
         if not option.persist or not option.default_from:
             continue
         if option.name not in options:
-            continue
-        if option.local:
-            current = settings.LocalValue(option.default_from, option.m_default)
-            value = _MatchConfigType(options[option.name], current)
-            if value == current:
-                continue
-            local_values[option.default_from] = value
-            changed.append(option.default_from)
             continue
         current = settings.Require(option.default_from)
         value = _MatchConfigType(options[option.name], current)
@@ -447,23 +428,16 @@ def PersistOptionValues(context, module, options, quiet=False):
             continue
         settings.SetValue(option.default_from, value)
         changed.append(option.default_from)
-        config_changed = True
 
     if not changed:
         return []
 
-    if local_values:
-        try:
-            settings.SetLocalValues(local_values)
-        except ConfigError as error:
-            raise ModuleError("写回本地记录失败: %s" % error) from error
-    if config_changed:
-        try:
-            settings.Save()
-        except ConfigError as error:
-            raise ModuleError(
-                "写回模块参数失败 (%s): %s" % (settings.config_file, error)
-            ) from error
+    try:
+        settings.Save()
+    except ConfigError as error:
+        raise ModuleError(
+            "写回模块参数失败 (%s): %s" % (settings.config_file, error)
+        ) from error
 
     if not quiet:
         context.console.Line("[config] 已保存模块参数: %s" % ", ".join(changed))
@@ -477,10 +451,15 @@ class Module(object):
     TITLE = ""
     DESCRIPTION = ""
 
-    # GUI 需要独立编辑器的模块可在子类设置该标记, 由 GUI 负责打开对应窗口
-    GUI_EDITOR = ""
-
     OPTIONS = ()
+
+    def CreatePanel(self, parent, context, theme, console):
+        """创建 GUI 右侧面板并返回面板实例.
+
+        返回 None 表示使用通用的 Option 参数表单; 需要自定义界面的模块
+        覆盖本方法并延迟导入面板类, 保证命令行模式不会加载 tkinter.
+        """
+        return None
 
     def Run(self, context, options):
         """执行模块, 子类必须实现"""

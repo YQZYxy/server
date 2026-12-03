@@ -7,7 +7,6 @@
 """
 
 
-from ..core.menu import Module
 from ..core.theme import THEMES
 
 
@@ -25,13 +24,15 @@ class ModuleMenuMixin(object):
         self.m_menu_bar.pack(fill="x", side="top")
 
         config_menu = self.CreateMenu(self.m_menu_bar, tearoff=0)
-        config_menu.add_command(label="编辑配置 (JSON)", command=self.OpenConfigEditor)
+        config_menu.add_command(
+            label="编辑配置 (JSON)", command=lambda: self.SelectModule("settings")
+        )
         config_menu.add_command(label="打开配置文件", command=self.OpenConfigFile)
         config_menu.add_command(label="重新加载配置", command=self.ReloadConfig)
         config_menu.add_separator()
         config_menu.add_command(
             label="部署配置 (公共配置 / 实例清单)",
-            command=lambda: self.OpenEditor("deploy_config"),
+            command=lambda: self.SelectModule("deploy_config"),
         )
         config_menu.add_separator()
 
@@ -129,13 +130,22 @@ class ModuleMenuMixin(object):
         if module is None:
             return
         if module is self.m_current:
-            # 重复点击同一模块: 编辑器被关掉过就重新展开
-            if getattr(module, "GUI_EDITOR", "") and self.m_embedded_editor is None:
-                self.OpenEditor(str(module.GUI_EDITOR), module)
             return
         # 切换模块前保留当前表单值, 避免回来时恢复默认
         self.CaptureCurrentOptions()
         self.ShowModule(module)
+
+    def SelectModule(self, module_id):
+        """按模块 ID 选中左侧列表项, 供菜单快捷入口使用"""
+        for index, module in enumerate(self.m_modules):
+            if module.ID != module_id:
+                continue
+            self.m_listbox.selection_clear(0, "end")
+            self.m_listbox.selection_set(index)
+            self.m_listbox.see(index)
+            self.OnSelectModule(None)
+            return
+        self.m_console.Error("[界面] 找不到模块: %s" % module_id)
 
     def RefreshMenuTheme(self):
         """自绘菜单栏与弹出菜单跟随主题"""

@@ -16,7 +16,6 @@ from .widgets import (
     Checkbox,
     FileListBox,
     MultiChoiceBox,
-    ScrollFrame,
     ShortHelp,
     StringListBox,
     ToolTip,
@@ -152,20 +151,23 @@ class OptionFormMixin(object):
             self.m_option_widgets.append((option, "multi_choice", widget, items))
             return
 
+        selected = [default] if option.kind == "choice" and default else (default or [])
         widget = MultiChoiceBox(
             border,
             groups,
-            default or [],
+            selected,
             self.m_theme,
             command=self.OnOptionChanged,
             tips=tips,
             option_tip=option.help_text,
             expand=True,
             compact=True,
+            exclusive=(option.kind == "choice"),
         )
         widget.pack(fill="both", expand=True, padx=1, pady=1)
         self.m_list_frame.rowconfigure(index * 2 + 1, weight=1)
-        self.m_option_widgets.append((option, "multi_choice", widget, groups))
+        widget_kind = "choice_list" if option.kind == "choice" else "multi_choice"
+        self.m_option_widgets.append((option, widget_kind, widget, groups))
 
     def ChangeOptionDir(self, option, path):
         """切换文件列表参数的目录: 写入配置后重建表单, 列表随之刷新"""
@@ -355,6 +357,9 @@ class OptionFormMixin(object):
                 options[option.name] = bool(variable.get())
             elif kind in ("multi_choice", "list"):
                 options[option.name] = variable.Values()
+            elif kind == "choice_list":
+                values = variable.Values()
+                options[option.name] = values[0] if values else ""
             elif kind == "choice":
                 label = variable.get()
                 if label in mapping:
@@ -383,6 +388,9 @@ class OptionFormMixin(object):
                 raw[option.name] = bool(variable.get())
             elif kind in ("multi_choice", "list"):
                 raw[option.name] = variable.Values()
+            elif kind == "choice_list":
+                values = variable.Values()
+                raw[option.name] = values[0] if values else ""
             elif kind == "choice":
                 label = variable.get()
                 raw[option.name] = mapping.get(label, label)

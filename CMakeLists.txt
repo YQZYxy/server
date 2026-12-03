@@ -216,6 +216,19 @@ function(configure_server target_name)
     link_base_libs(${target_name})
 endfunction()
 
+# 声明服务器可执行文件: 收集当前目录源码并应用通用配置
+# 可选 EXCLUDE 参数用于从源码列表剔除平台专属文件
+function(add_server_executable target_name)
+    cmake_parse_arguments(ARG "" "" "EXCLUDE" ${ARGN})
+    glob_sources(${target_name}_SRC_FILES)
+    if(ARG_EXCLUDE)
+        list(REMOVE_ITEM ${target_name}_SRC_FILES ${ARG_EXCLUDE})
+    endif()
+    add_executable(${target_name} ${${target_name}_SRC_FILES})
+    target_include_directories(${target_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    configure_server(${target_name})
+endfunction()
+
 # 编译共享库
 add_subdirectory(share EXCLUDE_FROM_ALL)
 

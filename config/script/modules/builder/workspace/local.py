@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""本地记录里的编辑器参数与 include 路径校验."""
+"""工作目录副本里的编辑器参数与 include 路径校验."""
 
 import os
 
@@ -8,10 +8,10 @@ from .options import WORKSPACE_OPTIONS
 
 
 def ResolveLocal(settings):
-    """读取本地记录里的编辑器参数, 缺失时用模块默认值"""
+    """读取工作目录副本里的编辑器参数, 缺失时用模块默认值"""
     local = {}
     for option in WORKSPACE_OPTIONS:
-        value = settings.LocalValue(option.default_from, option.m_default)
+        value = settings.Require(option.default_from)
         local[option.name] = option.Coerce(value)
     return local
 

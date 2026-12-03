@@ -57,6 +57,7 @@
         "cmake_generator": "",
         "windows_arch": "x64",
         "jobs": 0,
+        "webui_only": false,
         "debug_instance": "s1",
         "release_instance": "s2",
         "sub_projects": [
@@ -77,6 +78,9 @@
         ],
         "link": false,
         "skip_existing": true,
+        "force": false,
+        "update_config": false,
+        "dry_run": false,
         "copy_pdb": true,
         "create_database": true,
         "mysql_executable": "mysql",
@@ -91,6 +95,109 @@
     },
     "reset_db": {
         "instances": []
+    },
+    "backup": {
+        "instances": [],
+        "schema_only": false
+    },
+    "restore_db": {
+        "instances": [],
+        "backup_file": ""
+    },
+    "status": {
+        "instances": [],
+        "probe": true
+    },
+    "gm": {
+        "instances": [],
+        "command": ""
+    },
+    "merge": {
+        "servers": [],
+        "target": "",
+        "import_mode": "skip",
+        "stop_first": true,
+        "backup_target": true,
+        "write_config": true,
+        "start_after": false
+    },
+    "validate_config": {
+        "instances": []
+    },
+    "sql_change": {
+        "script": "sql_change.sql",
+        "instances": []
+    },
+    "workspace": {
+        "service_dirs": [
+            "gatewayserver=gatewayserver",
+            "logicserver=logicserver",
+            "dbserver=dbserver",
+            "globalserver=globalserver"
+        ],
+        "shared_includes": [],
+        "logic_includes": [],
+        "db_includes": [],
+        "global_includes": [
+            "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include"
+        ],
+        "extra_defines": [],
+        "agent_memory_dir": "D:/YQZY/agent_memory",
+        "webui_url": "http://localhost:5173",
+        "files_exclude": [
+            "**/.git",
+            "**/__pycache__",
+            "**/build",
+            "**/.vs",
+            "**/ipch",
+            "**/*.pdb",
+            "**/*.lib",
+            "**/*.dll",
+            "**/*.obj",
+            "**/*.tlog",
+            "**/lib",
+            "**/debug/**",
+            "**/release/",
+            "**/node_modules/",
+            "**/dist/",
+            "include/",
+            "luban-4.5.0/"
+        ],
+        "search_exclude": [
+            "**/build/**",
+            "**/.vs/**",
+            "**/lib/**",
+            "**/node_modules/",
+            "**/dist/",
+            "luban-4.5.0/",
+            "**/.git/**",
+            "**/ipch/**",
+            "**/.pb**"
+        ],
+        "watcher_exclude": [
+            "**/build/**",
+            "**/.vs/**",
+            "**/lib/**",
+            "**/node_modules/",
+            "**/dist/",
+            "luban-4.5.0/",
+            "**/.git/**"
+        ]
+    },
+    "hot_update": {
+        "instances": [],
+        "content": [
+            "lua",
+            "config"
+        ],
+        "reload": true
+    },
+    "svn": {
+        "scope": "project",
+        "path": ".",
+        "revision": "HEAD",
+        "username": "",
+        "interactive": false
     },
     "service": {
         "start_instances": [
@@ -114,8 +221,8 @@
         ],
         "default_log_service": "logicserver",
         "log_auto_close": true,
+        "log_pattern": "",
         "default_clear_scope": "log",
-        "default_validate_instance": "s1",
         "validate_work_dir": ".validate",
         "validate_timeout": 30,
         "validate_show_lines": 40,
@@ -138,6 +245,12 @@
         "frontend_output_dir": "client/webui/src/types/protobuf",
         "frontend_module_file": "protocolbuf.mjs",
         "frontend_types_file": "protocolbuf.d.ts",
+        "frontend_omit": [
+            "verify",
+            "delimited",
+            "typeurl",
+            "convert"
+        ],
         "frontend_protobuf_runtime_version": "8.7.1",
         "frontend_protobuf_cli_version": "2.6.1",
         "copy_enabled": false,
@@ -148,6 +261,7 @@
     },
     "lua_bindings": {
         "define_file": "luascript/cppbindings.lua",
+        "check": false,
         "scan_dirs": [
             "share/lua",
             "logicserver/luaext"
@@ -187,14 +301,18 @@
             }
         ],
         "data_dir": "config/配置表",
-        "luban_dll": "config/配置表/luban/Luban.dll"
+        "luban_dll": "config/配置表/luban/Luban.dll",
+        "tables": [],
+        "refresh": false
     },
     "stress": {
         "proto_dir": "luascript/proto",
         "report_dir": "stress_reports",
-        "state_file": "stress_gui.json"
+        "state_file": "stress_gui.json",
+        "check": false
     },
     "package": {
+        "version": "",
         "output_dir": "release_pkg",
         "archive_format": "zip",
         "include_pdb": false,

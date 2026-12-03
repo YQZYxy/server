@@ -1,8 +1,23 @@
 // ============================================================
 //  属性枚举
-//  属性id 从 0 连续编号, 与 share/proto/battledata.proto 的 PB_Attr 保持一致
+//  属性id 从 0 连续编号, 与 share/proto/battledata.proto 的 PE_Attr 保持一致
 //  是否百分比由属性配置的 is_per 标记, 这里不分区
 // ============================================================
+
+import { getCachedConfig } from '@/services/config/configmanager'
+
+// 属性配置 (attrconfig.json)
+export interface AttrConfig {
+  attr_id: number
+  name: string
+  base: number
+  is_per: number
+}
+
+/** 获取属性配置(同步) */
+export function getAttrConfig(): AttrConfig[] | undefined {
+  return getCachedConfig<AttrConfig[]>('attrconfig')
+}
 
 export enum Attr {
   HEALTH = 0,

@@ -14,8 +14,8 @@ import {
   MAX_RECONNECT_ATTEMPTS,
   RECONNECT_BASE_DELAY_MS,
   RECONNECT_MAX_DELAY_MS,
-  STORAGE_KEYS,
 } from '@/shared/constants/network'
+import { SESSION_STORAGE_KEYS } from '@/shared/constants/storage'
 import { getSelectedServer, serverBaseUrl } from './server-list'
 
 /** 不打印日志的协议 */
@@ -164,7 +164,7 @@ export class GameSocket
     const state = gameStore.getState()
     state.setConnected(false)
     state.setReconnecting(false)
-    sessionStorage.removeItem(STORAGE_KEYS.RECONNECT_USERNAME)
+    sessionStorage.removeItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME)
 
     this.m_intentionalDisconnect = true
     this.m_state = ConnectionState.Disconnected

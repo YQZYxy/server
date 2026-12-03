@@ -4,7 +4,35 @@
 // ============================================================
 
 import { getCachedConfig } from '@/services/config/configmanager'
-import type { ItemConfig, ItemGlobalConfig } from './config'
+
+// 道具配置 (itemconfig.json)
+export interface ItemConfig {
+  item_id: number
+  name: string
+  description: string
+  item_type: number
+  sub_type: number
+  quality: number
+  level: number
+  auto_use: boolean
+  use_type: number
+  discard: boolean
+  max_stack: number
+  sell_price: number
+  buy_price: number
+  gas_effects: number[]
+  damage: number
+  attack_speed: number
+  armor: number
+  slot: number
+  [key: string]: any
+}
+
+// 物品全局配置 (itemglobalconfig.json)
+export interface ItemGlobalConfig {
+  max_knapsack_slots: number
+  [key: string]: any
+}
 
 /** 获取道具配置(同步,需已缓存) */
 export function getItemConfig(): ItemConfig[] | undefined {

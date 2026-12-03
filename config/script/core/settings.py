@@ -29,7 +29,8 @@ WORK_DIR_PRESETS = (
 )
 
 # 本地记录文件生成在仓库根auto.py运行路径的
-AUTO_LOCAL_STATE_FILE_NAME = "autolocalconfig.json"
+# 保存自动工作目录与 svn 凭据缓存, 模块参数统一写在 autoconfig.json 副本里
+AUTO_LOCAL_STATE_FILE_NAME = "autoworkdir.json"
 AUTO_LOCAL_STATE_DIR_NAME = ".vscode"
 
 # 脚本配置文件固定名称
@@ -277,35 +278,6 @@ class Settings(object):
         """读取本地记录文件, 不存在时返回空字典"""
         return LoadLocalState(self.base_config_file, self.m_project_root)
 
-    def LocalValue(self, key_path, default=None):
-        """读取本地记录字段(AUTO_LOCAL_STATE_FILE_NAME), 缺失时返回默认值
-        """
-        state = self.load_local_state()
-        node = state
-        for part in key_path.split("."):
-            if not isinstance(node, dict) or part not in node:
-                return default
-            node = node[part]
-        return node
-
-    def SetLocalValues(self, values):
-        """批量写入本地记录字段, 支持点分路径新增子节点"""
-        if not values:
-            return
-        path = self.local_state_path()
-        state = self.load_local_state()
-        for key_path, value in values.items():
-            parts = key_path.split(".")
-            node = state
-            for part in parts[:-1]:
-                child = node.get(part)
-                if not isinstance(child, dict):
-                    child = {}
-                    node[part] = child
-                node = child
-            node[parts[-1]] = copy.deepcopy(value)
-        write_json(path, state)
-
     def SetValue(self, key_path, value):
         """修改已有字段, 不允许新增未知字段, 避免拼写错误写坏配置"""
         parts = key_path.split(".")
@@ -348,13 +320,6 @@ def default_config_path(entry_file):
     """从根入口脚本推导脚本配置路径"""
     entry_dir = os.path.dirname(os.path.abspath(entry_file))
     return os.path.join(entry_dir, "config", "script", AUTO_CONFIG_FILE_NAME)
-
-
-def package_config_path():
-    """从 script/core 反推脚本配置文件路径"""
-    core_dir = os.path.dirname(os.path.abspath(__file__))
-    script_dir = os.path.dirname(core_dir)
-    return os.path.join(script_dir, AUTO_CONFIG_FILE_NAME)
 
 
 def ResolveWorkDir(settings, raw_value):

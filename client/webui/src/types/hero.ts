@@ -2,6 +2,32 @@
 //  英雄/阵容类型
 // ============================================================
 
+import { getCachedConfig } from '@/services/config/configmanager'
+
+// 角色配置 (heroconfig.json)
+export interface HeroConfig {
+  hero_id: number
+  name: string
+  description: string
+  job: number
+  max_level: number
+  base_exp: number
+  exp_multiplier: number
+  starting_abilities: number[]
+  equip_types: number[]
+  /** [attr_id, value][] */
+  base_attr: [number, number][]
+  /** [attr_id, value][] */
+  attr_growth: [number, number][]
+}
+
+// 角色等级配置 (herolevelconfig.json)
+export interface HeroLevelConfig {
+  level: number
+  level_rewards: any[]
+  [key: string]: any
+}
+
 //  职业
 export enum Job {
   NONE = 0,
@@ -25,10 +51,6 @@ export const MAX_LINEUP_SLOTS = 5
 
 /** 每个战斗类型的最大阵容数量*/
 export const MAX_LINEUP_SLOT_COUNT = 3
-
-
-import { getCachedConfig } from '@/services/config/configmanager'
-import type { HeroConfig, HeroLevelConfig } from './config'
 
 /** 获取角色配置(同步,需已缓存) */
 export function getHeroConfig(): HeroConfig[] | undefined {

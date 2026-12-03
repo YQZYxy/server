@@ -2,7 +2,7 @@
 //  选服列表与归属服地址
 // ====================================================================
 
-import { STORAGE_KEYS } from '@/shared/constants/network'
+import { SESSION_STORAGE_KEYS } from '@/shared/constants/storage'
 
 /** 服务器条目, 由默认服 /api/servers 下发 */
 export interface ServerInfo
@@ -49,12 +49,12 @@ export function serverBaseUrl(server: ServerInfo): string
 /** 保存选中的服务器, 页面刷新后仍连回同一台服 */
 export function selectServer(server: ServerInfo): void
 {
-  sessionStorage.setItem(STORAGE_KEYS.SELECTED_SERVER, JSON.stringify(server))
+  sessionStorage.setItem(SESSION_STORAGE_KEYS.SELECTED_SERVER, JSON.stringify(server))
 }
 
 /** 读取已选服务器, 未选服时返回 null */
 export function getSelectedServer(): ServerInfo | null
 {
-  const raw = sessionStorage.getItem(STORAGE_KEYS.SELECTED_SERVER)
+  const raw = sessionStorage.getItem(SESSION_STORAGE_KEYS.SELECTED_SERVER)
   return raw ? (JSON.parse(raw) as ServerInfo) : null
 }

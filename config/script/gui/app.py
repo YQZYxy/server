@@ -3,7 +3,8 @@
 """Windows Tkinter GUI.
 
 入口在 Windows 且检测到可用 GUI 时加载本模块.
-GUI 与命令行共用同一套 Module / Option 定义, 新增模块会自动出现在左侧列表.
+GUI 与命令行共用同一套 Module / Option 定义: 模块声明 OPTIONS 时使用通用
+参数表单, 需要自定义界面时在 CreatePanel 里返回统一的面板类.
 """
 
 import subprocess
@@ -13,7 +14,7 @@ import traceback
 
 from ..core.console import COLOR_BLUE
 from ..core.errors import ScriptError
-from ..core.menu import Module, PersistOptionValues  # noqa: F401
+from ..core.menu import PersistOptionValues
 from ..core.platform_utils import (
     CREATE_NEW_CONSOLE,
     ApplyDarkTitleBar,
@@ -27,17 +28,8 @@ from ..core.theme import ApplyTkTheme, GetTheme, ThemeListbox, ThemeText
 from .log_panel import GuiConsole, TeeStream
 from .module_menu import ModuleMenuMixin
 from .option_form import OptionFormMixin
-from .widgets import (
-    Checkbox,
-    MultiChoiceBox,
-    ScrollFrame,
-    ShortHelp,
-    StringListBox,
-    ToolTip,
-)
+from .widgets import ScrollFrame
 
-# 嵌入主界面上方的编辑器类型, 与模块的 GUI_EDITOR 声明对应
-EDITOR_KINDS = ("deploy_config", "settings")
 
 def ScreenMargin(root, layout):
     """标题栏与任务栏的预留尺寸, 按 DPI 缩放换算"""
@@ -102,9 +94,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_centered = False
         self.m_theme = GetTheme(context.settings)
         self.m_layout = self.m_theme["layout"]
-        self.m_embedded_editor = None
-        self.m_editor_kind = ""
-        self.m_suppress_editor_auto = False
+        # 模块自定义面板按模块 ID 缓存, 切换时保留面板状态
+        self.m_panels = {}
+        self.m_panel = None
         self.m_list_settle_job = None
         self.m_param_fit_job = None
         self.m_menus = []
@@ -139,10 +131,12 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         )
         self.m_left_panel = left
 
-        ttk.Label(
+        # 模块标题使用加粗字体, 主题刷新时需要同步字号
+        self.m_module_label = ttk.Label(
             left, text="模块",
             font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold"),
-        ).pack(anchor="w")
+        )
+        self.m_module_label.pack(anchor="w")
         self.m_listbox = tk.Listbox(
             left, exportselection=False,
             font=(self.m_theme["font_family"], self.m_theme["module_list_font_size"]),
@@ -182,14 +176,13 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         )
         self.m_split_v.grid(row=2, column=0, sticky="nsew")
 
-        # 上方参数区/编辑器共用一个容器, 下方始终保留输出日志
+        # 右侧内容统一容器: 通用参数表单与模块自定义面板共用
         self.m_top_host = ttk.Frame(self.m_split_v)
         self.m_split_v.add(
             self.m_top_host, minsize=self.m_layout["splitter_min_options"], stretch="always"
         )
         self.m_option_frame = ttk.Frame(self.m_top_host, padding=8)
         self.m_option_frame.pack(fill="both", expand=True)
-        self.m_editor_frame = ttk.Frame(self.m_top_host)
 
         log_frame = ttk.LabelFrame(self.m_split_v, text="输出日志", padding=4)
         self.m_split_v.add(
@@ -246,8 +239,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         ApplyDarkTitleBar(self.m_root, bool(self.m_theme.get("dark")))
 
     def TopPaneMinSize(self):
-        """上方区域的最小高度: 编辑器比参数区高, 避免拖拽时裁掉操作条"""
-        if self.m_embedded_editor is not None:
+        """上方区域的最小高度: 自定义面板比参数区高, 避免拖拽时裁掉操作条"""
+        if self.m_panel is not None:
             return self.m_layout["splitter_min_editor"]
         return self.m_layout["splitter_min_options"]
 
@@ -301,9 +294,23 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_console.Success("主题已切换: %s" % theme_name)
 
     def RefreshTheme(self):
-        """配置里的 ui.* 变化后重新应用主题与布局"""
-        self.m_theme = GetTheme(self.m_context.settings)
-        self.m_layout = self.m_theme["layout"]
+        """配置里的 ui.* 变化后重新应用主题, 字体, 窗口尺寸与布局
+
+        ui.theme 到 ui.log_font_size 直接刷新颜色与字号; ui.window 同步
+        主窗口尺寸; ui.editor_window 同步面板高度; ui.layout 同步分隔条.
+        配置写坏时保持当前界面, 避免重新加载后整个窗口不可用.
+        """
+        try:
+            theme = GetTheme(self.m_context.settings)
+        except ScriptError as error:
+            self.m_console.Error("[界面] ui 配置无效, 保持当前界面: %s" % error)
+            if hasattr(self, "m_theme_var"):
+                self.m_theme_var.set(self.m_theme["name"])
+            return
+
+        previous_layout = self.m_layout
+        self.m_theme = theme
+        self.m_layout = theme["layout"]
         if hasattr(self, "m_theme_var"):
             self.m_theme_var.set(self.m_theme["name"])
         ApplyTkTheme(self.m_root, self.m_theme)
@@ -314,6 +321,13 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_listbox.configure(
             font=(self.m_theme["font_family"], self.m_theme["module_list_font_size"])
         )
+        self.m_module_label.configure(
+            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold")
+        )
+        self.m_title.configure(
+            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 2, "bold"),
+            foreground=self.m_theme["title_fg"],
+        )
         self.m_log.configure(
             font=(self.m_theme["log_font_family"], self.m_theme["log_font_size"])
         )
@@ -321,45 +335,87 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_log.tag_configure("warn", foreground=self.m_theme["warning"])
         self.m_log.tag_configure("ok", foreground=self.m_theme["success"])
         self.m_log.tag_configure("info", foreground=self.m_theme["info"])
-        self.m_title.configure(foreground=self.m_theme["title_fg"])
         self.m_desc.configure(foreground=self.m_theme["muted"])
         self.m_status.configure(foreground=self.m_theme["muted"])
         self.RefreshMenuTheme()
         self.ApplyLayout()
         self.ApplyWindowTheme()
+        # 所有已创建的面板统一刷新主题与字号
+        for panel in self.m_panels.values():
+            panel.RefreshTheme(self.m_theme)
         if self.m_current is not None:
             self.ShowModule(self.m_current)
+        # 尺寸最后应用, 避免表单重建把待处理的窗口尺寸请求覆盖掉
+        self.ApplyWindowSize(previous_layout)
+        if (
+            self.m_panel is not None
+            and previous_layout["editor_height"] != self.m_layout["editor_height"]
+        ):
+            self.m_root.after_idle(self.ExpandPanelPane)
+
+    def ApplyWindowSize(self, previous_layout=None):
+        """把 ui.window.* 同步到主窗口
+
+        最小尺寸随时生效; 配置的宽高变化时按新尺寸调整窗口, 并保证窗口
+        仍在屏幕可见范围内. previous_layout 为空表示只同步最小尺寸.
+        """
+        width, height, min_width, min_height = InitialWindowSize(
+            self.m_root, self.m_layout
+        )
+        self.m_root.minsize(min_width, min_height)
+        if previous_layout is None:
+            return
+        if (
+            previous_layout["window_width"] == self.m_layout["window_width"]
+            and previous_layout["window_height"] == self.m_layout["window_height"]
+        ):
+            return
+        self.m_root.update_idletasks()
+        screen_width = self.m_root.winfo_screenwidth()
+        screen_height = self.m_root.winfo_screenheight()
+        # 保留当前左上角, 超出屏幕时收回到可见区域
+        left = min(max(0, self.m_root.winfo_x()), max(0, screen_width - width))
+        top = min(max(0, self.m_root.winfo_y()), max(0, screen_height - height))
+        self.m_root.geometry("%dx%d+%d+%d" % (width, height, left, top))
+        # 立刻处理尺寸请求, 避免后续控件重建把它压回旧尺寸
+        self.m_root.update_idletasks()
 
     def ShowModule(self, module):
+        """在右侧显示模块界面: 自定义面板优先, 否则构建通用参数表单"""
         self.m_current = module
         self.m_title.configure(text="%s  (%s)" % (module.TITLE, module.ID))
         self.m_desc.configure(text=module.DESCRIPTION)
-        # 编辑器占用上方区域, 切到其他模块时先静默收起
-        editor_kind = str(getattr(module, "GUI_EDITOR", "") or "")
-        if self.m_embedded_editor is not None and editor_kind != self.m_editor_kind:
-            self.TeardownEmbeddedEditor()
+
+        # 先收起当前面板并清空通用表单, 两种界面共用同一个容器
+        self.HidePanel()
+        self.ClearOptionForm()
+
+        panel = self.GetPanel(module)
+        if panel is not None:
+            self.ShowPanel(panel)
+            return
+        if not module.OPTIONS:
+            self.m_option_frame.pack(fill="both", expand=True)
+            self.m_ttk.Label(self.m_option_frame, text="该模块没有参数").pack(anchor="w")
+            self.SetRunVisible(True)
+            return
+        self.m_option_frame.pack(fill="both", expand=True)
+        self.BuildOptionForm(module)
+        self.SetRunVisible(True)
+
+    def ClearOptionForm(self):
+        """清空通用参数表单控件与引用"""
+        for child in self.m_option_frame.winfo_children():
+            child.destroy()
+        self.m_option_widgets = []
+        self.m_param_frame = None
+        self.m_scroll_frame = None
+        self.m_list_frame = None
+
+    def BuildOptionForm(self, module):
+        """按模块的 Option 定义构建通用参数表单"""
         self.m_rebuilding_options = True
         try:
-            for child in self.m_option_frame.winfo_children():
-                child.destroy()
-            self.m_option_widgets = []
-            self.m_param_frame = None
-            self.m_scroll_frame = None
-            self.m_list_frame = None
-
-            # 图形编辑器类模块的操作都在独立窗口里
-            if getattr(module, "GUI_EDITOR", "") or not module.OPTIONS:
-                if getattr(module, "GUI_EDITOR", ""):
-                    # 选中模块即展开编辑器
-                    if not self.m_suppress_editor_auto:
-                        self.OpenEditor(editor_kind, module)
-                        return
-                    hint = "点击“运行”打开编辑器"
-                else:
-                    hint = "该模块没有参数"
-                self.m_ttk.Label(self.m_option_frame, text=hint).pack(anchor="w")
-                return
-
             cached = self.m_option_cache.get(module.ID, {})
             row_options = []
             list_options = []
@@ -397,6 +453,69 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         finally:
             self.m_rebuilding_options = False
 
+    def GetPanel(self, module):
+        """取模块面板, 首次选中时创建并缓存"""
+        panel = self.m_panels.get(module.ID)
+        if panel is not None:
+            return panel
+        try:
+            panel = module.CreatePanel(
+                self.m_top_host, self.m_context, self.m_theme, self.m_console
+            )
+        except ScriptError as error:
+            self.m_console.Error("[界面] %s 面板创建失败: %s" % (module.TITLE, error))
+            return None
+        except Exception:  # noqa: BLE001
+            self.m_console.Error("[界面] %s 面板创建失败:" % module.TITLE)
+            self.m_console.Line(traceback.format_exc())
+            return None
+        if panel is None:
+            return None
+        panel.SetConfigChangedHandler(self.OnConfigChanged)
+        self.m_panels[module.ID] = panel
+        return panel
+
+    def ShowPanel(self, panel):
+        """把模块面板显示到右侧, 并给面板留出足够高度"""
+        self.m_panel = panel
+        self.m_option_frame.pack_forget()
+        panel.m_frame.pack(fill="both", expand=True)
+        self.SetRunVisible(False)
+        self.m_split_v.paneconfigure(
+            self.m_top_host, minsize=self.m_layout["splitter_min_editor"]
+        )
+        self.m_root.after_idle(self.ExpandPanelPane)
+        panel.OnShow()
+
+    def HidePanel(self):
+        """收起当前模块面板, 面板实例保留以便切换回来继续使用"""
+        panel = self.m_panel
+        if panel is None:
+            return
+        self.m_panel = None
+        panel.OnHide()
+        panel.m_frame.pack_forget()
+        self.m_split_v.paneconfigure(
+            self.m_top_host, minsize=self.m_layout["splitter_min_options"]
+        )
+
+    def SetRunVisible(self, visible):
+        """自定义面板自带操作按钮, 通用表单才显示“运行”"""
+        if visible:
+            if not self.m_run_button.winfo_manager():
+                self.m_run_button.pack(side="right", before=self.m_clear_button)
+            self.m_run_button.configure(state="disabled" if self.m_running else "normal")
+            return
+        if self.m_run_button.winfo_manager():
+            self.m_run_button.pack_forget()
+
+    def OnConfigChanged(self):
+        """面板保存配置后清缓存, 刷新所有面板数据并按新配置重绘"""
+        self.m_option_cache.clear()
+        for panel in self.m_panels.values():
+            panel.RefreshData()
+        self.RefreshTheme()
+
     def OnWindowConfigure(self, event):
         """窗口尺寸变化后重新确认列表可见高度与参数区高度"""
         if event.widget is not self.m_root:
@@ -408,13 +527,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         if self.m_running:
             return
         module = self.m_current
-        if module is None:
-            return
-
-        # 特殊编辑器模块在 GUI 下直接打开嵌入编辑器
-        editor = str(getattr(module, "GUI_EDITOR", "") or "")
-        if editor:
-            self.OpenEditor(editor, module)
+        if module is None or self.m_panel is not None:
             return
 
         try:
@@ -498,129 +611,36 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
             pass
         self.m_root.after(80, self.PollConsole)
 
-    def OpenConfigEditor(self):
-        """菜单入口: 在右侧嵌入脚本配置编辑器"""
-        self.m_title.configure(text="编辑配置  (settings)")
-        self.m_desc.configure(text="直接编辑脚本配置副本, 保存后立即重新加载")
-        self.OpenEmbeddedEditor("settings")
-
     def OpenConfigFile(self):
         try:
             OpenPath(self.m_context.settings.config_file)
         except ScriptError as error:
             self.m_console.Error("[错误] %s" % error)
 
-    def OpenEditor(self, kind, module=None):
-        """按模块声明的 GUI_EDITOR 打开对应编辑器"""
-        if kind in EDITOR_KINDS:
-            self.OpenEmbeddedEditor(kind)
-            return
-        self.m_console.Error("[界面] 未知的编辑器类型: %s" % kind)
-
-    def OpenEmbeddedEditor(self, kind):
-        """在主界面上方嵌入编辑器, 同类型已打开时只聚焦"""
-        if self.m_embedded_editor is not None:
-            if self.m_editor_kind == kind:
-                self.m_embedded_editor.Focus()
-                return
-            # 换成另一种编辑器, 先静默收起旧的
-            self.TeardownEmbeddedEditor()
-
-        for child in self.m_editor_frame.winfo_children():
-            child.destroy()
-        # 只替换上方参数区, 输出日志保持可见
-        self.m_option_frame.pack_forget()
-        self.m_editor_frame.pack(fill="both", expand=True)
-        self.m_root.after_idle(self.ExpandEditorPane)
-        self.m_editor_kind = kind
-        self.m_run_button.configure(state="disabled")
-        # 编辑器比参数区高, 抬高上方最小高度避免拖拽时裁掉操作条
-        self.m_split_v.paneconfigure(
-            self.m_top_host, minsize=self.m_layout["splitter_min_editor"]
-        )
-        try:
-            if kind == "deploy_config":
-                from .deploy_config_editor import OpenDeployConfigEditor
-
-                self.m_embedded_editor = OpenDeployConfigEditor(
-                    self.m_editor_frame,
-                    self.m_context,
-                    self.m_theme,
-                    self.m_console,
-                    on_saved=self.OnEmbeddedEditorSaved,
-                    on_closed=self.OnEmbeddedEditorClosed,
-                    embedded=True,
-                )
-            else:
-                from .settings_editor import OpenSettingsEditor
-
-                self.m_embedded_editor = OpenSettingsEditor(
-                    self.m_editor_frame,
-                    self.m_context,
-                    self.m_theme,
-                    self.m_console,
-                    on_saved=self.OnEmbeddedEditorSaved,
-                    on_closed=self.OnEmbeddedEditorClosed,
-                    embedded=True,
-                )
-        except ScriptError as error:
-            self.m_console.Error("[界面] 编辑器打开失败: %s" % error)
-            self.OnEmbeddedEditorClosed(None)
-        except Exception:  # noqa: BLE001
-            self.m_console.Error("[界面] 编辑器打开失败:")
-            self.m_console.Line(traceback.format_exc())
-            self.OnEmbeddedEditorClosed(None)
-
-    def OnEmbeddedEditorSaved(self, _editor):
-        """编辑器保存后配置整体变化, 清掉表单缓存并按新配置刷新"""
-        self.m_option_cache.clear()
-        self.RefreshTheme()
-
-    def RestoreOptionsPane(self):
-        """收起编辑器后把上方区域交还参数区"""
-        for child in self.m_editor_frame.winfo_children():
-            child.destroy()
-        self.m_editor_frame.pack_forget()
-        self.m_option_frame.pack(fill="both", expand=True)
-        self.m_split_v.paneconfigure(
-            self.m_top_host, minsize=self.m_layout["splitter_min_options"]
-        )
-        self.m_run_button.configure(state="normal")
-
-    def OnEmbeddedEditorClosed(self, editor):
-        if editor is not None and self.m_embedded_editor is not editor:
-            return
-        self.m_embedded_editor = None
-        self.m_editor_kind = ""
-        self.RestoreOptionsPane()
-        if self.m_current is not None:
-            # 主动关闭后保持收起状态, 重新选择模块或点“运行”才再展开
-            self.m_suppress_editor_auto = True
-            try:
-                self.ShowModule(self.m_current)
-            finally:
-                self.m_suppress_editor_auto = False
-
-    def TeardownEmbeddedEditor(self):
-        """静默收起嵌入式编辑器, 恢复上方参数区 (不触发关闭回调)"""
-        editor = self.m_embedded_editor
-        self.m_embedded_editor = None
-        self.m_editor_kind = ""
-        if editor is not None:
-            editor.Detach()
-        self.RestoreOptionsPane()
-
-    def ExpandEditorPane(self):
-        """打开编辑器时把上方参数区拉高, 给编辑器留出空间"""
+    def ExpandPanelPane(self):
+        """按 ui.editor_window.height 拉高面板区域, 同时给日志区留出最小高度"""
         try:
             self.m_split_v.update_idletasks()
-            height = self.m_split_v.winfo_height()
-            if height > 0:
-                self.m_split_v.sash_place(0, 0, int(height * 0.7))
+            total_height = self.m_split_v.winfo_height()
+            if total_height <= 0:
+                return
+            # 日志区与分隔条必须先占位, 面板高度不能把日志区挤没
+            limit = (
+                total_height
+                - self.m_layout["splitter_min_log"]
+                - self.m_layout["splitter_width"]
+            )
+            target = max(
+                self.m_layout["splitter_min_editor"],
+                int(self.m_layout["editor_height"]),
+            )
+            target = min(target, max(self.m_layout["splitter_min_editor"], limit))
+            self.m_split_v.sash_place(0, 0, target)
         except Exception:  # noqa: BLE001
             pass
 
     def ReloadConfig(self):
+        """重新读取配置副本, 并刷新所有面板数据与界面"""
         try:
             self.m_context.settings.Reload()
         except ScriptError as error:
@@ -629,6 +649,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_console.Success("配置已重新加载")
         # 外部配置优先, 清掉内存里的临时表单值
         self.m_option_cache.clear()
+        for panel in self.m_panels.values():
+            panel.RefreshData()
         self.RefreshTheme()
 
     def OpenCli(self):
@@ -645,12 +667,18 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
     def OnClose(self):
         # 关闭前保存当前表单里的有效参数
         self.CaptureCurrentOptions()
+        for panel in self.m_panels.values():
+            if not panel.CanClose():
+                return
         if self.m_running:
             from tkinter import messagebox
 
             if not messagebox.askyesno("退出", "模块仍在运行, 确定退出吗?", parent=self.m_root):
                 return
+        for panel in self.m_panels.values():
+            panel.Close()
         self.m_root.destroy()
+
 
 def LaunchGui(context, modules):
     """启动 GUI 主循环"""

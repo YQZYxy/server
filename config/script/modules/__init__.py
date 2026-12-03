@@ -3,12 +3,12 @@
 """脚本模块注册表.
 
 模块按功能域放在子包里, 顶层只留不属于某一功能域的单文件模块:
-    builder/  编译, 编辑器配置生成
-    deploy/   实例生成, 实例配置编辑, 工作目录
-    data/     协议与配置表生成
-    ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
-    service/  服务器启停, 日志跟随, 日志清理
-    update/   SVN 更新 / 热更 / 配置校验
+    builder/      编译, 编辑器配置生成
+    deploy/       实例生成, 实例配置编辑, 工作目录
+    generators/   协议与配置表生成 (protobuf / Lua 绑定 / Luban 导表 / MySQL 表定义)
+    maintenance/  备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+    process/      服务器启停, 日志跟随, 日志清理, 配置校验
+    sync/         SVN 更新 / 热更
 
 扩展新模块:
     1. 在对应子包里新建模块文件, 继承 core.menu.Module
@@ -19,7 +19,7 @@
 import os
 
 # 功能域子包, 用于启动时检查目录是否完整
-SUBPACKAGES = ("builder", "data", "deploy", "ops", "service", "update")
+SUBPACKAGES = ("builder", "generators", "deploy", "maintenance", "process", "sync")
 
 
 def CheckSubpackages():
@@ -47,21 +47,21 @@ CheckSubpackages()
 
 from .builder.compile import BuildModule
 from .builder.workspace import WorkspaceModule
-from .data.luabindings import LuaBindingsModule
-from .data.protobuf import ProtobufModule
-from .data.schema import MysqlDefModule
-from .data.table import ConfigTableModule
+from .generators.luabindings import LuaBindingsModule
+from .generators.protobuf import ProtobufModule
+from .generators.dbschema import MysqlDefModule
+from .generators.luban import ConfigTableModule
 from .deploy.config import DeployConfigModule
 from .deploy.workdir import WorkDirModule
 from .deploy.instance import DeployModule, ResetDatabaseModule
 from .doctor import DoctorModule
-from .ops.backup import BackupDbModule, RestoreDbModule
-from .ops.gm import GmModule
-from .ops.merge import MergeServerModule
-from .ops.package import PackageModule
-from .ops.sql_change import SqlChangeModule
-from .ops.status import StatusModule
-from .service import (
+from .maintenance.backup import BackupDbModule, RestoreDbModule
+from .maintenance.gm import GmModule
+from .maintenance.merge import MergeServerModule
+from .maintenance.package import PackageModule
+from .maintenance.sql_change import SqlChangeModule
+from .maintenance.status import StatusModule
+from .process import (
     ClearLogsModule,
     LogsModule,
     RestartAllModule,
@@ -73,9 +73,9 @@ from .service import (
 )
 from .settings_tool import SettingsModule
 from .stress import StressModule
-from .update.hot import HotUpdateModule
-from .update.svn import SvnUpdateModule
-from .update.validate import ValidateConfigModule
+from .sync.hot import HotUpdateModule
+from .sync.svn import SvnUpdateModule
+from .process.validate import ValidateConfigModule
 
 
 def create_modules():
@@ -101,7 +101,7 @@ def create_modules():
         GmModule(),
         StressModule(),
         DoctorModule(),
-        SettingsModule(),
+        #SettingsModule(),
         WorkDirModule(),
         DeployConfigModule(),
         DeployModule(),

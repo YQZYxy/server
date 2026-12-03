@@ -65,12 +65,6 @@ export type PB_BattleTeam = _proto.PB_BattleTeam.$Properties
 export const PB_ChatData = _proto.PB_ChatData
 export type PB_ChatData = _proto.PB_ChatData.$Properties
 
-export const PB_CrossRoleData = _proto.PB_CrossRoleData
-export type PB_CrossRoleData = _proto.PB_CrossRoleData.$Properties
-
-export const PB_CrossTicket = _proto.PB_CrossTicket
-export type PB_CrossTicket = _proto.PB_CrossTicket.$Properties
-
 export const PB_GlobalDataDbNode = _proto.PB_GlobalDataDbNode
 export type PB_GlobalDataDbNode = _proto.PB_GlobalDataDbNode.$Properties
 
@@ -97,15 +91,6 @@ export type PB_LineupListData = _proto.PB_LineupListData.$Properties
 
 export const PB_MessageHead = _proto.PB_MessageHead
 export type PB_MessageHead = _proto.PB_MessageHead.$Properties
-
-export const PB_MmoEvent = _proto.PB_MmoEvent
-export type PB_MmoEvent = _proto.PB_MmoEvent.$Properties
-
-export const PB_MmoRoleInit = _proto.PB_MmoRoleInit
-export type PB_MmoRoleInit = _proto.PB_MmoRoleInit.$Properties
-
-export const PB_MmoRoleState = _proto.PB_MmoRoleState
-export type PB_MmoRoleState = _proto.PB_MmoRoleState.$Properties
 
 export const PB_RankNode = _proto.PB_RankNode
 export type PB_RankNode = _proto.PB_RankNode.$Properties
@@ -172,36 +157,6 @@ export type P_Chat_CS = _proto.P_Chat_CS.$Properties
 
 export const P_Chat_SC = _proto.P_Chat_SC
 export type P_Chat_SC = _proto.P_Chat_SC.$Properties
-
-export const P_ClusterHeartbeat = _proto.P_ClusterHeartbeat
-export type P_ClusterHeartbeat = _proto.P_ClusterHeartbeat.$Properties
-
-export const P_ClusterHello = _proto.P_ClusterHello
-export type P_ClusterHello = _proto.P_ClusterHello.$Properties
-
-export const P_ClusterNodeInfo = _proto.P_ClusterNodeInfo
-export type P_ClusterNodeInfo = _proto.P_ClusterNodeInfo.$Properties
-
-export const P_ClusterNodeList = _proto.P_ClusterNodeList
-export type P_ClusterNodeList = _proto.P_ClusterNodeList.$Properties
-
-export const P_ClusterRpcReply = _proto.P_ClusterRpcReply
-export type P_ClusterRpcReply = _proto.P_ClusterRpcReply.$Properties
-
-export const P_CrossEnterApply = _proto.P_CrossEnterApply
-export type P_CrossEnterApply = _proto.P_CrossEnterApply.$Properties
-
-export const P_CrossLeave = _proto.P_CrossLeave
-export type P_CrossLeave = _proto.P_CrossLeave.$Properties
-
-export const P_CrossQueryRole = _proto.P_CrossQueryRole
-export type P_CrossQueryRole = _proto.P_CrossQueryRole.$Properties
-
-export const P_CrossQueryRoleRet = _proto.P_CrossQueryRoleRet
-export type P_CrossQueryRoleRet = _proto.P_CrossQueryRoleRet.$Properties
-
-export const P_CrossSettle = _proto.P_CrossSettle
-export type P_CrossSettle = _proto.P_CrossSettle.$Properties
 
 export const P_DBHeartbeat = _proto.P_DBHeartbeat
 export type P_DBHeartbeat = _proto.P_DBHeartbeat.$Properties
@@ -373,7 +328,4 @@ export type P_UeServer_SC = _proto.P_UeServer_SC.$Properties
 
 export const P_UserHeartbeat = _proto.P_UserHeartbeat
 export type P_UserHeartbeat = _proto.P_UserHeartbeat.$Properties
-
-export const P_ZoneActivityNotify = _proto.P_ZoneActivityNotify
-export type P_ZoneActivityNotify = _proto.P_ZoneActivityNotify.$Properties
 

@@ -6,7 +6,6 @@
 import type { GameSocket, Unsubscribe } from './connection'
 import { createGameSocket, gameSocket } from './connection'
 import { resolveReachableHost } from './server-list'
-import { SCENE_MESSAGE } from '@/protocol/scene-message'
 import { MHT } from '@/types/protobuf/mht'
 import { DEFAULT_REQUEST_TIMEOUT_MS, SCENE_GATEWAY_TIMEOUT_MS } from '@/shared/constants/network'
 import { RequiredString } from '@/shared/utils/protocol'
@@ -19,8 +18,8 @@ let sceneSocket: GameSocket | null = null
 export async function requestSceneGateway(req: SceneEnterRequest): Promise<SceneGatewayInfo>
 {
   const body = await gameSocket.request<any>(
-    SCENE_MESSAGE.ENTER_CS,
-    SCENE_MESSAGE.ENTER_SC,
+    MHT.MHT_SCENE_ENTER_CS,
+    MHT.MHT_SCENE_ENTER_SC,
     {
       scene_id: req.scene_id,
       activity_id: req.activity_id,
@@ -77,7 +76,7 @@ export function connectSceneGateway(info: SceneGatewayInfo, roleUid = 0): Promis
 
     const timer = window.setTimeout(() => fail('场景网关认证超时'), SCENE_GATEWAY_TIMEOUT_MS)
 
-    unsubscribes.push(socket.onMessage<any>(SCENE_MESSAGE.AUTH_SC, (body) =>
+    unsubscribes.push(socket.onMessage<any>(MHT.MHT_SCENE_AUTH_SC, (body) =>
     {
       if (body?.success)
       {
@@ -99,7 +98,7 @@ export function connectSceneGateway(info: SceneGatewayInfo, roleUid = 0): Promis
     // 网关会在 TCP 就绪前缓存上行数据, WS 连上后发一次认证包即可
     unsubscribes.push(socket.onEvent('connected', () =>
     {
-      socket.send(SCENE_MESSAGE.AUTH_CS, { role_uid: roleUid, token: info.token })
+      socket.send(MHT.MHT_SCENE_AUTH_CS, { role_uid: roleUid, token: info.token })
     }))
 
     socket.connect()

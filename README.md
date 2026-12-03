@@ -94,20 +94,20 @@ config/script/
   autoconfig.json       脚本配置模板 (不入库的工作目录副本由它复制)
   core/                 通用层: 参数定义, 配置读写, 分区拓扑, 实例与数据库解析, 进程管理
   modules/              业务模块: 每个模块声明 OPTIONS 并实现 Run(context, options)
-  gui/                  Windows Tk 界面: 按模块定义自动生成表单
-  stress/               压测工具, 独立进程
+  gui/                  Windows Tk 界面: 通用参数表单 + 模块面板
+  stress/               压测业务: 路径/协议/场景/指标/编排, 界面在 gui/stress_panel.py
 ```
 
 `modules/` 按功能域分为子包:
 
 ```text
-  builder/  编译, 编辑器配置生成
-  deploy/   实例生成, 实例配置编辑, 工作目录
-  data/     协议与配置表生成
-  ops/      备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
-  service/  服务器启停, 日志跟随, 日志清理
-  update/   SVN 更新 / 热更 / 配置校验
-  doctor/   环境诊断
+  builder/      编译, 编辑器配置生成
+  deploy/       实例生成, 实例配置编辑, 工作目录
+  generators/   协议与配置表生成 (protobuf / Lua 绑定 / Luban 导表 / MySQL 表定义)
+  maintenance/  备份 / SQL 变更 / 合服 / 打包 / 状态 / GM
+  process/      服务器启停, 日志跟随, 日志清理, 配置校验
+  sync/         SVN 更新 / 热更
+  doctor/       环境诊断
 ```
 
 顶层只留不属于某一功能域的单文件模块 (`stress` `settings`). 分层方向固定: `auto.py` → `core/` → `modules/` → `gui/` + `stress/`, `core/` 不反向依赖上层.
@@ -137,16 +137,18 @@ config/script/
 | `service.*` | 启停列表, 超时, 日志窗口, 配置校验参数 |
 | `protobuf.*` `lua_bindings.*` `mysql_def.*` | 各类代码生成的输入输出路径 |
 | `config_table.*` | 配置表目录, Luban 路径与各输出目标 |
+| `workspace.*` | 编辑器参数: 源码目录, include, 排除规则, 前端调试地址 |
 | `stress.*` `package.*` | 压测与打包参数 |
 | `ui.*` | 主题, 字体, 窗口尺寸与分隔条/参数区布局 |
 
-模块参数自动回写配置, GUI 改过的值下次打开继续生效. `.vscode` 下三个编辑器配置文件由 `workspace` 模块生成, 不入库.
+模块参数自动回写配置, GUI 改过的值与勾选项下次打开继续生效. 工作目录选择记录在 `.vscode/autoworkdir.json`, 模块参数不再写入该文件. `.vscode` 下三个编辑器配置文件由 `workspace` 模块生成, 不入库; 编辑器参数保存在配置副本的 `workspace` 节点.
 
 ### 扩展模块
 
 1. 在 [modules/](config/script/modules) 对应子包新建模块类, 继承 `core.menu.Module`, 用 `Option` 声明参数.
-2. 复杂流程放进 `ModuleRunner` 子类, 避免 `Run` 过长.
-3. 注册到 [modules/__init__.py](config/script/modules/__init__.py) 的 `create_modules()`.
+2. 普通参数界面直接用 `Option` 生成; 需要自定义界面时覆盖 `CreatePanel` 返回 [gui/panel.py](config/script/gui/panel.py) 的 `ModulePanel` 子类.
+3. 复杂流程放进 `ModuleRunner` 子类, 避免 `Run` 过长.
+4. 注册到 [modules/__init__.py](config/script/modules/__init__.py) 的 `create_modules()`.
 
 命令行菜单编号和 GUI 列表会自动更新. 实例多选用 `InstanceOption`, 确认开关用 `ConfirmOption`, 目标筛选用 `SelectTargets`, 不要各模块重复实现.
 
@@ -226,8 +228,7 @@ python auto.py --cli --module reset_db --option instances=s2 --option assume_yes
 - 已存在目录默认跳过; 数据库初始化只创建不存在的库, 清库使用 `reset_db`.
 - 启动前同步 `config/logicconfig`、`luascript`、`client/webui/dist`, 源有变化才覆盖.
 - `stop` 默认同时关闭 Vite, 可用 `--option webui=false` 保留.
-- 配置验证: `python auto.py --cli --module validate_config --option instance=s1`, 在 `<工作目录>/.validate/` 隔离启动一次 logicserver.
-- 压测: `python auto.py --cli --module stress`, 场景在 [config/script/stress/scenarios.py](config/script/stress/scenarios.py) 注册.
+- 配置验证: `python auto.py --cli --module validate_config --option instances=s1,s2`, 逐个在 `<工作目录>/.validate/` 隔离启动一次 logicserver.
 
 ## 开发工作流
 

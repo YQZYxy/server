@@ -51,7 +51,6 @@ message P_ServerlDataDb_S
 }
 
 // ============================lua全局数据数据库=======================================
-
 // lua全局数据请求
 // MHT_GLOBAL_DATA_DB_C = 103
 message P_GlobalDataDb_C 			
@@ -69,7 +68,6 @@ message P_GlobalDataDb_S
 }
 
 // ============================竞技场数据库=======================================
-
 // 竞技场数据库请求
 // MHT_ARENA_DB_C = 105
 message P_ArenaDb_C
@@ -88,7 +86,6 @@ message P_ArenaDb_S
 }
 
 // ============================排行榜数据库=======================================
-
 // 排行榜数据库请求
 // MHT_RANK_DB_C = 107
 message P_RankDb_C
@@ -108,8 +105,7 @@ message P_RankDb_S
 	repeated PB_RankNode datas		= 4;	// 数据列表
 }
 
-// ============================活动状态数据库=======================================
-
+// ============================活动状态数据库======================================
 // 活动状态数据库请求类型
 enum PE_ACTIVITY_STATE_DB_REQ_TYPE
 {
@@ -138,8 +134,8 @@ message P_ActivityStateDb_S
 
 
 // ============================角色相关数据库=======================================
-
-enum PSAVEROLEDATA_C{
+enum PE_SaveRoleData_C
+{
 	PE_SAVE_TYPE_CREATE = 0;		// 创建
 	PE_SAVE_TYPE_UPDATE = 1;		// 保存更新
 	PE_SAVE_TYPE_UPDATE_CACHE = 2;	// 保存更新缓存
@@ -165,7 +161,8 @@ message P_SaveRoleData_S
 }
 
 
-enum PINITROLEDATA_C{
+enum PE_InitRoleData_C
+{
 	PE_INIT_TYPE_INIT = 0;		// 初始化 根据uid查找
 	PE_INIT_TYPE_LOGIN = 1;		// 登录 根据username查找
 	PE_INIT_TYPE_FIND = 2;		// 查找 根据uid查找 不存储到角色管理器
@@ -195,14 +192,14 @@ message P_InitRoleData_S
 }
 
 
-// 保存角色信息请求 PSAVEROLEDATA_C
+// 保存角色信息请求 PE_SaveRoleData_C
 // MHT_SAVE_MULTIPLE_ROLE_DATA_C = 1004
 message P_SaveMultipleRoleData_C			
 {
 	optional int32 req_type = 1;
 	repeated P_SaveRoleData_C	datas	= 2;
 }
-// 保存角色信息返回 PSAVEROLEDATA_C
+// 保存角色信息返回 PE_SaveRoleData_C
 // MHT_SAVE_MULTIPLE_ROLE_DATA_S = 1005
 message P_SaveMultipleRoleData_S			
 {
@@ -211,7 +208,7 @@ message P_SaveMultipleRoleData_S
 }
 
 
-// 初始化角色信息请求 PINITROLEDATA_C
+// 初始化角色信息请求 PE_InitRoleData_C
 // MHT_INIT_MULTIPLE_ROLE_DATA_C = 1006
 message P_InitMultipleRoleData_C			
 {
@@ -219,7 +216,7 @@ message P_InitMultipleRoleData_C
 	repeated P_InitRoleData_C	datas	= 2;
 }
 
-// 初始化角色信息返回 PINITROLEDATA_C
+// 初始化角色信息返回 PE_InitRoleData_C
 // MHT_INIT_MULTIPLE_ROLE_DATA_S = 1007
 message P_InitMultipleRoleData_S
 {
@@ -228,7 +225,6 @@ message P_InitMultipleRoleData_S
 }
 
 // ============================聊天数据库=======================================
-
 // 聊天数据库请求
 // MHT_CHAT_DB_C = 1008
 message P_ChatDb_C			
@@ -321,7 +317,6 @@ message P_UeServerKickOutRole
 
 
 // =============================场景与AOI协议========================================
-
 // 进入场景请求
 // MHT_MMO_ENTER_SCENE_CS = 20001
 message P_MmoEnterScene_CS
@@ -457,7 +452,6 @@ message P_SceneAuth_SC
 }
 
 // ============================登录=======================================
-
 // 角色登录请求
 // MHT_LOGIN_CS = 30001
 message P_LoginReq_CS			
@@ -475,7 +469,6 @@ message P_LoginReq_SC
 }
 
 // ============================GM=======================================
-
 // GM指令请求
 // MHT_GM_CS = 30003
 message P_GM_CS			
@@ -491,7 +484,6 @@ message P_GM_SC
 }
 
 // ============================UE场景=======================================
-
 // ue请求
 // MHT_UE_SERVER_CS = 30005
 message P_UeServer_CS			
@@ -509,7 +501,6 @@ message P_UeServer_SC
 }
 
 // ============================角色=======================================
-
 // 角色心跳
 // MHT_USER_HEARTBEAT = 30007
 message P_UserHeartbeat
@@ -536,7 +527,6 @@ message P_SyncRoleInfoRet_SC
 }
 
 // ============================聊天=======================================
-
 // 聊天请求
 // MHT_CHAT_CS = 30010
 message P_Chat_CS			
@@ -559,7 +549,6 @@ message P_Chat_SC
 }
 
 // ============================战斗=======================================
-
 // gas战斗cmd请求
 // MHT_GAS_BATTLE_CS = 30012
 message P_GasBattle_CS
@@ -602,7 +591,6 @@ message P_SyncRoleExtraData_SC
 }
 
 // ============================任务=======================================
-
 // 任务数据同步
 // MHT_SYNC_TASK_DATA_SC = 30016
 message P_SyncTaskData_SC
@@ -611,7 +599,6 @@ message P_SyncTaskData_SC
 }
 
 // ============================英雄信息=======================================
-
 // 英雄数据同步
 // MHT_SYNC_HERO_DATA_SC = 30017
 message P_SyncHeroData_SC
@@ -620,7 +607,6 @@ message P_SyncHeroData_SC
 }
 
 // ============================阵容=======================================
-
 // 阵容数据同步
 // MHT_SYNC_LINEUP_DATA_SC = 30018
 message P_SyncLineupData_SC
@@ -638,7 +624,6 @@ message P_SyncLineupUpdate_CS
 }
 
 // ============================通用排行榜协议=======================================
-
 // 通用排行榜请求
 // MHT_RANK_CS = 30020
 message P_Rank_CS
@@ -659,7 +644,6 @@ message P_Rank_SC
 }
 
 // ============================竞技场协议==========================================
-
 // 竞技场请求
 // MHT_ARENA_CS = 30022
 message P_Arena_CS
@@ -680,7 +664,6 @@ message P_Arena_SC
 }
 
 // ============================竞技场战斗日志协议===================================
-
 // 竞技场战斗日志返回
 // MHT_ARENA_BATTLE_LOG_SC = 30024
 message P_ArenaBattleLog_SC
@@ -690,7 +673,6 @@ message P_ArenaBattleLog_SC
 }
 
 // ============================竞技场排行榜协议=====================================
-
 // 竞技场排行榜返回
 // MHT_ARENA_RANK_SC = 30025
 message P_ArenaRank_SC

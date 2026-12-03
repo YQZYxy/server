@@ -79,55 +79,48 @@ def WebuiUrlItems(context):
     return items
 
 
-# 参数只影响本机的编辑器体验, 全部写进本地记录文件 autolocalconfig.json
+# 参数只影响编辑器体验, 统一写进工作目录的 autoconfig.json 副本
 WORKSPACE_OPTIONS = (
     Option(
         "service_dirs", "服务源码目录", "list",
         default_from=LOCAL_PREFIX + ".service_dirs",
         default=ServiceDirDefaults(),
-        local=True,
         help_text="每行一条, 格式 服务名=目录, 决定 IntelliSense 的源码目录",
     ),
     Option(
         "shared_includes", "公共服务附加 include", "list",
         default_from=LOCAL_PREFIX + ".shared_includes",
         default=[],
-        local=True,
         help_text="每行一个目录, 追加到每个服务的 includePath",
     ),
     Option(
         "logic_includes", "逻辑服附加 include", "list",
         default_from=LOCAL_PREFIX + ".logic_includes",
         default=[],
-        local=True,
         help_text="每行一个目录, 追加到 logicserver 与 allserver",
     ),
     Option(
         "db_includes", "数据服附加 include", "list",
         default_from=LOCAL_PREFIX + ".db_includes",
         default=[],
-        local=True,
         help_text="每行一个目录, 追加到 dbserver 与 allserver",
     ),
     Option(
         "global_includes", "全局服 include", "list",
         default_from=LOCAL_PREFIX + ".global_includes",
         default=list(DEFAULT_GLOBAL_INCLUDES),
-        local=True,
         help_text="每行一个目录, CUDA 等本机头文件, 全部删除则不添加",
     ),
     Option(
         "extra_defines", "附加编译宏", "list",
         default_from=LOCAL_PREFIX + ".extra_defines",
         default=[],
-        local=True,
         help_text="每行一个宏, 追加到 IntelliSense 的 defines",
     ),
     Option(
         "agent_memory_dir", "agent 记忆目录", "string",
         default_from=LOCAL_PREFIX + ".agent_memory_dir",
         default=DEFAULT_AGENT_MEMORY_DIR,
-        local=True,
         help_text="agent 调试配置里 WEBUI_MEMORY_DIR 的值",
     ),
     Option(
@@ -136,28 +129,24 @@ WORKSPACE_OPTIONS = (
         default=DEFAULT_WEBUI_URL,
         items=WebuiUrlItems,
         editable=True,
-        local=True,
         help_text="可选各网关实例地址, 也可直接输入其它地址",
     ),
     Option(
         "files_exclude", "资源管理器排除", "list",
         default_from=LOCAL_PREFIX + ".files_exclude",
         default=list(DEFAULT_FILES_EXCLUDE),
-        local=True,
         help_text="每行一条 glob, 生成 settings.json 的 files.exclude, 全部删除表示不排除",
     ),
     Option(
         "search_exclude", "全局搜索排除", "list",
         default_from=LOCAL_PREFIX + ".search_exclude",
         default=list(DEFAULT_SEARCH_EXCLUDE),
-        local=True,
         help_text="每行一条 glob, 生成 settings.json 的 search.exclude, 全部删除表示不排除",
     ),
     Option(
         "watcher_exclude", "文件监控排除", "list",
         default_from=LOCAL_PREFIX + ".watcher_exclude",
         default=list(DEFAULT_WATCHER_EXCLUDE),
-        local=True,
         help_text="每行一条 glob, 生成 settings.json 的 files.watcherExclude, 全部删除表示不排除",
     ),
 )

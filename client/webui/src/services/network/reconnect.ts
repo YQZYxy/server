@@ -5,7 +5,7 @@
 import gameSocket from './connection'
 import { MHT } from '@/types/protobuf/mht'
 import { gameStore } from '@/store/game-store'
-import { STORAGE_KEYS } from '@/shared/constants/network'
+import { LOCAL_STORAGE_KEYS, SESSION_STORAGE_KEYS } from '@/shared/constants/storage'
 
 /** 登录成功时调用 */
 export function resetReconnect(): void
@@ -20,7 +20,7 @@ gameSocket.onEvent('connected', () =>
   const state = gameStore.getState()
   const needReconnect = state.reconnecting
     ? state.username
-    : sessionStorage.getItem(STORAGE_KEYS.RECONNECT_USERNAME)
+    : sessionStorage.getItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME)
 
   if (!needReconnect) return
   if (state.connected && !state.reconnecting)
@@ -70,7 +70,7 @@ gameSocket.onMessage<any>(MHT.MHT_SERVER_CONNECT_RESULT, (body) =>
   {
     const uname = state.username
     // 携带上次登录成功下发的 token
-    const token = state.token || sessionStorage.getItem(STORAGE_KEYS.RECONNECT_TOKEN)
+    const token = state.token || sessionStorage.getItem(SESSION_STORAGE_KEYS.RECONNECT_TOKEN)
     if (uname)
     {
       console.log('[Reconnect] TCP已恢复, 自动发送登录(携带重连凭证)')
@@ -95,16 +95,16 @@ gameSocket.onMessage<any>(MHT.MHT_LOGIN_SC, (body) =>
   state.setToken(token)
   state.setConnected(true)
   state.setReconnecting(false)
-  localStorage.setItem(STORAGE_KEYS.LOGIN_USERNAME, state.username)
-  if (state.username) sessionStorage.setItem(STORAGE_KEYS.RECONNECT_USERNAME, state.username)
+  localStorage.setItem(LOCAL_STORAGE_KEYS.LOGIN_USERNAME, state.username)
+  if (state.username) sessionStorage.setItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME, state.username)
   // 保存重连凭证, 页面刷新后仍可恢复会话
-  sessionStorage.setItem(STORAGE_KEYS.RECONNECT_TOKEN, token)
+  sessionStorage.setItem(SESSION_STORAGE_KEYS.RECONNECT_TOKEN, token)
 })
 
 console.log('[Reconnect] 重连模块已初始化')
 
 // F5 刷新后自动连接 WS
-if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(STORAGE_KEYS.RECONNECT_USERNAME))
+if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME))
 {
   gameSocket.connect()
 }

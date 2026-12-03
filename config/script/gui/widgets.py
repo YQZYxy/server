@@ -130,7 +130,7 @@ class MultiChoiceBox(tk.Frame):
 
     def __init__(self, parent, groups, selected, theme, command=None,
                  tips=None, visible_rows=3, width=300, expand=False,
-                 compact=False, option_tip="", **kwargs):
+                 compact=False, option_tip="", exclusive=False, **kwargs):
         super().__init__(parent, background=theme["window_bg"], **kwargs)
         self.m_groups = self.NormalizeGroups(groups)
         self.m_items = [
@@ -142,6 +142,7 @@ class MultiChoiceBox(tk.Frame):
         self.m_command = command
         self.m_tips = tips or {}
         self.m_option_tip = str(option_tip or "")
+        self.m_exclusive = bool(exclusive)
         self.m_variables = {}
         self.m_tooltips = []
         self.m_grid_groups = []
@@ -276,7 +277,7 @@ class MultiChoiceBox(tk.Frame):
                     cell,
                     variable,
                     theme,
-                    command=self.OnChanged,
+                    command=lambda v=value: self.OnItemToggle(v),
                     size=self.m_checkbox_size,
                 )
                 checkbox.pack(side="left", padx=(0, 3), pady=0)
@@ -321,12 +322,9 @@ class MultiChoiceBox(tk.Frame):
 
     @staticmethod
     def NormalizeGroups(groups):
-        """兼容旧的扁平 items 列表"""
-        value = list(groups or [])
-        if value and len(value[0]) == 2 and not isinstance(value[0][1], (list, tuple)):
-            return [("", value)]
+        """统一分组结构, 调用方必须传入 (标题, 条目) 列表"""
         result = []
-        for title, items in value:
+        for title, items in groups or []:
             result.append((str(title or ""), list(items)))
         return result
 
@@ -474,6 +472,14 @@ class MultiChoiceBox(tk.Frame):
         step = -1 if event.delta > 0 else 1
         self.m_canvas.xview_scroll(step, "units")
         return "break"
+
+    def OnItemToggle(self, value):
+        """单项切换; 单选模式下自动取消其它项"""
+        if self.m_exclusive and self.m_variables[value].get():
+            for other, variable in self.m_variables.items():
+                if other != value and variable.get():
+                    variable.set(False)
+        self.OnChanged()
 
     def OnChanged(self):
         # 单项变化后同步分区勾选框的整组状态

@@ -4,7 +4,35 @@
 // ============================================================
 
 import { getCachedConfig } from '@/services/config/configmanager'
-import type { TaskConfig, TaskGlobalConfig, TaskObjConfig } from './config'
+
+// 任务配置 (taskconfig.json)
+export interface TaskConfig {
+  task_id: number
+  name: string
+  description: string
+  task_type: number
+  min_level: number
+  objectives: number[]
+  rewards: any[]
+  [key: string]: any
+}
+
+// 任务全局配置 (taskglobalconfig.json)
+export interface TaskGlobalConfig {
+  max_active_tasks: number
+  [key: string]: any
+}
+
+// 任务目标配置 (taskobjconfig.json)
+export interface TaskObjConfig {
+  task_obj_id: number
+  task_id: number
+  obj_type: number
+  required_count: number
+  description: string
+  conditions: number[]
+  [key: string]: any
+}
 
 /** 获取任务配置(同步,需已缓存) */
 export function getTaskConfig(): TaskConfig[] | undefined {

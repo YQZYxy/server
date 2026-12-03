@@ -8,6 +8,7 @@ import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
 import { getSelectedServer } from '@/services/network/server-list'
 import { SERVER_CONNECT_TIMEOUT_MS } from '@/shared/constants/network'
+import { LOCAL_STORAGE_KEYS } from '@/shared/constants/storage'
 import { RequiredString } from '@/shared/utils/protocol'
 import { MHT } from '@/types'
 
@@ -24,7 +25,7 @@ export default function LoginPage() {
 
   // 恢复上次登录的用户名
   useEffect(() => {
-    const saved = localStorage.getItem('login_username_storage')
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.LOGIN_USERNAME)
     if (saved) setUsername(saved)
   }, [])
 

@@ -61,7 +61,7 @@ class Doctor(ModuleRunner):
         environment.CheckTheme(self.m_settings, self.m_errors, self.m_console)
 
         self.m_console.Step("压测配置")
-        environment.CheckStress(self.m_warnings, self.m_console)
+        environment.CheckStress(self.m_settings, self.m_warnings, self.m_console)
 
         self.m_console.Step("外部工具")
         environment.CheckCMake(self.m_settings, self.m_errors, self.m_console)

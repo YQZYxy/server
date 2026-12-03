@@ -14,15 +14,6 @@ const HEADER_LENGTH_FIELD_BYTES = 2
 /** 空消息体 */
 const EMPTY_BODY = new Uint8Array(0)
 
-/** 消息体解码选项, 数值统一按 number 返回 */
-const BODY_DECODE_OPTIONS = {
-  longs: Number,
-  enums: Number,
-  defaults: true,
-  arrays: true,
-  objects: true,
-} as const
-
 /** msgType -> protobuf 消息体类 */
 let bodyTypeCache: Record<number, any> = {}
 
@@ -74,13 +65,13 @@ export function EncodePacket(
 {
   const headObj: any = { msg_type: msgType }
   if (token) headObj.token = token
-  const headBytes = PB_MessageHead.encode(PB_MessageHead.create(headObj)).finish()
+  const headBytes = PB_MessageHead.encode(headObj).finish()
 
   let bodyBytes = EMPTY_BODY
   if (bodyObj)
   {
     const bodyType = requireBodyType(msgType)
-    bodyBytes = new Uint8Array(bodyType.encode(bodyType.fromObject(bodyObj)).finish())
+    bodyBytes = new Uint8Array(bodyType.encode(bodyObj).finish())
   }
 
   const packet = new Uint8Array(HEADER_LENGTH_FIELD_BYTES + headBytes.length + bodyBytes.length)
@@ -113,8 +104,7 @@ export function DecodePacket(data: ArrayBuffer): DecodedPacket | null
   if (bodyStart < buf.length)
   {
     const bodyType = requireBodyType(msgType)
-    const decoded = bodyType.decode(buf.slice(bodyStart))
-    body = bodyType.toObject(decoded, BODY_DECODE_OPTIONS)
+    body = bodyType.decode(buf.slice(bodyStart))
   }
 
   return { msgType, head, body }

@@ -48,11 +48,9 @@ export default function ArenaPage() {
     const offArena = gameSocket.onMessage(MHT.MHT_ARENA_SC, arenaHandler)
 
     // 注册竞技场战报回调
-    const unsub = onBattleResult((body) => {
-      if (body.battle_type !== BattleType.ARENA) return
-
-      if (body.score_after !== undefined) {
-        arenaStore.setState({ score: body.score_after! })
+    const unsub = onBattleResult(BattleType.ARENA, (body) => {
+      if (body.score_after != null) {
+        arenaStore.setState({ score: body.score_after })
       }
       arenaStore.setState(s => ({
         dailyChallengeCount: (s as any).dailyChallengeCount + 1,

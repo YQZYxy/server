@@ -6,7 +6,7 @@ import "data.proto";
 // ==================== 战斗基础类型枚举 ====================
 
 // 属性ID常量
-enum PB_Attr
+enum PE_Attr
 {
 	ATTR_HEALTH            = 0;     // 生命值
 	ATTR_MAX_HEALTH        = 1;     // 最大生命值
@@ -30,7 +30,7 @@ enum PB_Attr
 	ATTR_MAX             = 16;    // 属性总数, 数组长度用
 };
 
-enum BattleEventType
+enum PE_BattleEventType
 {
     BATTLE_EVENT_TYPE_NONE = 0;                 // 无事件
     BATTLE_EVENT_TYPE_BATTLE = 1;               // 战斗开始/结束: type(0=开始 1=结束) battle_type victory max_turns seed result_type winner_team_id total_turns duration
@@ -48,7 +48,7 @@ enum BattleEventType
 };
 
 // 战斗模式
-enum PB_BattleMode
+enum PE_BattleMode
 {
     BATTLE_MODE_NONE        = 0;
     BATTLE_MODE_TURN_BASED  = 1;   // 回合制
@@ -56,7 +56,7 @@ enum PB_BattleMode
 }
 
 // 对象类型(战斗参与者)
-enum PB_ObjType
+enum PE_ObjType
 {
     OBJ_TYPE_NONE    = 0;
     OBJ_TYPE_HERO    = 1;   // 英雄(玩家)
@@ -64,7 +64,7 @@ enum PB_ObjType
 }
 
 // 战斗阶段
-enum PB_BattlePhase
+enum PE_BattlePhase
 {
     BATTLE_PHASE_NONE       = 0;
     BATTLE_PHASE_PREPARING  = 1;    // 准备阶段 
@@ -74,7 +74,7 @@ enum PB_BattlePhase
 }
 
 // 阵营
-enum PB_TeamSide
+enum PE_TeamSide
 {
     TEAM_SIDE_NONE   = 0;
     TEAM_SIDE_ATTACKER  = 1;        // 攻击
@@ -83,7 +83,7 @@ enum PB_TeamSide
 }
 
 // 胜利条件
-enum PB_VictoryCondition
+enum PE_VictoryCondition
 {
     VICTORY_COND_NONE           = 0;    // 胜利条件
     VICTORY_COND_DEFENDER_DEATH = 1;    // 防守方全灭
@@ -96,7 +96,7 @@ enum PB_VictoryCondition
 }
 
 // 战斗结果类型
-enum PB_BattleResultType
+enum PE_BattleResultType
 {
     BATTLE_RESULT_NONE      = 0;    // 无结果
     BATTLE_RESULT_VICTORY   = 1;    // 胜利
@@ -107,7 +107,7 @@ enum PB_BattleResultType
 }
 
 // 能力目标类型
-enum PB_AbilityTargetType
+enum PE_AbilityTargetType
 {
     ABILITY_TARGET_NONE             = 0;   // 无效
     ABILITY_TARGET_SELF             = 1;   // 自身
@@ -120,7 +120,7 @@ enum PB_AbilityTargetType
 }
 
 // 能力类型
-enum PB_AbilityType
+enum PE_AbilityType
 {
     ABILITY_TYPE_NONE                   = 0;   // 无效
     ABILITY_TYPE_PHYSICAL_ATTACK        = 1;   // 物理攻击
@@ -134,7 +134,7 @@ enum PB_AbilityType
 }
 
 // 伤害类型
-enum PB_DamageType
+enum PE_DamageType
 {
     DAMAGE_TYPE_NONE        = 0;    // 无
     DAMAGE_TYPE_ATTACK      = 1;    // 普通攻击
@@ -143,7 +143,7 @@ enum PB_DamageType
 }
 
 // 效果持续策略
-enum PB_DurationPolicy
+enum PE_DurationPolicy
 {
     DURATION_POLICY_NONE       = 0; // 无效
     DURATION_POLICY_INSTANT    = 1; // 即时(立即应用后销毁)
@@ -152,7 +152,7 @@ enum PB_DurationPolicy
 }
 
 // 堆叠策略
-enum PB_StackingPolicy
+enum PE_StackingPolicy
 {
 	STACKING_POLICY_NONE                    = 0;    // 不堆叠(刷新持续时间) 同名 + 同源
 	STACKING_POLICY_AGGREGATE_BY_SOURCE     = 1;    // 按源堆叠  同名 + 同源
@@ -160,7 +160,7 @@ enum PB_StackingPolicy
 };
 
 // 堆叠时持续时间刷新策略
-enum PB_StackDurationRefreshPolicy
+enum PE_StackDurationRefreshPolicy
 {
 	STACK_DURATION_REFRESH_POLICY_NONE                   = 0;    // 不刷新持续时间
 	STACK_DURATION_REFRESH_POLICY_REFRESH_ON_APPLICATION = 1;    // 每次应用都刷新 (默认策略)
@@ -169,7 +169,7 @@ enum PB_StackDurationRefreshPolicy
 };
 
 // 周期执行策略
-enum PB_PeriodicPolicy
+enum PE_PeriodicPolicy
 {
 	PERIODIC_POLICY_NONE                    = 0;     // 不周期执行
 	PERIODIC_POLICY_EXECUTE_ON_APPLICATION  = 1;     // 应用时立即执行一次
@@ -177,7 +177,7 @@ enum PB_PeriodicPolicy
 };
 
 // 修改器操作类型
-enum PB_ModifierOperation
+enum PE_ModifierOperation
 {
     MODIFIER_OPERATION_NONE        = 0;   // 无效
     MODIFIER_OPERATION_ADD         = 1;   // 加法
@@ -186,7 +186,7 @@ enum PB_ModifierOperation
 }
 
 // 能力激活策略
-enum PB_AbilityActivationPolicy 
+enum PE_AbilityActivationPolicy 
 {
     ABILITY_ACTIVATION_POLICY_NONE = 0;
     ABILITY_ACTIVATION_POLICY_ON_INPUT_TRIGGERED = 1;  // 输入触发时激活
@@ -195,7 +195,7 @@ enum PB_AbilityActivationPolicy
 }
 
 // 能力网络策略
-enum PB_AbilityNetPolicy
+enum PE_AbilityNetPolicy
 {
     ABILITY_NET_POLICY_NONE = 0;
     ABILITY_NET_POLICY_LOCAL_PREDICTED = 1;     // 本地预测
@@ -205,7 +205,7 @@ enum PB_AbilityNetPolicy
 }
 
 // 能力取消策略
-enum PB_CancelAbilityPolicy 
+enum PE_CancelAbilityPolicy 
 {
     CANCEL_ABILITY_POLICY_NONE = 0;
     CANCEL_ABILITY_POLICY_CANCEL_ABILITY = 1;      // 取消能力
@@ -227,7 +227,7 @@ message PB_AbilitySpec
 message PB_BattleParticipant
 {
     optional int32 obj_id              = 1;   // 对象配置ID(英雄=hero_id,怪物=monster_id)
-    optional PB_ObjType obj_type       = 2;   // 对象类型(英雄/怪物)
+    optional PE_ObjType obj_type       = 2;   // 对象类型(英雄/怪物)
     optional string name                = 3;   // 显示名称(pvp为对手名/pve为怪物名)
     optional int32 level                = 4;   // 等级(默认1)
     repeated PB_AttrPair attrs      = 5;   // 实体的属性集合(见 data.proto)
@@ -241,7 +241,7 @@ message PB_BattleTeam
 {
     optional int64 team_id                       = 1;   // 队伍ID(玩家UID/怪物自增), 需要 64 位
     optional string team_name                    = 2;   // 队伍名称
-    optional PB_TeamSide side                    = 3;   // 阵营
+    optional PE_TeamSide side                    = 3;   // 阵营
     repeated PB_BattleParticipant members = 4; // 成员列表
 }
 
@@ -249,7 +249,7 @@ message PB_BattleTeam
 
 message PB_BattleRules
 {
-    optional PB_VictoryCondition victory_condition = 1; // 胜利条件
+    optional PE_VictoryCondition victory_condition = 1; // 胜利条件
     optional int32 max_turns         = 2;   // 最大回合数(0=无限制)
     optional int32 max_duration_sec  = 3;   // 最大战斗时长(秒,0=无限制)
     optional bool allow_flee         = 4;   // 是否允许逃跑
@@ -262,7 +262,7 @@ message PB_BattleRules
 message PB_BattleReq
 {
     optional int32 battle_id                 = 1;   // 战斗ID(0=由引擎生成)
-    optional PB_BattleMode mode              = 2;   // 战斗模式
+    optional PE_BattleMode mode              = 2;   // 战斗模式
     optional int32 battle_type               = 3;   // 战斗类型(Const.BattleType)
     optional int64 target_id                 = 4;   // 战斗目标(主线=关卡ID,竞技场=对手UID)
     optional int32 random_seed               = 5;   // 随机种子
@@ -277,7 +277,7 @@ message PB_BattleEntityState
 {
     optional int32 pid                 = 1;   // 战斗内实例ID
     optional int32 obj_id              = 2;   // 对象配置ID
-    optional PB_ObjType obj_type       = 3;   // 对象类型
+    optional PE_ObjType obj_type       = 3;   // 对象类型
     optional string name               = 4;   // 显示名称
     optional int32 level               = 5;   // 等级
     optional int64 team_id             = 6;   // 队伍ID(玩家UID/怪物自增), 需要 64 位
@@ -290,7 +290,7 @@ message PB_BattleEntityState
 message PB_BattleResult
 {
     optional int32 battle_id                         = 1;   // 战斗ID
-    optional PB_BattleResultType result_type         = 2;   // 结果类型
+    optional PE_BattleResultType result_type         = 2;   // 结果类型
     optional int64 winner_team_id                    = 3;   // 胜利队伍ID(玩家UID/怪物自增)
     optional int32 total_turns                       = 4;   // 总回合数
     optional int32 duration_ms                       = 5;   // 持续时间(毫秒)
@@ -304,7 +304,7 @@ message PB_BattleResult
 message PB_BattleMatchResult
 {
     optional int32 match_index               = 1;   // 场次(1-based)
-    optional PB_BattleResultType result_type = 2;   // 本场结果
+    optional PE_BattleResultType result_type = 2;   // 本场结果
     optional int32 battle_type               = 3;   // 战斗类型(单场展示标题)
     optional string report_key               = 4;   // 本场战报key
     optional string replay_text              = 5;   // 本场战报文本

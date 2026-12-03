@@ -12,9 +12,11 @@ export {
   ITEM_TYPE_TABS,  getItemConfig,
   getItemGlobalConfig,
 } from './knapsack'
+export type { ItemConfig, ItemGlobalConfig } from './knapsack'
 
 // 属性
-export { Attr, ATTR_NAMES_FALLBACK } from './attr'
+export { Attr, ATTR_NAMES_FALLBACK, getAttrConfig } from './attr'
+export type { AttrConfig } from './attr'
 
 
 // 英雄/阵容
@@ -24,13 +26,17 @@ export {
   MAX_LINEUP_SLOTS,
   MAX_LINEUP_SLOT_COUNT,
   getHeroConfig,
-  getHeroLevelConfig,} from './hero'
+  getHeroLevelConfig,
+} from './hero'
+export type { HeroConfig, HeroLevelConfig } from './hero'
 
 
 // 敌人
 export {
   ENEMY_ICONS,
+  getMonsterConfig,
 } from './enemy'
+export type { MonsterConfig } from './enemy'
 
 // 任务
 export {
@@ -40,6 +46,7 @@ export {
   getTaskGlobalConfig,
   getTaskObjConfig,
 } from './task'
+export type { TaskConfig, TaskGlobalConfig, TaskObjConfig } from './task'
 
 // 战斗
 export {
@@ -51,12 +58,16 @@ export {
   buildBattleModes,
   BattleResult,
   RESULT_LABELS,  getBattlestageConfig,
-  getBattlemonstergroupConfig,} from './battle'
+  getBattlemonstergroupConfig,
+} from './battle'
 export type {
   BattleModeType,
   BattleLevel,
   BattleModeConfig,
   BattleTypeConfig,
+  BattlestageConfig,
+  BattlemonstergroupConfig,
+  MonsterGroupEntry,
 } from './battle'
 
 // 排行榜
@@ -65,29 +76,13 @@ export { RANK_PAGE_SIZE, RankType } from './rank'
 // 竞技场
 export { ARENA_MAX_DAILY_CHALLENGE, ARENA_MAX_DAILY_REFRESH } from './arena'
 
-// 额外配置表
-export {
-  getMonsterConfig,
-  getAbilityConfig,
-  getEffectConfig,
-  getAttrConfig,
-} from './config'
-export type {
-  HeroConfig,
-  MonsterConfig,
-  AbilityConfig,
-  EffectConfig,
-  ItemConfig,
-  ItemGlobalConfig,
-  AttrConfig,
-  TaskConfig,
-  TaskGlobalConfig,
-  TaskObjConfig,
-  HeroLevelConfig,
-  BattlestageConfig,
-  BattlemonstergroupConfig,
-  MonsterGroupEntry,
-} from './config'
+// 能力
+export { getAbilityConfig } from './ability'
+export type { AbilityConfig } from './ability'
+
+// 效果
+export { getEffectConfig } from './effect'
+export type { EffectConfig } from './effect'
 
 // 大厅面板
 export type { PanelSlot, HallMenuCard } from './hall'

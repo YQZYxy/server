@@ -15,7 +15,7 @@ import struct
 from google.protobuf import descriptor_pb2, descriptor_pool
 from google.protobuf.message_factory import GetMessageClass
 
-from .paths import StressStartupError, load_config
+from .paths import StressStartupError
 
 # protobufmht.lua 里每个常量形如: M.MHT_LOGIN_CS = 30001 -- P_LoginReq_CS 角色登录请求
 MHT_PATTERN = re.compile(r"M\.(MHT_\w+)\s*=\s*(\d+)\s*--\s*(\w+)")
@@ -24,15 +24,9 @@ MHT_PATTERN = re.compile(r"M\.(MHT_\w+)\s*=\s*(\d+)\s*--\s*(\w+)")
 class ProtocolCodec:
     """proto 描述符加载与消息打包"""
 
-    def __init__(self, proto_dir=None, mht_lua_path=None):
-        if proto_dir:
-            # 调用方显式指定协议目录时不需要读取压测配置
-            self.proto_dir = proto_dir
-        else:
-            # 协议目录统一以工作目录配置副本的 stress.proto_dir 为准
-            config = load_config()
-            self.proto_dir = config["proto_dir"]
-        self.mht_lua_path = mht_lua_path or os.path.join(self.proto_dir, "protobufmht.lua")
+    def __init__(self, proto_dir):
+        self.proto_dir = proto_dir
+        self.mht_lua_path = os.path.join(self.proto_dir, "protobufmht.lua")
 
         self.pool = descriptor_pool.DescriptorPool()
         self._template_cache = {}
@@ -146,10 +140,10 @@ class ProtocolCodec:
         return message
 
 
-def load_codec():
-    """加载失败时抛出 StressStartupError, 由入口统一展示(命令行打印或弹窗)"""
+def load_codec(proto_dir):
+    """加载失败时抛出 StressStartupError, 由调用方统一展示"""
     try:
-        return ProtocolCodec()
+        return ProtocolCodec(proto_dir)
     except StressStartupError:
         raise
     except Exception as error:

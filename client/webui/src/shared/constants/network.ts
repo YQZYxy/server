@@ -1,6 +1,6 @@
 // ====================================================================
 //  网络相关常量
-//  心跳 / 自检 / 重连 / 请求超时 / 本地存储键
+//  心跳 / 自检 / 重连 / 请求超时
 // ====================================================================
 
 /** 心跳发送间隔 (ms) */
@@ -27,15 +27,3 @@ export const SCENE_GATEWAY_TIMEOUT_MS = 8000
 
 /** 等待网关 TCP 连接结果的超时 (ms) */
 export const SERVER_CONNECT_TIMEOUT_MS = 10000
-
-/** 本地存储键 */
-export const STORAGE_KEYS = {
-  /** 已选服务器 (sessionStorage) */
-  SELECTED_SERVER: 'selected_server_target',
-  /** 重连用户名 (sessionStorage) */
-  RECONNECT_USERNAME: 'reconnect_username',
-  /** 重连令牌 (sessionStorage) */
-  RECONNECT_TOKEN: 'reconnect_token',
-  /** 上次登录的用户名 (localStorage) */
-  LOGIN_USERNAME: 'login_username_storage',
-} as const
