@@ -10,11 +10,11 @@ export const MHT = {
   MHT_HEARTBEAT: 100,  // 服务器心跳
   MHT_SERVER_GLOBAL_DATA_C: 101,  // 服务器基础数据请求
   MHT_SERVER_GLOBAL_DATA_S: 102,  // 服务器基础数据返回
-  MHT_GLOBAL_DATA_DB_C: 103,  // ============================lua全局数据数据库======================================= lua全局数据请求
+  MHT_GLOBAL_DATA_DB_C: 103,  // lua全局数据请求
   MHT_GLOBAL_DATA_DB_S: 104,  // lua全局数据返回
-  MHT_ARENA_DB_C: 105,  // ============================竞技场数据库======================================= 竞技场数据库请求
+  MHT_ARENA_DB_C: 105,  // 竞技场数据库请求
   MHT_ARENA_DB_S: 106,  // 竞技场数据库返回
-  MHT_RANK_DB_C: 107,  // ============================排行榜数据库======================================= 排行榜数据库请求
+  MHT_RANK_DB_C: 107,  // 排行榜数据库请求
   MHT_RANK_DB_S: 108,  // 排行榜数据库返回
   MHT_ACTIVITY_STATE_DB_C: 109,  // 活动状态请求
   MHT_ACTIVITY_STATE_DB_S: 110,  // 活动状态返回
@@ -26,7 +26,7 @@ export const MHT = {
   MHT_SAVE_MULTIPLE_ROLE_DATA_S: 1005,  // 保存角色信息返回 PE_SaveRoleData_C
   MHT_INIT_MULTIPLE_ROLE_DATA_C: 1006,  // 初始化角色信息请求 PE_InitRoleData_C
   MHT_INIT_MULTIPLE_ROLE_DATA_S: 1007,  // 初始化角色信息返回 PE_InitRoleData_C
-  MHT_CHAT_DB_C: 1008,  // ============================聊天数据库======================================= 聊天数据库请求
+  MHT_CHAT_DB_C: 1008,  // 聊天数据库请求
   MHT_CHAT_DB_S: 1009,  // 聊天数据库返回
   MHT_UE_SERVER_REGISTER: 10001,  // UE服注册
   MHT_UE_SERVER_HEARTBEAT: 10002,  // UE服心跳
@@ -35,7 +35,7 @@ export const MHT = {
   MHT_UE_SERVER_REGISTER_TOKEN_AND_ROLE_DATA: 10005,  // 向战UE服注册角色信息
   MHT_UE_SAVE_ROLE_DATA: 10006,  // UE服保存角色信息
   MHT_UE_KICK_OUT_ROLE: 10007,  // UE服踢出玩家
-  MHT_MMO_ENTER_SCENE_CS: 20001,  // =============================场景与AOI协议======================================== 进入场景请求
+  MHT_MMO_ENTER_SCENE_CS: 20001,  // 进入场景请求
   MHT_MMO_LEAVE_SCENE_CS: 20002,  // 离开场景请求
   MHT_MMO_MOVE_CS: 20003,  // 移动请求
   MHT_MMO_STOP_MOVE_CS: 20004,  // 停止移动请求
@@ -50,31 +50,33 @@ export const MHT = {
   MHT_SCENE_ENTER_SC: 20013,  // 归属服 -> 客户端: 场景网关地址与令牌
   MHT_SCENE_AUTH_CS: 20014,  // 客户端 -> 场景网关: 会话认证
   MHT_SCENE_AUTH_SC: 20015,  // 场景网关 -> 客户端: 会话认证结果
-  MHT_LOGIN_CS: 30001,  // ============================登录======================================= 角色登录请求
+  MHT_SCENE_LEAVE_CS: 20016,  // 客户端 -> 归属服: 申请退出当前跨服场景, 结算完成后回包
+  MHT_SCENE_LEAVE_SC: 20017,  // 归属服 -> 客户端: 退出场景结果
+  MHT_LOGIN_CS: 30001,  // 角色登录请求
   MHT_LOGIN_SC: 30002,  // 角色登录返回
-  MHT_GM_CS: 30003,  // ============================GM======================================= GM指令请求
+  MHT_GM_CS: 30003,  // GM指令请求
   MHT_GM_SC: 30004,  // GM指令返回
-  MHT_UE_SERVER_CS: 30005,  // ============================UE场景======================================= ue请求
+  MHT_UE_SERVER_CS: 30005,  // ue请求
   MHT_UE_SERVER_SC: 30006,  // ue返回
-  MHT_USER_HEARTBEAT: 30007,  // ============================角色======================================= 角色心跳
+  MHT_USER_HEARTBEAT: 30007,  // 角色心跳
   MHT_SYNC_ROLE_INFO_REQ_CS: 30008,  // 角色数据请求
   MHT_SYNC_ROLE_INFO_RET_SC: 30009,  // 角色登录返回
-  MHT_CHAT_CS: 30010,  // ============================聊天======================================= 聊天请求
+  MHT_CHAT_CS: 30010,  // 聊天请求
   MHT_CHAT_SC: 30011,  // 聊天返回
-  MHT_GAS_BATTLE_CS: 30012,  // ============================战斗======================================= gas战斗cmd请求
+  MHT_GAS_BATTLE_CS: 30012,  // gas战斗cmd请求
   MHT_GAS_BATTLE_SC: 30013,  // gas战斗cmd返回
   MHT_SYNC_KNAPSACK_DATA_SC: 30014,  // 背包数据同步
   MHT_SYNC_ROLE_EXTRA_DATA_SC: 30015,  // 角色额外数据同步
-  MHT_SYNC_TASK_DATA_SC: 30016,  // ============================任务======================================= 任务数据同步
-  MHT_SYNC_HERO_DATA_SC: 30017,  // ============================英雄信息======================================= 英雄数据同步
-  MHT_SYNC_LINEUP_DATA_SC: 30018,  // ============================阵容======================================= 阵容数据同步
+  MHT_SYNC_TASK_DATA_SC: 30016,  // 任务数据同步
+  MHT_SYNC_HERO_DATA_SC: 30017,  // 英雄数据同步
+  MHT_SYNC_LINEUP_DATA_SC: 30018,  // 阵容数据同步
   MHT_SYNC_LINEUP_UPDATE_CS: 30019,  // 阵容变更请求
-  MHT_RANK_CS: 30020,  // ============================通用排行榜协议======================================= 通用排行榜请求
+  MHT_RANK_CS: 30020,  // 通用排行榜请求
   MHT_RANK_SC: 30021,  // 通用排行榜返回
-  MHT_ARENA_CS: 30022,  // ============================竞技场协议========================================== 竞技场请求
+  MHT_ARENA_CS: 30022,  // 竞技场请求
   MHT_ARENA_SC: 30023,  // 竞技场返回
-  MHT_ARENA_BATTLE_LOG_SC: 30024,  // ============================竞技场战斗日志协议=================================== 竞技场战斗日志返回
-  MHT_ARENA_RANK_SC: 30025,  // ============================竞技场排行榜协议===================================== 竞技场排行榜返回
+  MHT_ARENA_BATTLE_LOG_SC: 30024,  // 竞技场战斗日志返回
+  MHT_ARENA_RANK_SC: 30025,  // 竞技场排行榜返回
 } as const
 
 // ==================== 消息类型映射 ====================
@@ -125,6 +127,8 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   20013: 'P_SceneEnter_SC',
   20014: 'P_SceneAuth_CS',
   20015: 'P_SceneAuth_SC',
+  20016: 'P_SceneLeave_CS',
+  20017: 'P_SceneLeave_SC',
   30001: 'P_LoginReq_CS',
   30002: 'P_LoginReq_SC',
   30003: 'P_GM_CS',

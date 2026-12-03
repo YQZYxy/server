@@ -13,9 +13,6 @@ local MHT = GLO.MHT
 local MmoDef = GLO.MmoWorldDef
 local MmoWorld = GLO.MmoWorld
 
--- 本服场景id, 与 mapconfig 的 map_id 一一对应(2 = 本服 30x30 小地图)
--- 跨服上的跨服场景id由进场快照决定, 客户端不可指定
-local LOCAL_SCENE_ID = 2
 
 -- 通过实体id找角色uid
 local function GetOwnerUid(obj_id)
@@ -88,15 +85,74 @@ local function BuildMmoHero(role)
     }
 end
 
--- 取进场位置: 同一场景优先用上次存档, 否则用客户端上报的首次位置
-local function GetEnterPosition(role, scene_id, msg_data)
-    local mmo_data = GLO.RoleData.GetMmo(role.uid)
-    local saved_pos = mmo_data and mmo_data.pos
-    if mmo_data and mmo_data.scene_id == scene_id
-        and saved_pos and saved_pos.x and saved_pos.y and saved_pos.z then
-        return saved_pos.x, saved_pos.y, saved_pos.z
+-- 角色场景存档: { current = 当前场景, last = 上一个场景(返回点) }
+local function GetMmoArchive(role_uid)
+    return GLO.RoleData.GetMmo(role_uid)
+end
+
+-- 记录当前场景与坐标, 跨服上的角色是临时数据不写档
+local function SaveCurrentScene(role_uid, scene_id, x, y, z)
+    if not role_uid or role_uid <= 0 or cpp_IsCrossRole(role_uid) then
+        return
     end
-    return msg_data.place.pos.x, msg_data.place.pos.y, msg_data.place.pos.z
+    local mmo_data = GetMmoArchive(role_uid)
+    if not mmo_data then
+        LOG_ERROR("MMO保存场景失败, 取不到角色MMO数据 uid:" .. tostring(role_uid))
+        return
+    end
+    mmo_data.current = {
+        scene_id = scene_id,
+        pos = { x = x, y = y, z = z },
+    }
+end
+
+-- 前往下一个场景前持久化上一个场景的场景id与坐标
+local function SaveLastScene(role_uid)
+    if not role_uid or role_uid <= 0 or cpp_IsCrossRole(role_uid) then
+        return
+    end
+    local mmo_data = GetMmoArchive(role_uid)
+    local current = mmo_data and mmo_data.current
+    if not current or not current.scene_id or current.scene_id <= 0 or not current.pos then
+        return
+    end
+    mmo_data.last = {
+        scene_id = current.scene_id,
+        pos = { x = current.pos.x, y = current.pos.y, z = current.pos.z },
+    }
+end
+
+-- 返回点使用后清掉, 避免反复回跳
+local function ClearLastScene(role_uid)
+    local mmo_data = GetMmoArchive(role_uid)
+    if mmo_data then
+        mmo_data.last = nil
+    end
+end
+
+-- 取返回点, 没有有效返回点返回nil
+local function GetLastScene(role_uid)
+    local mmo_data = GetMmoArchive(role_uid)
+    local last = mmo_data and mmo_data.last
+    if last and last.scene_id and last.scene_id > 0 and last.pos then
+        return last
+    end
+    return nil
+end
+
+-- 同一场景优先用上次存档坐标
+local function GetEnterPosition(role, scene_id)
+    local mmo_data = GetMmoArchive(role.uid)
+    local current = mmo_data and mmo_data.current
+    if current and current.scene_id == scene_id and current.pos then
+        return current.pos.x, current.pos.y, current.pos.z
+    end
+    return nil
+end
+
+-- 坐标是否可用, 缺失或落在原点都视为没有坐标
+local function IsValidPosition(x, y)
+    return x ~= nil and y ~= nil and not (x == 0 and y == 0)
 end
 
 -- 离开场景时把最后位置写进角色数据
@@ -105,17 +161,7 @@ local function SaveMmoPosition(event_data)
     if not uid or uid <= 0 then
         return
     end
-    -- 跨服上的角色是临时数据, 位置由归属服结算时合并
-    if cpp_IsCrossRole(uid) then
-        return
-    end
-    local mmo_data = GLO.RoleData.GetMmo(uid)
-    if not mmo_data then
-        LOG_ERROR("MMO离场保存失败, 取不到角色MMO数据 uid:" .. tostring(uid))
-        return
-    end
-    mmo_data.scene_id = event_data.scene_id
-    mmo_data.pos = { x = event_data.x, y = event_data.y, z = event_data.z }
+    SaveCurrentScene(uid, event_data.scene_id, event_data.x, event_data.y, event_data.z)
 end
 
 -- 离场存档位置与战斗结算加经验
@@ -141,40 +187,86 @@ local function OnEnterScene(netid, role, msg_data)
         return
     end
 
-    -- 场景id一律由服务端决定, 不信任客户端上报
+    -- 目标场景: 客户端请求的场景 > 上个场景返回点 > 配置的默认场景
     local scene_id = 0
     local x, y, z
+    local used_last_scene = false
     if cpp_IsCrossRole(role.uid) then
-        -- 跨服: 场景与落点都用归属服进场时带来的会话信息
+        -- 跨服节点: 场景与落点都用归属服进场时带来的会话信息
         local enter_info = cpp_CrossEnterInfo(role.uid)
-        if not enter_info or enter_info.activity_id <= 0 then
+        if not enter_info or enter_info.scene_id <= 0 then
             LOG_ERROR("跨服角色进入场景失败, 没有跨服会话信息 uid:" .. tostring(role.uid))
             return
         end
-        scene_id = enter_info.activity_id
+        scene_id = enter_info.scene_id
         x, y, z = enter_info.x, enter_info.y, enter_info.z
-    else
-        local current = MmoWorld.GetRole(role.uid)
-        if current and current.scene_id and current.scene_id > 0 then
-            -- 已在场景里: 沿用当前场景
-            scene_id = current.scene_id
-        else
-            scene_id = LOCAL_SCENE_ID
+        if not IsValidPosition(x, y) then
+            -- 归属服没带实时坐标时兜底到地图的安全区
+            local safe_pos = cpp_MmoGetSafePosition(scene_id)
+            if not safe_pos then
+                LOG_ERROR("跨服角色进入场景失败, 地图安全区不存在 uid:" .. tostring(role.uid)
+                    .. " scene:" .. tostring(scene_id))
+                return
+            end
+            x, y, z = safe_pos.x, safe_pos.y, safe_pos.z
         end
+    else
+        local requested = 0
+        if msg_data.place then
+            requested = msg_data.place.scene_id or 0
+        end
+        if requested <= 0 then
+            local last_scene = GetLastScene(role.uid)
+            if last_scene then
+                requested = last_scene.scene_id
+                used_last_scene = true
+            else
+                requested = cpp_MmoGetDefaultSceneId()
+            end
+        end
+        scene_id = requested
 
-        -- 坐标缺失属于客户端协议错误
-        local client_pos = msg_data.place and msg_data.place.pos
-        if not client_pos or client_pos.x == nil or client_pos.y == nil or client_pos.z == nil then
-            LOG_ERROR("MMO进入场景失败, 坐标缺失 uid:" .. tostring(role.uid))
+        -- 本服只承载本服场景, 跨服场景必须经服务端切到跨服节点
+        local scene_config = cpp_MmoGetSceneConfig(scene_id)
+        if not scene_config or scene_config.is_cross then
+            LOG_ERROR("MMO进入场景失败, 场景不合法 uid:" .. tostring(role.uid)
+                .. " scene:" .. tostring(scene_id))
             return
         end
-        -- 同一场景优先用上次存档位置
-        x, y, z = GetEnterPosition(role, scene_id, msg_data)
+
+        local current = MmoWorld.GetRole(role.uid)
+        if current and current.scene_id == scene_id then
+            -- 已经在目标场景: 沿用实时坐标
+            local live_pos = cpp_MmoGetRolePosition(role.uid)
+            if live_pos then
+                x, y, z = live_pos.x, live_pos.y, live_pos.z
+            end
+        elseif used_last_scene then
+            local last_scene = GetLastScene(role.uid)
+            x, y, z = last_scene.pos.x, last_scene.pos.y, last_scene.pos.z
+        end
+
+        if not IsValidPosition(x, y) then
+            -- 同一场景优先用上次存档坐标
+            x, y, z = GetEnterPosition(role, scene_id)
+        end
+        if not IsValidPosition(x, y) then
+            -- 只有异常情况拿不到坐标时才落到地图配置的安全区
+            local safe_pos = cpp_MmoGetSafePosition(scene_id)
+            if not safe_pos then
+                LOG_ERROR("MMO进入场景失败, 地图安全区不存在 uid:" .. tostring(role.uid)
+                    .. " scene:" .. tostring(scene_id))
+                return
+            end
+            x, y, z = safe_pos.x, safe_pos.y, safe_pos.z
+        end
     end
     if scene_id == 0 then
         LOG_ERROR("MMO进入场景失败, 场景id无效 uid:" .. tostring(role.uid))
         return
     end
+    LOG_INFO("MMO落点 uid:%d scene:%d pos:(%.2f,%.2f) 返回点:%s",
+        role.uid, scene_id, x, y, tostring(used_last_scene))
 
     local hero = BuildMmoHero(role)
     if not hero then
@@ -197,6 +289,14 @@ local function OnEnterScene(netid, role, msg_data)
         return
     end
 
+    if not cpp_IsCrossRole(role.uid) then
+        -- 进入原服场景时记录当前场景与坐标
+        SaveCurrentScene(role.uid, scene_id, x, y, z)
+        if used_last_scene then
+            ClearLastScene(role.uid)
+        end
+    end
+
     -- 回一份自己的真实状态
     local self_info = MmoWorld.GetRole(role.uid)
     if not self_info then
@@ -210,6 +310,8 @@ local function OnEnterScene(netid, role, msg_data)
         max_hp = self_info.max_hp,
         dead = false,
         value = 0,
+        -- 服务端权威落点, 客户端据此摆放自己
+        pos = { x = x, y = y, z = z },
     })
 end
 
@@ -279,17 +381,49 @@ local function OnSceneEnterRequest(netid, role, msg_data)
         return
     end
 
-    local scene_id = msg_data.scene_id
-    if not scene_id or scene_id <= 0 then
-        scene_id = 1
+    local scene_id = msg_data.scene_id or 0
+    if scene_id <= 0 then
+        scene_id = cpp_MmoGetDefaultSceneId()
     end
-    local activity_id = msg_data.activity_id or 0
-    if activity_id <= 0 then
-        activity_id = 1
+    local scene_config = scene_id > 0 and cpp_MmoGetSceneConfig(scene_id) or nil
+    if not scene_config then
+        LOG_ERROR("进入场景失败, 场景不存在 uid:" .. tostring(role.uid)
+            .. " scene:" .. tostring(scene_id))
+        Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC,
+            { success = false, error = "场景不存在" })
+        return
     end
 
-    LOG_INFO("申请进入场景 uid:%d scene_id:%d activity:%d", role.uid, scene_id, activity_id)
-    if not cpp_CrossApplyEnter(role.uid, scene_id, activity_id) then
+    local activity_id = msg_data.activity_id or 0
+
+    -- 离开当前场景前把场景id与坐标持久化, 作为下次回到该场景的返回点
+    local current = MmoWorld.GetRole(role.uid)
+    if not cpp_IsCrossRole(role.uid) and current and current.scene_id
+        and current.scene_id > 0 and current.scene_id ~= scene_id then
+        local live_pos = cpp_MmoGetRolePosition(role.uid)
+        if live_pos then
+            SaveCurrentScene(role.uid, current.scene_id, live_pos.x, live_pos.y, live_pos.z)
+            SaveLastScene(role.uid)
+            -- 立即回写, 保证跨服进场快照能带上返回点
+            GLO.RoleData.Flush(role.uid, true)
+        end
+    end
+
+    LOG_INFO("申请进入场景 uid:%d scene:%d(%s) activity:%d",
+        role.uid, scene_id, scene_config.name, activity_id)
+
+    if not scene_config.is_cross then
+        -- 本服场景: 沿用当前连接进场, 不需要切换网关
+        Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC, {
+            success = true,
+            error = "",
+            scene_id = scene_id,
+        })
+        return
+    end
+
+    -- 跨服场景: 申请跨服节点, 结果回来后下发给客户端
+    if not cpp_CrossApplyEnter(role.uid, scene_config.cross_type, scene_id, activity_id) then
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC,
             { success = false, error = "场景申请失败" })
     end
@@ -300,6 +434,16 @@ local function OnSceneEnterResult(event_data)
     local role_uid = event_data.role_uid
     if not role_uid or role_uid <= 0 then
         return
+    end
+
+    if event_data.success == 1 and not cpp_IsCrossRole(role_uid) then
+        -- 前往下一个场景: 先离场把实时坐标写进当前场景, 再持久化返回点
+        MmoWorld.Leave(role_uid)
+        SaveLastScene(role_uid)
+        GLO.RoleData.Flush(role_uid, true)
+    elseif not cpp_IsCrossRole(role_uid) and MmoWorld.GetRole(role_uid) then
+        -- 申请失败仍在本服场景, 清掉刚写入的返回点
+        ClearLastScene(role_uid)
     end
 
     Protobuf.SendMsgToUid(role_uid, MHT.MHT_SCENE_ENTER_SC, {
@@ -313,11 +457,53 @@ local function OnSceneEnterResult(event_data)
     })
 end
 
+-- 归属服: 客户端申请退出跨服场景, 结算完成后回包
+local function OnSceneLeaveRequest(netid, role, msg_data)
+    if not role then
+        LOG_WARN("退出场景失败, 角色未绑定连接 netid:" .. tostring(netid))
+        return
+    end
+
+    local result = cpp_CrossApplyLeave(role.uid)
+    if result == 1 then
+        -- 已经不在跨服, 直接让客户端切回原服场景
+        local last_scene = GetLastScene(role.uid)
+        Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_LEAVE_SC, {
+            success = true,
+            error = "",
+            scene_id = last_scene and last_scene.scene_id or 0,
+        })
+    elseif result < 0 then
+        Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_LEAVE_SC, {
+            success = false,
+            error = "当前状态无法退出场景",
+        })
+    end
+    -- result == 0: 已发起退出, 等 cpp_OnCrossSettleResult 回包
+end
+
+-- 归属服: 跨服结算完成(或超时), 通知客户端切回原服场景
+local function OnCrossSettleResult(event_data)
+    local role_uid = event_data.role_uid
+    if not role_uid or role_uid <= 0 then
+        return
+    end
+
+    local last_scene = GetLastScene(role_uid)
+    Protobuf.SendMsgToUid(role_uid, MHT.MHT_SCENE_LEAVE_SC, {
+        success = event_data.success == 1,
+        error = event_data.error or "",
+        scene_id = last_scene and last_scene.scene_id or 0,
+    })
+end
+
 EventManager.RegisterListener(EventManager.cpp_OnMmoEvent, OnRoleMmoEvent)
 EventManager.RegisterListener(EventManager.cpp_OnCrossEnterResult, OnSceneEnterResult)
+EventManager.RegisterListener(EventManager.cpp_OnCrossSettleResult, OnCrossSettleResult)
 
 MsgManager.RegisterMsg(MHT.MHT_MMO_ENTER_SCENE_CS, OnEnterScene)
 MsgManager.RegisterMsg(MHT.MHT_SCENE_ENTER_CS, OnSceneEnterRequest)
+MsgManager.RegisterMsg(MHT.MHT_SCENE_LEAVE_CS, OnSceneLeaveRequest)
 MsgManager.RegisterMsg(MHT.MHT_MMO_LEAVE_SCENE_CS, OnLeaveScene)
 MsgManager.RegisterMsg(MHT.MHT_MMO_MOVE_CS, OnMove)
 MsgManager.RegisterMsg(MHT.MHT_MMO_STOP_MOVE_CS, OnStopMove)

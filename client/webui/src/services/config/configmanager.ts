@@ -16,10 +16,14 @@ export async function loadConfig<T>(name: string): Promise<T> {
 
   const promise = _fetch(name)
   pending.set(name, promise)
-  const data = await promise
-  pending.delete(name)
-  cache.set(name, data)
-  return data as T
+  try {
+    const data = await promise
+    cache.set(name, data)
+    return data as T
+  } finally {
+    // 失败也要清掉 pending, 否则后续重试会一直拿到失败结果
+    pending.delete(name)
+  }
 }
 
 // 获取已缓存的配置（同步） 

@@ -1,0 +1,120 @@
+// 字段必须加 optional 关键字 
+// 结构命名加 PB_ 
+// 协议命名加 P_ 
+syntax = "proto3";
+
+// =============================插件框架枚举========================================
+
+// 插件节点类型
+// 节点类型只描述进程在集群中的角色,不绑定具体玩法
+enum PE_PLUGIN_NODE_TYPE
+{
+	PLUGIN_NODE_TYPE_NONE = 0;		// 未定义
+	PLUGIN_NODE_TYPE_GATEWAY = 1;	// 网关节点
+	PLUGIN_NODE_TYPE_LOGIC = 2;		// 逻辑节点
+	PLUGIN_NODE_TYPE_GLOBAL = 3;	// 全局/集群中心节点
+	PLUGIN_NODE_TYPE_DB = 4;		// 数据节点
+	PLUGIN_NODE_TYPE_BATTLE = 5;	// 战斗节点
+	PLUGIN_NODE_TYPE_ADMIN = 6;		// 管理节点
+	PLUGIN_NODE_TYPE_CUSTOM = 100;	// 自定义节点
+}
+
+// 集群帧类型
+enum PE_CLUSTER_FRAME_TYPE
+{
+	CLUSTER_FRAME_TYPE_NONE = 0;			// 未定义
+	CLUSTER_FRAME_TYPE_HELLO = 1;			// 握手
+	CLUSTER_FRAME_TYPE_HELLO_ACK = 2;		// 握手应答
+	CLUSTER_FRAME_TYPE_HEARTBEAT = 3;		// 心跳
+	CLUSTER_FRAME_TYPE_RPC_REQUEST = 4;		// 请求
+	CLUSTER_FRAME_TYPE_RPC_RESPONSE = 5;	// 响应
+	CLUSTER_FRAME_TYPE_EVENT = 6;			// 单向事件
+	CLUSTER_FRAME_TYPE_BROADCAST = 7;		// 广播(由发送方按目标拆成单帧)
+	CLUSTER_FRAME_TYPE_NODE_LIST = 8;		// 节点表同步(只发直连对端, 不转发)
+}
+
+// 集群帧标记
+enum PE_CLUSTER_FRAME_FLAG
+{
+	CLUSTER_FRAME_FLAG_NONE = 0;			// 无标记
+	CLUSTER_FRAME_FLAG_ERROR = 1;			// 响应为错误
+	CLUSTER_FRAME_FLAG_FORWARDED = 2;		// 已经过路由转发
+}
+
+// 集群服务通道
+// 通道用于把不同业务的处理器隔离开, 新增业务只占用新通道
+enum PE_CLUSTER_CHANNEL
+{
+	CLUSTER_CHANNEL_NONE = 0;		// 未定义
+	CLUSTER_CHANNEL_SYSTEM = 1;		// 系统
+	CLUSTER_CHANNEL_ZONE = 2;		// 分区/跨服
+	CLUSTER_CHANNEL_GAME = 3;		// 玩法
+	CLUSTER_CHANNEL_BATTLE = 4;		// 战斗
+	CLUSTER_CHANNEL_GATEWAY = 5;	// 网关
+	CLUSTER_CHANNEL_CROSS = 6;		// 跨服玩法
+	CLUSTER_CHANNEL_CUSTOM = 100;	// 自定义起点
+}
+
+// 集群系统消息类型
+enum PE_CLUSTER_SYS
+{
+	CLUSTER_SYS_NONE = 0;		// 未定义
+	CLUSTER_SYS_HELLO = 1;		// 握手(包体为令牌)
+	CLUSTER_SYS_HELLO_ACK = 2;	// 握手应答(包体为令牌)
+	CLUSTER_SYS_HEARTBEAT = 3;	// 心跳(包体为4字节负载)
+	CLUSTER_SYS_SHUTDOWN = 4;	// 节点下线通知
+	CLUSTER_SYS_NODE_LIST = 5;	// 节点表同步
+}
+
+// 集群错误码
+enum PE_CLUSTER_ERROR
+{
+	CLUSTER_ERROR_NONE = 0;				// 成功
+	CLUSTER_ERROR_INVALID_FRAME = -1;	// 帧格式错误
+	CLUSTER_ERROR_NO_ROUTE = -2;		// 无法路由到目标
+	CLUSTER_ERROR_NO_HANDLER = -3;		// 目标通道没有处理器
+	CLUSTER_ERROR_TIMEOUT = -4;			// 请求超时
+	CLUSTER_ERROR_DISCONNECTED = -5;	// 连接已断开
+	CLUSTER_ERROR_AUTH_FAILED = -6;		// 握手认证失败
+	CLUSTER_ERROR_HANDLER_FAILED = -7;	// 处理器执行失败
+	CLUSTER_ERROR_FRAME_TOO_LARGE = -8;	// 帧超过大小限制
+}
+
+// 分区频道消息类型
+enum PE_ZONE_MSG
+{
+	ZONE_MSG_NONE = 0;				// 未定义
+	ZONE_MSG_ACTIVITY_START = 1;	// 跨服活动开始, body 为 P_ZoneActivityNotify
+	ZONE_MSG_ACTIVITY_STOP = 2;		// 跨服活动结束, body 为 P_ZoneActivityNotify
+	ZONE_MSG_ACTIVITY_SYNC = 3;		// 跨服活动状态同步
+}
+
+// 跨服类型
+enum PE_CROSS_TYPE
+{
+	CROSS_TYPE_NONE = 0;	// 未定义
+	CROSS_TYPE_SMALL = 1;	// 小跨服, 使用 40001~42000 段
+	CROSS_TYPE_LARGE = 2;	// 大跨服, 使用 42001~42800 段
+}
+
+// 跨服集群消息类型, 使用 CLUSTER_CHANNEL_CROSS 通道
+enum PE_CROSS_MSG
+{
+	CROSS_MSG_NONE = 0;			// 未定义
+	CROSS_MSG_ENTER_APPLY = 1;	// 归属服 -> 跨服: 进场申请, body 为 P_CrossEnterApply
+	CROSS_MSG_LEAVE = 3;		// 归属服 -> 跨服: 离场, body 为 P_CrossLeave
+	CROSS_MSG_SETTLE = 4;		// 跨服 -> 归属服: 结算回传, body 为 P_CrossSettle
+	CROSS_MSG_QUERY_ROLE = 5;	// 任意节点 -> 归属服: 查询角色数据, body 为 P_CrossQueryRole
+}
+
+// 场景实体类型
+enum PE_SCENE_ENTITY_TYPE
+{
+	SCENE_ENTITY_TYPE_NONE = 0;				// 未定义
+	SCENE_ENTITY_TYPE_PLAYER = 1;			// 玩家
+	SCENE_ENTITY_TYPE_MONSTER = 2;			// 怪物
+	SCENE_ENTITY_TYPE_NPC = 3;				// NPC
+	SCENE_ENTITY_TYPE_PET = 4;				// 宠物
+	SCENE_ENTITY_TYPE_PROJECTILE = 5;		// 投射物
+	SCENE_ENTITY_TYPE_STATIC_OBJECT = 6;	// 静态物件
+}

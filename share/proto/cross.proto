@@ -37,8 +37,9 @@ message PB_CrossRoleData
 message P_CrossEnterApply
 {
 	optional PB_CrossRoleData role	= 1;	// 角色数据
-	optional uint32 activity_id		= 2;	// 关联活动id, 决定跨服场景
+	optional uint32 activity_id		= 2;	// 关联活动id
 	optional PB_Vector3 pos			= 3;	// 进场实时坐标
+	optional uint64 scene_id		= 4;	// 目标场景id, 跨服节点据此加载地图
 }
 
 // 跨服 -> 归属服: 结算回传

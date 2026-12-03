@@ -173,11 +173,13 @@ function cpp_ComputeCancel(request_id) end
 
 ---@param role_uid integer
 ---@param cross_type integer
+---@param scene_id integer
 ---@param activity_id integer
 ---@return boolean
-function cpp_CrossApplyEnter(role_uid, cross_type, activity_id) end
+function cpp_CrossApplyEnter(role_uid, cross_type, scene_id, activity_id) end
 
 ---@param role_uid integer
+---@return integer
 function cpp_CrossApplyLeave(role_uid) end
 
 ---@param role_uid integer
@@ -367,6 +369,21 @@ function cpp_MmoRevive(role_uid, hp) end
 ---@param role_uid integer
 ---@return any
 function cpp_MmoGetRole(role_uid) end
+
+---@param role_uid integer
+---@return any
+function cpp_MmoGetRolePosition(role_uid) end
+
+---@param scene_id integer
+---@return any
+function cpp_MmoGetSafePosition(scene_id) end
+
+---@return integer
+function cpp_MmoGetDefaultSceneId() end
+
+---@param scene_id integer
+---@return any
+function cpp_MmoGetSceneConfig(scene_id) end
 
 ---@param role_uid integer
 ---@return integer

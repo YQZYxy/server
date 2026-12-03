@@ -94,7 +94,7 @@ export class GameSocket
     return this.m_state >= ConnectionState.GameConnected
   }
 
-  /** 切换归属服地址, 传空表示走当前页面地址 */
+  /** 切换登录服地址, 传空表示走当前页面地址 */
   setBaseUrl(baseUrl: string): void
   {
     this.m_baseUrl = baseUrl
@@ -466,7 +466,7 @@ export class GameSocket
 
 export const gameSocket = new GameSocket()
 
-/** 创建独立连接, 不影响归属服连接 */
+/** 创建独立连接, 不影响登录服连接 */
 export function createGameSocket(baseUrl = '', token = ''): GameSocket
 {
   return new GameSocket(baseUrl, token)

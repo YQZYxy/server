@@ -7339,6 +7339,7 @@ export const P_MmoRoleState_SC = $root.P_MmoRoleState_SC = (() => {
      * @property {number|null} [max_hp] P_MmoRoleState_SC max_hp
      * @property {boolean|null} [dead] P_MmoRoleState_SC dead
      * @property {number|null} [value] P_MmoRoleState_SC value
+     * @property {PB_Vector3.$Properties|null} [pos] P_MmoRoleState_SC pos
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
@@ -7418,6 +7419,14 @@ export const P_MmoRoleState_SC = $root.P_MmoRoleState_SC = (() => {
      */
     P_MmoRoleState_SC.prototype.value = null;
 
+    /**
+     * P_MmoRoleState_SC pos.
+     * @member {PB_Vector3.$Properties|null|undefined} pos
+     * @memberof P_MmoRoleState_SC
+     * @instance
+     */
+    P_MmoRoleState_SC.prototype.pos = null;
+
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
@@ -7454,6 +7463,12 @@ export const P_MmoRoleState_SC = $root.P_MmoRoleState_SC = (() => {
     // Virtual OneOf for proto3 optional field
     $Object.defineProperty(P_MmoRoleState_SC.prototype, "_value", {
         get: $util.oneOfGetter($oneOfFields = ["value"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_MmoRoleState_SC.prototype, "_pos", {
+        get: $util.oneOfGetter($oneOfFields = ["pos"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
@@ -7501,6 +7516,8 @@ export const P_MmoRoleState_SC = $root.P_MmoRoleState_SC = (() => {
             writer.uint32(/* id 5, wireType 0 =*/40).bool(message.dead);
         if (message.value != null && $Object.hasOwnProperty.call(message, "value"))
             writer.uint32(/* id 6, wireType 0 =*/48).int32(message.value);
+        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
+            $root.PB_Vector3.encode(message.pos, writer.uint32(/* id 7, wireType 2 =*/58).fork(), _depth + 1).ldelim();
         if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
             for (let i = 0; i < message.$unknowns.length; ++i)
                 writer.raw(message.$unknowns[i]);
@@ -7575,6 +7592,13 @@ export const P_MmoRoleState_SC = $root.P_MmoRoleState_SC = (() => {
                         break;
                     message.value = reader.int32();
                     message._value = "value";
+                    continue;
+                }
+            case 7: {
+                    if (wireType !== 2)
+                        break;
+                    message.pos = $root.PB_Vector3.decode(reader, reader.uint32(), $undefined, _depth + 1, message.pos);
+                    message._pos = "pos";
                     continue;
                 }
             }
@@ -8382,6 +8406,342 @@ export const P_SceneAuth_SC = $root.P_SceneAuth_SC = (() => {
     };
 
     return P_SceneAuth_SC;
+})();
+
+export const P_SceneLeave_CS = $root.P_SceneLeave_CS = (() => {
+
+    /**
+     * Properties of a P_SceneLeave_CS.
+     * @typedef {Object} P_SceneLeave_CS.$Properties
+     * @property {number|null} [scene_id] P_SceneLeave_CS scene_id
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a P_SceneLeave_CS.
+     * @exports IP_SceneLeave_CS
+     * @interface IP_SceneLeave_CS
+     * @augments P_SceneLeave_CS.$Properties
+     * @deprecated Use P_SceneLeave_CS.$Properties instead.
+     */
+
+    /**
+     * Shape of a P_SceneLeave_CS.
+     * @typedef {P_SceneLeave_CS.$Properties} P_SceneLeave_CS.$Shape
+     */
+
+    /**
+     * Constructs a new P_SceneLeave_CS.
+     * @exports P_SceneLeave_CS
+     * @classdesc Represents a P_SceneLeave_CS.
+     * @constructor
+     * @param {P_SceneLeave_CS.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const P_SceneLeave_CS = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * P_SceneLeave_CS scene_id.
+     * @member {number|null|undefined} scene_id
+     * @memberof P_SceneLeave_CS
+     * @instance
+     */
+    P_SceneLeave_CS.prototype.scene_id = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_SceneLeave_CS.prototype, "_scene_id", {
+        get: $util.oneOfGetter($oneOfFields = ["scene_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new P_SceneLeave_CS instance using the specified properties.
+     * @function create
+     * @memberof P_SceneLeave_CS
+     * @static
+     * @param {P_SceneLeave_CS.$Properties=} [properties] Properties to set
+     * @returns {P_SceneLeave_CS} P_SceneLeave_CS instance
+     * @type {{
+     *   (properties: P_SceneLeave_CS.$Shape): P_SceneLeave_CS & P_SceneLeave_CS.$Shape;
+     *   (properties?: P_SceneLeave_CS.$Properties): P_SceneLeave_CS;
+     * }}
+     */
+    P_SceneLeave_CS.create = function(properties) {
+        return new P_SceneLeave_CS(properties);
+    };
+
+    /**
+     * Encodes the specified P_SceneLeave_CS message. Does not implicitly {@link P_SceneLeave_CS.verify|verify} messages.
+     * @function encode
+     * @memberof P_SceneLeave_CS
+     * @static
+     * @param {P_SceneLeave_CS.$Properties} message P_SceneLeave_CS message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    P_SceneLeave_CS.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
+            writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.scene_id);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a P_SceneLeave_CS message from the specified reader or buffer.
+     * @function decode
+     * @memberof P_SceneLeave_CS
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {P_SceneLeave_CS & P_SceneLeave_CS.$Shape} P_SceneLeave_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    P_SceneLeave_CS.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_SceneLeave_CS();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.scene_id = reader.uint32();
+                    message._scene_id = "scene_id";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return P_SceneLeave_CS;
+})();
+
+export const P_SceneLeave_SC = $root.P_SceneLeave_SC = (() => {
+
+    /**
+     * Properties of a P_SceneLeave_SC.
+     * @typedef {Object} P_SceneLeave_SC.$Properties
+     * @property {boolean|null} [success] P_SceneLeave_SC success
+     * @property {string|null} [error] P_SceneLeave_SC error
+     * @property {number|null} [scene_id] P_SceneLeave_SC scene_id
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a P_SceneLeave_SC.
+     * @exports IP_SceneLeave_SC
+     * @interface IP_SceneLeave_SC
+     * @augments P_SceneLeave_SC.$Properties
+     * @deprecated Use P_SceneLeave_SC.$Properties instead.
+     */
+
+    /**
+     * Shape of a P_SceneLeave_SC.
+     * @typedef {P_SceneLeave_SC.$Properties} P_SceneLeave_SC.$Shape
+     */
+
+    /**
+     * Constructs a new P_SceneLeave_SC.
+     * @exports P_SceneLeave_SC
+     * @classdesc Represents a P_SceneLeave_SC.
+     * @constructor
+     * @param {P_SceneLeave_SC.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const P_SceneLeave_SC = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * P_SceneLeave_SC success.
+     * @member {boolean|null|undefined} success
+     * @memberof P_SceneLeave_SC
+     * @instance
+     */
+    P_SceneLeave_SC.prototype.success = null;
+
+    /**
+     * P_SceneLeave_SC error.
+     * @member {string|null|undefined} error
+     * @memberof P_SceneLeave_SC
+     * @instance
+     */
+    P_SceneLeave_SC.prototype.error = null;
+
+    /**
+     * P_SceneLeave_SC scene_id.
+     * @member {number|null|undefined} scene_id
+     * @memberof P_SceneLeave_SC
+     * @instance
+     */
+    P_SceneLeave_SC.prototype.scene_id = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_SceneLeave_SC.prototype, "_success", {
+        get: $util.oneOfGetter($oneOfFields = ["success"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_SceneLeave_SC.prototype, "_error", {
+        get: $util.oneOfGetter($oneOfFields = ["error"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_SceneLeave_SC.prototype, "_scene_id", {
+        get: $util.oneOfGetter($oneOfFields = ["scene_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new P_SceneLeave_SC instance using the specified properties.
+     * @function create
+     * @memberof P_SceneLeave_SC
+     * @static
+     * @param {P_SceneLeave_SC.$Properties=} [properties] Properties to set
+     * @returns {P_SceneLeave_SC} P_SceneLeave_SC instance
+     * @type {{
+     *   (properties: P_SceneLeave_SC.$Shape): P_SceneLeave_SC & P_SceneLeave_SC.$Shape;
+     *   (properties?: P_SceneLeave_SC.$Properties): P_SceneLeave_SC;
+     * }}
+     */
+    P_SceneLeave_SC.create = function(properties) {
+        return new P_SceneLeave_SC(properties);
+    };
+
+    /**
+     * Encodes the specified P_SceneLeave_SC message. Does not implicitly {@link P_SceneLeave_SC.verify|verify} messages.
+     * @function encode
+     * @memberof P_SceneLeave_SC
+     * @static
+     * @param {P_SceneLeave_SC.$Properties} message P_SceneLeave_SC message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    P_SceneLeave_SC.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.success != null && $Object.hasOwnProperty.call(message, "success"))
+            writer.uint32(/* id 1, wireType 0 =*/8).bool(message.success);
+        if (message.error != null && $Object.hasOwnProperty.call(message, "error"))
+            writer.uint32(/* id 2, wireType 2 =*/18).string(message.error);
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
+            writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.scene_id);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a P_SceneLeave_SC message from the specified reader or buffer.
+     * @function decode
+     * @memberof P_SceneLeave_SC
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {P_SceneLeave_SC & P_SceneLeave_SC.$Shape} P_SceneLeave_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    P_SceneLeave_SC.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_SceneLeave_SC();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.success = reader.bool();
+                    message._success = "success";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.error = reader.stringVerify();
+                    message._error = "error";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 0)
+                        break;
+                    message.scene_id = reader.uint64();
+                    message._scene_id = "scene_id";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return P_SceneLeave_SC;
 })();
 
 export const P_LoginReq_CS = $root.P_LoginReq_CS = (() => {
@@ -18320,6 +18680,174 @@ export const PB_RoleGrowthData = $root.PB_RoleGrowthData = (() => {
     return PB_RoleGrowthData;
 })();
 
+export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
+
+    /**
+     * Properties of a PB_MmoSceneData.
+     * @typedef {Object} PB_MmoSceneData.$Properties
+     * @property {PB_ScenePos.$Properties|null} [current] PB_MmoSceneData current
+     * @property {PB_ScenePos.$Properties|null} [last] PB_MmoSceneData last
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoSceneData.
+     * @exports IPB_MmoSceneData
+     * @interface IPB_MmoSceneData
+     * @augments PB_MmoSceneData.$Properties
+     * @deprecated Use PB_MmoSceneData.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoSceneData.
+     * @typedef {PB_MmoSceneData.$Properties} PB_MmoSceneData.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoSceneData.
+     * @exports PB_MmoSceneData
+     * @classdesc Represents a PB_MmoSceneData.
+     * @constructor
+     * @param {PB_MmoSceneData.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoSceneData = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MmoSceneData current.
+     * @member {PB_ScenePos.$Properties|null|undefined} current
+     * @memberof PB_MmoSceneData
+     * @instance
+     */
+    PB_MmoSceneData.prototype.current = null;
+
+    /**
+     * PB_MmoSceneData last.
+     * @member {PB_ScenePos.$Properties|null|undefined} last
+     * @memberof PB_MmoSceneData
+     * @instance
+     */
+    PB_MmoSceneData.prototype.last = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoSceneData.prototype, "_current", {
+        get: $util.oneOfGetter($oneOfFields = ["current"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoSceneData.prototype, "_last", {
+        get: $util.oneOfGetter($oneOfFields = ["last"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MmoSceneData instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoSceneData
+     * @static
+     * @param {PB_MmoSceneData.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoSceneData} PB_MmoSceneData instance
+     * @type {{
+     *   (properties: PB_MmoSceneData.$Shape): PB_MmoSceneData & PB_MmoSceneData.$Shape;
+     *   (properties?: PB_MmoSceneData.$Properties): PB_MmoSceneData;
+     * }}
+     */
+    PB_MmoSceneData.create = function(properties) {
+        return new PB_MmoSceneData(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoSceneData message. Does not implicitly {@link PB_MmoSceneData.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoSceneData
+     * @static
+     * @param {PB_MmoSceneData.$Properties} message PB_MmoSceneData message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoSceneData.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.current != null && $Object.hasOwnProperty.call(message, "current"))
+            $root.PB_ScenePos.encode(message.current, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+        if (message.last != null && $Object.hasOwnProperty.call(message, "last"))
+            $root.PB_ScenePos.encode(message.last, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoSceneData message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoSceneData
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoSceneData & PB_MmoSceneData.$Shape} PB_MmoSceneData
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoSceneData.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoSceneData();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 2)
+                        break;
+                    message.current = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.current);
+                    message._current = "current";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.last = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.last);
+                    message._last = "last";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoSceneData;
+})();
+
 export const PB_RoleData = $root.PB_RoleData = (() => {
 
     /**
@@ -18328,7 +18856,7 @@ export const PB_RoleData = $root.PB_RoleData = (() => {
      * @property {PB_RoleBaseInfo.$Properties|null} [base_info] PB_RoleData base_info
      * @property {PB_KnapsackData.$Properties|null} [knapsack] PB_RoleData knapsack
      * @property {PB_RoleGrowthData.$Properties|null} [growth] PB_RoleData growth
-     * @property {PB_ScenePos.$Properties|null} [mmo] PB_RoleData mmo
+     * @property {PB_MmoSceneData.$Properties|null} [mmo] PB_RoleData mmo
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
@@ -18386,7 +18914,7 @@ export const PB_RoleData = $root.PB_RoleData = (() => {
 
     /**
      * PB_RoleData mmo.
-     * @member {PB_ScenePos.$Properties|null|undefined} mmo
+     * @member {PB_MmoSceneData.$Properties|null|undefined} mmo
      * @memberof PB_RoleData
      * @instance
      */
@@ -18458,7 +18986,7 @@ export const PB_RoleData = $root.PB_RoleData = (() => {
         if (message.growth != null && $Object.hasOwnProperty.call(message, "growth"))
             $root.PB_RoleGrowthData.encode(message.growth, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
         if (message.mmo != null && $Object.hasOwnProperty.call(message, "mmo"))
-            $root.PB_ScenePos.encode(message.mmo, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+            $root.PB_MmoSceneData.encode(message.mmo, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
         if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
             for (let i = 0; i < message.$unknowns.length; ++i)
                 writer.raw(message.$unknowns[i]);
@@ -18517,7 +19045,7 @@ export const PB_RoleData = $root.PB_RoleData = (() => {
             case 4: {
                     if (wireType !== 2)
                         break;
-                    message.mmo = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.mmo);
+                    message.mmo = $root.PB_MmoSceneData.decode(reader, reader.uint32(), $undefined, _depth + 1, message.mmo);
                     message._mmo = "mmo";
                     continue;
                 }
@@ -22297,6 +22825,1082 @@ export const PB_ArenaUserData = $root.PB_ArenaUserData = (() => {
     };
 
     return PB_ArenaUserData;
+})();
+
+/**
+ * PE_MAP_TILE_TYPE enum.
+ * @name PE_MAP_TILE_TYPE
+ * @enum {number}
+ * @property {number} MAP_TILE_BLOCK=0 MAP_TILE_BLOCK value
+ * @property {number} MAP_TILE_WALK=1 MAP_TILE_WALK value
+ * @property {number} MAP_TILE_SAFE=2 MAP_TILE_SAFE value
+ * @property {number} MAP_TILE_NPC=3 MAP_TILE_NPC value
+ * @property {number} MAP_TILE_WATER=4 MAP_TILE_WATER value
+ */
+export const PE_MAP_TILE_TYPE = $root.PE_MAP_TILE_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "MAP_TILE_BLOCK"] = 0;
+    values[valuesById[1] = "MAP_TILE_WALK"] = 1;
+    values[valuesById[2] = "MAP_TILE_SAFE"] = 2;
+    values[valuesById[3] = "MAP_TILE_NPC"] = 3;
+    values[valuesById[4] = "MAP_TILE_WATER"] = 4;
+    return values;
+})();
+
+/**
+ * PE_SCENE_TYPE enum.
+ * @name PE_SCENE_TYPE
+ * @enum {number}
+ * @property {number} SCENE_TYPE_LOCAL=0 SCENE_TYPE_LOCAL value
+ * @property {number} SCENE_TYPE_CROSS=1 SCENE_TYPE_CROSS value
+ */
+export const PE_SCENE_TYPE = $root.PE_SCENE_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "SCENE_TYPE_LOCAL"] = 0;
+    values[valuesById[1] = "SCENE_TYPE_CROSS"] = 1;
+    return values;
+})();
+
+export const PB_MmoRoleInit = $root.PB_MmoRoleInit = (() => {
+
+    /**
+     * Properties of a PB_MmoRoleInit.
+     * @typedef {Object} PB_MmoRoleInit.$Properties
+     * @property {number|null} [role_uid] PB_MmoRoleInit role_uid
+     * @property {string|null} [role_name] PB_MmoRoleInit role_name
+     * @property {PB_ScenePos.$Properties|null} [place] PB_MmoRoleInit place
+     * @property {PB_HeroData.$Properties|null} [hero] PB_MmoRoleInit hero
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoRoleInit.
+     * @exports IPB_MmoRoleInit
+     * @interface IPB_MmoRoleInit
+     * @augments PB_MmoRoleInit.$Properties
+     * @deprecated Use PB_MmoRoleInit.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoRoleInit.
+     * @typedef {PB_MmoRoleInit.$Properties} PB_MmoRoleInit.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoRoleInit.
+     * @exports PB_MmoRoleInit
+     * @classdesc Represents a PB_MmoRoleInit.
+     * @constructor
+     * @param {PB_MmoRoleInit.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoRoleInit = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MmoRoleInit role_uid.
+     * @member {number|null|undefined} role_uid
+     * @memberof PB_MmoRoleInit
+     * @instance
+     */
+    PB_MmoRoleInit.prototype.role_uid = null;
+
+    /**
+     * PB_MmoRoleInit role_name.
+     * @member {string|null|undefined} role_name
+     * @memberof PB_MmoRoleInit
+     * @instance
+     */
+    PB_MmoRoleInit.prototype.role_name = null;
+
+    /**
+     * PB_MmoRoleInit place.
+     * @member {PB_ScenePos.$Properties|null|undefined} place
+     * @memberof PB_MmoRoleInit
+     * @instance
+     */
+    PB_MmoRoleInit.prototype.place = null;
+
+    /**
+     * PB_MmoRoleInit hero.
+     * @member {PB_HeroData.$Properties|null|undefined} hero
+     * @memberof PB_MmoRoleInit
+     * @instance
+     */
+    PB_MmoRoleInit.prototype.hero = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleInit.prototype, "_role_uid", {
+        get: $util.oneOfGetter($oneOfFields = ["role_uid"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleInit.prototype, "_role_name", {
+        get: $util.oneOfGetter($oneOfFields = ["role_name"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleInit.prototype, "_place", {
+        get: $util.oneOfGetter($oneOfFields = ["place"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleInit.prototype, "_hero", {
+        get: $util.oneOfGetter($oneOfFields = ["hero"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MmoRoleInit instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoRoleInit
+     * @static
+     * @param {PB_MmoRoleInit.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoRoleInit} PB_MmoRoleInit instance
+     * @type {{
+     *   (properties: PB_MmoRoleInit.$Shape): PB_MmoRoleInit & PB_MmoRoleInit.$Shape;
+     *   (properties?: PB_MmoRoleInit.$Properties): PB_MmoRoleInit;
+     * }}
+     */
+    PB_MmoRoleInit.create = function(properties) {
+        return new PB_MmoRoleInit(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoRoleInit message. Does not implicitly {@link PB_MmoRoleInit.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoRoleInit
+     * @static
+     * @param {PB_MmoRoleInit.$Properties} message PB_MmoRoleInit message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoRoleInit.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.role_uid != null && $Object.hasOwnProperty.call(message, "role_uid"))
+            writer.uint32(/* id 1, wireType 0 =*/8).int64(message.role_uid);
+        if (message.role_name != null && $Object.hasOwnProperty.call(message, "role_name"))
+            writer.uint32(/* id 2, wireType 2 =*/18).string(message.role_name);
+        if (message.place != null && $Object.hasOwnProperty.call(message, "place"))
+            $root.PB_ScenePos.encode(message.place, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+        if (message.hero != null && $Object.hasOwnProperty.call(message, "hero"))
+            $root.PB_HeroData.encode(message.hero, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoRoleInit message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoRoleInit
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoRoleInit & PB_MmoRoleInit.$Shape} PB_MmoRoleInit
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoRoleInit.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoRoleInit();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.role_uid = reader.int64();
+                    message._role_uid = "role_uid";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.role_name = reader.stringVerify();
+                    message._role_name = "role_name";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 2)
+                        break;
+                    message.place = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.place);
+                    message._place = "place";
+                    continue;
+                }
+            case 4: {
+                    if (wireType !== 2)
+                        break;
+                    message.hero = $root.PB_HeroData.decode(reader, reader.uint32(), $undefined, _depth + 1, message.hero);
+                    message._hero = "hero";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoRoleInit;
+})();
+
+export const PB_MmoRoleState = $root.PB_MmoRoleState = (() => {
+
+    /**
+     * Properties of a PB_MmoRoleState.
+     * @typedef {Object} PB_MmoRoleState.$Properties
+     * @property {number|null} [role_uid] PB_MmoRoleState role_uid
+     * @property {number|null} [obj_id] PB_MmoRoleState obj_id
+     * @property {number|null} [scene_id] PB_MmoRoleState scene_id
+     * @property {string|null} [role_name] PB_MmoRoleState role_name
+     * @property {number|null} [hero_id] PB_MmoRoleState hero_id
+     * @property {number|null} [level] PB_MmoRoleState level
+     * @property {number|null} [hp] PB_MmoRoleState hp
+     * @property {number|null} [max_hp] PB_MmoRoleState max_hp
+     * @property {boolean|null} [dead] PB_MmoRoleState dead
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoRoleState.
+     * @exports IPB_MmoRoleState
+     * @interface IPB_MmoRoleState
+     * @augments PB_MmoRoleState.$Properties
+     * @deprecated Use PB_MmoRoleState.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoRoleState.
+     * @typedef {PB_MmoRoleState.$Properties} PB_MmoRoleState.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoRoleState.
+     * @exports PB_MmoRoleState
+     * @classdesc Represents a PB_MmoRoleState.
+     * @constructor
+     * @param {PB_MmoRoleState.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoRoleState = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MmoRoleState role_uid.
+     * @member {number|null|undefined} role_uid
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.role_uid = null;
+
+    /**
+     * PB_MmoRoleState obj_id.
+     * @member {number|null|undefined} obj_id
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.obj_id = null;
+
+    /**
+     * PB_MmoRoleState scene_id.
+     * @member {number|null|undefined} scene_id
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.scene_id = null;
+
+    /**
+     * PB_MmoRoleState role_name.
+     * @member {string|null|undefined} role_name
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.role_name = null;
+
+    /**
+     * PB_MmoRoleState hero_id.
+     * @member {number|null|undefined} hero_id
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.hero_id = null;
+
+    /**
+     * PB_MmoRoleState level.
+     * @member {number|null|undefined} level
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.level = null;
+
+    /**
+     * PB_MmoRoleState hp.
+     * @member {number|null|undefined} hp
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.hp = null;
+
+    /**
+     * PB_MmoRoleState max_hp.
+     * @member {number|null|undefined} max_hp
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.max_hp = null;
+
+    /**
+     * PB_MmoRoleState dead.
+     * @member {boolean|null|undefined} dead
+     * @memberof PB_MmoRoleState
+     * @instance
+     */
+    PB_MmoRoleState.prototype.dead = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_role_uid", {
+        get: $util.oneOfGetter($oneOfFields = ["role_uid"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_obj_id", {
+        get: $util.oneOfGetter($oneOfFields = ["obj_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_scene_id", {
+        get: $util.oneOfGetter($oneOfFields = ["scene_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_role_name", {
+        get: $util.oneOfGetter($oneOfFields = ["role_name"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_hero_id", {
+        get: $util.oneOfGetter($oneOfFields = ["hero_id"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_level", {
+        get: $util.oneOfGetter($oneOfFields = ["level"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_hp", {
+        get: $util.oneOfGetter($oneOfFields = ["hp"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_max_hp", {
+        get: $util.oneOfGetter($oneOfFields = ["max_hp"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoRoleState.prototype, "_dead", {
+        get: $util.oneOfGetter($oneOfFields = ["dead"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MmoRoleState instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoRoleState
+     * @static
+     * @param {PB_MmoRoleState.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoRoleState} PB_MmoRoleState instance
+     * @type {{
+     *   (properties: PB_MmoRoleState.$Shape): PB_MmoRoleState & PB_MmoRoleState.$Shape;
+     *   (properties?: PB_MmoRoleState.$Properties): PB_MmoRoleState;
+     * }}
+     */
+    PB_MmoRoleState.create = function(properties) {
+        return new PB_MmoRoleState(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoRoleState message. Does not implicitly {@link PB_MmoRoleState.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoRoleState
+     * @static
+     * @param {PB_MmoRoleState.$Properties} message PB_MmoRoleState message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoRoleState.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.role_uid != null && $Object.hasOwnProperty.call(message, "role_uid"))
+            writer.uint32(/* id 1, wireType 0 =*/8).int64(message.role_uid);
+        if (message.obj_id != null && $Object.hasOwnProperty.call(message, "obj_id"))
+            writer.uint32(/* id 2, wireType 0 =*/16).uint64(message.obj_id);
+        if (message.scene_id != null && $Object.hasOwnProperty.call(message, "scene_id"))
+            writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.scene_id);
+        if (message.role_name != null && $Object.hasOwnProperty.call(message, "role_name"))
+            writer.uint32(/* id 4, wireType 2 =*/34).string(message.role_name);
+        if (message.hero_id != null && $Object.hasOwnProperty.call(message, "hero_id"))
+            writer.uint32(/* id 5, wireType 0 =*/40).int32(message.hero_id);
+        if (message.level != null && $Object.hasOwnProperty.call(message, "level"))
+            writer.uint32(/* id 6, wireType 0 =*/48).int32(message.level);
+        if (message.hp != null && $Object.hasOwnProperty.call(message, "hp"))
+            writer.uint32(/* id 7, wireType 0 =*/56).int32(message.hp);
+        if (message.max_hp != null && $Object.hasOwnProperty.call(message, "max_hp"))
+            writer.uint32(/* id 8, wireType 0 =*/64).int32(message.max_hp);
+        if (message.dead != null && $Object.hasOwnProperty.call(message, "dead"))
+            writer.uint32(/* id 9, wireType 0 =*/72).bool(message.dead);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoRoleState message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoRoleState
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoRoleState & PB_MmoRoleState.$Shape} PB_MmoRoleState
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoRoleState.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoRoleState();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.role_uid = reader.int64();
+                    message._role_uid = "role_uid";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 0)
+                        break;
+                    message.obj_id = reader.uint64();
+                    message._obj_id = "obj_id";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 0)
+                        break;
+                    message.scene_id = reader.uint64();
+                    message._scene_id = "scene_id";
+                    continue;
+                }
+            case 4: {
+                    if (wireType !== 2)
+                        break;
+                    message.role_name = reader.stringVerify();
+                    message._role_name = "role_name";
+                    continue;
+                }
+            case 5: {
+                    if (wireType !== 0)
+                        break;
+                    message.hero_id = reader.int32();
+                    message._hero_id = "hero_id";
+                    continue;
+                }
+            case 6: {
+                    if (wireType !== 0)
+                        break;
+                    message.level = reader.int32();
+                    message._level = "level";
+                    continue;
+                }
+            case 7: {
+                    if (wireType !== 0)
+                        break;
+                    message.hp = reader.int32();
+                    message._hp = "hp";
+                    continue;
+                }
+            case 8: {
+                    if (wireType !== 0)
+                        break;
+                    message.max_hp = reader.int32();
+                    message._max_hp = "max_hp";
+                    continue;
+                }
+            case 9: {
+                    if (wireType !== 0)
+                        break;
+                    message.dead = reader.bool();
+                    message._dead = "dead";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoRoleState;
+})();
+
+export const PB_MmoEvent = $root.PB_MmoEvent = (() => {
+
+    /**
+     * Properties of a PB_MmoEvent.
+     * @typedef {Object} PB_MmoEvent.$Properties
+     * @property {number|null} [type] PB_MmoEvent type
+     * @property {PB_MmoRoleState.$Properties|null} [state] PB_MmoEvent state
+     * @property {number|null} [target_uid] PB_MmoEvent target_uid
+     * @property {PB_Vector3.$Properties|null} [pos] PB_MmoEvent pos
+     * @property {number|null} [value] PB_MmoEvent value
+     * @property {Array.<number>|null} [viewers] PB_MmoEvent viewers
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoEvent.
+     * @exports IPB_MmoEvent
+     * @interface IPB_MmoEvent
+     * @augments PB_MmoEvent.$Properties
+     * @deprecated Use PB_MmoEvent.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoEvent.
+     * @typedef {PB_MmoEvent.$Properties} PB_MmoEvent.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoEvent.
+     * @exports PB_MmoEvent
+     * @classdesc Represents a PB_MmoEvent.
+     * @constructor
+     * @param {PB_MmoEvent.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoEvent = function (properties) {
+        this.viewers = [];
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MmoEvent type.
+     * @member {number|null|undefined} type
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.type = null;
+
+    /**
+     * PB_MmoEvent state.
+     * @member {PB_MmoRoleState.$Properties|null|undefined} state
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.state = null;
+
+    /**
+     * PB_MmoEvent target_uid.
+     * @member {number|null|undefined} target_uid
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.target_uid = null;
+
+    /**
+     * PB_MmoEvent pos.
+     * @member {PB_Vector3.$Properties|null|undefined} pos
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.pos = null;
+
+    /**
+     * PB_MmoEvent value.
+     * @member {number|null|undefined} value
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.value = null;
+
+    /**
+     * PB_MmoEvent viewers.
+     * @member {Array.<number>} viewers
+     * @memberof PB_MmoEvent
+     * @instance
+     */
+    PB_MmoEvent.prototype.viewers = $util.emptyArray;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoEvent.prototype, "_type", {
+        get: $util.oneOfGetter($oneOfFields = ["type"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoEvent.prototype, "_state", {
+        get: $util.oneOfGetter($oneOfFields = ["state"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoEvent.prototype, "_target_uid", {
+        get: $util.oneOfGetter($oneOfFields = ["target_uid"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoEvent.prototype, "_pos", {
+        get: $util.oneOfGetter($oneOfFields = ["pos"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoEvent.prototype, "_value", {
+        get: $util.oneOfGetter($oneOfFields = ["value"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MmoEvent instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoEvent
+     * @static
+     * @param {PB_MmoEvent.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoEvent} PB_MmoEvent instance
+     * @type {{
+     *   (properties: PB_MmoEvent.$Shape): PB_MmoEvent & PB_MmoEvent.$Shape;
+     *   (properties?: PB_MmoEvent.$Properties): PB_MmoEvent;
+     * }}
+     */
+    PB_MmoEvent.create = function(properties) {
+        return new PB_MmoEvent(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoEvent message. Does not implicitly {@link PB_MmoEvent.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoEvent
+     * @static
+     * @param {PB_MmoEvent.$Properties} message PB_MmoEvent message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoEvent.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.type != null && $Object.hasOwnProperty.call(message, "type"))
+            writer.uint32(/* id 1, wireType 0 =*/8).int32(message.type);
+        if (message.state != null && $Object.hasOwnProperty.call(message, "state"))
+            $root.PB_MmoRoleState.encode(message.state, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+        if (message.target_uid != null && $Object.hasOwnProperty.call(message, "target_uid"))
+            writer.uint32(/* id 3, wireType 0 =*/24).int64(message.target_uid);
+        if (message.pos != null && $Object.hasOwnProperty.call(message, "pos"))
+            $root.PB_Vector3.encode(message.pos, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+        if (message.value != null && $Object.hasOwnProperty.call(message, "value"))
+            writer.uint32(/* id 5, wireType 0 =*/40).int32(message.value);
+        if (message.viewers != null && message.viewers.length)
+            writer.uint32(/* id 6, wireType 2 =*/50).uint64s(message.viewers);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoEvent message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoEvent
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoEvent & PB_MmoEvent.$Shape} PB_MmoEvent
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoEvent.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoEvent();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.type = reader.int32();
+                    message._type = "type";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.state = $root.PB_MmoRoleState.decode(reader, reader.uint32(), $undefined, _depth + 1, message.state);
+                    message._state = "state";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 0)
+                        break;
+                    message.target_uid = reader.int64();
+                    message._target_uid = "target_uid";
+                    continue;
+                }
+            case 4: {
+                    if (wireType !== 2)
+                        break;
+                    message.pos = $root.PB_Vector3.decode(reader, reader.uint32(), $undefined, _depth + 1, message.pos);
+                    message._pos = "pos";
+                    continue;
+                }
+            case 5: {
+                    if (wireType !== 0)
+                        break;
+                    message.value = reader.int32();
+                    message._value = "value";
+                    continue;
+                }
+            case 6: {
+                    if (wireType === 2) {
+                        if (!(message.viewers && message.viewers.length))
+                            message.viewers = [];
+                        reader.uint64s(message.viewers);
+                        continue;
+                    }
+                    if (wireType !== 0)
+                        break;
+                    if (!(message.viewers && message.viewers.length))
+                        message.viewers = [];
+                    message.viewers.push(reader.uint64());
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoEvent;
+})();
+
+/**
+ * PE_PLUGIN_NODE_TYPE enum.
+ * @name PE_PLUGIN_NODE_TYPE
+ * @enum {number}
+ * @property {number} PLUGIN_NODE_TYPE_NONE=0 PLUGIN_NODE_TYPE_NONE value
+ * @property {number} PLUGIN_NODE_TYPE_GATEWAY=1 PLUGIN_NODE_TYPE_GATEWAY value
+ * @property {number} PLUGIN_NODE_TYPE_LOGIC=2 PLUGIN_NODE_TYPE_LOGIC value
+ * @property {number} PLUGIN_NODE_TYPE_GLOBAL=3 PLUGIN_NODE_TYPE_GLOBAL value
+ * @property {number} PLUGIN_NODE_TYPE_DB=4 PLUGIN_NODE_TYPE_DB value
+ * @property {number} PLUGIN_NODE_TYPE_BATTLE=5 PLUGIN_NODE_TYPE_BATTLE value
+ * @property {number} PLUGIN_NODE_TYPE_ADMIN=6 PLUGIN_NODE_TYPE_ADMIN value
+ * @property {number} PLUGIN_NODE_TYPE_CUSTOM=100 PLUGIN_NODE_TYPE_CUSTOM value
+ */
+export const PE_PLUGIN_NODE_TYPE = $root.PE_PLUGIN_NODE_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "PLUGIN_NODE_TYPE_NONE"] = 0;
+    values[valuesById[1] = "PLUGIN_NODE_TYPE_GATEWAY"] = 1;
+    values[valuesById[2] = "PLUGIN_NODE_TYPE_LOGIC"] = 2;
+    values[valuesById[3] = "PLUGIN_NODE_TYPE_GLOBAL"] = 3;
+    values[valuesById[4] = "PLUGIN_NODE_TYPE_DB"] = 4;
+    values[valuesById[5] = "PLUGIN_NODE_TYPE_BATTLE"] = 5;
+    values[valuesById[6] = "PLUGIN_NODE_TYPE_ADMIN"] = 6;
+    values[valuesById[100] = "PLUGIN_NODE_TYPE_CUSTOM"] = 100;
+    return values;
+})();
+
+/**
+ * PE_CLUSTER_FRAME_TYPE enum.
+ * @name PE_CLUSTER_FRAME_TYPE
+ * @enum {number}
+ * @property {number} CLUSTER_FRAME_TYPE_NONE=0 CLUSTER_FRAME_TYPE_NONE value
+ * @property {number} CLUSTER_FRAME_TYPE_HELLO=1 CLUSTER_FRAME_TYPE_HELLO value
+ * @property {number} CLUSTER_FRAME_TYPE_HELLO_ACK=2 CLUSTER_FRAME_TYPE_HELLO_ACK value
+ * @property {number} CLUSTER_FRAME_TYPE_HEARTBEAT=3 CLUSTER_FRAME_TYPE_HEARTBEAT value
+ * @property {number} CLUSTER_FRAME_TYPE_RPC_REQUEST=4 CLUSTER_FRAME_TYPE_RPC_REQUEST value
+ * @property {number} CLUSTER_FRAME_TYPE_RPC_RESPONSE=5 CLUSTER_FRAME_TYPE_RPC_RESPONSE value
+ * @property {number} CLUSTER_FRAME_TYPE_EVENT=6 CLUSTER_FRAME_TYPE_EVENT value
+ * @property {number} CLUSTER_FRAME_TYPE_BROADCAST=7 CLUSTER_FRAME_TYPE_BROADCAST value
+ * @property {number} CLUSTER_FRAME_TYPE_NODE_LIST=8 CLUSTER_FRAME_TYPE_NODE_LIST value
+ */
+export const PE_CLUSTER_FRAME_TYPE = $root.PE_CLUSTER_FRAME_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CLUSTER_FRAME_TYPE_NONE"] = 0;
+    values[valuesById[1] = "CLUSTER_FRAME_TYPE_HELLO"] = 1;
+    values[valuesById[2] = "CLUSTER_FRAME_TYPE_HELLO_ACK"] = 2;
+    values[valuesById[3] = "CLUSTER_FRAME_TYPE_HEARTBEAT"] = 3;
+    values[valuesById[4] = "CLUSTER_FRAME_TYPE_RPC_REQUEST"] = 4;
+    values[valuesById[5] = "CLUSTER_FRAME_TYPE_RPC_RESPONSE"] = 5;
+    values[valuesById[6] = "CLUSTER_FRAME_TYPE_EVENT"] = 6;
+    values[valuesById[7] = "CLUSTER_FRAME_TYPE_BROADCAST"] = 7;
+    values[valuesById[8] = "CLUSTER_FRAME_TYPE_NODE_LIST"] = 8;
+    return values;
+})();
+
+/**
+ * PE_CLUSTER_FRAME_FLAG enum.
+ * @name PE_CLUSTER_FRAME_FLAG
+ * @enum {number}
+ * @property {number} CLUSTER_FRAME_FLAG_NONE=0 CLUSTER_FRAME_FLAG_NONE value
+ * @property {number} CLUSTER_FRAME_FLAG_ERROR=1 CLUSTER_FRAME_FLAG_ERROR value
+ * @property {number} CLUSTER_FRAME_FLAG_FORWARDED=2 CLUSTER_FRAME_FLAG_FORWARDED value
+ */
+export const PE_CLUSTER_FRAME_FLAG = $root.PE_CLUSTER_FRAME_FLAG = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CLUSTER_FRAME_FLAG_NONE"] = 0;
+    values[valuesById[1] = "CLUSTER_FRAME_FLAG_ERROR"] = 1;
+    values[valuesById[2] = "CLUSTER_FRAME_FLAG_FORWARDED"] = 2;
+    return values;
+})();
+
+/**
+ * PE_CLUSTER_CHANNEL enum.
+ * @name PE_CLUSTER_CHANNEL
+ * @enum {number}
+ * @property {number} CLUSTER_CHANNEL_NONE=0 CLUSTER_CHANNEL_NONE value
+ * @property {number} CLUSTER_CHANNEL_SYSTEM=1 CLUSTER_CHANNEL_SYSTEM value
+ * @property {number} CLUSTER_CHANNEL_ZONE=2 CLUSTER_CHANNEL_ZONE value
+ * @property {number} CLUSTER_CHANNEL_GAME=3 CLUSTER_CHANNEL_GAME value
+ * @property {number} CLUSTER_CHANNEL_BATTLE=4 CLUSTER_CHANNEL_BATTLE value
+ * @property {number} CLUSTER_CHANNEL_GATEWAY=5 CLUSTER_CHANNEL_GATEWAY value
+ * @property {number} CLUSTER_CHANNEL_CROSS=6 CLUSTER_CHANNEL_CROSS value
+ * @property {number} CLUSTER_CHANNEL_CUSTOM=100 CLUSTER_CHANNEL_CUSTOM value
+ */
+export const PE_CLUSTER_CHANNEL = $root.PE_CLUSTER_CHANNEL = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CLUSTER_CHANNEL_NONE"] = 0;
+    values[valuesById[1] = "CLUSTER_CHANNEL_SYSTEM"] = 1;
+    values[valuesById[2] = "CLUSTER_CHANNEL_ZONE"] = 2;
+    values[valuesById[3] = "CLUSTER_CHANNEL_GAME"] = 3;
+    values[valuesById[4] = "CLUSTER_CHANNEL_BATTLE"] = 4;
+    values[valuesById[5] = "CLUSTER_CHANNEL_GATEWAY"] = 5;
+    values[valuesById[6] = "CLUSTER_CHANNEL_CROSS"] = 6;
+    values[valuesById[100] = "CLUSTER_CHANNEL_CUSTOM"] = 100;
+    return values;
+})();
+
+/**
+ * PE_CLUSTER_SYS enum.
+ * @name PE_CLUSTER_SYS
+ * @enum {number}
+ * @property {number} CLUSTER_SYS_NONE=0 CLUSTER_SYS_NONE value
+ * @property {number} CLUSTER_SYS_HELLO=1 CLUSTER_SYS_HELLO value
+ * @property {number} CLUSTER_SYS_HELLO_ACK=2 CLUSTER_SYS_HELLO_ACK value
+ * @property {number} CLUSTER_SYS_HEARTBEAT=3 CLUSTER_SYS_HEARTBEAT value
+ * @property {number} CLUSTER_SYS_SHUTDOWN=4 CLUSTER_SYS_SHUTDOWN value
+ * @property {number} CLUSTER_SYS_NODE_LIST=5 CLUSTER_SYS_NODE_LIST value
+ */
+export const PE_CLUSTER_SYS = $root.PE_CLUSTER_SYS = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CLUSTER_SYS_NONE"] = 0;
+    values[valuesById[1] = "CLUSTER_SYS_HELLO"] = 1;
+    values[valuesById[2] = "CLUSTER_SYS_HELLO_ACK"] = 2;
+    values[valuesById[3] = "CLUSTER_SYS_HEARTBEAT"] = 3;
+    values[valuesById[4] = "CLUSTER_SYS_SHUTDOWN"] = 4;
+    values[valuesById[5] = "CLUSTER_SYS_NODE_LIST"] = 5;
+    return values;
+})();
+
+/**
+ * PE_CLUSTER_ERROR enum.
+ * @name PE_CLUSTER_ERROR
+ * @enum {number}
+ * @property {number} CLUSTER_ERROR_NONE=0 CLUSTER_ERROR_NONE value
+ * @property {number} CLUSTER_ERROR_INVALID_FRAME=-1 CLUSTER_ERROR_INVALID_FRAME value
+ * @property {number} CLUSTER_ERROR_NO_ROUTE=-2 CLUSTER_ERROR_NO_ROUTE value
+ * @property {number} CLUSTER_ERROR_NO_HANDLER=-3 CLUSTER_ERROR_NO_HANDLER value
+ * @property {number} CLUSTER_ERROR_TIMEOUT=-4 CLUSTER_ERROR_TIMEOUT value
+ * @property {number} CLUSTER_ERROR_DISCONNECTED=-5 CLUSTER_ERROR_DISCONNECTED value
+ * @property {number} CLUSTER_ERROR_AUTH_FAILED=-6 CLUSTER_ERROR_AUTH_FAILED value
+ * @property {number} CLUSTER_ERROR_HANDLER_FAILED=-7 CLUSTER_ERROR_HANDLER_FAILED value
+ * @property {number} CLUSTER_ERROR_FRAME_TOO_LARGE=-8 CLUSTER_ERROR_FRAME_TOO_LARGE value
+ */
+export const PE_CLUSTER_ERROR = $root.PE_CLUSTER_ERROR = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CLUSTER_ERROR_NONE"] = 0;
+    values[valuesById[-1] = "CLUSTER_ERROR_INVALID_FRAME"] = -1;
+    values[valuesById[-2] = "CLUSTER_ERROR_NO_ROUTE"] = -2;
+    values[valuesById[-3] = "CLUSTER_ERROR_NO_HANDLER"] = -3;
+    values[valuesById[-4] = "CLUSTER_ERROR_TIMEOUT"] = -4;
+    values[valuesById[-5] = "CLUSTER_ERROR_DISCONNECTED"] = -5;
+    values[valuesById[-6] = "CLUSTER_ERROR_AUTH_FAILED"] = -6;
+    values[valuesById[-7] = "CLUSTER_ERROR_HANDLER_FAILED"] = -7;
+    values[valuesById[-8] = "CLUSTER_ERROR_FRAME_TOO_LARGE"] = -8;
+    return values;
+})();
+
+/**
+ * PE_ZONE_MSG enum.
+ * @name PE_ZONE_MSG
+ * @enum {number}
+ * @property {number} ZONE_MSG_NONE=0 ZONE_MSG_NONE value
+ * @property {number} ZONE_MSG_ACTIVITY_START=1 ZONE_MSG_ACTIVITY_START value
+ * @property {number} ZONE_MSG_ACTIVITY_STOP=2 ZONE_MSG_ACTIVITY_STOP value
+ * @property {number} ZONE_MSG_ACTIVITY_SYNC=3 ZONE_MSG_ACTIVITY_SYNC value
+ */
+export const PE_ZONE_MSG = $root.PE_ZONE_MSG = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "ZONE_MSG_NONE"] = 0;
+    values[valuesById[1] = "ZONE_MSG_ACTIVITY_START"] = 1;
+    values[valuesById[2] = "ZONE_MSG_ACTIVITY_STOP"] = 2;
+    values[valuesById[3] = "ZONE_MSG_ACTIVITY_SYNC"] = 3;
+    return values;
+})();
+
+/**
+ * PE_CROSS_TYPE enum.
+ * @name PE_CROSS_TYPE
+ * @enum {number}
+ * @property {number} CROSS_TYPE_NONE=0 CROSS_TYPE_NONE value
+ * @property {number} CROSS_TYPE_SMALL=1 CROSS_TYPE_SMALL value
+ * @property {number} CROSS_TYPE_LARGE=2 CROSS_TYPE_LARGE value
+ */
+export const PE_CROSS_TYPE = $root.PE_CROSS_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CROSS_TYPE_NONE"] = 0;
+    values[valuesById[1] = "CROSS_TYPE_SMALL"] = 1;
+    values[valuesById[2] = "CROSS_TYPE_LARGE"] = 2;
+    return values;
+})();
+
+/**
+ * PE_CROSS_MSG enum.
+ * @name PE_CROSS_MSG
+ * @enum {number}
+ * @property {number} CROSS_MSG_NONE=0 CROSS_MSG_NONE value
+ * @property {number} CROSS_MSG_ENTER_APPLY=1 CROSS_MSG_ENTER_APPLY value
+ * @property {number} CROSS_MSG_LEAVE=3 CROSS_MSG_LEAVE value
+ * @property {number} CROSS_MSG_SETTLE=4 CROSS_MSG_SETTLE value
+ * @property {number} CROSS_MSG_QUERY_ROLE=5 CROSS_MSG_QUERY_ROLE value
+ */
+export const PE_CROSS_MSG = $root.PE_CROSS_MSG = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "CROSS_MSG_NONE"] = 0;
+    values[valuesById[1] = "CROSS_MSG_ENTER_APPLY"] = 1;
+    values[valuesById[3] = "CROSS_MSG_LEAVE"] = 3;
+    values[valuesById[4] = "CROSS_MSG_SETTLE"] = 4;
+    values[valuesById[5] = "CROSS_MSG_QUERY_ROLE"] = 5;
+    return values;
+})();
+
+/**
+ * PE_SCENE_ENTITY_TYPE enum.
+ * @name PE_SCENE_ENTITY_TYPE
+ * @enum {number}
+ * @property {number} SCENE_ENTITY_TYPE_NONE=0 SCENE_ENTITY_TYPE_NONE value
+ * @property {number} SCENE_ENTITY_TYPE_PLAYER=1 SCENE_ENTITY_TYPE_PLAYER value
+ * @property {number} SCENE_ENTITY_TYPE_MONSTER=2 SCENE_ENTITY_TYPE_MONSTER value
+ * @property {number} SCENE_ENTITY_TYPE_NPC=3 SCENE_ENTITY_TYPE_NPC value
+ * @property {number} SCENE_ENTITY_TYPE_PET=4 SCENE_ENTITY_TYPE_PET value
+ * @property {number} SCENE_ENTITY_TYPE_PROJECTILE=5 SCENE_ENTITY_TYPE_PROJECTILE value
+ * @property {number} SCENE_ENTITY_TYPE_STATIC_OBJECT=6 SCENE_ENTITY_TYPE_STATIC_OBJECT value
+ */
+export const PE_SCENE_ENTITY_TYPE = $root.PE_SCENE_ENTITY_TYPE = (() => {
+    const valuesById = $Object.create(null), values = $Object.create(valuesById);
+    values[valuesById[0] = "SCENE_ENTITY_TYPE_NONE"] = 0;
+    values[valuesById[1] = "SCENE_ENTITY_TYPE_PLAYER"] = 1;
+    values[valuesById[2] = "SCENE_ENTITY_TYPE_MONSTER"] = 2;
+    values[valuesById[3] = "SCENE_ENTITY_TYPE_NPC"] = 3;
+    values[valuesById[4] = "SCENE_ENTITY_TYPE_PET"] = 4;
+    values[valuesById[5] = "SCENE_ENTITY_TYPE_PROJECTILE"] = 5;
+    values[valuesById[6] = "SCENE_ENTITY_TYPE_STATIC_OBJECT"] = 6;
+    return values;
 })();
 
 export {

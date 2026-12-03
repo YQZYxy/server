@@ -4,12 +4,24 @@
 //  该文件只负责二进制转换, 不关心连接与业务
 // ====================================================================
 
+import $protobuf from 'protobufjs/minimal.js'
 import * as protobufTypes from '@/types/protobuf'
 import { PB_MessageHead } from '@/types/protobuf'
 import { PROTO_BODY_TYPE } from '@/types/protobuf/mht'
 
 /** 消息头长度字段占用的字节数 */
 const HEADER_LENGTH_FIELD_BYTES = 2
+
+// 关闭 protobufjs 的 long.js 支持
+// 关闭后统一解码为 number, 生成代码都走 protobufjs/minimal, 这里配置一次即全局生效
+// 必须在任何编解码动作之前执行, 因此放在模块加载期
+function DisableLongSupport(): void
+{
+  ($protobuf.util as unknown as { Long: unknown }).Long = null
+  $protobuf.configure()
+}
+
+DisableLongSupport()
 
 /** 空消息体 */
 const EMPTY_BODY = new Uint8Array(0)

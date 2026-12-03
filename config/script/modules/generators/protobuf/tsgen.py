@@ -99,6 +99,14 @@ def generate_protobuf_index_ts(dts_path: str, index_path: str):
 
     aliases.sort()
 
+    # 找到所有 export enum XXX, 枚举同时导出值和类型
+    enums = []
+    for m in re.finditer(r'^export enum (\w+) ', content, re.MULTILINE):
+        enum_name = m.group(1)
+        if enum_name not in enums:
+            enums.append(enum_name)
+    enums.sort()
+
     lines = build_file_header('//')
     lines.append("export * from './mht'")
     lines.append('import * as _proto from \'./protocolbuf\'')
@@ -110,5 +118,11 @@ def generate_protobuf_index_ts(dts_path: str, index_path: str):
         lines.append(f'export type {name} = _proto.{name}.$Properties')
         lines.append('')
 
+    # export const + type for each enum
+    for name in enums:
+        lines.append(f'export const {name} = _proto.{name}')
+        lines.append(f'export type {name} = _proto.{name}')
+        lines.append('')
+
     write_file(index_path, '\n'.join(lines) + '\n')
-    Log(f"  已生成: {index_path} ({len(aliases)} 个别名)")
+    Log(f"  已生成: {index_path} ({len(aliases)} 个别名, {len(enums)} 个枚举)")

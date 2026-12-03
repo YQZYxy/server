@@ -25,5 +25,8 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 5000
 /** 场景网关连接与认证超时 (ms) */
 export const SCENE_GATEWAY_TIMEOUT_MS = 8000
 
+/** 退出场景等待结算回包超时 (ms) */
+export const SCENE_LEAVE_TIMEOUT_MS = 10000
+
 /** 等待网关 TCP 连接结果的超时 (ms) */
 export const SERVER_CONNECT_TIMEOUT_MS = 10000

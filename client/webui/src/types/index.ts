@@ -88,22 +88,15 @@ export type { EffectConfig } from './effect'
 export type { PanelSlot, HallMenuCard } from './hall'
 
 // 场景进入
-export type { SceneEnterRequest, SceneGatewayInfo } from './scene'
+export type { SceneGatewayInfo } from './scene'
 
 // MMO 场景结构与常量
 export {
   Tile,
-  SCENE_ID_LOCAL,
-  SCENE_ID_REMOTE,
-  SCENE_GATEWAY_KIND,
-  SCENE_MAP_SIZE_LOCAL,
-  SCENE_MAP_SIZE_REMOTE,
-  TILE_SIZE,
   VIEW_WIDTH,
   VIEW_HEIGHT,
   MOVE_TILES_PER_SEC,
   MOVE_REPORT_INTERVAL_MS,
-  REMOTE_LERP_SPEED,
   REMOTE_LERP_SNAP_DISTANCE,
   REMOTE_LERP_CATCHUP_FACTOR,
   DAMAGE_FLOAT_MS,
@@ -118,8 +111,10 @@ export {
   ACTOR_COLOR_SELF,
   ACTOR_COLOR_SELF_ATTACK,
   ACTOR_COLOR_REMOTE,
+  LoadMapConfig,
+  LoadMapConfigTable,
 } from './mmo'
-export type { Cell, RemoteRole, DamageFloat } from './mmo'
+export type { Cell, MapConfig, MapConfigItem, RemoteRole, DamageFloat } from './mmo'
 
 // 战报
 export {

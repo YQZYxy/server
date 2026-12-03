@@ -92,6 +92,18 @@ export type PB_LineupListData = _proto.PB_LineupListData.$Properties
 export const PB_MessageHead = _proto.PB_MessageHead
 export type PB_MessageHead = _proto.PB_MessageHead.$Properties
 
+export const PB_MmoEvent = _proto.PB_MmoEvent
+export type PB_MmoEvent = _proto.PB_MmoEvent.$Properties
+
+export const PB_MmoRoleInit = _proto.PB_MmoRoleInit
+export type PB_MmoRoleInit = _proto.PB_MmoRoleInit.$Properties
+
+export const PB_MmoRoleState = _proto.PB_MmoRoleState
+export type PB_MmoRoleState = _proto.PB_MmoRoleState.$Properties
+
+export const PB_MmoSceneData = _proto.PB_MmoSceneData
+export type PB_MmoSceneData = _proto.PB_MmoSceneData.$Properties
+
 export const PB_RankNode = _proto.PB_RankNode
 export type PB_RankNode = _proto.PB_RankNode.$Properties
 
@@ -266,6 +278,12 @@ export type P_SceneEnter_CS = _proto.P_SceneEnter_CS.$Properties
 export const P_SceneEnter_SC = _proto.P_SceneEnter_SC
 export type P_SceneEnter_SC = _proto.P_SceneEnter_SC.$Properties
 
+export const P_SceneLeave_CS = _proto.P_SceneLeave_CS
+export type P_SceneLeave_CS = _proto.P_SceneLeave_CS.$Properties
+
+export const P_SceneLeave_SC = _proto.P_SceneLeave_SC
+export type P_SceneLeave_SC = _proto.P_SceneLeave_SC.$Properties
+
 export const P_ServerConnectResult = _proto.P_ServerConnectResult
 export type P_ServerConnectResult = _proto.P_ServerConnectResult.$Properties
 
@@ -328,4 +346,106 @@ export type P_UeServer_SC = _proto.P_UeServer_SC.$Properties
 
 export const P_UserHeartbeat = _proto.P_UserHeartbeat
 export type P_UserHeartbeat = _proto.P_UserHeartbeat.$Properties
+
+export const PE_ACTIVITY_STATE_DB_REQ_TYPE = _proto.PE_ACTIVITY_STATE_DB_REQ_TYPE
+export type PE_ACTIVITY_STATE_DB_REQ_TYPE = _proto.PE_ACTIVITY_STATE_DB_REQ_TYPE
+
+export const PE_AbilityActivationPolicy = _proto.PE_AbilityActivationPolicy
+export type PE_AbilityActivationPolicy = _proto.PE_AbilityActivationPolicy
+
+export const PE_AbilityNetPolicy = _proto.PE_AbilityNetPolicy
+export type PE_AbilityNetPolicy = _proto.PE_AbilityNetPolicy
+
+export const PE_AbilityTargetType = _proto.PE_AbilityTargetType
+export type PE_AbilityTargetType = _proto.PE_AbilityTargetType
+
+export const PE_AbilityType = _proto.PE_AbilityType
+export type PE_AbilityType = _proto.PE_AbilityType
+
+export const PE_Attr = _proto.PE_Attr
+export type PE_Attr = _proto.PE_Attr
+
+export const PE_BattleEventType = _proto.PE_BattleEventType
+export type PE_BattleEventType = _proto.PE_BattleEventType
+
+export const PE_BattleMode = _proto.PE_BattleMode
+export type PE_BattleMode = _proto.PE_BattleMode
+
+export const PE_BattlePhase = _proto.PE_BattlePhase
+export type PE_BattlePhase = _proto.PE_BattlePhase
+
+export const PE_BattleResultType = _proto.PE_BattleResultType
+export type PE_BattleResultType = _proto.PE_BattleResultType
+
+export const PE_CLUSTER_CHANNEL = _proto.PE_CLUSTER_CHANNEL
+export type PE_CLUSTER_CHANNEL = _proto.PE_CLUSTER_CHANNEL
+
+export const PE_CLUSTER_ERROR = _proto.PE_CLUSTER_ERROR
+export type PE_CLUSTER_ERROR = _proto.PE_CLUSTER_ERROR
+
+export const PE_CLUSTER_FRAME_FLAG = _proto.PE_CLUSTER_FRAME_FLAG
+export type PE_CLUSTER_FRAME_FLAG = _proto.PE_CLUSTER_FRAME_FLAG
+
+export const PE_CLUSTER_FRAME_TYPE = _proto.PE_CLUSTER_FRAME_TYPE
+export type PE_CLUSTER_FRAME_TYPE = _proto.PE_CLUSTER_FRAME_TYPE
+
+export const PE_CLUSTER_SYS = _proto.PE_CLUSTER_SYS
+export type PE_CLUSTER_SYS = _proto.PE_CLUSTER_SYS
+
+export const PE_CROSS_MSG = _proto.PE_CROSS_MSG
+export type PE_CROSS_MSG = _proto.PE_CROSS_MSG
+
+export const PE_CROSS_TYPE = _proto.PE_CROSS_TYPE
+export type PE_CROSS_TYPE = _proto.PE_CROSS_TYPE
+
+export const PE_CancelAbilityPolicy = _proto.PE_CancelAbilityPolicy
+export type PE_CancelAbilityPolicy = _proto.PE_CancelAbilityPolicy
+
+export const PE_DamageType = _proto.PE_DamageType
+export type PE_DamageType = _proto.PE_DamageType
+
+export const PE_DurationPolicy = _proto.PE_DurationPolicy
+export type PE_DurationPolicy = _proto.PE_DurationPolicy
+
+export const PE_InitRoleData_C = _proto.PE_InitRoleData_C
+export type PE_InitRoleData_C = _proto.PE_InitRoleData_C
+
+export const PE_MAP_TILE_TYPE = _proto.PE_MAP_TILE_TYPE
+export type PE_MAP_TILE_TYPE = _proto.PE_MAP_TILE_TYPE
+
+export const PE_ModifierOperation = _proto.PE_ModifierOperation
+export type PE_ModifierOperation = _proto.PE_ModifierOperation
+
+export const PE_ObjType = _proto.PE_ObjType
+export type PE_ObjType = _proto.PE_ObjType
+
+export const PE_PLUGIN_NODE_TYPE = _proto.PE_PLUGIN_NODE_TYPE
+export type PE_PLUGIN_NODE_TYPE = _proto.PE_PLUGIN_NODE_TYPE
+
+export const PE_PeriodicPolicy = _proto.PE_PeriodicPolicy
+export type PE_PeriodicPolicy = _proto.PE_PeriodicPolicy
+
+export const PE_SCENE_ENTITY_TYPE = _proto.PE_SCENE_ENTITY_TYPE
+export type PE_SCENE_ENTITY_TYPE = _proto.PE_SCENE_ENTITY_TYPE
+
+export const PE_SCENE_TYPE = _proto.PE_SCENE_TYPE
+export type PE_SCENE_TYPE = _proto.PE_SCENE_TYPE
+
+export const PE_SaveRoleData_C = _proto.PE_SaveRoleData_C
+export type PE_SaveRoleData_C = _proto.PE_SaveRoleData_C
+
+export const PE_StackDurationRefreshPolicy = _proto.PE_StackDurationRefreshPolicy
+export type PE_StackDurationRefreshPolicy = _proto.PE_StackDurationRefreshPolicy
+
+export const PE_StackingPolicy = _proto.PE_StackingPolicy
+export type PE_StackingPolicy = _proto.PE_StackingPolicy
+
+export const PE_TeamSide = _proto.PE_TeamSide
+export type PE_TeamSide = _proto.PE_TeamSide
+
+export const PE_VictoryCondition = _proto.PE_VictoryCondition
+export type PE_VictoryCondition = _proto.PE_VictoryCondition
+
+export const PE_ZONE_MSG = _proto.PE_ZONE_MSG
+export type PE_ZONE_MSG = _proto.PE_ZONE_MSG
 

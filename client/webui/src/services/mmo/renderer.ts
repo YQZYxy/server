@@ -9,10 +9,9 @@ import {
   ACTOR_COLOR_SELF,
   ACTOR_COLOR_SELF_ATTACK,
   DAMAGE_FLOAT_MS,
+  MOVE_TILES_PER_SEC,
   REMOTE_LERP_CATCHUP_FACTOR,
   REMOTE_LERP_SNAP_DISTANCE,
-  REMOTE_LERP_SPEED,
-  TILE_SIZE,
   VIEW_HEIGHT,
   VIEW_WIDTH,
 } from '@/types/mmo'
@@ -24,6 +23,8 @@ const HP_RATIO_LOW = 0.25
 const DAMAGE_FLOAT_RISE_PX = 26
 /** 伤害飘字初始高度(px) */
 const DAMAGE_FLOAT_START_PX = 18
+/** 地图范围外的底色, 避免未覆盖的区域露出页面背景 */
+const MAP_VOID_COLOR = '#12131a'
 
 /** 格子绘制, 不同类型不同纹理 */
 export function DrawTile(
@@ -32,6 +33,7 @@ export function DrawTile(
   sx: number,
   sy: number,
   size: number,
+  show_grid: boolean,
 ): void
 {
   const tileColor = TILE_COLORS[tile]
@@ -94,9 +96,13 @@ export function DrawTile(
     ctx.fillRect(sx + size * 0.35, sy + size * 0.55, size * 0.3, size * 0.25)
   }
 
-  ctx.strokeStyle = 'rgba(0,0,0,0.1)'
-  ctx.lineWidth = 1
-  ctx.strokeRect(sx, sy, size, size)
+  // 描边可按需关闭 省掉每格一次strokeRect
+  if (show_grid)
+  {
+    ctx.strokeStyle = 'rgba(0,0,0,0.1)'
+    ctx.lineWidth = 1
+    ctx.strokeRect(sx, sy, size, size)
+  }
 }
 
 /** 角色绘制 */
@@ -174,7 +180,8 @@ export function DrawFloats(
 export interface SceneFrameState
 {
   grid: number[][]
-  mapSize: number
+  /** 单格像素大小, 来自地图配置 */
+  tileSize: number
   /** 摄像机所在格子中心坐标 */
   cameraX: number
   cameraY: number
@@ -191,6 +198,8 @@ export interface SceneFrameState
   selfHpRatio: number
   remotes: Record<number, RemoteRole>
   floats: DamageFloat[]
+  /** 是否绘制格子描边 */
+  showGrid: boolean
 }
 
 /** 绘制一帧场景 */
@@ -201,33 +210,41 @@ export function DrawSceneFrame(
   state: SceneFrameState,
 ): void
 {
-  const camX = state.cameraX * TILE_SIZE
-  const camY = state.cameraY * TILE_SIZE
-  const startX = Math.max(0, Math.floor((camX - VIEW_WIDTH / 2) / TILE_SIZE))
-  const endX = Math.min(state.mapSize - 1, Math.ceil((camX + VIEW_WIDTH / 2) / TILE_SIZE))
-  const startY = Math.max(0, Math.floor((camY - VIEW_HEIGHT / 2) / TILE_SIZE))
-  const endY = Math.min(state.mapSize - 1, Math.ceil((camY + VIEW_HEIGHT / 2) / TILE_SIZE))
+  const tileSize = state.tileSize
+  const mapWidth = state.grid.length > 0 ? state.grid[0].length : 0
+  const mapHeight = state.grid.length
+  const camX = state.cameraX * tileSize
+  const camY = state.cameraY * tileSize
+  // 相机偏移取整像素: 相机位置是插值出来的小数, 直接用来定位格子会让相邻格子之间闪出缝隙
+  const offsetX = Math.round(VIEW_WIDTH / 2 - camX)
+  const offsetY = Math.round(VIEW_HEIGHT / 2 - camY)
+  const startX = Math.max(0, Math.floor((camX - VIEW_WIDTH / 2) / tileSize))
+  const endX = Math.min(mapWidth - 1, Math.ceil((camX + VIEW_WIDTH / 2) / tileSize))
+  const startY = Math.max(0, Math.floor((camY - VIEW_HEIGHT / 2) / tileSize))
+  const endY = Math.min(mapHeight - 1, Math.ceil((camY + VIEW_HEIGHT / 2) / tileSize))
 
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight)
+  // 先铺满底色再画格子, 地图边界外与格子间隙都不会露出页面背景
+  ctx.fillStyle = MAP_VOID_COLOR
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight)
 
   for (let y = startY; y <= endY; y += 1)
   {
     for (let x = startX; x <= endX; x += 1)
     {
-      const sx = x * TILE_SIZE - camX + VIEW_WIDTH / 2
-      const sy = y * TILE_SIZE - camY + VIEW_HEIGHT / 2
-      DrawTile(ctx, state.grid[y][x], sx, sy, TILE_SIZE)
+      const sx = x * tileSize + offsetX
+      const sy = y * tileSize + offsetY
+      DrawTile(ctx, state.grid[y][x], sx, sy, tileSize, state.showGrid)
     }
   }
 
   // 悬停高亮
   if (state.hover)
   {
-    const sx = state.hover.x * TILE_SIZE - camX + VIEW_WIDTH / 2
-    const sy = state.hover.y * TILE_SIZE - camY + VIEW_HEIGHT / 2
+    const sx = state.hover.x * tileSize + offsetX
+    const sy = state.hover.y * tileSize + offsetY
     ctx.strokeStyle = 'rgba(255,255,255,0.6)'
     ctx.lineWidth = 2
-    ctx.strokeRect(sx + 1, sy + 1, TILE_SIZE - 2, TILE_SIZE - 2)
+    ctx.strokeRect(sx + 1, sy + 1, tileSize - 2, tileSize - 2)
   }
 
   // 路径预览
@@ -236,12 +253,10 @@ export function DrawSceneFrame(
     ctx.strokeStyle = 'rgba(255,235,120,0.65)'
     ctx.lineWidth = 3
     ctx.beginPath()
-    ctx.moveTo(state.selfX * TILE_SIZE - camX + VIEW_WIDTH / 2,
-      state.selfY * TILE_SIZE - camY + VIEW_HEIGHT / 2)
+    ctx.moveTo(state.selfX * tileSize + offsetX, state.selfY * tileSize + offsetY)
     for (const step of state.path)
     {
-      ctx.lineTo((step.x + 0.5) * TILE_SIZE - camX + VIEW_WIDTH / 2,
-        (step.y + 0.5) * TILE_SIZE - camY + VIEW_HEIGHT / 2)
+      ctx.lineTo((step.x + 0.5) * tileSize + offsetX, (step.y + 0.5) * tileSize + offsetY)
     }
     ctx.stroke()
   }
@@ -255,7 +270,8 @@ export function DrawSceneFrame(
     if (lerpDist > REMOTE_LERP_SNAP_DISTANCE)
     {
       // 距离大时加速收敛, 丢包补帧后不会出现慢慢爬的情况
-      const lerpSpeed = Math.max(REMOTE_LERP_SPEED, lerpDist * REMOTE_LERP_CATCHUP_FACTOR)
+      const baseLerpSpeed = MOVE_TILES_PER_SEC * tileSize
+      const lerpSpeed = Math.max(baseLerpSpeed, lerpDist * REMOTE_LERP_CATCHUP_FACTOR)
       const lerpStep = Math.min(lerpDist, lerpSpeed * state.delta)
       role.rx += (lerpDx / lerpDist) * lerpStep
       role.ry += (lerpDy / lerpDist) * lerpStep
@@ -266,16 +282,16 @@ export function DrawSceneFrame(
       role.ry = role.ty
     }
 
-    const px = role.rx - camX + VIEW_WIDTH / 2
-    const py = role.ry - camY + VIEW_HEIGHT / 2
-    if (px < -TILE_SIZE || py < -TILE_SIZE || px > VIEW_WIDTH + TILE_SIZE || py > VIEW_HEIGHT + TILE_SIZE)
+    const px = role.rx + offsetX
+    const py = role.ry + offsetY
+    if (px < -tileSize || py < -tileSize || px > VIEW_WIDTH + tileSize || py > VIEW_HEIGHT + tileSize)
     {
       continue
     }
 
     const label = role.name
     const hpRatio = role.maxHp > 0 ? role.hp / role.maxHp : 1
-    DrawActor(ctx, px, py, TILE_SIZE, label, '#c96a5a', false, hpRatio, role.dead)
+    DrawActor(ctx, px, py, tileSize, label, '#c96a5a', false, hpRatio, role.dead)
   }
 
   // 伤害飘字: 过滤过期项后原地更新, 保持数组引用
@@ -288,8 +304,8 @@ export function DrawSceneFrame(
     let worldY = 0
     if (item.objId === state.selfObjId)
     {
-      worldX = state.selfX * TILE_SIZE
-      worldY = state.selfY * TILE_SIZE
+      worldX = state.selfX * tileSize
+      worldY = state.selfY * tileSize
     }
     else
     {
@@ -298,17 +314,17 @@ export function DrawSceneFrame(
       worldX = role.rx
       worldY = role.ry
     }
-    const px = worldX - camX + VIEW_WIDTH / 2
-    const py = worldY - camY + VIEW_HEIGHT / 2
+    const px = worldX + offsetX
+    const py = worldY + offsetY
     DrawFloats(ctx, px, py, item.damage, (state.now - item.born) / DAMAGE_FLOAT_MS)
   }
 
   // 自己
   DrawActor(
     ctx,
-    state.selfX * TILE_SIZE - camX + VIEW_WIDTH / 2,
-    state.selfY * TILE_SIZE - camY + VIEW_HEIGHT / 2,
-    TILE_SIZE,
+    state.selfX * tileSize + offsetX,
+    state.selfY * tileSize + offsetY,
+    tileSize,
     state.selfLabel,
     state.selfAttacking ? ACTOR_COLOR_SELF_ATTACK : ACTOR_COLOR_SELF,
     state.selfAttacking,

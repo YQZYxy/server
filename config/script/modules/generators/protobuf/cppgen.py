@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 """C++ 协议号与映射表代码生成."""
 
-from ....core.errors import ModuleError
 from .annotations import _get_group
 from .shared import build_file_header, write_file
 from .state import CONFIG, Log
@@ -95,16 +94,9 @@ def generate_protomsgmap_header(results, output_path):
     lines.append("")
     lines.append("#endif // __PROTO_MSG_MAP_HPP__")
 
-    # 校验: 重复编号
-    numbers = [item[0] for item in results if item[5]]
-    seen = set()
-    for n in numbers:
-        if n in seen:
-            raise ModuleError("发现重复编号 %s, 终止" % n)
-        seen.add(n)
-
+    # 协议号的唯一性已经由 annotations.scan_mht_annotations 保证, 这里不再重复校验
     write_file(output_path, "\n".join(lines) + "\n")
-    Log(f"  已生成: {output_path}  ({len(numbers)} 条映射)")
+    Log(f"  已生成: {output_path}  ({sum(1 for item in results if item[5])} 条映射)")
 
 
 def generate_proto_msgtype_hpp(results, output_path):

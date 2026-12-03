@@ -1,39 +1,44 @@
 // ====================================================================
 //  场景网关连接
-//  客户端只负责: 申请进入场景 -> 使用服务器下发的地址直连网关 -> 完成认证.
+//  客户端只做两件事: 请求进入场景 -> 服务器给地址就直连该场景网关, 没给就沿用当前连接.
 // ====================================================================
 
 import type { GameSocket, Unsubscribe } from './connection'
 import { createGameSocket, gameSocket } from './connection'
 import { resolveReachableHost } from './server-list'
 import { MHT } from '@/types/protobuf/mht'
-import { DEFAULT_REQUEST_TIMEOUT_MS, SCENE_GATEWAY_TIMEOUT_MS } from '@/shared/constants/network'
+import {
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  SCENE_GATEWAY_TIMEOUT_MS,
+  SCENE_LEAVE_TIMEOUT_MS,
+} from '@/shared/constants/network'
 import { RequiredString } from '@/shared/utils/protocol'
-import type { SceneEnterRequest, SceneGatewayInfo } from '@/types/scene'
+import type { SceneGatewayInfo } from '@/types/scene'
 
-/** 当前场景网关连接, 为空表示仍在归属服 */
+/** 当前场景网关连接, 为空表示仍在登录时的连接 */
 let sceneSocket: GameSocket | null = null
 
-/** 向服务器申请进入场景, 等待下发的场景网关信息 */
-export async function requestSceneGateway(req: SceneEnterRequest): Promise<SceneGatewayInfo>
+/**
+ * 请求进入场景, 等待服务器的场景网关信息
+ * 返回 null 表示场景由当前连接承载, 不需要切换
+ */
+export async function requestSceneGateway(scene_id: number): Promise<SceneGatewayInfo | null>
 {
   const body = await gameSocket.request<any>(
     MHT.MHT_SCENE_ENTER_CS,
     MHT.MHT_SCENE_ENTER_SC,
-    {
-      scene_id: req.scene_id,
-      activity_id: req.activity_id,
-    },
+    { scene_id },
     DEFAULT_REQUEST_TIMEOUT_MS,
   )
 
   if (!body?.success)
   {
-    throw new Error(RequiredString(body.error, 'ENTER_SC.error'))
+    throw new Error(RequiredString(body.error, 'SCENE_ENTER_SC.error'))
   }
+  // 服务器没下发网关说明场景在当前连接上直接进场
   if (!body.scene_ip || !body.scene_port || !body.token)
   {
-    throw new Error('场景网关信息不完整')
+    return null
   }
 
   return {
@@ -41,6 +46,23 @@ export async function requestSceneGateway(req: SceneEnterRequest): Promise<Scene
     port: Number(body.scene_port),
     token: body.token,
   }
+}
+
+/** 申请退出当前场景, 等完成后返回目标场景id */
+export async function requestSceneLeave(scene_id: number): Promise<number>
+{
+  const body = await gameSocket.request<any>(
+    MHT.MHT_SCENE_LEAVE_CS,
+    MHT.MHT_SCENE_LEAVE_SC,
+    { scene_id },
+    SCENE_LEAVE_TIMEOUT_MS,
+  )
+
+  if (!body?.success)
+  {
+    throw new Error(RequiredString(body.error, 'SCENE_LEAVE_SC.error'))
+  }
+  return Number(body.scene_id ?? 0)
 }
 
 /** 连接场景网关并完成会话认证 */
@@ -105,7 +127,7 @@ export function connectSceneGateway(info: SceneGatewayInfo, roleUid = 0): Promis
   })
 }
 
-/** MMO 等场景使用的连接: 有场景网关连接时优先使用, 否则用归属服连接 */
+/** MMO 等场景使用的连接: 有场景网关连接时优先使用, 否则用登录时的连接 */
 export function getSceneSocket(): GameSocket
 {
   return sceneSocket ?? gameSocket
@@ -125,10 +147,18 @@ export function leaveScene(): void
   sceneSocket = null
 }
 
-/** 一键进入场景: 申请网关 + 连接认证 */
-export async function enterScene(sceneId: number, activityId = 0, roleUid = 0): Promise<GameSocket>
+/**
+ * 进入场景
+ * 服务器下发场景网关就连过去, 没下发说明场景在当前连接上, 直接复用
+ */
+export async function enterScene(sceneId: number, roleUid = 0): Promise<GameSocket>
 {
-  const info = await requestSceneGateway({ scene_id: sceneId, activity_id: activityId })
+  const info = await requestSceneGateway(sceneId)
   leaveScene()
+  if (!info)
+  {
+    // 场景在当前连接上, 释放可能存在的场景网关连接后直接复用
+    return gameSocket
+  }
   return connectSceneGateway(info, roleUid)
 }

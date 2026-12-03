@@ -3022,6 +3022,9 @@ export class P_MmoRoleState_SC {
     /** P_MmoRoleState_SC value. */
     value?: (number|null);
 
+    /** P_MmoRoleState_SC pos. */
+    pos?: (PB_Vector3.$Properties|null);
+
     /**
      * Creates a new P_MmoRoleState_SC instance using the specified properties.
      * @param [properties] Properties to set
@@ -3071,6 +3074,9 @@ export namespace P_MmoRoleState_SC {
 
         /** P_MmoRoleState_SC value */
         value?: (number|null);
+
+        /** P_MmoRoleState_SC pos */
+        pos?: (PB_Vector3.$Properties|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
@@ -3392,6 +3398,148 @@ export namespace P_SceneAuth_SC {
 
     /** Shape of a P_SceneAuth_SC. */
     type $Shape = P_SceneAuth_SC.$Properties;
+}
+
+/**
+ * Properties of a P_SceneLeave_CS.
+ * @deprecated Use P_SceneLeave_CS.$Properties instead.
+ */
+export interface IP_SceneLeave_CS extends P_SceneLeave_CS.$Properties {
+}
+
+/** Represents a P_SceneLeave_CS. */
+export class P_SceneLeave_CS {
+
+    /**
+     * Constructs a new P_SceneLeave_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SceneLeave_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SceneLeave_CS scene_id. */
+    scene_id?: (number|null);
+
+    /**
+     * Creates a new P_SceneLeave_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SceneLeave_CS instance
+     */
+    static create(properties: P_SceneLeave_CS.$Shape): P_SceneLeave_CS & P_SceneLeave_CS.$Shape;
+    static create(properties?: P_SceneLeave_CS.$Properties): P_SceneLeave_CS;
+
+    /**
+     * Encodes the specified P_SceneLeave_CS message. Does not implicitly {@link P_SceneLeave_CS.verify|verify} messages.
+     * @param message P_SceneLeave_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SceneLeave_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SceneLeave_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SceneLeave_CS & P_SceneLeave_CS.$Shape} P_SceneLeave_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneLeave_CS & P_SceneLeave_CS.$Shape;
+}
+
+export namespace P_SceneLeave_CS {
+
+    /** Properties of a P_SceneLeave_CS. */
+    interface $Properties {
+
+        /** P_SceneLeave_CS scene_id */
+        scene_id?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SceneLeave_CS. */
+    type $Shape = P_SceneLeave_CS.$Properties;
+}
+
+/**
+ * Properties of a P_SceneLeave_SC.
+ * @deprecated Use P_SceneLeave_SC.$Properties instead.
+ */
+export interface IP_SceneLeave_SC extends P_SceneLeave_SC.$Properties {
+}
+
+/** Represents a P_SceneLeave_SC. */
+export class P_SceneLeave_SC {
+
+    /**
+     * Constructs a new P_SceneLeave_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SceneLeave_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SceneLeave_SC success. */
+    success?: (boolean|null);
+
+    /** P_SceneLeave_SC error. */
+    error?: (string|null);
+
+    /** P_SceneLeave_SC scene_id. */
+    scene_id?: (number|null);
+
+    /**
+     * Creates a new P_SceneLeave_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SceneLeave_SC instance
+     */
+    static create(properties: P_SceneLeave_SC.$Shape): P_SceneLeave_SC & P_SceneLeave_SC.$Shape;
+    static create(properties?: P_SceneLeave_SC.$Properties): P_SceneLeave_SC;
+
+    /**
+     * Encodes the specified P_SceneLeave_SC message. Does not implicitly {@link P_SceneLeave_SC.verify|verify} messages.
+     * @param message P_SceneLeave_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SceneLeave_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SceneLeave_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SceneLeave_SC & P_SceneLeave_SC.$Shape} P_SceneLeave_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneLeave_SC & P_SceneLeave_SC.$Shape;
+}
+
+export namespace P_SceneLeave_SC {
+
+    /** Properties of a P_SceneLeave_SC. */
+    interface $Properties {
+
+        /** P_SceneLeave_SC success */
+        success?: (boolean|null);
+
+        /** P_SceneLeave_SC error */
+        error?: (string|null);
+
+        /** P_SceneLeave_SC scene_id */
+        scene_id?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SceneLeave_SC. */
+    type $Shape = P_SceneLeave_SC.$Properties;
 }
 
 /**
@@ -7358,6 +7506,77 @@ export namespace PB_RoleGrowthData {
 }
 
 /**
+ * Properties of a PB_MmoSceneData.
+ * @deprecated Use PB_MmoSceneData.$Properties instead.
+ */
+export interface IPB_MmoSceneData extends PB_MmoSceneData.$Properties {
+}
+
+/** Represents a PB_MmoSceneData. */
+export class PB_MmoSceneData {
+
+    /**
+     * Constructs a new PB_MmoSceneData.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoSceneData.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MmoSceneData current. */
+    current?: (PB_ScenePos.$Properties|null);
+
+    /** PB_MmoSceneData last. */
+    last?: (PB_ScenePos.$Properties|null);
+
+    /**
+     * Creates a new PB_MmoSceneData instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoSceneData instance
+     */
+    static create(properties: PB_MmoSceneData.$Shape): PB_MmoSceneData & PB_MmoSceneData.$Shape;
+    static create(properties?: PB_MmoSceneData.$Properties): PB_MmoSceneData;
+
+    /**
+     * Encodes the specified PB_MmoSceneData message. Does not implicitly {@link PB_MmoSceneData.verify|verify} messages.
+     * @param message PB_MmoSceneData message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoSceneData.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoSceneData message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoSceneData & PB_MmoSceneData.$Shape} PB_MmoSceneData
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoSceneData & PB_MmoSceneData.$Shape;
+}
+
+export namespace PB_MmoSceneData {
+
+    /** Properties of a PB_MmoSceneData. */
+    interface $Properties {
+
+        /** PB_MmoSceneData current */
+        current?: (PB_ScenePos.$Properties|null);
+
+        /** PB_MmoSceneData last */
+        last?: (PB_ScenePos.$Properties|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoSceneData. */
+    type $Shape = PB_MmoSceneData.$Properties;
+}
+
+/**
  * Properties of a PB_RoleData.
  * @deprecated Use PB_RoleData.$Properties instead.
  */
@@ -7386,7 +7605,7 @@ export class PB_RoleData {
     growth?: (PB_RoleGrowthData.$Properties|null);
 
     /** PB_RoleData mmo. */
-    mmo?: (PB_ScenePos.$Properties|null);
+    mmo?: (PB_MmoSceneData.$Properties|null);
 
     /**
      * Creates a new PB_RoleData instance using the specified properties.
@@ -7430,7 +7649,7 @@ export namespace PB_RoleData {
         growth?: (PB_RoleGrowthData.$Properties|null);
 
         /** PB_RoleData mmo */
-        mmo?: (PB_ScenePos.$Properties|null);
+        mmo?: (PB_MmoSceneData.$Properties|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
@@ -9038,4 +9257,550 @@ export namespace PB_ArenaUserData {
 
     /** Shape of a PB_ArenaUserData. */
     type $Shape = PB_ArenaUserData.$Properties;
+}
+
+/** PE_MAP_TILE_TYPE enum. */
+export enum PE_MAP_TILE_TYPE {
+
+    /** MAP_TILE_BLOCK value */
+    MAP_TILE_BLOCK = 0,
+
+    /** MAP_TILE_WALK value */
+    MAP_TILE_WALK = 1,
+
+    /** MAP_TILE_SAFE value */
+    MAP_TILE_SAFE = 2,
+
+    /** MAP_TILE_NPC value */
+    MAP_TILE_NPC = 3,
+
+    /** MAP_TILE_WATER value */
+    MAP_TILE_WATER = 4
+}
+
+/** PE_SCENE_TYPE enum. */
+export enum PE_SCENE_TYPE {
+
+    /** SCENE_TYPE_LOCAL value */
+    SCENE_TYPE_LOCAL = 0,
+
+    /** SCENE_TYPE_CROSS value */
+    SCENE_TYPE_CROSS = 1
+}
+
+/**
+ * Properties of a PB_MmoRoleInit.
+ * @deprecated Use PB_MmoRoleInit.$Properties instead.
+ */
+export interface IPB_MmoRoleInit extends PB_MmoRoleInit.$Properties {
+}
+
+/** Represents a PB_MmoRoleInit. */
+export class PB_MmoRoleInit {
+
+    /**
+     * Constructs a new PB_MmoRoleInit.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoRoleInit.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MmoRoleInit role_uid. */
+    role_uid?: (number|null);
+
+    /** PB_MmoRoleInit role_name. */
+    role_name?: (string|null);
+
+    /** PB_MmoRoleInit place. */
+    place?: (PB_ScenePos.$Properties|null);
+
+    /** PB_MmoRoleInit hero. */
+    hero?: (PB_HeroData.$Properties|null);
+
+    /**
+     * Creates a new PB_MmoRoleInit instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoRoleInit instance
+     */
+    static create(properties: PB_MmoRoleInit.$Shape): PB_MmoRoleInit & PB_MmoRoleInit.$Shape;
+    static create(properties?: PB_MmoRoleInit.$Properties): PB_MmoRoleInit;
+
+    /**
+     * Encodes the specified PB_MmoRoleInit message. Does not implicitly {@link PB_MmoRoleInit.verify|verify} messages.
+     * @param message PB_MmoRoleInit message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoRoleInit.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoRoleInit message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoRoleInit & PB_MmoRoleInit.$Shape} PB_MmoRoleInit
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoRoleInit & PB_MmoRoleInit.$Shape;
+}
+
+export namespace PB_MmoRoleInit {
+
+    /** Properties of a PB_MmoRoleInit. */
+    interface $Properties {
+
+        /** PB_MmoRoleInit role_uid */
+        role_uid?: (number|null);
+
+        /** PB_MmoRoleInit role_name */
+        role_name?: (string|null);
+
+        /** PB_MmoRoleInit place */
+        place?: (PB_ScenePos.$Properties|null);
+
+        /** PB_MmoRoleInit hero */
+        hero?: (PB_HeroData.$Properties|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoRoleInit. */
+    type $Shape = PB_MmoRoleInit.$Properties;
+}
+
+/**
+ * Properties of a PB_MmoRoleState.
+ * @deprecated Use PB_MmoRoleState.$Properties instead.
+ */
+export interface IPB_MmoRoleState extends PB_MmoRoleState.$Properties {
+}
+
+/** Represents a PB_MmoRoleState. */
+export class PB_MmoRoleState {
+
+    /**
+     * Constructs a new PB_MmoRoleState.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoRoleState.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MmoRoleState role_uid. */
+    role_uid?: (number|null);
+
+    /** PB_MmoRoleState obj_id. */
+    obj_id?: (number|null);
+
+    /** PB_MmoRoleState scene_id. */
+    scene_id?: (number|null);
+
+    /** PB_MmoRoleState role_name. */
+    role_name?: (string|null);
+
+    /** PB_MmoRoleState hero_id. */
+    hero_id?: (number|null);
+
+    /** PB_MmoRoleState level. */
+    level?: (number|null);
+
+    /** PB_MmoRoleState hp. */
+    hp?: (number|null);
+
+    /** PB_MmoRoleState max_hp. */
+    max_hp?: (number|null);
+
+    /** PB_MmoRoleState dead. */
+    dead?: (boolean|null);
+
+    /**
+     * Creates a new PB_MmoRoleState instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoRoleState instance
+     */
+    static create(properties: PB_MmoRoleState.$Shape): PB_MmoRoleState & PB_MmoRoleState.$Shape;
+    static create(properties?: PB_MmoRoleState.$Properties): PB_MmoRoleState;
+
+    /**
+     * Encodes the specified PB_MmoRoleState message. Does not implicitly {@link PB_MmoRoleState.verify|verify} messages.
+     * @param message PB_MmoRoleState message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoRoleState.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoRoleState message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoRoleState & PB_MmoRoleState.$Shape} PB_MmoRoleState
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoRoleState & PB_MmoRoleState.$Shape;
+}
+
+export namespace PB_MmoRoleState {
+
+    /** Properties of a PB_MmoRoleState. */
+    interface $Properties {
+
+        /** PB_MmoRoleState role_uid */
+        role_uid?: (number|null);
+
+        /** PB_MmoRoleState obj_id */
+        obj_id?: (number|null);
+
+        /** PB_MmoRoleState scene_id */
+        scene_id?: (number|null);
+
+        /** PB_MmoRoleState role_name */
+        role_name?: (string|null);
+
+        /** PB_MmoRoleState hero_id */
+        hero_id?: (number|null);
+
+        /** PB_MmoRoleState level */
+        level?: (number|null);
+
+        /** PB_MmoRoleState hp */
+        hp?: (number|null);
+
+        /** PB_MmoRoleState max_hp */
+        max_hp?: (number|null);
+
+        /** PB_MmoRoleState dead */
+        dead?: (boolean|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoRoleState. */
+    type $Shape = PB_MmoRoleState.$Properties;
+}
+
+/**
+ * Properties of a PB_MmoEvent.
+ * @deprecated Use PB_MmoEvent.$Properties instead.
+ */
+export interface IPB_MmoEvent extends PB_MmoEvent.$Properties {
+}
+
+/** Represents a PB_MmoEvent. */
+export class PB_MmoEvent {
+
+    /**
+     * Constructs a new PB_MmoEvent.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoEvent.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MmoEvent type. */
+    type?: (number|null);
+
+    /** PB_MmoEvent state. */
+    state?: (PB_MmoRoleState.$Properties|null);
+
+    /** PB_MmoEvent target_uid. */
+    target_uid?: (number|null);
+
+    /** PB_MmoEvent pos. */
+    pos?: (PB_Vector3.$Properties|null);
+
+    /** PB_MmoEvent value. */
+    value?: (number|null);
+
+    /** PB_MmoEvent viewers. */
+    viewers: number[];
+
+    /**
+     * Creates a new PB_MmoEvent instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoEvent instance
+     */
+    static create(properties: PB_MmoEvent.$Shape): PB_MmoEvent & PB_MmoEvent.$Shape;
+    static create(properties?: PB_MmoEvent.$Properties): PB_MmoEvent;
+
+    /**
+     * Encodes the specified PB_MmoEvent message. Does not implicitly {@link PB_MmoEvent.verify|verify} messages.
+     * @param message PB_MmoEvent message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoEvent.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoEvent message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoEvent & PB_MmoEvent.$Shape} PB_MmoEvent
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoEvent & PB_MmoEvent.$Shape;
+}
+
+export namespace PB_MmoEvent {
+
+    /** Properties of a PB_MmoEvent. */
+    interface $Properties {
+
+        /** PB_MmoEvent type */
+        type?: (number|null);
+
+        /** PB_MmoEvent state */
+        state?: (PB_MmoRoleState.$Properties|null);
+
+        /** PB_MmoEvent target_uid */
+        target_uid?: (number|null);
+
+        /** PB_MmoEvent pos */
+        pos?: (PB_Vector3.$Properties|null);
+
+        /** PB_MmoEvent value */
+        value?: (number|null);
+
+        /** PB_MmoEvent viewers */
+        viewers?: (number[]|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoEvent. */
+    type $Shape = PB_MmoEvent.$Properties;
+}
+
+/** PE_PLUGIN_NODE_TYPE enum. */
+export enum PE_PLUGIN_NODE_TYPE {
+
+    /** PLUGIN_NODE_TYPE_NONE value */
+    PLUGIN_NODE_TYPE_NONE = 0,
+
+    /** PLUGIN_NODE_TYPE_GATEWAY value */
+    PLUGIN_NODE_TYPE_GATEWAY = 1,
+
+    /** PLUGIN_NODE_TYPE_LOGIC value */
+    PLUGIN_NODE_TYPE_LOGIC = 2,
+
+    /** PLUGIN_NODE_TYPE_GLOBAL value */
+    PLUGIN_NODE_TYPE_GLOBAL = 3,
+
+    /** PLUGIN_NODE_TYPE_DB value */
+    PLUGIN_NODE_TYPE_DB = 4,
+
+    /** PLUGIN_NODE_TYPE_BATTLE value */
+    PLUGIN_NODE_TYPE_BATTLE = 5,
+
+    /** PLUGIN_NODE_TYPE_ADMIN value */
+    PLUGIN_NODE_TYPE_ADMIN = 6,
+
+    /** PLUGIN_NODE_TYPE_CUSTOM value */
+    PLUGIN_NODE_TYPE_CUSTOM = 100
+}
+
+/** PE_CLUSTER_FRAME_TYPE enum. */
+export enum PE_CLUSTER_FRAME_TYPE {
+
+    /** CLUSTER_FRAME_TYPE_NONE value */
+    CLUSTER_FRAME_TYPE_NONE = 0,
+
+    /** CLUSTER_FRAME_TYPE_HELLO value */
+    CLUSTER_FRAME_TYPE_HELLO = 1,
+
+    /** CLUSTER_FRAME_TYPE_HELLO_ACK value */
+    CLUSTER_FRAME_TYPE_HELLO_ACK = 2,
+
+    /** CLUSTER_FRAME_TYPE_HEARTBEAT value */
+    CLUSTER_FRAME_TYPE_HEARTBEAT = 3,
+
+    /** CLUSTER_FRAME_TYPE_RPC_REQUEST value */
+    CLUSTER_FRAME_TYPE_RPC_REQUEST = 4,
+
+    /** CLUSTER_FRAME_TYPE_RPC_RESPONSE value */
+    CLUSTER_FRAME_TYPE_RPC_RESPONSE = 5,
+
+    /** CLUSTER_FRAME_TYPE_EVENT value */
+    CLUSTER_FRAME_TYPE_EVENT = 6,
+
+    /** CLUSTER_FRAME_TYPE_BROADCAST value */
+    CLUSTER_FRAME_TYPE_BROADCAST = 7,
+
+    /** CLUSTER_FRAME_TYPE_NODE_LIST value */
+    CLUSTER_FRAME_TYPE_NODE_LIST = 8
+}
+
+/** PE_CLUSTER_FRAME_FLAG enum. */
+export enum PE_CLUSTER_FRAME_FLAG {
+
+    /** CLUSTER_FRAME_FLAG_NONE value */
+    CLUSTER_FRAME_FLAG_NONE = 0,
+
+    /** CLUSTER_FRAME_FLAG_ERROR value */
+    CLUSTER_FRAME_FLAG_ERROR = 1,
+
+    /** CLUSTER_FRAME_FLAG_FORWARDED value */
+    CLUSTER_FRAME_FLAG_FORWARDED = 2
+}
+
+/** PE_CLUSTER_CHANNEL enum. */
+export enum PE_CLUSTER_CHANNEL {
+
+    /** CLUSTER_CHANNEL_NONE value */
+    CLUSTER_CHANNEL_NONE = 0,
+
+    /** CLUSTER_CHANNEL_SYSTEM value */
+    CLUSTER_CHANNEL_SYSTEM = 1,
+
+    /** CLUSTER_CHANNEL_ZONE value */
+    CLUSTER_CHANNEL_ZONE = 2,
+
+    /** CLUSTER_CHANNEL_GAME value */
+    CLUSTER_CHANNEL_GAME = 3,
+
+    /** CLUSTER_CHANNEL_BATTLE value */
+    CLUSTER_CHANNEL_BATTLE = 4,
+
+    /** CLUSTER_CHANNEL_GATEWAY value */
+    CLUSTER_CHANNEL_GATEWAY = 5,
+
+    /** CLUSTER_CHANNEL_CROSS value */
+    CLUSTER_CHANNEL_CROSS = 6,
+
+    /** CLUSTER_CHANNEL_CUSTOM value */
+    CLUSTER_CHANNEL_CUSTOM = 100
+}
+
+/** PE_CLUSTER_SYS enum. */
+export enum PE_CLUSTER_SYS {
+
+    /** CLUSTER_SYS_NONE value */
+    CLUSTER_SYS_NONE = 0,
+
+    /** CLUSTER_SYS_HELLO value */
+    CLUSTER_SYS_HELLO = 1,
+
+    /** CLUSTER_SYS_HELLO_ACK value */
+    CLUSTER_SYS_HELLO_ACK = 2,
+
+    /** CLUSTER_SYS_HEARTBEAT value */
+    CLUSTER_SYS_HEARTBEAT = 3,
+
+    /** CLUSTER_SYS_SHUTDOWN value */
+    CLUSTER_SYS_SHUTDOWN = 4,
+
+    /** CLUSTER_SYS_NODE_LIST value */
+    CLUSTER_SYS_NODE_LIST = 5
+}
+
+/** PE_CLUSTER_ERROR enum. */
+export enum PE_CLUSTER_ERROR {
+
+    /** CLUSTER_ERROR_NONE value */
+    CLUSTER_ERROR_NONE = 0,
+
+    /** CLUSTER_ERROR_INVALID_FRAME value */
+    CLUSTER_ERROR_INVALID_FRAME = -1,
+
+    /** CLUSTER_ERROR_NO_ROUTE value */
+    CLUSTER_ERROR_NO_ROUTE = -2,
+
+    /** CLUSTER_ERROR_NO_HANDLER value */
+    CLUSTER_ERROR_NO_HANDLER = -3,
+
+    /** CLUSTER_ERROR_TIMEOUT value */
+    CLUSTER_ERROR_TIMEOUT = -4,
+
+    /** CLUSTER_ERROR_DISCONNECTED value */
+    CLUSTER_ERROR_DISCONNECTED = -5,
+
+    /** CLUSTER_ERROR_AUTH_FAILED value */
+    CLUSTER_ERROR_AUTH_FAILED = -6,
+
+    /** CLUSTER_ERROR_HANDLER_FAILED value */
+    CLUSTER_ERROR_HANDLER_FAILED = -7,
+
+    /** CLUSTER_ERROR_FRAME_TOO_LARGE value */
+    CLUSTER_ERROR_FRAME_TOO_LARGE = -8
+}
+
+/** PE_ZONE_MSG enum. */
+export enum PE_ZONE_MSG {
+
+    /** ZONE_MSG_NONE value */
+    ZONE_MSG_NONE = 0,
+
+    /** ZONE_MSG_ACTIVITY_START value */
+    ZONE_MSG_ACTIVITY_START = 1,
+
+    /** ZONE_MSG_ACTIVITY_STOP value */
+    ZONE_MSG_ACTIVITY_STOP = 2,
+
+    /** ZONE_MSG_ACTIVITY_SYNC value */
+    ZONE_MSG_ACTIVITY_SYNC = 3
+}
+
+/** PE_CROSS_TYPE enum. */
+export enum PE_CROSS_TYPE {
+
+    /** CROSS_TYPE_NONE value */
+    CROSS_TYPE_NONE = 0,
+
+    /** CROSS_TYPE_SMALL value */
+    CROSS_TYPE_SMALL = 1,
+
+    /** CROSS_TYPE_LARGE value */
+    CROSS_TYPE_LARGE = 2
+}
+
+/** PE_CROSS_MSG enum. */
+export enum PE_CROSS_MSG {
+
+    /** CROSS_MSG_NONE value */
+    CROSS_MSG_NONE = 0,
+
+    /** CROSS_MSG_ENTER_APPLY value */
+    CROSS_MSG_ENTER_APPLY = 1,
+
+    /** CROSS_MSG_LEAVE value */
+    CROSS_MSG_LEAVE = 3,
+
+    /** CROSS_MSG_SETTLE value */
+    CROSS_MSG_SETTLE = 4,
+
+    /** CROSS_MSG_QUERY_ROLE value */
+    CROSS_MSG_QUERY_ROLE = 5
+}
+
+/** PE_SCENE_ENTITY_TYPE enum. */
+export enum PE_SCENE_ENTITY_TYPE {
+
+    /** SCENE_ENTITY_TYPE_NONE value */
+    SCENE_ENTITY_TYPE_NONE = 0,
+
+    /** SCENE_ENTITY_TYPE_PLAYER value */
+    SCENE_ENTITY_TYPE_PLAYER = 1,
+
+    /** SCENE_ENTITY_TYPE_MONSTER value */
+    SCENE_ENTITY_TYPE_MONSTER = 2,
+
+    /** SCENE_ENTITY_TYPE_NPC value */
+    SCENE_ENTITY_TYPE_NPC = 3,
+
+    /** SCENE_ENTITY_TYPE_PET value */
+    SCENE_ENTITY_TYPE_PET = 4,
+
+    /** SCENE_ENTITY_TYPE_PROJECTILE value */
+    SCENE_ENTITY_TYPE_PROJECTILE = 5,
+
+    /** SCENE_ENTITY_TYPE_STATIC_OBJECT value */
+    SCENE_ENTITY_TYPE_STATIC_OBJECT = 6
 }

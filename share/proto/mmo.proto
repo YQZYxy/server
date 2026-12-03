@@ -3,6 +3,27 @@ syntax = "proto3";
 
 import "data.proto";
 
+// ==================== 地图格子类型 ====================
+
+// 地图格子类型
+enum PE_MAP_TILE_TYPE
+{
+	MAP_TILE_BLOCK = 0;		// 障碍, 不可走
+	MAP_TILE_WALK = 1;		// 可走
+	MAP_TILE_SAFE = 2;		// 安全区
+	MAP_TILE_NPC = 3;		// NPC
+	MAP_TILE_WATER = 4;		// 水, 不可走
+}
+
+// ==================== 场景类型 ====================
+
+// 场景类型
+enum PE_SCENE_TYPE
+{
+	SCENE_TYPE_LOCAL = 0;	// 本服场景, 由归属服直接承载
+	SCENE_TYPE_CROSS = 1;	// 跨服场景, 由跨服节点承载
+}
+
 // ==================== MMO 进场参数 ====================
 
 // MMO 进入世界参数

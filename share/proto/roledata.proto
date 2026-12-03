@@ -48,6 +48,16 @@ message PB_RoleGrowthData
 	optional PB_ActivityRoleData activity	= 4;	// 活动个人数据
 }
 
+// ==================== MMO 场景存档 ====================
+
+// 场景存档: 当前场景与上一场景
+// 进入新场景前把当前场景写入 last, 退出当前场景时优先回到 last
+message PB_MmoSceneData
+{
+	optional PB_ScenePos current = 1;			// 当前/最近一次所在场景与坐标
+	optional PB_ScenePos last = 2;				// 上一个场景与坐标(退出当前场景的返回点)
+}
+
 // ==================== 角色数据 ====================
 
 message PB_RoleData
@@ -55,5 +65,5 @@ message PB_RoleData
 	optional PB_RoleBaseInfo base_info = 1;		// 角色基础信息
 	optional PB_KnapsackData knapsack = 2;		// 背包数据
 	optional PB_RoleGrowthData growth = 3;		// 养成模块
-	optional PB_ScenePos mmo = 4;				// MMO 最后所在场景与坐标
+	optional PB_MmoSceneData mmo = 4;			// MMO 场景存档
 }

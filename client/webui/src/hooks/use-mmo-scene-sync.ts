@@ -14,7 +14,6 @@ import {
   DEFAULT_MAX_HP,
   SCENE_ENTER_MAX_RETRY,
   SCENE_ENTER_RETRY_DELAY_MS,
-  TILE_SIZE,
 } from '@/types/mmo'
 
 /** 场景同步参数 */
@@ -26,8 +25,10 @@ export interface MmoSceneSyncOptions
   sceneId: number
   /** 自身角色uid */
   myUid: number
-  /** 出生点格子 */
-  spawnPos: { x: number; y: number }
+  /** 单格像素大小, 来自地图配置 */
+  tileSize: number
+  /** 地图配置就绪后才发起进场 */
+  enabled: boolean
 }
 
 /** 场景同步结果 */
@@ -39,8 +40,8 @@ export interface MmoSceneSyncResult
   selfHp: number
   /** 自身最大血量 */
   selfMaxHp: number
-  /** 是否已收到服务端确认进入场景 */
-  inScene: boolean
+  /** 服务端下发的落点(格子坐标), 未下发时为 null, 非 null 即代表服务端已确认进场 */
+  selfEnterPos: { x: number; y: number } | null
   /** 自身实体id */
   selfObjIdRef: MutableRefObject<number>
   /** 伤害飘字 */
@@ -51,13 +52,14 @@ export function useMmoSceneSync({
   socket,
   sceneId,
   myUid,
-  spawnPos,
+  tileSize,
+  enabled,
 }: MmoSceneSyncOptions): MmoSceneSyncResult
 {
   const [remotes, setRemotes] = useState<Record<number, RemoteRole>>({})
   const [selfHp, setSelfHp] = useState(DEFAULT_MAX_HP)
   const [selfMaxHp, setSelfMaxHp] = useState(DEFAULT_MAX_HP)
-  const [inScene, setInScene] = useState(false)
+  const [selfEnterPos, setSelfEnterPos] = useState<{ x: number; y: number } | null>(null)
 
   const selfObjIdRef = useRef(0)
   const floatsRef = useRef<DamageFloat[]>([])
@@ -67,31 +69,29 @@ export function useMmoSceneSync({
 
   useEffect(() =>
   {
-    // 重新进入时清掉上一轮(含断线重连)遗留的实体与飘字
+    // 地图配置未就绪时先不进场景
+    if (!enabled) return
+
+    // 重新进入时清掉上一轮(含断线重连)遗留的实体与落点
     const clearRemotes = () =>
     {
       selfObjIdRef.current = 0
       floatsRef.current = []
       setRemotes({})
+      setSelfEnterPos(null)
     }
 
     clearRemotes()
-    // 未收到服务端场景状态前不显示场景界面
-    setInScene(false)
 
     let enterRetry = 0
     let enterTimer: number | null = null
 
     const sendEnterScene = () =>
     {
+      // 只上报要进的场景, 落点一律由服务端决定
       socket.send(MHT.MHT_MMO_ENTER_SCENE_CS, {
         place: {
           scene_id: sceneId,
-          pos: {
-            x: spawnPos.x * TILE_SIZE,
-            y: spawnPos.y * TILE_SIZE,
-            z: 0,
-          },
         },
       })
 
@@ -222,8 +222,13 @@ export function useMmoSceneSync({
         if (objId !== 0) selfObjIdRef.current = objId
         setSelfMaxHp(maxHp)
         setSelfHp(hp)
-        // 服务端确认自己已在场景里, 这时才放开界面
-        setInScene(true)
+        // 进场回包带服务端权威落点
+        if (tileSize > 0 && body.pos)
+        {
+          const worldX = Number(body.pos.x ?? 0)
+          const worldY = Number(body.pos.y ?? 0)
+          setSelfEnterPos({ x: worldX / tileSize, y: worldY / tileSize })
+        }
         return
       }
       setRemotes((prev) =>
@@ -252,16 +257,15 @@ export function useMmoSceneSync({
       offConnected()
       offDisconnected()
       if (enterTimer) window.clearTimeout(enterTimer)
-      setInScene(false)
-      // 切换场景网关连接时不通知归属服离场
+      // 切换场景连接时不通知服务端离场
       if (socket === gameSocket)
       {
         socket.send(MHT.MHT_MMO_LEAVE_SCENE_CS, { scene_id: sceneId })
       }
     }
-    // 仅连接变化时重建
+    // 仅连接/场景/地图就绪状态变化时重建
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket])
+  }, [socket, sceneId, enabled])
 
-  return { remotes, selfHp, selfMaxHp, inScene, selfObjIdRef, floatsRef }
+  return { remotes, selfHp, selfMaxHp, selfEnterPos, selfObjIdRef, floatsRef }
 }
