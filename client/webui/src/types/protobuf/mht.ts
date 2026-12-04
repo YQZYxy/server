@@ -76,7 +76,6 @@ export const MHT = {
   MHT_ARENA_CS: 30022,  // 竞技场请求
   MHT_ARENA_SC: 30023,  // 竞技场返回
   MHT_ARENA_BATTLE_LOG_SC: 30024,  // 竞技场战斗日志返回
-  MHT_ARENA_RANK_SC: 30025,  // 竞技场排行榜返回
 } as const
 
 // ==================== 消息类型映射 ====================
@@ -153,6 +152,5 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   30022: 'P_Arena_CS',
   30023: 'P_Arena_SC',
   30024: 'P_ArenaBattleLog_SC',
-  30025: 'P_ArenaRank_SC',
 }
 

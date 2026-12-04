@@ -14,6 +14,14 @@
     1. 在对应子包里新建模块文件, 继承 core.menu.Module
     2. 在 create_modules() 的列表里追加实例
     3. 命令行菜单编号和 GUI 列表会自动更新
+
+左侧隐藏:
+    模块类设置 HIDDEN_IN_MENU = True, 或在 create_modules() 里写成
+    SettingsModule(hidden_in_menu=True); 隐藏只作用于 GUI 左侧列表,
+    顶部菜单快捷入口与命令行编号仍然可用.
+
+左侧顺序:
+    GUI 左侧列表长按拖动调整, 顺序写入配置 ui.module_order, 下次启动沿用.
 """
 
 import os
@@ -101,7 +109,7 @@ def create_modules():
         GmModule(),
         StressModule(),
         DoctorModule(),
-        #SettingsModule(),
+        SettingsModule(),
         WorkDirModule(),
         DeployConfigModule(),
         DeployModule(),

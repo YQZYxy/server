@@ -198,6 +198,18 @@ class Settings(object):
             )
         return value
 
+    def GetOptional(self, key_path, default=None):
+        """读取可选字段, 字段缺失或为 null 时返回默认值
+
+        只用于界面偏好这类可由程序补写的字段; 业务配置仍走 Require 直接报错.
+        """
+        node = self.m_data
+        for part in key_path.split("."):
+            if not isinstance(node, dict) or part not in node:
+                return default
+            node = node[part]
+        return default if node is None else node
+
     def Path(self, key_path, must_exist=False):
         """读取路径字段并解析成绝对路径
 

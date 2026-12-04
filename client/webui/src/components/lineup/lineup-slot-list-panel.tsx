@@ -1,7 +1,7 @@
 //  通用阵容英雄展示组件
 //  纯展示用,不影响 lineup-panel 的上下阵功能
 
-import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import { GetHeroIcon, GetHeroName } from '@/types'
 import type { PB_HeroData } from '@/types'
 
 interface LineupSlotListPanelProps {

@@ -1,5 +1,9 @@
 // ====================================================================
-//  英雄模块统一出口
+//  小鱼 Agent 独立前端入口
 // ====================================================================
 
-export * from './hero-lookup'
+import AgentPage from '@/pages/agent-page'
+
+export default function App() {
+  return <AgentPage />
+}

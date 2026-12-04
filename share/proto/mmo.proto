@@ -1,4 +1,7 @@
 // 字段必须加 optional 关键字 
+// 结构命名加 PB_ 
+// 协议命名加 P_
+// 枚举命名加 PE_
 syntax = "proto3";
 
 import "data.proto";

@@ -18,7 +18,7 @@ export interface RankItemProps<T> {
 // 读取节点的uid
 function readRankUid(item: any): number
 {
-  return item.uid ?? item.base!.uid
+  return item.uid ?? 0
 }
 
 interface RankPanelProps<T> {
@@ -26,7 +26,7 @@ interface RankPanelProps<T> {
   title: string
   /** 排行榜类型 */
   rankType: RankType
-  /** 响应协议MHT号(默认MHT_RANK_SC,竞技场用MHT_ARENA_RANK_SC) */
+  /** 响应协议MHT号(默认MHT_RANK_SC) */
   responseMsgId?: number
   /** 响应数据转换: 将协议响应转为标准数据结构 */
   transformResponse: (data: any) => { list: T[]; hasMore: boolean; total: number }
@@ -269,12 +269,12 @@ export default function RankPanel<T>({
 
   // 获取排名字段
   const getItemRank = useCallback((item: T): number => {
-    return (item as any).rank ?? (item as any).base!.rank
+    return (item as any).rank ?? 0
   }, [])
 
   // 获取名字字段
   const getItemName = useCallback((item: T): string => {
-    return (item as any).name ?? (item as any).base!.name
+    return (item as any).name ?? ''
   }, [])
 
   // 获取 uid 字段(用作列表 key)

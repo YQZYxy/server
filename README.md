@@ -61,7 +61,7 @@ share/
 
 luascript/                Lua 业务脚本
 client/webui/             Web 管理面板 (React + TS + Vite)
-client/agent/             Python AI Agent
+client/agent/             Python AI Agent + 独立前端
 
 config/                   公共配置, 实例清单, 逻辑配置, 配置表源文件
 config/script/            自动化脚本 (见「自动化脚本」)

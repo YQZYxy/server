@@ -10,14 +10,6 @@ export const LOCAL_STORAGE_KEYS = {
   LOGIN_USERNAME: 'login_username_storage',
   /** GM 指令历史 */
   GM_HISTORY: 'gm_history',
-  /** Agent 配置 */
-  AGENT_CONFIG: 'xiaoyu_config',
-  /** Agent URL 输入历史 */
-  AGENT_URL_HISTORY: 'xiaoyu_url_history',
-  /** Agent API Key 输入历史 */
-  AGENT_KEY_HISTORY: 'xiaoyu_key_history',
-  /** Agent 模型输入历史 */
-  AGENT_MODEL_HISTORY: 'xiaoyu_model_history',
 } as const
 
 /** sessionStorage 会话存储键 */

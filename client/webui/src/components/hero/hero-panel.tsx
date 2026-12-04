@@ -5,8 +5,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
-import { MHT } from '@/types'
-import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import { MHT,GetHeroIcon, GetHeroName  } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
 import HeroDetailPanel from './hero-detail-panel'
 

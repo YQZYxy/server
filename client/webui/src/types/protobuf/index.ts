@@ -26,9 +26,6 @@ export type PB_ArenaBattleLog = _proto.PB_ArenaBattleLog.$Properties
 export const PB_ArenaOpponentInfo = _proto.PB_ArenaOpponentInfo
 export type PB_ArenaOpponentInfo = _proto.PB_ArenaOpponentInfo.$Properties
 
-export const PB_ArenaRankNode = _proto.PB_ArenaRankNode
-export type PB_ArenaRankNode = _proto.PB_ArenaRankNode.$Properties
-
 export const PB_ArenaUserData = _proto.PB_ArenaUserData
 export type PB_ArenaUserData = _proto.PB_ArenaUserData.$Properties
 
@@ -148,9 +145,6 @@ export type P_ArenaDb_C = _proto.P_ArenaDb_C.$Properties
 
 export const P_ArenaDb_S = _proto.P_ArenaDb_S
 export type P_ArenaDb_S = _proto.P_ArenaDb_S.$Properties
-
-export const P_ArenaRank_SC = _proto.P_ArenaRank_SC
-export type P_ArenaRank_SC = _proto.P_ArenaRank_SC.$Properties
 
 export const P_Arena_CS = _proto.P_Arena_CS
 export type P_Arena_CS = _proto.P_Arena_CS.$Properties
@@ -377,27 +371,6 @@ export type PE_BattlePhase = _proto.PE_BattlePhase
 export const PE_BattleResultType = _proto.PE_BattleResultType
 export type PE_BattleResultType = _proto.PE_BattleResultType
 
-export const PE_CLUSTER_CHANNEL = _proto.PE_CLUSTER_CHANNEL
-export type PE_CLUSTER_CHANNEL = _proto.PE_CLUSTER_CHANNEL
-
-export const PE_CLUSTER_ERROR = _proto.PE_CLUSTER_ERROR
-export type PE_CLUSTER_ERROR = _proto.PE_CLUSTER_ERROR
-
-export const PE_CLUSTER_FRAME_FLAG = _proto.PE_CLUSTER_FRAME_FLAG
-export type PE_CLUSTER_FRAME_FLAG = _proto.PE_CLUSTER_FRAME_FLAG
-
-export const PE_CLUSTER_FRAME_TYPE = _proto.PE_CLUSTER_FRAME_TYPE
-export type PE_CLUSTER_FRAME_TYPE = _proto.PE_CLUSTER_FRAME_TYPE
-
-export const PE_CLUSTER_SYS = _proto.PE_CLUSTER_SYS
-export type PE_CLUSTER_SYS = _proto.PE_CLUSTER_SYS
-
-export const PE_CROSS_MSG = _proto.PE_CROSS_MSG
-export type PE_CROSS_MSG = _proto.PE_CROSS_MSG
-
-export const PE_CROSS_TYPE = _proto.PE_CROSS_TYPE
-export type PE_CROSS_TYPE = _proto.PE_CROSS_TYPE
-
 export const PE_CancelAbilityPolicy = _proto.PE_CancelAbilityPolicy
 export type PE_CancelAbilityPolicy = _proto.PE_CancelAbilityPolicy
 
@@ -419,14 +392,8 @@ export type PE_ModifierOperation = _proto.PE_ModifierOperation
 export const PE_ObjType = _proto.PE_ObjType
 export type PE_ObjType = _proto.PE_ObjType
 
-export const PE_PLUGIN_NODE_TYPE = _proto.PE_PLUGIN_NODE_TYPE
-export type PE_PLUGIN_NODE_TYPE = _proto.PE_PLUGIN_NODE_TYPE
-
 export const PE_PeriodicPolicy = _proto.PE_PeriodicPolicy
 export type PE_PeriodicPolicy = _proto.PE_PeriodicPolicy
-
-export const PE_SCENE_ENTITY_TYPE = _proto.PE_SCENE_ENTITY_TYPE
-export type PE_SCENE_ENTITY_TYPE = _proto.PE_SCENE_ENTITY_TYPE
 
 export const PE_SCENE_TYPE = _proto.PE_SCENE_TYPE
 export type PE_SCENE_TYPE = _proto.PE_SCENE_TYPE
@@ -445,7 +412,4 @@ export type PE_TeamSide = _proto.PE_TeamSide
 
 export const PE_VictoryCondition = _proto.PE_VictoryCondition
 export type PE_VictoryCondition = _proto.PE_VictoryCondition
-
-export const PE_ZONE_MSG = _proto.PE_ZONE_MSG
-export type PE_ZONE_MSG = _proto.PE_ZONE_MSG
 

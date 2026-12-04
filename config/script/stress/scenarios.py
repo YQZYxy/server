@@ -110,8 +110,7 @@ class LineupScenario(Scenario):
 class RankScenario(Scenario):
     """排行榜查询: 请求-响应, 能测 RTT
 
-    注意 rank_type=1(竞技场) 由 ArenaManager 接管, 返回的是 MHT_ARENA_RANK_SC,
-    所以这里默认用 rank_type=2(主线战力), 返回 MHT_RANK_SC
+    竞技场与主线战力都走通用排行榜协议, 响应统一为 MHT_RANK_SC
     """
 
     name = "rank"

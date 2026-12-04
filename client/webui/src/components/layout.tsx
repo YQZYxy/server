@@ -10,7 +10,7 @@ export default function Layout() {
   const navItems = [
     { path: '/hall',  icon: '🏠', label: '大厅' },
     { path: '/chat',  icon: '💬', label: '聊天' },
-    { path: '/agent', icon: '🐟', label: '小鱼' },
+    { path: '/mmo',  icon: '🗺️', label: 'MMO' },
     { path: '/battle',icon: '⚔️', label: '战斗' },
     { path: '/info',  icon: 'ℹ️', label: '我的' },
   ]

@@ -6,7 +6,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
 import { MHT, BattleType, BATTLE_TYPE_CONFIGS, MAX_LINEUP_SLOTS, MAX_LINEUP_SLOT_COUNT } from '@/types'
-import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import { GetHeroIcon, GetHeroName } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
 import { useDraggable } from '@/hooks/use-drag-system'
 import LineupSlotPanel from './lineup-slot-panel'
@@ -81,7 +81,7 @@ export default function LineupPanel() {
 
   const [localSlots, setLocalSlots] = useState<number[]>(() => {
     const lineup = lineups.find(l => l.battle_type === selectedBattleType && l.slot! === 0)
-    return toFixedSlots(lineup!.hero_ids!)
+    return toFixedSlots(lineup?.hero_ids ?? [])
   })
 
   const [isDirty, setIsDirty] = useState(false)
@@ -95,7 +95,7 @@ export default function LineupPanel() {
     const s = new Set<number>()
     for (const l of lineups) {
       if (l.battle_type === selectedBattleType && l.slot! !== selectedLineupSlot) {
-        for (const id of l.hero_ids!) if (id > 0) s.add(id)
+        for (const id of l.hero_ids ?? []) if (id > 0) s.add(id)
       }
     }
     return s
@@ -104,7 +104,7 @@ export default function LineupPanel() {
   // 加载指定 (battle_type, slot) 阵容到本地编辑
   const loadLineup = useCallback((bt: BattleType, slotIdx: number) => {
     const lineup = lineups.find(l => l.battle_type === bt && l.slot! === slotIdx)
-    setLocalSlots(toFixedSlots(lineup!.hero_ids!))
+    setLocalSlots(toFixedSlots(lineup?.hero_ids ?? []))
     setSelectedSlot(-1)
     setIsDirty(false)
   }, [lineups])
@@ -244,7 +244,7 @@ export default function LineupPanel() {
       if (lineup) {
         setSelectedBattleType(bt)
         setSelectedLineupSlot(slotIdx)
-        setLocalSlots(toFixedSlots(lineup.hero_ids!))
+        setLocalSlots(toFixedSlots(lineup.hero_ids ?? []))
         setIsDirty(false)
       }
     }

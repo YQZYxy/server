@@ -8,8 +8,6 @@ import type {
   PB_ArenaOpponentInfo,
   PB_ArenaBattleLog,
   P_ArenaBattleLog_SC,
-  PB_ArenaRankNode,
-  P_ArenaRank_SC,
 } from '@/types'
 
 interface ArenaState {
@@ -24,11 +22,6 @@ interface ArenaState {
   // 战斗日志
   battleLogs: PB_ArenaBattleLog[]
 
-  // 竞技场排行榜
-  rankList: PB_ArenaRankNode[]
-  rankHasMore: boolean
-  rankTotal: number
-
   // 界面状态
   showArena: boolean
   showRank: boolean
@@ -40,8 +33,6 @@ interface ArenaState {
   setArenaInfo: (data: P_Arena_SC) => void
   setOpponents: (opponents: PB_ArenaOpponentInfo[]) => void
   setBattleLogsData: (data: P_ArenaBattleLog_SC) => void
-  setRankListData: (data: P_ArenaRank_SC, append?: boolean) => void
-  clearRankList: () => void
   setShowArena: (v: boolean) => void
   setShowRank: (v: boolean) => void
   setShowOpponentDetail: (opponent: PB_ArenaOpponentInfo | null) => void
@@ -55,9 +46,6 @@ export const arenaStore = create<ArenaState>((set, get) => ({
   dailyRefreshCount: 0,
   opponents: [],
   battleLogs: [],
-  rankList: [],
-  rankHasMore: false,
-  rankTotal: 0,
   showArena: false,
   showRank: false,
   showOpponentDetail: false,
@@ -73,32 +61,9 @@ export const arenaStore = create<ArenaState>((set, get) => ({
 
   setOpponents: (opponents) => set({ opponents }),
 
-  // 从PPArenaBattleLog_SC设置战斗日志
+  // 从P_ArenaBattleLog_SC设置战斗日志
   setBattleLogsData: (data) => set({
     battleLogs: data.battle_logs!,
-  }),
-
-  // 从PPArenaRank_SC设置排行榜
-  setRankListData: (data, append) => {
-    if (append) {
-      set(state => ({
-        rankList: [...state.rankList, ...data.rank_list!],
-        rankHasMore: data.has_more!,
-        rankTotal: data.total!,
-      }))
-    } else {
-      set({
-        rankList: data.rank_list!,
-        rankHasMore: data.has_more!,
-        rankTotal: data.total!,
-      })
-    }
-  },
-
-  clearRankList: () => set({
-    rankList: [],
-    rankHasMore: false,
-    rankTotal: 0,
   }),
 
   setShowArena: (v) => set({ showArena: v }),
@@ -115,9 +80,6 @@ export const arenaStore = create<ArenaState>((set, get) => ({
     dailyRefreshCount: 0,
     opponents: [],
     battleLogs: [],
-    rankList: [],
-    rankHasMore: false,
-    rankTotal: 0,
     showRank: false,
     showOpponentDetail: false,
     showBattleLog: false,

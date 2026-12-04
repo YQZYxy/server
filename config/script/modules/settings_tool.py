@@ -20,7 +20,7 @@ class SettingsModule(Module):
     ID = "settings"
     TITLE = "auto配置"
     DESCRIPTION = "查看/修改工作目录中的配置副本, 支持路径热调整"
-
+    HIDDEN_IN_MENU = True 
     OPTIONS = ()
 
     def CreatePanel(self, parent, context, theme, console):

@@ -26,7 +26,7 @@ from ..core.platform_utils import (
 )
 from ..core.theme import ApplyTkTheme, GetTheme, ThemeListbox, ThemeText
 from .log_panel import GuiConsole, TeeStream
-from .module_menu import ModuleMenuMixin
+from .module_menu import ModuleMenuMixin, OrderModules, VisibleModules
 from .option_form import OptionFormMixin
 from .widgets import ScrollFrame
 
@@ -81,7 +81,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_ttk = ttk
         self.m_root = root
         self.m_context = context
-        self.m_modules = modules
+        # 左侧列表顺序按配置保存, 标记隐藏的模块只留在完整列表里
+        self.m_modules = OrderModules(context.settings, modules)
+        self.m_visible_modules = VisibleModules(self.m_modules)
         self.m_current = None
         self.m_option_widgets = []
         self.m_option_cache = {}
@@ -101,6 +103,11 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_param_fit_job = None
         self.m_menus = []
         self.m_menu_buttons = []
+        self.m_drag_job = None
+        self.m_drag_index = None
+        self.m_drag_press_y = 0
+        self.m_drag_active = False
+        self.m_drag_moved = False
 
         root.title("服务器脚本工具")
         width, height, min_width, min_height = InitialWindowSize(root, self.m_layout)
@@ -144,8 +151,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         ThemeListbox(self.m_listbox, self.m_theme)
         self.m_listbox.pack(fill="both", expand=True, pady=(4, 0))
         self.m_listbox.bind("<<ListboxSelect>>", self.OnSelectModule)
-        for index, module in enumerate(self.m_modules, start=1):
-            self.m_listbox.insert("end", "%2d. %s" % (index, module.TITLE))
+        self.FillModuleList()
+        self.BindModuleList()
 
         right = ttk.Frame(self.m_split_h)
         self.m_split_h.add(
@@ -213,8 +220,9 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         root.bind("<Map>", self.OnWindowMapped, add="+")
         self.ApplyLayout()
         self.ApplyWindowTheme()
-        self.m_listbox.selection_set(0)
-        self.OnSelectModule(None)
+        if self.m_visible_modules:
+            self.m_listbox.selection_set(0)
+            self.OnSelectModule(None)
         self.PollConsole()
 
     def CreateLogText(self, parent, height=6):
@@ -343,6 +351,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         # 所有已创建的面板统一刷新主题与字号
         for panel in self.m_panels.values():
             panel.RefreshTheme(self.m_theme)
+        # 配置里的模块顺序与隐藏标记可能被改过, 重建左侧列表
+        self.ReloadModuleOrder()
         if self.m_current is not None:
             self.ShowModule(self.m_current)
         # 尺寸最后应用, 避免表单重建把待处理的窗口尺寸请求覆盖掉

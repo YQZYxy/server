@@ -5,8 +5,7 @@
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
-import { BattleType } from '@/types'
-import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import { BattleType,GetHeroIcon, GetHeroName } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
 
 // 注册协议处理器

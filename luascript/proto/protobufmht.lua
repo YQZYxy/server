@@ -74,7 +74,6 @@ M.MHT_RANK_SC = 30021 -- P_Rank_SC 通用排行榜返回
 M.MHT_ARENA_CS = 30022 -- P_Arena_CS 竞技场请求
 M.MHT_ARENA_SC = 30023 -- P_Arena_SC 竞技场返回
 M.MHT_ARENA_BATTLE_LOG_SC = 30024 -- P_ArenaBattleLog_SC 竞技场战斗日志返回
-M.MHT_ARENA_RANK_SC = 30025 -- P_ArenaRank_SC 竞技场排行榜返回
 M.MHT_UE_MSG_TYPE_BEGIN = 10000		-- UE协议类型起始
 M.MHT_USER_MSG_TYPE_BEGIN = 20000		-- 玩家协议类型起始
 

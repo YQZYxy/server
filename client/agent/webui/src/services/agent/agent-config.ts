@@ -1,12 +1,39 @@
 import type { AgentConfig } from '@/types'
-import { LOCAL_STORAGE_KEYS } from '@/shared/constants/storage'
+
+// Agent 前端独立存储键, 与游戏 webui 不再共享
+const STORAGE_KEYS = {
+  CONFIG: 'xiaoyu_config',
+  URL_HISTORY: 'xiaoyu_url_history',
+  KEY_HISTORY: 'xiaoyu_key_history',
+  MODEL_HISTORY: 'xiaoyu_model_history',
+} as const
+
+// 默认直接连当前页面所在主机的 Agent 服务, 开发环境由 Vite 代理到 9527
+function DefaultAgentHost(): string
+{
+  if (typeof window === 'undefined' || !window.location.hostname)
+  {
+    return '127.0.0.1'
+  }
+  return window.location.hostname
+}
+
+function DefaultAgentPort(): number
+{
+  if (typeof window === 'undefined')
+  {
+    return 9527
+  }
+  const port = Number(window.location.port)
+  return port > 0 ? port : 9527
+}
 
 const DEFAULT_CONFIG: AgentConfig = {
   apiUrl: 'https://api.deepseek.com/v1',
   apiKey: '',
   model: 'deepseek-v4-flash',
-  agentHost: '127.0.0.1',
-  agentPort: 9527,
+  agentHost: DefaultAgentHost(),
+  agentPort: DefaultAgentPort(),
   temperature: 0.7,
   maxTokens: 4096,
   agentMode: 'chat',
@@ -23,7 +50,7 @@ let cachedConfig: AgentConfig | null = null
 
 export function loadConfig(): AgentConfig {
   if (cachedConfig) return { ...cachedConfig }
-  const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.AGENT_CONFIG)
+  const raw = localStorage.getItem(STORAGE_KEYS.CONFIG)
   const saved: Partial<AgentConfig> = raw ? JSON.parse(raw) : {}
   cachedConfig = { ...DEFAULT_CONFIG, ...saved }
   return { ...cachedConfig }
@@ -31,7 +58,7 @@ export function loadConfig(): AgentConfig {
 
 export function saveConfig(config: AgentConfig): void {
   cachedConfig = { ...config }
-  localStorage.setItem(LOCAL_STORAGE_KEYS.AGENT_CONFIG, JSON.stringify(config))
+  localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config))
 }
 
 export function getDefaultConfig(): AgentConfig {
@@ -57,14 +84,14 @@ function saveToHistory(storageKey: string, value: string): void {
   localStorage.setItem(storageKey, JSON.stringify(updated))
 }
 
-export function getUrlHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_URL_HISTORY) }
-export function saveUrlToHistory(url: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_URL_HISTORY, url) }
+export function getUrlHistory(): string[] { return getHistory(STORAGE_KEYS.URL_HISTORY) }
+export function saveUrlToHistory(url: string): void { saveToHistory(STORAGE_KEYS.URL_HISTORY, url) }
 
-export function getApiKeyHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_KEY_HISTORY) }
-export function saveApiKeyToHistory(key: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_KEY_HISTORY, key) }
+export function getApiKeyHistory(): string[] { return getHistory(STORAGE_KEYS.KEY_HISTORY) }
+export function saveApiKeyToHistory(key: string): void { saveToHistory(STORAGE_KEYS.KEY_HISTORY, key) }
 
-export function getModelHistory(): string[] { return getHistory(LOCAL_STORAGE_KEYS.AGENT_MODEL_HISTORY) }
-export function saveModelToHistory(model: string): void { saveToHistory(LOCAL_STORAGE_KEYS.AGENT_MODEL_HISTORY, model) }
+export function getModelHistory(): string[] { return getHistory(STORAGE_KEYS.MODEL_HISTORY) }
+export function saveModelToHistory(model: string): void { saveToHistory(STORAGE_KEYS.MODEL_HISTORY, model) }
 
 export async function syncConfigToServer(
   apiUrl: string,

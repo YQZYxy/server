@@ -141,13 +141,6 @@ export default function LoginPage() {
           {loggingIn ? '登录中...' : '登录'}
         </button>
         <p id="login-status" className="login-status">{status}</p>
-        <div className="login-divider" />
-        <button
-          className="btn-agent"
-          onClick={() => navigate('/agent')}
-        >
-          🐟 小鱼(免登录)
-        </button>
       </div>
     </div>
   )

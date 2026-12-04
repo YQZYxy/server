@@ -20,8 +20,6 @@ import './styles/knapsack-panel.css'
 import './styles/task-panel.css'
 import './styles/hero-panel.css'
 import './styles/lineup-panel.css'
-// Agent
-import './styles/agent.css'
 // 排行榜
 import './styles/rank.css'
 // 竞技场

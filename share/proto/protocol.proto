@@ -1,6 +1,7 @@
 // 字段必须加 optional 关键字 
-// 本文件只放 P_ 协议
+// 结构命名加 PB_ 
 // 协议命名加 P_
+// 枚举命名加 PE_
 syntax = "proto3";
 
 import "data.proto";
@@ -8,7 +9,6 @@ import "roledata.proto";
 import "battledata.proto";
 import "arena.proto";
 import "mmo.proto";
-import "plugin.proto";
 
 // ================================================================================ 
 // =============================网关控制协议======================================
@@ -308,7 +308,6 @@ message P_UeServerKickOutRole	// MHT_UE_KICK_OUT_ROLE = 10007
 message P_MmoEnterScene_CS	// MHT_MMO_ENTER_SCENE_CS = 20001
 {
 	optional PB_ScenePos place				= 1;	// 目标场景,落点一律由服务端决定
-	optional PB_ScenePos place				= 1;	// 目标场景,落点一律由服务端决定
 }
 
 // 离开场景请求
@@ -389,7 +388,6 @@ message P_MmoRoleState_SC	// MHT_MMO_ROLE_STATE_SC = 20011
 	optional int32 max_hp				= 4;	// 最大生命
 	optional bool dead					= 5;	// 是否死亡
 	optional int32 value				= 6;	// 附加数值(伤害飘字/恢复生命)
-	optional PB_Vector3 pos				= 7;	// 世界坐标,进场时下发给客户端作为落点
 	optional PB_Vector3 pos				= 7;	// 世界坐标,进场时下发给客户端作为落点
 }
 
@@ -661,14 +659,3 @@ message P_ArenaBattleLog_SC	// MHT_ARENA_BATTLE_LOG_SC = 30024
 	repeated PB_ArenaBattleLog battle_logs	= 2;	// 战斗日志列表
 }
 
-// ============================竞技场排行榜协议=====================================
-
-
-// 竞技场排行榜返回
-message P_ArenaRank_SC	// MHT_ARENA_RANK_SC = 30025
-{
-	optional int32 ret						= 1;	// 1成功 0失败
-	repeated PB_ArenaRankNode rank_list		= 2;	// 排行榜列表
-	optional bool has_more					= 3;	// 是否有更多
-	optional int32 total					= 4;	// 总人数
-}

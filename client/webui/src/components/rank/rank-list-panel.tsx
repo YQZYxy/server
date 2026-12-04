@@ -5,7 +5,6 @@
 import { useState } from 'react'
 import { MHT, RankType } from '@/types'
 import type { PB_RankNode, P_Rank_SC } from '@/types'
-import type { PB_ArenaRankNode, P_ArenaRank_SC } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
 import RankPanel from '@/components/rank/rank-panel'
 import type { PB_HeroData } from '@/types'
@@ -35,27 +34,27 @@ const RANK_TABS: RankTabDef[] = [
   {
     type: RankType.ARENA,
     label: '竞技场',
-    responseMsgId: MHT.MHT_ARENA_RANK_SC,
-    transformResponse: (data: P_ArenaRank_SC) => ({
+    responseMsgId: MHT.MHT_RANK_SC,
+    transformResponse: (data: P_Rank_SC) => ({
       list: data.rank_list!,
       hasMore: data.has_more!,
       total: data.total!,
     }),
-    getHeroes: (item: PB_ArenaRankNode) => item.base?.heroes?.filter(h => h.hero_id),
+    getHeroes: (item: PB_RankNode) => item.heroes?.filter(h => h.hero_id),
   },
 ]
 
 
-function getItemName(item: any): string {
-  return item.name ?? item.base!.name
+function getItemName(item: PB_RankNode): string {
+  return item.name ?? ''
 }
 
-function getItemValue(item: any): number {
-  return item.value ?? item.base!.value!
+function getItemValue(item: PB_RankNode): number {
+  return item.value ?? 0
 }
 
-function getItemPower(item: any): number {
-  return item.power ?? item.base!.power!
+function getItemPower(item: PB_RankNode): number {
+  return item.power ?? 0
 }
 
 interface RankListPanelProps {
@@ -82,7 +81,7 @@ export default function RankListPanel({ onClose }: RankListPanelProps) {
             <div className="rank-avatar">🎭</div>
             <div className="rank-info">
               <div className="rank-name">{getItemName(item)}</div>
-              <div className="rank-uid">UID: {item.uid ?? item.base!.uid}</div>
+              <div className="rank-uid">UID: {item.uid}</div>
             </div>
             <div className="rank-value">
               <span className="rank-value-num">{getItemValue(item)}</span>

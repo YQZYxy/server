@@ -8,6 +8,8 @@
     3. 入口菜单会自动出现对应编号, GUI 也会自动出现对应列表项
 
 需要自定义界面的模块覆盖 Module.CreatePanel 返回统一的面板类.
+模块设置 HIDDEN_IN_MENU = True (或构造时 hidden_in_menu=True) 只在 GUI
+左侧列表隐藏, 顶部菜单快捷入口与命令行编号不受影响.
 """
 
 import traceback
@@ -451,7 +453,22 @@ class Module(object):
     TITLE = ""
     DESCRIPTION = ""
 
+    # GUI 左侧模块列表是否隐藏, 隐藏后仍可由顶部菜单与命令行进入
+    HIDDEN_IN_MENU = False
+
     OPTIONS = ()
+
+    def __init__(self, hidden_in_menu=None):
+        # 允许在 create_modules() 里按实例覆盖类上的隐藏标记
+        if hidden_in_menu is None:
+            self.m_hidden_in_menu = bool(self.HIDDEN_IN_MENU)
+        else:
+            self.m_hidden_in_menu = bool(hidden_in_menu)
+
+    @property
+    def hidden_in_menu(self):
+        """GUI 左侧列表是否隐藏该模块"""
+        return self.m_hidden_in_menu
 
     def CreatePanel(self, parent, context, theme, console):
         """创建 GUI 右侧面板并返回面板实例.

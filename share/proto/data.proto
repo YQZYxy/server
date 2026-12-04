@@ -1,4 +1,7 @@
 // 字段必须加 optional 关键字 
+// 结构命名加 PB_ 
+// 协议命名加 P_
+// 枚举命名加 PE_
 syntax = "proto3";
 
 // ==================== 通用协议结构 ====================
@@ -169,11 +172,6 @@ message PB_RankNode
 	optional int64 update_time				= 8;	// 更新时间戳(毫秒)
 	optional int64 power					= 9;	// 阵容战力
 	repeated PB_HeroData heroes				= 10;	// 阵容英雄
-}
-
-message PB_ArenaRankNode
-{
-	optional PB_RankNode base					= 1;	
 }
 
 // lua全局数据节点, 通用键值存储, 内容由业务自定义

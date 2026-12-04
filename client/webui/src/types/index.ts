@@ -27,6 +27,10 @@ export {
   MAX_LINEUP_SLOT_COUNT,
   getHeroConfig,
   getHeroLevelConfig,
+  GetHeroConfig,
+  GetHeroIcon,
+  GetHeroName,
+  GetAbilityName,
 } from './hero'
 export type { HeroConfig, HeroLevelConfig } from './hero'
 
@@ -138,20 +142,4 @@ export {
 export type {
   ChatChannelDef,
 } from './chat'
-
-// Agent
-export type {
-  AgentConfig,
-  SessionInfo,
-  AgentMessage,
-  SkillInfo,
-  ToolInfo,
-  SSEData,
-  SSEHandlers,
-  ToolCallRecord,
-  ReasoningContent,
-  AssistantBlock,
-  AssistantMsgState,
-  MessageData,
-} from './agent'
 

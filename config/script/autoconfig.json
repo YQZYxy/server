@@ -8,6 +8,7 @@
         "module_list_font_size": 10,
         "log_font_family": "Consolas",
         "log_font_size": 9,
+        "module_order": [],
         "window": {
             "width": 1120,
             "height": 900,

@@ -17,6 +17,7 @@ local BattleDef = GLO.BattleDef
 local RankDef = GLO.RankDef
 local PlayerDef = GLO.PlayerDef
 local Hero = GLO.Hero
+local HeroModule = GLO.HeroModule
 
 -- 对手列表显示数量
 local OPPONENT_LIST_COUNT = 5
@@ -51,6 +52,7 @@ function M.Init()
     -- 注册排行榜类型
     GLO.RankManager.RegisterRankType(RankDef.RankType.ARENA, {
         page_size = 100,  -- 每页100条
+        battle_type = BattleDef.BattleType.ARENA,
     })
 
     -- 竞技场用户数据
@@ -348,6 +350,44 @@ function M.BuildHeroInfoListFromSnapshot(snapshot, battle_type)
     return list
 end
 
+-- 竞技场阵容第一次或者缺失时复制主线阵容
+-- @return 是否发生了复制
+function M.EnsureArenaLineup(role)
+    local arena_lineup = HeroModule.GetLineup(role, BattleDef.BattleType.ARENA, 0)
+    if arena_lineup and arena_lineup.hero_ids and #arena_lineup.hero_ids > 0 then
+        return false
+    end
+
+    local main_hero_ids = HeroModule.GetLineupHeroIds(role, BattleDef.BattleType.MAIN_BATTLE, 0)
+    if not main_hero_ids or #main_hero_ids == 0 then
+        LOG_WARN("竞技场阵容缺失且主线阵容为空 uid=%d", role.uid)
+        return false
+    end
+
+    local arena_hero_ids = {}
+    for _, hero_id in ipairs(main_hero_ids) do
+        table.insert(arena_hero_ids, hero_id)
+    end
+
+    if not HeroModule.SetLineup(role, BattleDef.BattleType.ARENA, 0, arena_hero_ids) then
+        LOG_WARN("复制主线阵容到竞技场失败 uid=%d", role.uid)
+        return false
+    end
+    return true
+end
+
+-- 构建通用排行榜附加数据: 战力与阵容英雄
+-- 通用排行榜按 battle_type 读取 heroes, 与主线战力排行榜保持一致
+function M.BuildArenaRankExtra(user, power)
+    if not user then
+        return { power = power or 0, heroes = {} }
+    end
+    return {
+        power = power or 0,
+        heroes = GLO.RoleBattleSnapshot.BuildProtoHeroDataList(user.role_snapshot, BattleDef.BattleType.ARENA),
+    }
+end
+
 -- ==================== 脏数据标记 ====================
 
 -- 标记ArenaUser数据为脏
@@ -421,13 +461,20 @@ function M.HandleRegister(role)
     local day_id = GLO.Utils.GetServerDayId()
     user:CheckDailyReset(day_id)
 
+    -- 首次进入竞技场时复制主线阵容
+    if M.EnsureArenaLineup(role) then
+        Protobuf.SendMsgToRole(role, MHT.MHT_SYNC_LINEUP_DATA_SC,
+            HeroModule.BuildLineupListProto(role))
+    end
+
     -- 从在线角色复制快照(包含阵容英雄数据,用于对手展示和战斗)
     user.role_snapshot = GLO.RoleBattleSnapshot.Snapshot(role)
 
     -- 从快照计算初始战力并同步到排行榜(保证离线展示时也有战力数据)
     local init_power = GLO.RoleBattleSnapshot.CalcTeamPower(user.role_snapshot, BattleDef.BattleType.ARENA)
     user:UpdatePower(init_power)
-    GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, uid, name, user.score, nil, { power = init_power })
+    GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, uid, name, user.score, nil,
+        M.BuildArenaRankExtra(user, init_power))
 
     -- 匹配对手
     local opponent_uids = M.MatchOpponents(uid)
@@ -476,7 +523,8 @@ function M.HandleRefresh(role)
     -- 从快照重新计算战力并同步到排行榜
     local refresh_power = GLO.RoleBattleSnapshot.CalcTeamPower(user.role_snapshot, BattleDef.BattleType.ARENA)
     user:UpdatePower(refresh_power)
-    GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, uid, user.name, user.score, nil, { power = refresh_power })
+    GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, uid, user.name, user.score, nil,
+        M.BuildArenaRankExtra(user, refresh_power))
 
     local opponents = M.BuildOpponentInfoList(opponent_uids, uid)
 
@@ -537,11 +585,11 @@ function M.OnArenaBattleEnd(attacker_uid, defender_uid, battle_result, report_ke
         if defender.score > SCORE_MAX then defender.score = SCORE_MAX end
     end
 
-    -- 更新排行榜(战力一并存入extra_data,以便离线玩家排行榜展示)
+    -- 更新排行榜(战力与阵容英雄一并存入extra_data,以便离线玩家排行榜展示)
     GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, attacker_uid, attacker.name or "",
-        attacker.score, nil, { power = attacker_power })
+        attacker.score, nil, M.BuildArenaRankExtra(attacker, attacker_power))
     GLO.RankManager.UpdateValue(RankDef.RankType.ARENA, defender_uid, defender.name or "",
-        defender.score, nil, { power = defender_power })
+        defender.score, nil, M.BuildArenaRankExtra(defender, defender_power))
 
     -- 从快照构建战斗日志英雄信息
     local attacker_hero_infos = M.BuildHeroInfoListFromSnapshot(
@@ -624,55 +672,6 @@ function M.HandleBattleLogReq(netid, role, msg_data)
     })
 end
 
--- ==================== 竞技场排行榜处理 ====================
-
--- 竞技场排行榜处理器
-function M.HandleArenaRankReq(netid, role, rank_offset)
-
-    if not role then
-        return
-    end
-
-    local rank_type = RankDef.RankType.ARENA
-
-    -- 确保排行榜已加载
-    GLO.RankManager.LoadRank(rank_type)
-
-    -- 获取分段数据
-    local nodes, has_more, total = GLO.RankManager.GetRankPage(rank_type, rank_offset)
-
-    -- 构建竞技场排行榜节点列表
-    local rank_list = {}
-    for _, node in ipairs(nodes or {}) do
-        local power = (node.extra_data and node.extra_data.power) or 0
-
-        -- 如果该用户在线,从快照获取实时阵容英雄
-        local arena_user = LOC.GetOrSetData().m_arena_users[node.uid]
-        local heroes = {}
-        if arena_user and arena_user.role_snapshot then
-            heroes = GLO.RoleBattleSnapshot.BuildProtoHeroDataList(arena_user.role_snapshot, BattleDef.BattleType.ARENA)
-        end
-
-        table.insert(rank_list, {
-            base = {
-                rank = node.rank,
-                uid = node.uid,
-                name = node.name or "",
-                value = node.value or 0,
-                power = power,
-                heroes = heroes,
-            },
-        })
-    end
-
-    Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_RANK_SC, {
-        ret = 1,
-        rank_list = rank_list,
-        has_more = has_more or false,
-        total = total or 0,
-    })
-end
-
 -- 构建对手信息列表(使用PBHeroData复用协议)
 function M.BuildOpponentInfoList(opponent_uids, exclude_uid)
     local list = {}
@@ -718,9 +717,6 @@ function M.SaveAllToDB()
 end
 
 -- ==================== 初始化 ====================
-
--- 注册竞技场排行榜自定义处理器到RankManager
-GLO.RankManager.RegisterRankHandler(RankDef.RankType.ARENA, M.HandleArenaRankReq)
 
 -- 注册数据库返回处理器
 MsgManager.RegisterMsg(MHT.MHT_ARENA_DB_S, function(netid, role, msg_data)

@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { getAttrConfig } from '@/types'
 import type { PB_HeroData, AttrConfig } from '@/types'
 import { Attr } from '@/types'
-import { GetAbilityName, GetHeroName } from '@/services/hero'
+import { GetAbilityName, GetHeroName } from '@/types'
 
 interface HeroDetailPanelProps {
   hero: PB_HeroData

@@ -3,7 +3,7 @@
 // ====================================================================
 
 import { useCallback } from 'react'
-import { GetHeroIcon, GetHeroName } from '@/services/hero'
+import { GetHeroIcon, GetHeroName } from '@/types'
 import { useDroppable, useDraggable } from '@/hooks/use-drag-system'
 
 interface LineupSlotPanelProps {

@@ -30,7 +30,6 @@ class WebUIApp:
     def __init__(self, host: str = "127.0.0.1", port: int = 9527):
         self.m_host = host
         self.m_port = port
-        self.m_app = Flask(__name__)
         self.m_thread: threading.Thread | None = None
         self.m_start_time = datetime.now()
 
@@ -40,14 +39,25 @@ class WebUIApp:
         config.m_port = port
         set_config(config)
 
+        # 前端构建产物由 Flask 同源托管
+        self.m_app = Flask(__name__, static_folder=config.m_static_dir, static_url_path="")
+
         # 启用 CORS
         CORS(self.m_app)
 
         # 注册所有路由
         register_all_routes(self.m_app)
+        self._register_index()
 
         # 注册启动日志
         self._register_startup_log()
+
+    def _register_index(self) -> None:
+        """注册前端入口"""
+
+        @self.m_app.route("/")
+        def index():
+            return self.m_app.send_static_file("index.html")
 
     def _register_startup_log(self) -> None:
         """注册启动日志钩子"""
@@ -78,6 +88,7 @@ class WebUIApp:
         log.info(f"=" * 60)
         log.info(f"🐟 小鱼 Agent v3.7.2.3")
         log.info(f"📡 地址: http://{self.m_host}:{self.m_port}")
+        log.info(f"🖥️  前端: http://{self.m_host}:{self.m_port}/")
         log.info(f"=" * 60)
         log.info(f"API 端点:")
         log.info(f"  POST /agent               Agent 流式对话(工具+技能)")
