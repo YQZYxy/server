@@ -15,7 +15,7 @@ export {
 export type { ItemConfig, ItemGlobalConfig } from './knapsack'
 
 // 属性
-export { Attr, ATTR_NAMES_FALLBACK, getAttrConfig } from './attr'
+export { Attr, ATTR_MAX, GetAttrName, getAttrConfig } from './attr'
 export type { AttrConfig } from './attr'
 
 
@@ -77,9 +77,6 @@ export type {
 // 排行榜
 export { RANK_PAGE_SIZE, RankType } from './rank'
 
-// 竞技场
-export { ARENA_MAX_DAILY_CHALLENGE, ARENA_MAX_DAILY_REFRESH } from './arena'
-
 // 能力
 export { getAbilityConfig } from './ability'
 export type { AbilityConfig } from './ability'
@@ -92,13 +89,12 @@ export type { EffectConfig } from './effect'
 export type { PanelSlot, HallMenuCard } from './hall'
 
 // 场景进入
-export type { SceneGatewayInfo } from './scene'
+export type { SceneEnterResult } from './scene'
 
 // MMO 场景结构与常量
 export {
   Tile,
-  VIEW_WIDTH,
-  VIEW_HEIGHT,
+  SceneType,
   MOVE_TILES_PER_SEC,
   MOVE_REPORT_INTERVAL_MS,
   REMOTE_LERP_SNAP_DISTANCE,
@@ -107,10 +103,10 @@ export {
   ATTACK_ANIMATION_MS,
   MAX_FRAME_DELTA_SEC,
   POSITION_REPORT_EPSILON,
-  DEFAULT_MAX_HP,
-  DEFAULT_LEVEL,
   SCENE_ENTER_MAX_RETRY,
   SCENE_ENTER_RETRY_DELAY_MS,
+  SCENE_ENTER_TIMEOUT_MS,
+  HP_RATIO_NONE,
   TILE_COLORS,
   ACTOR_COLOR_SELF,
   ACTOR_COLOR_SELF_ATTACK,

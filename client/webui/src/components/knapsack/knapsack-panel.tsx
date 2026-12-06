@@ -9,6 +9,7 @@ import { MHT } from '@/types'
 import { getItemConfig } from '@/types'
 import { ItemType, ITEM_TYPES, ITEM_TYPE_TABS } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
+import PanelPending from '@/components/common/panel-pending'
 
 // 注册背包数据协议
 gameSocket.onMessage(MHT.MHT_SYNC_KNAPSACK_DATA_SC, (body) => gameStore.setState({ knapsack: body }))
@@ -18,34 +19,32 @@ function getTypeIcon(type: ItemType): string {
   return ITEM_TYPES[type].icon
 }
 
-/** 从配置查找物品名称 (同步,需要已缓存) */
-function getItemName(item_id: number): string {
-  const configs = getItemConfig()!
-  const cfg = configs.find(c => c.item_id === item_id)
-  if (!cfg) throw new Error(`物品配置缺失: ${item_id}`)
-  return cfg.name
-}
-
-/** 从配置查找物品类型 */
-function getItemType(item_id: number): ItemType {
-  const configs = getItemConfig()!
-  const cfg = configs.find(c => c.item_id === item_id)
-  if (!cfg) throw new Error(`物品配置缺失: ${item_id}`)
-  return cfg.item_type as ItemType
-}
-
 export default function KnapsackPanel() {
   const knapsack = gameStore((s) => s.knapsack)
   const roleInfo = gameStore((s) => s.roleInfo)
   const [activeTab, setActiveTab] = useState<ItemType>(ItemType.NONE)
 
-  const slots = knapsack!.knapsack_data!.slots!
-  const maxSlots = roleInfo!.role_base_info!.knapsack_max_slots!
+  const slots = knapsack?.knapsack_data?.slots
+  const maxSlots = roleInfo?.role_base_info?.knapsack_max_slots
+  const item_configs = getItemConfig()
+
+  if (!slots || maxSlots === undefined || maxSlots === null) {
+    return <PanelPending title="背包" className="knapsack-panel" />
+  }
+  if (!item_configs) {
+    return <PanelPending title="背包" className="knapsack-panel" error="物品配置未加载" />
+  }
+
+  const requireItemConfig = (item_id: number) => {
+    const cfg = item_configs.find(c => c.item_id === item_id)
+    if (!cfg) throw new Error(`物品配置缺失: ${item_id}`)
+    return cfg
+  }
 
   // 按物品类型过滤
   const filteredSlots = activeTab === ItemType.NONE
     ? slots
-    : slots.filter((s) => getItemType(s.item_id!) === activeTab)
+    : slots.filter((s) => requireItemConfig(s.item_id ?? 0).item_type === activeTab)
 
   return (
     <PanelShell title="背包" className="knapsack-panel">
@@ -66,15 +65,18 @@ export default function KnapsackPanel() {
           <div className="empty-hint inv-empty-hint">这个分类还是空的</div>
         ) : (
           <div className="inv-grid">
-            {filteredSlots.map((slot) => (
-              <div key={slot.slot_index} className="inv-item">
-                <div className="inv-item-icon">
-                  {getTypeIcon(getItemType(slot.item_id!))}
+            {filteredSlots.map((slot) => {
+              const cfg = requireItemConfig(slot.item_id ?? 0)
+              return (
+                <div key={slot.slot_index} className="inv-item">
+                  <div className="inv-item-icon">
+                    {getTypeIcon(cfg.item_type as ItemType)}
+                  </div>
+                  <div className="inv-item-name">{cfg.name}</div>
+                  <div className="inv-item-num">x{slot.num}</div>
                 </div>
-                <div className="inv-item-name">{getItemName(slot.item_id!)}</div>
-                <div className="inv-item-num">x{slot.num}</div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

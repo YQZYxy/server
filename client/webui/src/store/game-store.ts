@@ -17,6 +17,7 @@ interface GameState {
   connected: boolean       // 已连接到游戏服务器(登录成功)
   wsConnected: boolean     // WebSocket 连接状态
   reconnecting: boolean    // 正在重连中
+  reconnectFailed: boolean // 重连窗口用尽 只能刷新页面恢复
   username: string
   token: string
 
@@ -49,6 +50,7 @@ interface GameState {
   setConnected: (v: boolean) => void
   setWsConnected: (v: boolean) => void
   setReconnecting: (v: boolean) => void
+  setReconnectFailed: (v: boolean) => void
   setUsername: (v: string) => void
   setToken: (v: string) => void
   addGMLog: (log: string) => void
@@ -70,6 +72,7 @@ export const gameStore = create<GameState>((set) => ({
   connected: false,
   wsConnected: false,
   reconnecting: false,
+  reconnectFailed: false,
   username: '',
   token: '',
 
@@ -102,6 +105,7 @@ export const gameStore = create<GameState>((set) => ({
   setConnected: (v) => set({ connected: v }),
   setWsConnected: (v) => set({ wsConnected: v }),
   setReconnecting: (v) => set({ reconnecting: v }),
+  setReconnectFailed: (v) => set({ reconnectFailed: v }),
   setUsername: (v) => set({ username: v }),
   setToken: (v) => set({ token: v }),
   addGMLog: (log) => set((s) => ({ gmLogs: [...s.gmLogs, log] })),

@@ -5,6 +5,7 @@
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
+import { resetSceneState } from '@/services/network/scene-gateway'
 
 export default function InfoPage() {
   const navigate = useNavigate()
@@ -27,6 +28,7 @@ export default function InfoPage() {
         </div>
       </div>
       <button className="info-logout-btn" onClick={() => {
+        resetSceneState()
         gameSocket.disconnect()
         navigate('/login')
       }}>

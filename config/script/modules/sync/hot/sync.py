@@ -2,11 +2,10 @@
 # -*- coding: utf-8 -*-
 """热更的实例过滤与各类资源同步."""
 
-import glob
 import os
 
+from ....core.instances import ReplaceDir
 from ....core.errors import ModuleError
-from ....core.instances import SyncDirIfChanged, SyncFileIfChanged
 from .constants import CONTENT_CHOICES, LUA_EXCLUDE_DIRS
 
 
@@ -48,7 +47,7 @@ def NormalizeContents(raw_contents):
 def SyncLua(settings, instance_dir):
     """同步 luascript 代码, 配置表与协议目录由各自选项负责"""
     src_dir = settings.Path("paths.luascript_dir", must_exist=True)
-    return SyncDirIfChanged(
+    return ReplaceDir(
         src_dir,
         os.path.join(instance_dir, "luascript"),
         exclude=LUA_EXCLUDE_DIRS,
@@ -57,7 +56,7 @@ def SyncLua(settings, instance_dir):
 
 def SyncConfig(settings, console, instance_dir):
     """同步配置表, 返回 (logicconfig 变化, lua 配置表变化)"""
-    logic_changed = SyncDirIfChanged(
+    logic_changed = ReplaceDir(
         settings.Path("paths.logic_config_dir", must_exist=True),
         os.path.join(instance_dir, "config", "logicconfig"),
     )
@@ -65,10 +64,7 @@ def SyncConfig(settings, console, instance_dir):
     lua_src = os.path.join(settings.Path("paths.luascript_dir", must_exist=True), "config")
     lua_changed = False
     if os.path.isdir(lua_src):
-        lua_changed = SyncDirIfChanged(
-            lua_src,
-            os.path.join(instance_dir, "luascript", "config"),
-        )
+        lua_changed = ReplaceDir(lua_src, os.path.join(instance_dir, "luascript", "config"))
     else:
         console.Warn("  警告: 没有 lua 配置表目录, 跳过: %s" % lua_src)
     return logic_changed, lua_changed
@@ -77,19 +73,7 @@ def SyncConfig(settings, console, instance_dir):
 def SyncProtobuf(settings, instance_dir):
     """同步 protoc 生成的 .pb 与 protobufmht.lua"""
     src_dir = settings.Path("protobuf.lua_output_dir", must_exist=True)
-    dst_dir = os.path.join(instance_dir, "luascript", "proto")
-
-    changed = False
-    for src in sorted(glob.glob(os.path.join(src_dir, "*.pb"))):
-        if SyncFileIfChanged(src, os.path.join(dst_dir, os.path.basename(src))):
-            changed = True
-
-    mht_src = os.path.join(src_dir, "protobufmht.lua")
-    if os.path.isfile(mht_src) and SyncFileIfChanged(
-        mht_src, os.path.join(dst_dir, "protobufmht.lua")
-    ):
-        changed = True
-    return changed
+    return ReplaceDir(src_dir, os.path.join(instance_dir, "luascript", "proto"))
 
 
 def SyncWebui(settings, instance_dir):
@@ -97,4 +81,4 @@ def SyncWebui(settings, instance_dir):
     src_dir = settings.Path("paths.webui_dist")
     if not os.path.isdir(src_dir):
         raise ModuleError("前端产物不存在: %s\n  请先构建前端再热更 dist" % src_dir)
-    return SyncDirIfChanged(src_dir, os.path.join(instance_dir, "dist"))
+    return ReplaceDir(src_dir, os.path.join(instance_dir, "dist"))

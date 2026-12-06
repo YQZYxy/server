@@ -6,7 +6,7 @@ import os
 
 from ...core.coredump import ReportCoreDumpStatus
 from ...core.errors import ModuleError
-from ...core.instances import ServiceResources, SyncDirIfChanged
+from ...core.instances import ReplaceDir, ServiceResources
 from ...core.platform_utils import RaiseNoFileLimit
 
 
@@ -59,6 +59,7 @@ class SyncMixin(object):
         """同步一个实例目录的配置与资源, 返回发生变化的项目
 
         可执行文件与运行库只在工作目录保留一份, 不再复制进实例目录.
+        实例内资源目录每次启动都整体替换为仓库副本.
         """
         changed = []
 
@@ -68,7 +69,7 @@ class SyncMixin(object):
             for src_dir, dst_rel in resources.get(service, []):
                 if not os.path.isdir(src_dir):
                     continue
-                if SyncDirIfChanged(src_dir, os.path.join(target.path, dst_rel)):
+                if ReplaceDir(src_dir, os.path.join(target.path, dst_rel)):
                     changed.append("%s/%s" % (target.name, dst_rel))
 
         # 分区清单与公共配置放在工作目录, 全部实例共用, 网关按 ../ 读取, 不再复制到实例

@@ -175,36 +175,33 @@ function cpp_ComputeCancel(request_id) end
 ---@param cross_type integer
 ---@param scene_id integer
 ---@param activity_id integer
+---@param line_id integer
 ---@return boolean
-function cpp_CrossApplyEnter(role_uid, cross_type, scene_id, activity_id) end
+function cpp_CrossApplyEnter(role_uid, cross_type, scene_id, activity_id, line_id) end
 
 ---@param role_uid integer
 ---@return integer
 function cpp_CrossApplyLeave(role_uid) end
 
 ---@param role_uid integer
----@return boolean
-function cpp_CrossIsInCross(role_uid) end
-
----@param role_uid integer
----@return boolean
-function cpp_IsCrossRole(role_uid) end
-
----@param role_uid integer
 ---@return integer
-function cpp_GetRoleLocation(role_uid) end
-
----@param role_uid integer
----@return integer
-function cpp_GetCrossState(role_uid) end
+function cpp_GetRoleState(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
-function cpp_IsLocalActive(role_uid) end
+function cpp_RoleIsLocalActive(role_uid) end
 
 ---@param role_uid integer
----@return integer
-function cpp_CrossSceneServerId(role_uid) end
+---@return boolean
+function cpp_RoleIsDataOwner(role_uid) end
+
+---@param role_uid integer
+---@return boolean
+function cpp_RoleIsHost(role_uid) end
+
+---@param role_uid integer
+---@return boolean
+function cpp_RoleIsMigrating(role_uid) end
 
 ---@param role_uid integer
 ---@return any
@@ -384,6 +381,14 @@ function cpp_MmoGetDefaultSceneId() end
 ---@param scene_id integer
 ---@return any
 function cpp_MmoGetSceneConfig(scene_id) end
+
+---@param scene_id integer
+---@return integer
+function cpp_MmoAllocLine(scene_id) end
+
+---@param role_uid integer
+---@return any
+function cpp_MmoGetRoleScene(role_uid) end
 
 ---@param role_uid integer
 ---@return integer

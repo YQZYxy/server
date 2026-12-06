@@ -95,3 +95,41 @@
   font-size: 14px;
   padding: 40px 0;
 }
+
+/* ----- 数据未就绪占位 ----- */
+.panel-pending {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.panel-pending.is-error { color: #e08a6a; }
+
+/* ----- 启动期配置加载失败 ----- */
+.startup-error {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+
+.startup-error-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+  text-align: center;
+}
+
+.startup-error-btn {
+  padding: 8px 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.startup-error-btn:hover { background: var(--bg-card-hover); }

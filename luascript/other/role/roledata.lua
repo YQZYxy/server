@@ -39,7 +39,11 @@ local m_fail = {}
 local m_last_encoded = {}
 
 -- 数据绑定表: name -> { path = PB_RoleData 内的字段路径, type = proto 类型名 }
--- 新增/删除子结构只改这里
+-- 新增子结构要同时做三件事:
+--   roledata.proto 里加 PB_ 结构 并挂到 PB_RoleGrowthData
+--   这里加一行绑定
+--   重新生成协议
+-- 本表数据随角色迁移 跨服时由承载节点写 迁回时整份覆盖归属服
 local m_binds = {
     BaseInfo  = { path = "base_info",     type = "PB_RoleBaseInfo" },
     Knapsack  = { path = "knapsack",     type = "PB_KnapsackData" },

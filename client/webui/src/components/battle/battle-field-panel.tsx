@@ -45,7 +45,8 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
   const setActivePanel = gameStore(s => s.setActivePanel)
 
   // 单场详情
-  const battleType = result.battle_type!
+  const battleType = result.battle_type ?? 0
+  const battleTypeLabel = getBattleTypeConfig(battleType)?.label ?? '战斗'
 
   const [animFrames, setAnimFrames] = useState<AnimationFrame[]>([])
   const [animIndex, setAnimIndex] = useState(-1)
@@ -154,7 +155,8 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
           const success = getField(evt, 'success')
           if (!success) continue
           // 从配置表获取技能名和消耗
-          const cfgs = getAbilityConfig()!
+          const cfgs = getAbilityConfig()
+          if (!cfgs) throw new Error('能力配置未加载')
           const abilityCfg = cfgs.find(c => c.ability_id === abilityId)
           if (!abilityCfg) throw new Error(`技能配置缺失: ${abilityId}`)
           const abilityName = abilityCfg.name
@@ -344,10 +346,10 @@ export default function BattleFieldPanel({ result, onBack }: BattleFieldPanelPro
         <div className="battle-topbar-center">
           {animIndex >= animFrames.length - 1 ? (
             <button className="btn-view-result" onClick={() => setActivePanel('result')}>
-              🏆 {getBattleTypeConfig(battleType)!.label}结果
+              🏆 {battleTypeLabel}结果
             </button>
           ) : (
-            <h2>{getBattleTypeConfig(battleType)!.label}战斗中</h2>
+            <h2>{battleTypeLabel}战斗中</h2>
           )}
         </div>
         <div className="battle-topbar-right">

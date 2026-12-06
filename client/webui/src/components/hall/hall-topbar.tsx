@@ -21,7 +21,7 @@ const HALL_MORE_MENU: HallMenuCard[] = [
 export default function HallTopbar()
 {
   const navigate = useNavigate()
-  const username = gameStore((s) => s.username)
+  const roleName = gameStore((s) => s.roleInfo?.role_base_info?.name ?? '')
   const activePanel = gameStore((s) => s.activePanel)
   const showMoreBubble = gameStore((s) => s.showMoreBubble)
   const setActivePanel = gameStore((s) => s.setActivePanel)
@@ -38,7 +38,7 @@ export default function HallTopbar()
   return (
     <div className="hall-topbar">
       <div className="hall-topbar-left">
-        <h2>{username}</h2>
+        <h2>{roleName}</h2>
       </div>
       <div className="hall-topbar-right">
         <div className="hall-top-crosswise">

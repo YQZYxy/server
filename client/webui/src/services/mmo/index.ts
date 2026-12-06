@@ -4,3 +4,4 @@
 
 export * from './grid'
 export * from './renderer'
+export * from './minimap'

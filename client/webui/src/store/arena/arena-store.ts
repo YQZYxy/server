@@ -11,10 +11,15 @@ import type {
 } from '@/types'
 
 interface ArenaState {
-  // 基础数据
-  score: number
-  dailyChallengeCount: number
-  dailyRefreshCount: number
+  /** 是否已收到过服务端竞技场数据, false 时界面只显示加载态 */
+  synced: boolean
+
+  // 服务端下发的基础数据, 未同步前为 null
+  score: number | null
+  /** 今日剩余挑战次数 */
+  remainChallenge: number | null
+  /** 今日剩余免费刷新次数 */
+  remainFreeRefresh: number | null
 
   // 对手列表
   opponents: PB_ArenaOpponentInfo[]
@@ -40,10 +45,11 @@ interface ArenaState {
   resetArena: () => void
 }
 
-export const arenaStore = create<ArenaState>((set, get) => ({
-  score: 0,
-  dailyChallengeCount: 0,
-  dailyRefreshCount: 0,
+export const arenaStore = create<ArenaState>((set) => ({
+  synced: false,
+  score: null,
+  remainChallenge: null,
+  remainFreeRefresh: null,
   opponents: [],
   battleLogs: [],
   showArena: false,
@@ -53,17 +59,18 @@ export const arenaStore = create<ArenaState>((set, get) => ({
   selectedOpponent: null,
 
   setArenaInfo: (data) => set({
-    score: data.score!,
-    dailyChallengeCount: data.daily_challenge_count!,
-    dailyRefreshCount: data.daily_refresh_count!,
-    opponents: data.opponents!,
+    synced: true,
+    score: data.score ?? 0,
+    remainChallenge: data.remain_daily_challenge ?? 0,
+    remainFreeRefresh: data.remain_daily_free_refresh ?? 0,
+    opponents: data.opponents ?? [],
   }),
 
   setOpponents: (opponents) => set({ opponents }),
 
   // 从P_ArenaBattleLog_SC设置战斗日志
   setBattleLogsData: (data) => set({
-    battleLogs: data.battle_logs!,
+    battleLogs: data.battle_logs ?? [],
   }),
 
   setShowArena: (v) => set({ showArena: v }),
@@ -75,9 +82,10 @@ export const arenaStore = create<ArenaState>((set, get) => ({
   setShowBattleLog: (v) => set({ showBattleLog: v }),
 
   resetArena: () => set({
-    score: 0,
-    dailyChallengeCount: 0,
-    dailyRefreshCount: 0,
+    synced: false,
+    score: null,
+    remainChallenge: null,
+    remainFreeRefresh: null,
     opponents: [],
     battleLogs: [],
     showRank: false,

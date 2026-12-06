@@ -7,58 +7,78 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
-import { gameSocket } from '@/services/network/connection'
 import {
-  enterScene as enterSceneGateway,
+  applySceneState,
+  getCurrentLineId,
+  getCurrentSceneId,
   getSceneSocket,
-  leaveScene,
+  isInScene,
+  onSceneChanged,
   requestSceneLeave,
+  switchScene,
 } from '@/services/network/scene-gateway'
-import { BuildGrid, DrawSceneFrame, FindPath, IsBlocked } from '@/services/mmo'
+import { BuildGrid, DrawSceneFrame, FindPath, IsBlocked, ResolveCameraPixels } from '@/services/mmo'
 import { useMmoSceneSync } from '@/hooks/use-mmo-scene-sync'
+import { useCanvasViewport } from '@/hooks/use-canvas-viewport'
+import MinimapPanel from '@/components/mmo/minimap-panel'
+import SceneMapModal from '@/components/mmo/scene-map-modal'
 import { MHT } from '@/types/protobuf/mht'
 import type { Cell, MapConfigItem } from '@/types/mmo'
 import {
-  ACTOR_COLOR_SELF,
   ATTACK_ANIMATION_MS,
   DEFAULT_SHOW_GRID,
+  HP_RATIO_NONE,
   MAX_FRAME_DELTA_SEC,
   MOVE_REPORT_INTERVAL_MS,
   MOVE_TILES_PER_SEC,
   POSITION_REPORT_EPSILON,
-  VIEW_HEIGHT,
-  VIEW_WIDTH,
+  SCENE_ENTER_TIMEOUT_MS,
   LoadMapConfig,
   LoadMapConfigTable,
 } from '@/types/mmo'
 
+/** 血条满值百分比 */
+const HP_FULL_PERCENT = 100
+
 export default function MmoPage()
 {
   const navigate = useNavigate()
-  const username = gameStore((s) => s.username)
   const roleInfo = gameStore((s) => s.roleInfo)
-  const myUid = Number((roleInfo as any).role_base_info.uid)
+  // 没同步到就不进场也不显示 HUD
+  const roleBaseInfo = roleInfo?.role_base_info ?? null
+  const myUid = Number(roleBaseInfo?.uid ?? 0)
+  const selfName = roleBaseInfo?.name ?? ''
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  // MMO 使用的连接, 场景由服务端决定走当前连接还是场景网关
-  const [socket, setSocket] = useState(() => getSceneSocket())
+  // 画布铺满容器, 尺寸变化交给 viewport hook 处理
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const viewSizeRef = useCanvasViewport(canvasRef, stageRef)
+  // 由服务器迁移会话
+  const socket = getSceneSocket()
+  const [remoteScene, setRemoteScene] = useState(() => isInScene())
+  const [lineId, setLineId] = useState(() => getCurrentLineId())
   const [sceneBusy, setSceneBusy] = useState(false)
+  // 进场失败原因, 非空时保持加载态提示玩家刷新
+  const [sceneEnterError, setSceneEnterError] = useState('')
   const [attacking, setAttacking] = useState(false)
   const [hoverCell, setHoverCell] = useState<Cell | null>(null)
+  // 世界地图(场景选择)弹窗
+  const [mapModalOpen, setMapModalOpen] = useState(false)
   // 格子描边开关
   const [showGrid, setShowGrid] = useState(DEFAULT_SHOW_GRID)
 
-  const onSceneGateway = socket !== gameSocket
   // 场景列表与当前场景都来自服务端配置
   const [sceneList, setSceneList] = useState<MapConfigItem[]>([])
-  const [sceneId, setSceneId] = useState(0)
-  const [enterSceneId, setEnterSceneId] = useState(0)
+  // 页面来回切换时用上次的场景 首次进入才用配置默认值
+  const [sceneId, setSceneId] = useState(() => getCurrentSceneId())
+  // 服务端要求退回本服场景时自增 用来强制重新进场
+  const [kickSeq, setKickSeq] = useState(0)
 
   // 地图来自服务端配置
   const [mapConfig, setMapConfig] = useState<MapConfigItem | null>(null)
   const [mapError, setMapError] = useState('')
 
-  // 先取场景表, 拿到默认场景后再按场景id加载地图
+  // 先取场景表, 当前场景id只能由服务端决定
   useEffect(() =>
   {
     let cancelled = false
@@ -67,11 +87,6 @@ export default function MmoPage()
       {
         if (cancelled) return
         setSceneList(config.maps)
-        const default_id = config.default_scene_id > 0
-          ? config.default_scene_id
-          : config.maps[0].map_id
-        setSceneId(default_id)
-        setEnterSceneId(default_id)
       })
       .catch((e: any) =>
       {
@@ -79,6 +94,17 @@ export default function MmoPage()
       })
     return () => { cancelled = true }
   }, [])
+
+  // 服务端始终没告知当前场景时按加载超时处理
+  useEffect(() =>
+  {
+    if (sceneId > 0) return
+    const timer = window.setTimeout(
+      () => setSceneEnterError('未获取到当前场景'),
+      SCENE_ENTER_TIMEOUT_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [sceneId])
 
   useEffect(() =>
   {
@@ -98,6 +124,44 @@ export default function MmoPage()
     return () => { cancelled = true }
   }, [sceneId])
 
+  // 场景状态由 scene-gateway 统一维护(含服务端主动下发的场景通知), 这里只做 UI 同步
+  useEffect(() =>
+  {
+    const off = onSceneChanged((state) =>
+    {
+      if (state.sceneId > 0)
+      {
+        setSceneId(state.sceneId)
+      }
+      setLineId(state.lineId)
+      setRemoteScene(state.remoteScene)
+    })
+    return off
+  }, [])
+
+  // 承载场景失效: 服务端把玩家送回本服场景 本地状态跟着切换并重新进场
+  useEffect(() =>
+  {
+    const off = socket.onMessage<any>(MHT.MHT_SCENE_KICK_SC, (body) =>
+    {
+      const target_scene_id = Number(body.scene_id ?? 0)
+      const reason = String(body.reason ?? '')
+      const current_scene_id = getCurrentSceneId()
+      // 状态统一由 scene-gateway 广播; 目标场景没变时用重进序号强制重新进场
+      if (target_scene_id > 0 && target_scene_id !== current_scene_id)
+      {
+        applySceneState(target_scene_id, 0, false)
+      }
+      else
+      {
+        applySceneState(current_scene_id, 0, false)
+        setKickSeq((seq) => seq + 1)
+      }
+      gameStore.getState().showToast(reason ? `${reason}, 已退回本服场景` : '已退回本服场景', 'error')
+    })
+    return off
+  }, [socket])
+
   /** 当前场景名 */
   const sceneName = useMemo(
     () => sceneList.find((item) => item.map_id === sceneId)?.name ?? '',
@@ -114,16 +178,20 @@ export default function MmoPage()
     ? grid[hoverCell.y][hoverCell.x]
     : null
 
-  const { remotes, selfHp, selfMaxHp, selfEnterPos, selfObjIdRef, floatsRef } = useMmoSceneSync({
+  const { remotes, selfHp, selfMaxHp, selfEnterPos, enterError, selfObjIdRef, floatsRef } = useMmoSceneSync({
     socket,
     sceneId,
     myUid,
     tileSize,
-    enabled: mapConfig !== null,
+    // 角色 uid 还没拿到时不发进场请求, 否则服务端会拒绝并反复重试
+    enabled: mapConfig !== null && myUid > 0,
+    reenterSeq: kickSeq,
   })
 
   // 服务端下发落点后场景才算就绪, 坐标一律以服务端为准
   const sceneReady = selfEnterPos !== null
+  // 刷新后角色数据可能还没回来, 与"正在加载地图"区分开提示
+  const waitingRoleData = myUid <= 0
 
   // 渲染实时状态放 ref, 避免每帧 setState
   const posRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
@@ -175,15 +243,16 @@ export default function MmoPage()
     const canvas = canvasRef.current
     if (!canvas) return null
     const rect = canvas.getBoundingClientRect()
-    const scaleX = canvas.width / rect.width
-    const scaleY = canvas.height / rect.height
-    const camX = posRef.current.x * tileSize
-    const camY = posRef.current.y * tileSize
+    // 画布按 DPR 放大, 但绘制用的是 CSS 像素坐标系, 这里也统一用 CSS 像素
+    const view = viewSizeRef.current
+    // 摄像机有边界钳制, 必须和渲染用同一份计算结果 否则点击位置会偏移
+    const camera = ResolveCameraPixels(posRef.current.x, posRef.current.y, tileSize,
+      mapWidth, mapHeight, view.width, view.height)
     return {
-      worldX: (event.clientX - rect.left) * scaleX + camX - VIEW_WIDTH / 2,
-      worldY: (event.clientY - rect.top) * scaleY + camY - VIEW_HEIGHT / 2,
+      worldX: (event.clientX - rect.left) + camera.x - view.width / 2,
+      worldY: (event.clientY - rect.top) + camera.y - view.height / 2,
     }
-  }, [tileSize])
+  }, [tileSize, mapWidth, mapHeight, viewSizeRef])
 
   const HandleClick = useCallback(
     (event: ReactMouseEvent<HTMLCanvasElement>) =>
@@ -316,11 +385,15 @@ export default function MmoPage()
 
       const canvas = canvasRef.current
       const ctx = canvas?.getContext('2d')
+      const view = viewSizeRef.current
       if (canvas && ctx && tileSize > 0)
       {
-        DrawSceneFrame(ctx, canvas.width, canvas.height, {
+        // 画布像素按 DPR 放大, 绘制统一在 CSS 像素坐标系里进行
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0)
+        DrawSceneFrame(ctx, view.width, view.height, {
           grid,
           tileSize,
+          dpr: view.dpr,
           cameraX: posRef.current.x,
           cameraY: posRef.current.y,
           now,
@@ -330,9 +403,11 @@ export default function MmoPage()
           selfX: posRef.current.x,
           selfY: posRef.current.y,
           selfObjId: selfObjIdRef.current,
-          selfLabel: username,
+          selfLabel: selfName,
           selfAttacking: attackingRef.current,
-          selfHpRatio: selfMaxHpRef.current > 0 ? selfHpRef.current / selfMaxHpRef.current : 1,
+          selfHpRatio: selfMaxHpRef.current !== null && selfMaxHpRef.current > 0 && selfHpRef.current !== null
+            ? selfHpRef.current / selfMaxHpRef.current
+            : HP_RATIO_NONE,
           remotes: remotesRef.current,
           floats: floatsRef.current,
           showGrid,
@@ -344,65 +419,43 @@ export default function MmoPage()
 
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [grid, sendMmoMessage, username, tileSize, floatsRef, selfObjIdRef, sceneReady, showGrid])
+  }, [grid, sendMmoMessage, selfName, tileSize, floatsRef, selfObjIdRef, sceneReady, showGrid, viewSizeRef])
 
-  /** 进入选中的场景 */
-  const HandleEnterScene = useCallback(async () =>
+  /** 切换场景 (由世界地图面板触发), 跨服中会静默迁回再前往 */
+  const HandleEnterScene = useCallback(async (targetSceneId: number) =>
   {
-    if (sceneBusy || enterSceneId <= 0) return
+    if (sceneBusy || targetSceneId <= 0) return
     setSceneBusy(true)
+    setSceneEnterError('')
+    // 立刻收起面板, 让玩家看到全屏的"正在进入场景", 一切以服务端确认为准
+    setMapModalOpen(false)
     try
     {
-      const target_scene_id = enterSceneId
-      const scene_socket = await enterSceneGateway(target_scene_id)
-      setSceneId(target_scene_id)
-      setSocket(scene_socket)
-      gameStore.getState().showToast('已进入场景', 'success')
+      // 场景状态由 scene-gateway 统一广播, 这里只负责提示
+      const result = await switchScene(targetSceneId)
+      gameStore.getState().showToast(result.remoteScene ? '已进入跨服场景' : '已进入场景', 'success')
     }
     catch (e: any)
     {
-      gameStore.getState().showToast(e.message, 'error')
+      // 服务端没有回应时不回退到旧场景, 继续显示加载中, 由玩家决定是否刷新
+      const message = String(e?.message ?? '进入场景失败')
+      setSceneEnterError(message)
+      gameStore.getState().showToast(message, 'error')
     }
     finally
     {
       setSceneBusy(false)
     }
-  }, [sceneBusy, enterSceneId])
+  }, [sceneBusy])
 
-  /** 退出当前场景, 回到服务端下发的返回场景 */
-  const HandleLeaveScene = useCallback(async () =>
-  {
-    if (sceneBusy) return
-    setSceneBusy(true)
-    try
-    {
-      const target_scene_id = await requestSceneLeave(sceneId)
-      leaveScene()
-      if (target_scene_id > 0)
-      {
-        setSceneId(target_scene_id)
-        setEnterSceneId(target_scene_id)
-      }
-      setSocket(getSceneSocket())
-      gameStore.getState().showToast('已退出场景', 'success')
-    }
-    catch (e: any)
-    {
-      gameStore.getState().showToast(e.message, 'error')
-    }
-    finally
-    {
-      setSceneBusy(false)
-    }
-  }, [sceneBusy, sceneId])
-
-  /** 返回大厅: 在场景里先退出场景 */
+  /** 返回大厅: 在跨服里要先结算迁回, 否则角色会留在托管节点 */
   const HandleBackToHall = useCallback(async () =>
   {
-    if (socket !== gameSocket)
+    if (remoteScene)
     {
       try
       {
+        // requestSceneLeave 成功后会把场景状态广播成本服场景
         await requestSceneLeave(sceneId)
       }
       catch (e: any)
@@ -410,101 +463,138 @@ export default function MmoPage()
         gameStore.getState().showToast(e.message, 'error')
         return
       }
-      leaveScene()
     }
     navigate('/hall')
-  }, [socket, navigate, sceneId])
+  }, [remoteScene, navigate, sceneId])
+
+  // 血量只在服务端下发后才显示, 没拿到不画血条也不显示数字
+  const hasHp = selfHp !== null && selfMaxHp !== null && selfMaxHp > 0
+  const hpPercent = hasHp
+    ? Math.max(0, Math.min(HP_FULL_PERCENT, (selfHp / selfMaxHp) * HP_FULL_PERCENT))
+    : 0
+  const onlineCount = Object.keys(remotes).length + 1
+
+  // 场景内容与 HUD 都只在服务端确认进场后才出现, 其余时间只显示加载态
+  const showStageMask = !sceneReady || sceneBusy || sceneEnterError !== ''
+  const stageMaskText = sceneEnterError !== ''
+    ? `进入场景失败: ${sceneEnterError}, 请刷新页面重试`
+    : enterError !== ''
+      ? `进入场景失败: ${enterError}, 请刷新页面重试`
+      : mapError
+        ? `地图加载失败: ${mapError}`
+        : sceneBusy
+          ? '正在进入场景...'
+          : waitingRoleData
+            ? '正在恢复角色数据...'
+            : mapConfig ? '正在等待服务器确认进场...' : '正在加载地图...'
 
   return (
-    <div className="mmo-page" style={{ padding: 12, height: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <button className="btn-top" onClick={HandleBackToHall}>返回大厅</button>
-        <select
-          className="scene-select"
-          value={enterSceneId}
-          onChange={(e) => setEnterSceneId(Number(e.target.value))}
-          disabled={sceneBusy}
-        >
-          {sceneList.map((item) => (
-            <option key={item.map_id} value={item.map_id}>{item.name}</option>
-          ))}
-        </select>
-        <button className="btn-top" onClick={HandleEnterScene} disabled={sceneBusy}>
-          {sceneBusy ? '进入中...' : '进入场景'}
-        </button>
-        {onSceneGateway && (
-          <button className="btn-top" onClick={HandleLeaveScene} disabled={sceneBusy}>退出场景</button>
-        )}
-        <strong>{sceneName}</strong>
-        <span style={{ opacity: 0.7 }}>
-          {sceneReady
-            ? `格子 (${Math.floor(posRef.current.x)}, ${Math.floor(posRef.current.y)}) / 地图 ${mapWidth}×${mapHeight}`
-            : '正在同步坐标...'}
-        </span>
-        <span style={{ color: ACTOR_COLOR_SELF }}>HP {selfHp}/{selfMaxHp}</span>
-        <span style={{ opacity: 0.7 }}>在线玩家 {Object.keys(remotes).length + 1}</span>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
+    <div className="mmo-page">
+      <div className="mmo-stage" ref={stageRef}>
         <canvas
           ref={canvasRef}
-          width={VIEW_WIDTH}
-          height={VIEW_HEIGHT}
+          className="mmo-canvas"
           onClick={HandleClick}
           onMouseMove={HandleMouseMove}
-          style={{
-            display: 'block',
-            cursor: 'crosshair',
-            borderRadius: 8,
-            maxWidth: '100%',
-            // 地图就绪 + 服务端确认进场 + 服务端落点到达后才显示场景
-            visibility: sceneReady ? 'visible' : 'hidden',
-          }}
+          // 地图就绪 + 服务端确认进场 + 服务端落点到达后才显示场景
+          style={{ visibility: sceneReady ? 'visible' : 'hidden' }}
         />
-        {!sceneReady && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#12131a',
-              color: '#c8c8d0',
-              borderRadius: 8,
-              fontSize: 18,
-            }}
-          >
-            {mapError ? `地图加载失败: ${mapError}` : mapConfig ? '正在进入场景...' : '正在加载地图...'}
+        {showStageMask && (
+          <div className={`mmo-stage-mask${sceneEnterError !== '' ? ' is-error' : ''}`}>
+            {stageMaskText}
           </div>
+        )}
+
+        <div className="mmo-hud mmo-hud-top-left">
+          <button className="mmo-hud-btn" onClick={HandleBackToHall}>返回大厅</button>
+          {sceneReady && (
+            <>
+              <span className="mmo-hud-divider" />
+              <div className="mmo-hud-scene">
+                <span className="mmo-hud-scene-name">{sceneName}</span>
+                {lineId > 0 && <span className="mmo-hud-scene-line">{lineId} 线</span>}
+                {remoteScene && <span className="mmo-hud-cross-tag">跨服</span>}
+              </div>
+              <span className="mmo-hud-divider" />
+              <span className="mmo-hud-muted">{mapWidth}×{mapHeight}</span>
+            </>
+          )}
+        </div>
+
+        {sceneReady && (
+          <>
+            <div className="mmo-hud mmo-hud-top-right">
+              <MinimapPanel
+                grid={grid}
+                tileSize={tileSize}
+                posRef={posRef}
+                remotesRef={remotesRef}
+                viewSizeRef={viewSizeRef}
+                sceneName={sceneName}
+                remoteScene={remoteScene}
+                onExpand={() => setMapModalOpen(true)}
+              />
+            </div>
+
+            <div className="mmo-hud mmo-hud-bottom-left">
+              {hasHp && (
+                <>
+                  <div className="mmo-hp">
+                    <span className="mmo-hp-text">HP</span>
+                    <div className="mmo-hp-bar">
+                      <div className="mmo-hp-fill" style={{ width: `${hpPercent}%` }} />
+                    </div>
+                    <span className="mmo-hp-text">{selfHp}/{selfMaxHp}</span>
+                  </div>
+                  <span className="mmo-hud-divider" />
+                </>
+              )}
+              <span className="mmo-hud-muted">在线 {onlineCount}</span>
+            </div>
+
+            <div className="mmo-hud mmo-hud-bottom-center">
+              <div className="mmo-hint">
+                <span className="mmo-hint-text">点击格子移动, 灰色障碍与蓝色水面不可走</span>
+                <label className="mmo-hint-toggle">
+                  <input
+                    type="checkbox"
+                    checked={showGrid}
+                    onChange={(e) => setShowGrid(e.target.checked)}
+                  />
+                  网格
+                </label>
+                {hoverCell && hoverTile !== null && (
+                  <span className="mmo-hud-muted">({hoverCell.x}, {hoverCell.y})</span>
+                )}
+              </div>
+            </div>
+
+            <div className="mmo-hud mmo-hud-bottom-right">
+              <button
+                className={`mmo-attack-btn${attacking ? ' is-attacking' : ''}`}
+                onClick={HandleAttack}
+              >
+                攻击
+              </button>
+            </div>
+          </>
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button
-          className="btn-top"
-          onClick={HandleAttack}
-          style={{ background: attacking ? '#c0552f' : undefined }}
-        >
-          攻击最近玩家
-        </button>
-        <span style={{ opacity: 0.65 }}>
-          点击格子移动(灰色障碍/蓝色水不可走), 摄像机跟随玩家居中
-        </span>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 4, opacity: 0.75 }}>
-          <input
-            type="checkbox"
-            checked={showGrid}
-            onChange={(e) => setShowGrid(e.target.checked)}
-          />
-          网格描边
-        </label>
-        {hoverCell && hoverTile !== null && (
-          <span style={{ opacity: 0.5 }}>
-            悬停 ({hoverCell.x}, {hoverCell.y}) 类型 {hoverTile}
-          </span>
-        )}
-      </div>
+      {mapModalOpen && (
+        <SceneMapModal
+          grid={grid}
+          tileSize={tileSize}
+          posRef={posRef}
+          remotesRef={remotesRef}
+          viewSizeRef={viewSizeRef}
+          scenes={sceneList}
+          currentSceneId={sceneId}
+          busy={sceneBusy}
+          onEnter={HandleEnterScene}
+          onClose={() => setMapModalOpen(false)}
+        />
+      )}
     </div>
   )
 }

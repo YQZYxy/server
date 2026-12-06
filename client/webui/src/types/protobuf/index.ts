@@ -260,17 +260,14 @@ export type P_SaveRoleData_C = _proto.P_SaveRoleData_C.$Properties
 export const P_SaveRoleData_S = _proto.P_SaveRoleData_S
 export type P_SaveRoleData_S = _proto.P_SaveRoleData_S.$Properties
 
-export const P_SceneAuth_CS = _proto.P_SceneAuth_CS
-export type P_SceneAuth_CS = _proto.P_SceneAuth_CS.$Properties
-
-export const P_SceneAuth_SC = _proto.P_SceneAuth_SC
-export type P_SceneAuth_SC = _proto.P_SceneAuth_SC.$Properties
-
 export const P_SceneEnter_CS = _proto.P_SceneEnter_CS
 export type P_SceneEnter_CS = _proto.P_SceneEnter_CS.$Properties
 
 export const P_SceneEnter_SC = _proto.P_SceneEnter_SC
 export type P_SceneEnter_SC = _proto.P_SceneEnter_SC.$Properties
+
+export const P_SceneKick_SC = _proto.P_SceneKick_SC
+export type P_SceneKick_SC = _proto.P_SceneKick_SC.$Properties
 
 export const P_SceneLeave_CS = _proto.P_SceneLeave_CS
 export type P_SceneLeave_CS = _proto.P_SceneLeave_CS.$Properties
@@ -286,6 +283,21 @@ export type P_ServerlDataDb_C = _proto.P_ServerlDataDb_C.$Properties
 
 export const P_ServerlDataDb_S = _proto.P_ServerlDataDb_S
 export type P_ServerlDataDb_S = _proto.P_ServerlDataDb_S.$Properties
+
+export const P_SessionAuth_CS = _proto.P_SessionAuth_CS
+export type P_SessionAuth_CS = _proto.P_SessionAuth_CS.$Properties
+
+export const P_SessionAuth_SC = _proto.P_SessionAuth_SC
+export type P_SessionAuth_SC = _proto.P_SessionAuth_SC.$Properties
+
+export const P_SessionBind_S = _proto.P_SessionBind_S
+export type P_SessionBind_S = _proto.P_SessionBind_S.$Properties
+
+export const P_SessionMigrateFail_S = _proto.P_SessionMigrateFail_S
+export type P_SessionMigrateFail_S = _proto.P_SessionMigrateFail_S.$Properties
+
+export const P_SessionMigrate_S = _proto.P_SessionMigrate_S
+export type P_SessionMigrate_S = _proto.P_SessionMigrate_S.$Properties
 
 export const P_SyncHeroData_SC = _proto.P_SyncHeroData_SC
 export type P_SyncHeroData_SC = _proto.P_SyncHeroData_SC.$Properties
@@ -337,6 +349,12 @@ export type P_UeServer_CS = _proto.P_UeServer_CS.$Properties
 
 export const P_UeServer_SC = _proto.P_UeServer_SC
 export type P_UeServer_SC = _proto.P_UeServer_SC.$Properties
+
+export const P_UseItem_CS = _proto.P_UseItem_CS
+export type P_UseItem_CS = _proto.P_UseItem_CS.$Properties
+
+export const P_UseItem_SC = _proto.P_UseItem_SC
+export type P_UseItem_SC = _proto.P_UseItem_SC.$Properties
 
 export const P_UserHeartbeat = _proto.P_UserHeartbeat
 export type P_UserHeartbeat = _proto.P_UserHeartbeat.$Properties

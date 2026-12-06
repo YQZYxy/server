@@ -57,6 +57,20 @@ export function setBattleNavigate(fn: (path: string, options?: { state?: any }) 
 
 // 最近一次战斗请求发送时刻, 计算响应耗时
 let _battleSendTime = 0
+// 战斗响应超时计时器
+let _battleTimer: number | null = null
+
+/** 战斗请求等待响应的超时(ms) */
+const BATTLE_RESPONSE_TIMEOUT_MS = 15000
+
+function ClearBattleTimer(): void
+{
+  if (_battleTimer !== null)
+  {
+    window.clearTimeout(_battleTimer)
+    _battleTimer = null
+  }
+}
 
 // 系列战斗聚合结果
 export interface BattleSeriesResult {
@@ -91,6 +105,15 @@ export function sendBattle(battleType: number, targetId: number, reportKey = '')
     target_id: targetId,
     ...(isReplay ? { report_key: reportKey } : {}),
   })
+
+  // 服务端不回应时不能让玩家一直停在加载态
+  ClearBattleTimer()
+  _battleTimer = window.setTimeout(() =>
+  {
+    _battleTimer = null
+    gameStore.getState().setLoading(false)
+    gameStore.getState().showToast('战斗请求超时, 请重试', 'error')
+  }, BATTLE_RESPONSE_TIMEOUT_MS)
 }
 
 // 模块加载时直接注册,确保任何战斗响应都能被收到
@@ -99,7 +122,15 @@ gameSocket.onMessage(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   const costMs = _battleSendTime > 0 ? (recvTime - _battleSendTime).toFixed(2) : '?'
   console.log(`[Battle] 收到战报响应: t=${recvTime.toFixed(2)}ms, 距发送=${costMs}ms`)
 
+  ClearBattleTimer()
   gameStore.getState().setLoading(false)
+
+  const matches_raw = (body as any).matches
+  if (!Array.isArray(matches_raw) || matches_raw.length === 0)
+  {
+    gameStore.getState().showToast('战报数据异常, 缺少对局记录', 'error')
+    return
+  }
 
   // 1 战报回放不回调外部 0是战斗
   if (body.ret_type == 0) dispatchBattleResult(body)
@@ -107,8 +138,7 @@ gameSocket.onMessage(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   // 战报统一从 matches 数组取(单场1个, 系列N个, 战报查询1个), 战报字节转字符串
   const sc = stringifyMatches(body)
   const matches = (sc as any).matches as PB_BattleMatchResult[]
-  if (matches.length === 0) throw new Error('战报响应缺少 matches')
-  const total = sc.total_matches!
+  const total = sc.total_matches ?? matches.length
 
   // ---- 战报回放 / 单场: 只有 1 场----
   if (sc.ret_type == 1 || matches.length <= 1) {
@@ -120,8 +150,8 @@ gameSocket.onMessage(MHT.MHT_GAS_BATTLE_SC, (body: P_GasBattle_SC) => {
   const series: BattleSeriesResult = {
     sc,
     total,
-    win: sc.win_matches!,
-    seriesResult: sc.series_result!,
+    win: sc.win_matches ?? 0,
+    seriesResult: sc.series_result ?? 0,
   }
   console.log(`[Battle] 系列战斗结果: total=${series.total}, win=${series.win}, result=${series.seriesResult}`)
   _navigate?.('/battle-field', { state: { battleSeries: series } })

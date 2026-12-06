@@ -8,7 +8,11 @@ import PanelShell from '@/components/common/panel-shell'
 import HeroDetailPanel from '@/components/hero/hero-detail-panel'
 import { LineupSlotListPanel } from '@/components/lineup/lineup-slot-list-panel'
 import gameSocket from '@/services/network/connection'
+import { gameStore } from '@/store/game-store'
 import type { PB_HeroData } from '@/types'
+
+/** 排行榜请求超时(ms) */
+const RANK_REQUEST_TIMEOUT_MS = 8000
 
 export interface RankItemProps<T> {
   item: T
@@ -65,6 +69,8 @@ export default function RankPanel<T>({
   // 已接收节点的 uid, 用于追加去重
   const loadedUidsRef = useRef<Set<number>>(new Set())
   const initialDoneRef = useRef(false)
+  // 请求超时计时器: 服务端不回应时把锁放掉并提示重试
+  const fetchTimerRef = useRef<number | null>(null)
 
   // 拖拽滚动状态
   const dragRef = useRef({ active: false, startY: 0, startTop: 0, moved: false })
@@ -87,6 +93,15 @@ export default function RankPanel<T>({
     pendingOffsetsRef.current.push(offset)
     setLoading(true)
     gameSocket.send(MHT.MHT_RANK_CS, { rank_type: rankType, rank_offset: offset })
+
+    if (fetchTimerRef.current !== null) window.clearTimeout(fetchTimerRef.current)
+    fetchTimerRef.current = window.setTimeout(() => {
+      fetchTimerRef.current = null
+      inFlightRef.current = false
+      pendingOffsetsRef.current = []
+      setLoading(false)
+      gameStore.getState().showToast('排行榜加载超时, 请重试', 'error')
+    }, RANK_REQUEST_TIMEOUT_MS)
   }, [rankType])
 
   // 监听响应 + 首次请求
@@ -95,6 +110,10 @@ export default function RankPanel<T>({
     const handler = (data: any) => {
       // 与请求队列一一对应: 有请求才处理, 迟到的重复响应直接丢弃
       const request_offset = pendingOffsetsRef.current.shift()
+      if (fetchTimerRef.current !== null) {
+        window.clearTimeout(fetchTimerRef.current)
+        fetchTimerRef.current = null
+      }
       inFlightRef.current = false
       setLoading(false)
       if (request_offset === undefined) return

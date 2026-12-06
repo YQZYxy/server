@@ -466,13 +466,13 @@ end, true)
 
 -- ==================== 排行榜协议路由 ====================
 
--- 排行榜类型自定义处理器注册表: rank_type -> handler_fn(netid, role, rank_offset)
+-- 排行榜类型自定义处理器注册表: rank_type -> handler_fn(role, rank_offset)
 local s_rank_handlers = {}
 
 -- 注册排行榜类型自定义处理器
 -- 当客户端请求该排行榜时,路由到自定义处理器而非通用排行榜逻辑
 -- rank_type: 排行榜类型
--- handler_fn: function(netid, role, rank_offset) end
+-- handler_fn: function(role, rank_offset) end  回包必须走 SendMsgToRole 角色出口
 function M.RegisterRankHandler(rank_type, handler_fn)
     s_rank_handlers[rank_type] = handler_fn
     -- LOG_INFO("RankManager: 注册排行榜类型 %d 自定义处理器", rank_type)
@@ -521,7 +521,7 @@ MsgManager.RegisterMsg(MHT.MHT_RANK_CS,function(netid, role, msg_data)
     -- 检查是否有自定义处理器
     local handler = s_rank_handlers[rank_type]
     if handler then
-        handler(netid, role, rank_offset)
+        handler(role, rank_offset)
         return
     end
 
@@ -537,7 +537,7 @@ MsgManager.RegisterMsg(MHT.MHT_RANK_CS,function(netid, role, msg_data)
         table.insert(rank_list, M.BuildRankNode(node, rank_config))
     end
 
-    GLO.Protobuf.SendMsg(netid, MHT.MHT_RANK_SC, {
+    GLO.Protobuf.SendMsgToRole(role, MHT.MHT_RANK_SC, {
         rank_type = rank_type,
         ret = 1,
         rank_list = rank_list,

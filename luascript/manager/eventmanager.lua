@@ -12,7 +12,6 @@ local M = {
 -- ================= c++ 事件名 ===================
 
 M.cpp_OnRoleLogin = "cpp_OnRoleLogin"
-M.cpp_OnRoleReconnect = "cpp_OnRoleReconnect"
 M.cpp_OnRoleOffline = "cpp_OnRoleOffline"
 M.cpp_OnRoleLogout = "cpp_OnRoleLogout"
 M.cpp_OnDayChange = "cpp_OnDayChange"
@@ -23,8 +22,6 @@ M.cpp_OnInitRoleDataFindRet = "cpp_OnInitRoleDataFindRet"
 M.cpp_OnBattleResult = "cpp_OnBattleResult"
 M.cpp_OnKnapsackAutoUse = "cpp_OnKnapsackAutoUse"
 M.cpp_OnMmoEvent = "cpp_OnMmoEvent"
-M.cpp_OnCrossEnterResult = "cpp_OnCrossEnterResult"
-M.cpp_OnCrossSettleResult = "cpp_OnCrossSettleResult"
 M.cpp_OnActivityStateChange = "cpp_OnActivityStateChange"
 M.cpp_OnComputeFindPath = "cpp_OnComputeFindPath"
 M.cpp_OnComputeQueryRange = "cpp_OnComputeQueryRange"

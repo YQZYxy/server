@@ -2,13 +2,13 @@
 //  场景进入结构
 // ====================================================================
 
-/** 服务器下发的场景网关信息, 未下发表示场景在当前连接上 */
-export interface SceneGatewayInfo
+/** 进入场景结果 */
+export interface SceneEnterResult
 {
-  /** 场景网关主机 */
-  host: string
-  /** 场景网关端口 */
-  port: number
-  /** 进入场景网关的认证令牌 */
-  token: string
+  /** 实际进入的场景id */
+  sceneId: number
+  /** 分配到的分线号 0 表示主线路 */
+  lineId: number
+  /** 是否由跨服节点承载 */
+  remoteScene: boolean
 }

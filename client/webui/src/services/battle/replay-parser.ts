@@ -9,7 +9,7 @@ import {
   type NameMap,
 } from '@/types'
 
-import { Attr, ATTR_NAMES_FALLBACK } from '@/types'
+import { Attr, GetAttrName } from '@/types'
 
 /** 取事件的指定名字段值(数值) */
 export function getField(evt: BattleEvent, name: string): number {
@@ -232,7 +232,7 @@ export function describeEvent(evt: BattleEvent, names: NameMap): string {
     const attr = getField(evt, 'attr_id')
     const oldV = getField(evt, 'old')
     const newV = getField(evt, 'new')
-    return `${n(pid)} ${ATTR_NAMES_FALLBACK[attr as Attr]} ${oldV} → ${newV}`
+    return `${n(pid)} ${GetAttrName(attr)} ${oldV} → ${newV}`
   }
   if (t === EventType.CUSTOM) {
     return `${evt.line}`

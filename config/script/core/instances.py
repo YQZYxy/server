@@ -12,8 +12,11 @@
 import json
 import os
 import shutil
+import sys
+import tempfile
 
 from .errors import ModuleError, ScriptError
+from .platform_utils import RemovePath
 from .settings import SERVER_CONFIG_FILE_NAME
 from .topology import (
     ROLE_BIG_CROSS,
@@ -241,38 +244,13 @@ def ServiceResources(settings):
     }
 
 
-def FileChanged(src, dst):
-    """源文件比目标新或大小不同时视为有变更"""
-    if not os.path.isfile(dst):
-        return True
-    try:
-        src_stat = os.stat(src)
-        dst_stat = os.stat(dst)
-    except OSError:
-        return True
-    if src_stat.st_size != dst_stat.st_size:
-        return True
-    return src_stat.st_mtime > dst_stat.st_mtime + 1
+def ReplaceDir(src_dir, dst_dir, exclude=None):
+    """用源目录整体替换目标目录
 
-
-def SyncFileIfChanged(src, dst):
-    """复制有变化的文件, 目标被占用时跳过"""
-    if not FileChanged(src, dst):
-        return False
-    try:
-        folder = os.path.dirname(dst)
-        if folder:
-            os.makedirs(folder, exist_ok=True)
-        shutil.copy2(src, dst)
-    except OSError:
-        return False
-    return True
-
-
-def SyncDirIfChanged(src_dir, dst_dir, exclude=None):
-    """递归同步目录, 不删除目标多余文件
-
-    exclude 为相对源目录的路径(文件或目录), 命中的条目不参与同步.
+    先删除目标再整份拷贝, 保证目标与源完全一致, 不做逐文件比较.
+    exclude 为相对源目录的路径(文件或目录), 命中的条目不参与同步,
+    目标侧对应的旧内容也保留.
+    返回是否替换成功.
     """
     exclude_items = [
         os.path.normpath(str(item))
@@ -287,23 +265,66 @@ def SyncDirIfChanged(src_dir, dst_dir, exclude=None):
                 return True
         return False
 
-    changed = False
-    for root, dirs, files in os.walk(src_dir):
-        rel = os.path.relpath(root, src_dir)
-        # 被排除的目录整棵剪掉, 避免继续往下遍历
-        dirs[:] = [
-            name for name in dirs
-            if not IsExcluded(name if rel == "." else os.path.join(rel, name))
-        ]
-        target_root = dst_dir if rel == "." else os.path.join(dst_dir, rel)
-        for name in files:
-            if IsExcluded(name if rel == "." else os.path.join(rel, name)):
+    if not os.path.isdir(src_dir):
+        return False
+
+    # 排除项要先备份, 删除目标后再放回去
+    preserved = []
+    if exclude_items and os.path.isdir(dst_dir):
+        for item in exclude_items:
+            path = os.path.join(dst_dir, item)
+            if os.path.exists(path):
+                preserved.append((item, path))
+
+    backup_root = None
+    try:
+        if preserved:
+            backup_root = tempfile.mkdtemp(prefix="sync_keep_")
+            for item, path in preserved:
+                target = os.path.join(backup_root, item)
+                os.makedirs(os.path.dirname(target) or backup_root, exist_ok=True)
+                if os.path.isdir(path):
+                    shutil.copytree(path, target)
+                else:
+                    shutil.copy2(path, target)
+
+        if os.path.isdir(dst_dir):
+            try:
+                RemovePath(dst_dir)
+            except OSError as error:
+                sys.stderr.write(
+                    "[sync] 无法删除目录(可能被运行中的进程占用): %s (%s)\n"
+                    "[sync] 请先停止该实例的服务再同步\n" % (dst_dir, error)
+                )
+                return False
+
+        def Ignore(dir_path, names):
+            rel = os.path.relpath(dir_path, src_dir)
+            return {
+                name for name in names
+                if IsExcluded(name if rel == "." else os.path.join(rel, name))
+            }
+
+        shutil.copytree(src_dir, dst_dir, ignore=Ignore)
+
+        for item, _path in preserved:
+            target = os.path.join(dst_dir, item)
+            source = os.path.join(backup_root, item)
+            if not os.path.exists(source):
                 continue
-            src = os.path.join(root, name)
-            dst = os.path.join(target_root, name)
-            if SyncFileIfChanged(src, dst):
-                changed = True
-    return changed
+            os.makedirs(os.path.dirname(target) or dst_dir, exist_ok=True)
+            if os.path.isdir(source):
+                shutil.copytree(source, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(source, target)
+
+        return True
+    except OSError as error:
+        sys.stderr.write("[sync] 替换目录失败: %s (%s)\n" % (dst_dir, error))
+        return False
+    finally:
+        if backup_root and os.path.isdir(backup_root):
+            shutil.rmtree(backup_root, ignore_errors=True)
 
 
 def InstanceNameItems(context):

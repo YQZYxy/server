@@ -7,7 +7,15 @@ import { gameStore } from '@/store/game-store'
 export default function LoadingOverlay() {
   const loading = gameStore((s) => s.loading)
   const reconnecting = gameStore((s) => s.reconnecting)
+  const reconnectFailed = gameStore((s) => s.reconnectFailed)
 
+  if (reconnectFailed) {
+    return (
+      <div id="loading-overlay" className="overlay">
+        <p>连接已断开,请刷新页面重新登录</p>
+      </div>
+    )
+  }
   if (!loading && !reconnecting) return null
 
   return (

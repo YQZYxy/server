@@ -311,13 +311,21 @@ def FormatSize(value):
 
 
 def RemovePath(path):
-    """删除文件、链接或目录"""
+    """删除文件、链接或目录, 失败时抛出带原因的 OSError"""
     if not path:
         return
     if os.path.islink(path) or os.path.isfile(path):
         os.unlink(path)
     elif os.path.isdir(path):
-        shutil.rmtree(path)
+        # Windows 下只读属性也会导致删除失败, 先清掉再删
+        def ClearReadonly(func, target, _info):
+            try:
+                os.chmod(target, 0o700)
+                func(target)
+            except OSError:
+                raise
+
+        shutil.rmtree(path, onerror=ClearReadonly)
 
 
 def CreateDirLink(link_path, target_path):

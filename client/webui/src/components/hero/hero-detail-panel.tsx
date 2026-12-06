@@ -2,9 +2,9 @@
 //  英雄详情面板
 // ====================================================================
 
-import { useCallback, useMemo, useState } from 'react'
-import { getAttrConfig } from '@/types'
-import type { PB_HeroData, AttrConfig } from '@/types'
+import { useCallback, useMemo } from 'react'
+import { GetAttrName, getAttrConfig } from '@/types'
+import type { PB_HeroData } from '@/types'
 import { Attr } from '@/types'
 import { GetAbilityName, GetHeroName } from '@/types'
 
@@ -14,20 +14,7 @@ interface HeroDetailPanelProps {
 }
 
 export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) {
-  // 属性配置由 preloadAllConfigs 统一预加载,直接同步构建映射
-  const attrConfigs = useMemo(() => {
-    const arr = getAttrConfig()!
-    const map: Record<number, AttrConfig> = {}
-    for (const c of arr) map[c.attr_id] = c
-    return map
-  }, [])
-
-  // 获取属性名
-  const getAttrName = useCallback((id: number): string => {
-    const cfg = attrConfigs[id]
-    if (!cfg) throw new Error(`属性配置缺失: ${id}`)
-    return cfg.name
-  }, [attrConfigs])
+  const getAttrName = useCallback((id: number): string => GetAttrName(id), [])
 
   // 英雄名和技能名配置查找
   const heroName = GetHeroName(hero.hero_id!)
@@ -48,12 +35,12 @@ export default function HeroDetailPanel({ hero, onBack }: HeroDetailPanelProps) 
     ]
   }, [])
 
-  // 百分比属性按百分比展示, 其余按整数
+  // 百分比属性按百分比展示, 其余按整数; 是否百分比由配置的 is_per 决定
   const formatAttrValue = useCallback((id: number, v: number): string => {
-    const cfg = attrConfigs[id]
+    const cfg = getAttrConfig()?.find(c => c.attr_id === id)
     if (!cfg) throw new Error(`属性配置缺失: ${id}`)
     return cfg.is_per === 1 ? `${(v * 100).toFixed(1)}%` : v.toFixed(0)
-  }, [attrConfigs])
+  }, [])
 
   const handleOverlayClick = useCallback((e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onBack()

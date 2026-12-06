@@ -19,6 +19,19 @@ export function getAttrConfig(): AttrConfig[] | undefined {
   return getCachedConfig<AttrConfig[]>('attrconfig')
 }
 
+/** 属性名按服务端配置取, 读不到直接报错 */
+export function GetAttrName(attr_id: number): string {
+  const configs = getAttrConfig()
+  if (!configs) {
+    throw new Error('属性配置未加载')
+  }
+  const cfg = configs.find(c => c.attr_id === attr_id)
+  if (!cfg) {
+    throw new Error(`属性配置缺失: ${attr_id}`)
+  }
+  return cfg.name
+}
+
 export enum Attr {
   HEALTH = 0,
   MAX_HEALTH = 1,
@@ -42,23 +55,3 @@ export enum Attr {
 
 /** 属性总数 */
 export const ATTR_MAX = 16
-
-/** 属性名映射 */
-export const ATTR_NAMES_FALLBACK: Record<Attr, string> = {
-  [Attr.HEALTH]: '生命值',
-  [Attr.MAX_HEALTH]: '最大生命',
-  [Attr.MANA]: '法力值',
-  [Attr.MAX_MANA]: '最大法力',
-  [Attr.STRENGTH]: '力量',
-  [Attr.AGILITY]: '敏捷',
-  [Attr.INTELLIGENCE]: '智力',
-  [Attr.VITALITY]: '体质',
-  [Attr.LUCK]: '幸运',
-  [Attr.ARMOR]: '护甲',
-  [Attr.CRIT_CHANCE]: '暴击率',
-  [Attr.CRIT_DAMAGE]: '暴击伤害',
-  [Attr.ATTACK_SPEED]: '攻击速度',
-  [Attr.DODGE_CHANCE]: '闪避率',
-  [Attr.BLOCK_CHANCE]: '格挡率',
-  [Attr.DAMAGE_MULTIPLIER]: '伤害加成',
-}

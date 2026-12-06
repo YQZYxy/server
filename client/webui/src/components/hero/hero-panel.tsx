@@ -5,8 +5,9 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { gameStore } from '@/store/game-store'
 import gameSocket from '@/services/network/connection'
-import { MHT,GetHeroIcon, GetHeroName  } from '@/types'
+import { MHT,GetHeroIcon, GetHeroName, GetHeroConfig  } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
+import PanelPending from '@/components/common/panel-pending'
 import HeroDetailPanel from './hero-detail-panel'
 
 // 注册协议
@@ -15,10 +16,7 @@ gameSocket.onMessage(MHT.MHT_SYNC_LINEUP_DATA_SC, (body) => gameStore.setState({
 
 export default function HeroPanel() {
   const heroData = gameStore(s => s.heroData)
-  const heroes = useMemo(() => {
-    if (!heroData) throw new Error('英雄数据未同步')
-    return heroData.hero_data!.heroes!
-  }, [heroData])
+  const heroes = heroData?.hero_data?.heroes
 
   // 当前选中英雄索引
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -26,10 +24,26 @@ export default function HeroPanel() {
 
   // 当英雄列表变化时,确保currentIndex有效
   useEffect(() => {
-    if (heroes.length > 0 && currentIndex >= heroes.length) {
+    if (heroes && heroes.length > 0 && currentIndex >= heroes.length) {
       setCurrentIndex(0)
     }
-  }, [heroes.length, currentIndex])
+  }, [heroes, currentIndex])
+
+  // 经验进度百分比
+  const expPercent = useMemo(() => {
+    const hero = heroes?.[currentIndex]
+    if (!hero) return 0
+    const level = hero.level ?? 0
+    const cfg = GetHeroConfig(hero.hero_id ?? 0)
+    const exp_for_next = Math.floor(cfg.base_exp * Math.pow(cfg.exp_multiplier, level - 1))
+    if (exp_for_next <= 0) return 0
+    return Math.min(100, ((hero.exp ?? 0) / exp_for_next) * 100)
+  }, [heroes, currentIndex])
+
+  // 服务端没下发英雄数据时只显示加载态
+  if (!heroes) {
+    return <PanelPending title="英雄" className="hero-panel" />
+  }
 
   const currentHero = heroes[currentIndex]
 
@@ -54,17 +68,8 @@ export default function HeroPanel() {
     if (idx >= 0 && idx < heroes.length) setCurrentIndex(idx)
   }, [heroes.length])
 
-  // 经验进度百分比
-  const expPercent = useMemo(() => {
-    if (!currentHero) return 0
-    const level = currentHero.level!
-    if (level < 1) throw new Error(`英雄等级非法: ${level}`)
-    const expForNext = Math.floor(100 * Math.pow(1.5, level - 1))
-    return Math.min(100, (currentHero.exp! / expForNext) * 100)
-  }, [currentHero])
-
   // 战斗力(以服务端下发的为准)
-  const combatPower = useMemo(() => currentHero ? currentHero.combat_power! : 0, [currentHero])
+  const combatPower = currentHero?.combat_power ?? 0
 
   if (!currentHero) {
     return (

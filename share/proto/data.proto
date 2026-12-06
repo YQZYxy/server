@@ -29,6 +29,7 @@ message PB_ScenePos
 {
 	optional uint64 scene_id				= 1;	// 场景id
 	optional PB_Vector3 pos					= 2;	// 场景内坐标
+	optional uint32 line_id					= 3;	// 分线号 0表示主线路
 }
 
 

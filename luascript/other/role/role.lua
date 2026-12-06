@@ -14,29 +14,35 @@ local HeroModule = GLO.HeroModule
 local Role = GLO.Class:Extend("Role")
 M.Role = Role
 
+-- 获取角色在本节点的运行状态
+function Role:GetRuntimeState()
+    return cpp_GetRoleState(self.uid)
+end
+
 -- 获取角色基础数据
 function Role:GetRoleBaseData()
     return GLO.RoleData.GetBaseInfo(self.uid)
 end
 
--- 是否为本进程托管的跨服角色(数据归属其他服)
-function Role:IsCrossRole()
-    return cpp_IsCrossRole(self.uid)
-end
-
--- 角色在本进程的归属位置: 0不在本进程 1本服 2跨服托管
-function Role:GetRoleLocation()
-    return cpp_GetRoleLocation(self.uid)
-end
-
--- 跨服流程状态: 0不在跨服 1申请中 2跨服中 3结算中
-function Role:GetCrossState()
-    return cpp_GetCrossState(self.uid)
-end
-
--- 是否可以正常处理本服业务(在本服且不在跨服流程中)
+-- 是否可以在本服正常处理业务(归属节点且不在迁移流程中)
 function Role:IsLocalActive()
-    return cpp_IsLocalActive(self.uid)
+    return cpp_RoleIsLocalActive(self.uid)
+end
+
+-- 本节点是否持有该角色的权威数据(归属节点或承载节点)
+-- 只有这里返回true才能改角色数据
+function Role:IsDataOwner()
+    return cpp_RoleIsDataOwner(self.uid)
+end
+
+-- 本节点是否正在承载该角色(数据归属其他服)
+function Role:IsHost()
+    return cpp_RoleIsHost(self.uid)
+end
+
+-- 角色是否正在迁移(申请迁出或已迁出)
+function Role:IsMigrating()
+    return cpp_RoleIsMigrating(self.uid)
 end
 
 -- 计算等级所需经验
@@ -221,7 +227,7 @@ function Role:PrintStatus()
     end
 end
 
--- 便捷访问器(保持向后兼容)
+-- 便捷访问器
 function Role:GetUid()
     return self.uid
 end

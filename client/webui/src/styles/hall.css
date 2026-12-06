@@ -103,32 +103,6 @@
   box-shadow: 0 0 20px rgba(79,110,247,0.5), inset 0 0 12px rgba(255,255,255,0.1);
 }
 
-/* ---- 场景下拉 ---- */
-.scene-select {
-  padding: 6px 10px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: white;
-  font-size: 13px;
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(79,110,247,0.3);
-  transition: all 0.2s;
-  /* 让浏览器用深色渲染原生下拉面板 */
-  color-scheme: dark;
-}
-.scene-select:hover {
-  box-shadow: 0 4px 16px rgba(79,110,247,0.5);
-}
-/* 展开的选项列表用深色底*/
-.scene-select option {
-  background: var(--bg-card);
-  color: var(--text);
-  font-weight: 500;
-}
-
 /* ---- 更多按钮 ---- */
 .btn-more {
   padding: 6px 14px;

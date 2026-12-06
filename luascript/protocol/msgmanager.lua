@@ -15,6 +15,13 @@ local m_msg_func_list = {}
 -- ================注册消息处理函数==============================
 -- msg_type: 消息类型
 -- func: 处理函数 function(netid, role, msg_data)  role参数只有用户消息才有,战斗服和内部协议没有role参数
+--
+-- 约束:
+--   回包用 Protobuf.SendMsgToRole / SendMsgToUid 不要用 netid
+--      玩家在跨服时连接在承载节点 按 netid 发包会丢
+--   归属域 (2xxxx) 只做决策与校验 不要改 RoleData 玩家跨服时归属服是只读代理
+--   改角色数据前后用 role:IsDataOwner() 判断 本服角色与托管角色都算持有数据
+--   改完角色数据关键节点显式 GLO.RoleData.Flush(uid, true) 保证快照与迁回带上
 function M.RegisterMsg(msg_type, func)
     if not msg_type or type(func) ~= "function" then
         LOG_ERROR("错误参数 .. msg_type: " .. tostring(msg_type) .. ", func: " .. tostring(func))
@@ -50,7 +57,7 @@ function M.OnRecv(netid, msg_type, msg_str, uid)
     end
     local t_decode = NowUs()
 
-    if GLO.MHT.MHT_USER_MSG_TYPE_BEGIN < msg_type then
+    if GLO.MHT.MHT_DOMAIN_HOME_BEGIN < msg_type then
 
         local role = GLO.RoleManager.GetRole(uid)
         if not role then

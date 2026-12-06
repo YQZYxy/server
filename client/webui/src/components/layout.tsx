@@ -3,6 +3,7 @@
 // ====================================================================
 
 import { Outlet, useNavigate } from 'react-router-dom'
+import RoleDataGate from '@/components/common/role-data-gate'
 
 export default function Layout() {
   const navigate = useNavigate()
@@ -18,7 +19,9 @@ export default function Layout() {
   return (
     <div className="app-layout">
       <main className="app-content">
-        <Outlet />
+        <RoleDataGate>
+          <Outlet />
+        </RoleDataGate>
       </main>
 
       {/* 底部导航栏 */}

@@ -49,3 +49,38 @@
 .nav-item .nav-icon { font-size: 20px; line-height: 1; }
 .nav-item .nav-label { font-size: 10px; white-space: nowrap; }
 .nav-logout:hover { color: var(--danger); }
+
+/* ----- 角色数据门禁: 数据没同步到之前只显示加载态 ----- */
+.role-data-gate {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.role-data-gate-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.role-data-gate-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.role-data-gate-btn {
+  padding: 7px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.role-data-gate-btn:hover {
+  background: var(--bg-card-hover);
+}

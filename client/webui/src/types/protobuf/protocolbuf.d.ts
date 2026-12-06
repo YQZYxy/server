@@ -1713,6 +1713,391 @@ export namespace P_ChatDb_S {
 }
 
 /**
+ * Properties of a P_SessionBind_S.
+ * @deprecated Use P_SessionBind_S.$Properties instead.
+ */
+export interface IP_SessionBind_S extends P_SessionBind_S.$Properties {
+}
+
+/** Represents a P_SessionBind_S. */
+export class P_SessionBind_S {
+
+    /**
+     * Constructs a new P_SessionBind_S.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SessionBind_S.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SessionBind_S role_uid. */
+    role_uid?: (number|null);
+
+    /**
+     * Creates a new P_SessionBind_S instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SessionBind_S instance
+     */
+    static create(properties: P_SessionBind_S.$Shape): P_SessionBind_S & P_SessionBind_S.$Shape;
+    static create(properties?: P_SessionBind_S.$Properties): P_SessionBind_S;
+
+    /**
+     * Encodes the specified P_SessionBind_S message. Does not implicitly {@link P_SessionBind_S.verify|verify} messages.
+     * @param message P_SessionBind_S message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SessionBind_S.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SessionBind_S message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SessionBind_S & P_SessionBind_S.$Shape} P_SessionBind_S
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SessionBind_S & P_SessionBind_S.$Shape;
+}
+
+export namespace P_SessionBind_S {
+
+    /** Properties of a P_SessionBind_S. */
+    interface $Properties {
+
+        /** P_SessionBind_S role_uid */
+        role_uid?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SessionBind_S. */
+    type $Shape = P_SessionBind_S.$Properties;
+}
+
+/**
+ * Properties of a P_SessionMigrate_S.
+ * @deprecated Use P_SessionMigrate_S.$Properties instead.
+ */
+export interface IP_SessionMigrate_S extends P_SessionMigrate_S.$Properties {
+}
+
+/** Represents a P_SessionMigrate_S. */
+export class P_SessionMigrate_S {
+
+    /**
+     * Constructs a new P_SessionMigrate_S.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SessionMigrate_S.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SessionMigrate_S role_uid. */
+    role_uid?: (number|null);
+
+    /** P_SessionMigrate_S server_id. */
+    server_id?: (number|null);
+
+    /** P_SessionMigrate_S connect_ip. */
+    connect_ip?: (string|null);
+
+    /** P_SessionMigrate_S connect_port. */
+    connect_port?: (number|null);
+
+    /** P_SessionMigrate_S token. */
+    token?: (string|null);
+
+    /** P_SessionMigrate_S expire_time. */
+    expire_time?: (number|null);
+
+    /** P_SessionMigrate_S scene_id. */
+    scene_id?: (number|null);
+
+    /**
+     * Creates a new P_SessionMigrate_S instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SessionMigrate_S instance
+     */
+    static create(properties: P_SessionMigrate_S.$Shape): P_SessionMigrate_S & P_SessionMigrate_S.$Shape;
+    static create(properties?: P_SessionMigrate_S.$Properties): P_SessionMigrate_S;
+
+    /**
+     * Encodes the specified P_SessionMigrate_S message. Does not implicitly {@link P_SessionMigrate_S.verify|verify} messages.
+     * @param message P_SessionMigrate_S message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SessionMigrate_S.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SessionMigrate_S message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SessionMigrate_S & P_SessionMigrate_S.$Shape} P_SessionMigrate_S
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SessionMigrate_S & P_SessionMigrate_S.$Shape;
+}
+
+export namespace P_SessionMigrate_S {
+
+    /** Properties of a P_SessionMigrate_S. */
+    interface $Properties {
+
+        /** P_SessionMigrate_S role_uid */
+        role_uid?: (number|null);
+
+        /** P_SessionMigrate_S server_id */
+        server_id?: (number|null);
+
+        /** P_SessionMigrate_S connect_ip */
+        connect_ip?: (string|null);
+
+        /** P_SessionMigrate_S connect_port */
+        connect_port?: (number|null);
+
+        /** P_SessionMigrate_S token */
+        token?: (string|null);
+
+        /** P_SessionMigrate_S expire_time */
+        expire_time?: (number|null);
+
+        /** P_SessionMigrate_S scene_id */
+        scene_id?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SessionMigrate_S. */
+    type $Shape = P_SessionMigrate_S.$Properties;
+}
+
+/**
+ * Properties of a P_SessionAuth_CS.
+ * @deprecated Use P_SessionAuth_CS.$Properties instead.
+ */
+export interface IP_SessionAuth_CS extends P_SessionAuth_CS.$Properties {
+}
+
+/** Represents a P_SessionAuth_CS. */
+export class P_SessionAuth_CS {
+
+    /**
+     * Constructs a new P_SessionAuth_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SessionAuth_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SessionAuth_CS role_uid. */
+    role_uid?: (number|null);
+
+    /** P_SessionAuth_CS token. */
+    token?: (string|null);
+
+    /**
+     * Creates a new P_SessionAuth_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SessionAuth_CS instance
+     */
+    static create(properties: P_SessionAuth_CS.$Shape): P_SessionAuth_CS & P_SessionAuth_CS.$Shape;
+    static create(properties?: P_SessionAuth_CS.$Properties): P_SessionAuth_CS;
+
+    /**
+     * Encodes the specified P_SessionAuth_CS message. Does not implicitly {@link P_SessionAuth_CS.verify|verify} messages.
+     * @param message P_SessionAuth_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SessionAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SessionAuth_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SessionAuth_CS & P_SessionAuth_CS.$Shape} P_SessionAuth_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SessionAuth_CS & P_SessionAuth_CS.$Shape;
+}
+
+export namespace P_SessionAuth_CS {
+
+    /** Properties of a P_SessionAuth_CS. */
+    interface $Properties {
+
+        /** P_SessionAuth_CS role_uid */
+        role_uid?: (number|null);
+
+        /** P_SessionAuth_CS token */
+        token?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SessionAuth_CS. */
+    type $Shape = P_SessionAuth_CS.$Properties;
+}
+
+/**
+ * Properties of a P_SessionAuth_SC.
+ * @deprecated Use P_SessionAuth_SC.$Properties instead.
+ */
+export interface IP_SessionAuth_SC extends P_SessionAuth_SC.$Properties {
+}
+
+/** Represents a P_SessionAuth_SC. */
+export class P_SessionAuth_SC {
+
+    /**
+     * Constructs a new P_SessionAuth_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SessionAuth_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SessionAuth_SC success. */
+    success?: (boolean|null);
+
+    /** P_SessionAuth_SC error. */
+    error?: (string|null);
+
+    /** P_SessionAuth_SC role_uid. */
+    role_uid?: (number|null);
+
+    /**
+     * Creates a new P_SessionAuth_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SessionAuth_SC instance
+     */
+    static create(properties: P_SessionAuth_SC.$Shape): P_SessionAuth_SC & P_SessionAuth_SC.$Shape;
+    static create(properties?: P_SessionAuth_SC.$Properties): P_SessionAuth_SC;
+
+    /**
+     * Encodes the specified P_SessionAuth_SC message. Does not implicitly {@link P_SessionAuth_SC.verify|verify} messages.
+     * @param message P_SessionAuth_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SessionAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SessionAuth_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SessionAuth_SC & P_SessionAuth_SC.$Shape} P_SessionAuth_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SessionAuth_SC & P_SessionAuth_SC.$Shape;
+}
+
+export namespace P_SessionAuth_SC {
+
+    /** Properties of a P_SessionAuth_SC. */
+    interface $Properties {
+
+        /** P_SessionAuth_SC success */
+        success?: (boolean|null);
+
+        /** P_SessionAuth_SC error */
+        error?: (string|null);
+
+        /** P_SessionAuth_SC role_uid */
+        role_uid?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SessionAuth_SC. */
+    type $Shape = P_SessionAuth_SC.$Properties;
+}
+
+/**
+ * Properties of a P_SessionMigrateFail_S.
+ * @deprecated Use P_SessionMigrateFail_S.$Properties instead.
+ */
+export interface IP_SessionMigrateFail_S extends P_SessionMigrateFail_S.$Properties {
+}
+
+/** Represents a P_SessionMigrateFail_S. */
+export class P_SessionMigrateFail_S {
+
+    /**
+     * Constructs a new P_SessionMigrateFail_S.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_SessionMigrateFail_S.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_SessionMigrateFail_S role_uid. */
+    role_uid?: (number|null);
+
+    /** P_SessionMigrateFail_S reason. */
+    reason?: (string|null);
+
+    /**
+     * Creates a new P_SessionMigrateFail_S instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_SessionMigrateFail_S instance
+     */
+    static create(properties: P_SessionMigrateFail_S.$Shape): P_SessionMigrateFail_S & P_SessionMigrateFail_S.$Shape;
+    static create(properties?: P_SessionMigrateFail_S.$Properties): P_SessionMigrateFail_S;
+
+    /**
+     * Encodes the specified P_SessionMigrateFail_S message. Does not implicitly {@link P_SessionMigrateFail_S.verify|verify} messages.
+     * @param message P_SessionMigrateFail_S message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_SessionMigrateFail_S.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_SessionMigrateFail_S message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_SessionMigrateFail_S & P_SessionMigrateFail_S.$Shape} P_SessionMigrateFail_S
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SessionMigrateFail_S & P_SessionMigrateFail_S.$Shape;
+}
+
+export namespace P_SessionMigrateFail_S {
+
+    /** Properties of a P_SessionMigrateFail_S. */
+    interface $Properties {
+
+        /** P_SessionMigrateFail_S role_uid */
+        role_uid?: (number|null);
+
+        /** P_SessionMigrateFail_S reason */
+        reason?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_SessionMigrateFail_S. */
+    type $Shape = P_SessionMigrateFail_S.$Properties;
+}
+
+/**
  * Properties of a P_UeServerRegister.
  * @deprecated Use P_UeServerRegister.$Properties instead.
  */
@@ -2243,6 +2628,1114 @@ export namespace P_UeServerKickOutRole {
 
     /** Shape of a P_UeServerKickOutRole. */
     type $Shape = P_UeServerKickOutRole.$Properties;
+}
+
+/**
+ * Properties of a P_LoginReq_CS.
+ * @deprecated Use P_LoginReq_CS.$Properties instead.
+ */
+export interface IP_LoginReq_CS extends P_LoginReq_CS.$Properties {
+}
+
+/** Represents a P_LoginReq_CS. */
+export class P_LoginReq_CS {
+
+    /**
+     * Constructs a new P_LoginReq_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_LoginReq_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_LoginReq_CS login_user_name. */
+    login_user_name?: (string|null);
+
+    /** P_LoginReq_CS token. */
+    token?: (string|null);
+
+    /**
+     * Creates a new P_LoginReq_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_LoginReq_CS instance
+     */
+    static create(properties: P_LoginReq_CS.$Shape): P_LoginReq_CS & P_LoginReq_CS.$Shape;
+    static create(properties?: P_LoginReq_CS.$Properties): P_LoginReq_CS;
+
+    /**
+     * Encodes the specified P_LoginReq_CS message. Does not implicitly {@link P_LoginReq_CS.verify|verify} messages.
+     * @param message P_LoginReq_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_LoginReq_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_LoginReq_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_LoginReq_CS & P_LoginReq_CS.$Shape} P_LoginReq_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_LoginReq_CS & P_LoginReq_CS.$Shape;
+}
+
+export namespace P_LoginReq_CS {
+
+    /** Properties of a P_LoginReq_CS. */
+    interface $Properties {
+
+        /** P_LoginReq_CS login_user_name */
+        login_user_name?: (string|null);
+
+        /** P_LoginReq_CS token */
+        token?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_LoginReq_CS. */
+    type $Shape = P_LoginReq_CS.$Properties;
+}
+
+/**
+ * Properties of a P_LoginReq_SC.
+ * @deprecated Use P_LoginReq_SC.$Properties instead.
+ */
+export interface IP_LoginReq_SC extends P_LoginReq_SC.$Properties {
+}
+
+/** Represents a P_LoginReq_SC. */
+export class P_LoginReq_SC {
+
+    /**
+     * Constructs a new P_LoginReq_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_LoginReq_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_LoginReq_SC error_message. */
+    error_message?: (string|null);
+
+    /** P_LoginReq_SC token. */
+    token?: (string|null);
+
+    /**
+     * Creates a new P_LoginReq_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_LoginReq_SC instance
+     */
+    static create(properties: P_LoginReq_SC.$Shape): P_LoginReq_SC & P_LoginReq_SC.$Shape;
+    static create(properties?: P_LoginReq_SC.$Properties): P_LoginReq_SC;
+
+    /**
+     * Encodes the specified P_LoginReq_SC message. Does not implicitly {@link P_LoginReq_SC.verify|verify} messages.
+     * @param message P_LoginReq_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_LoginReq_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_LoginReq_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_LoginReq_SC & P_LoginReq_SC.$Shape} P_LoginReq_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_LoginReq_SC & P_LoginReq_SC.$Shape;
+}
+
+export namespace P_LoginReq_SC {
+
+    /** Properties of a P_LoginReq_SC. */
+    interface $Properties {
+
+        /** P_LoginReq_SC error_message */
+        error_message?: (string|null);
+
+        /** P_LoginReq_SC token */
+        token?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_LoginReq_SC. */
+    type $Shape = P_LoginReq_SC.$Properties;
+}
+
+/**
+ * Properties of a P_UserHeartbeat.
+ * @deprecated Use P_UserHeartbeat.$Properties instead.
+ */
+export interface IP_UserHeartbeat extends P_UserHeartbeat.$Properties {
+}
+
+/** Represents a P_UserHeartbeat. */
+export class P_UserHeartbeat {
+
+    /**
+     * Constructs a new P_UserHeartbeat.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_UserHeartbeat.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_UserHeartbeat time. */
+    time?: (number|null);
+
+    /**
+     * Creates a new P_UserHeartbeat instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_UserHeartbeat instance
+     */
+    static create(properties: P_UserHeartbeat.$Shape): P_UserHeartbeat & P_UserHeartbeat.$Shape;
+    static create(properties?: P_UserHeartbeat.$Properties): P_UserHeartbeat;
+
+    /**
+     * Encodes the specified P_UserHeartbeat message. Does not implicitly {@link P_UserHeartbeat.verify|verify} messages.
+     * @param message P_UserHeartbeat message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_UserHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_UserHeartbeat message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_UserHeartbeat & P_UserHeartbeat.$Shape} P_UserHeartbeat
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UserHeartbeat & P_UserHeartbeat.$Shape;
+}
+
+export namespace P_UserHeartbeat {
+
+    /** Properties of a P_UserHeartbeat. */
+    interface $Properties {
+
+        /** P_UserHeartbeat time */
+        time?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_UserHeartbeat. */
+    type $Shape = P_UserHeartbeat.$Properties;
+}
+
+/**
+ * Properties of a P_Chat_CS.
+ * @deprecated Use P_Chat_CS.$Properties instead.
+ */
+export interface IP_Chat_CS extends P_Chat_CS.$Properties {
+}
+
+/** Represents a P_Chat_CS. */
+export class P_Chat_CS {
+
+    /**
+     * Constructs a new P_Chat_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Chat_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Chat_CS req_type. */
+    req_type?: (number|null);
+
+    /** P_Chat_CS type. */
+    type?: (number|null);
+
+    /** P_Chat_CS chat_msg. */
+    chat_msg?: (string|null);
+
+    /** P_Chat_CS begin_id. */
+    begin_id?: (number|null);
+
+    /** P_Chat_CS get_count. */
+    get_count?: (number|null);
+
+    /**
+     * Creates a new P_Chat_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Chat_CS instance
+     */
+    static create(properties: P_Chat_CS.$Shape): P_Chat_CS & P_Chat_CS.$Shape;
+    static create(properties?: P_Chat_CS.$Properties): P_Chat_CS;
+
+    /**
+     * Encodes the specified P_Chat_CS message. Does not implicitly {@link P_Chat_CS.verify|verify} messages.
+     * @param message P_Chat_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Chat_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Chat_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Chat_CS & P_Chat_CS.$Shape} P_Chat_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Chat_CS & P_Chat_CS.$Shape;
+}
+
+export namespace P_Chat_CS {
+
+    /** Properties of a P_Chat_CS. */
+    interface $Properties {
+
+        /** P_Chat_CS req_type */
+        req_type?: (number|null);
+
+        /** P_Chat_CS type */
+        type?: (number|null);
+
+        /** P_Chat_CS chat_msg */
+        chat_msg?: (string|null);
+
+        /** P_Chat_CS begin_id */
+        begin_id?: (number|null);
+
+        /** P_Chat_CS get_count */
+        get_count?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Chat_CS. */
+    type $Shape = P_Chat_CS.$Properties;
+}
+
+/**
+ * Properties of a P_Chat_SC.
+ * @deprecated Use P_Chat_SC.$Properties instead.
+ */
+export interface IP_Chat_SC extends P_Chat_SC.$Properties {
+}
+
+/** Represents a P_Chat_SC. */
+export class P_Chat_SC {
+
+    /**
+     * Constructs a new P_Chat_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Chat_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Chat_SC type. */
+    type?: (number|null);
+
+    /** P_Chat_SC begin_id. */
+    begin_id?: (number|null);
+
+    /** P_Chat_SC end_id. */
+    end_id?: (number|null);
+
+    /** P_Chat_SC chat_msgs. */
+    chat_msgs: PB_ChatData.$Properties[];
+
+    /**
+     * Creates a new P_Chat_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Chat_SC instance
+     */
+    static create(properties: P_Chat_SC.$Shape): P_Chat_SC & P_Chat_SC.$Shape;
+    static create(properties?: P_Chat_SC.$Properties): P_Chat_SC;
+
+    /**
+     * Encodes the specified P_Chat_SC message. Does not implicitly {@link P_Chat_SC.verify|verify} messages.
+     * @param message P_Chat_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Chat_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Chat_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Chat_SC & P_Chat_SC.$Shape} P_Chat_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Chat_SC & P_Chat_SC.$Shape;
+}
+
+export namespace P_Chat_SC {
+
+    /** Properties of a P_Chat_SC. */
+    interface $Properties {
+
+        /** P_Chat_SC type */
+        type?: (number|null);
+
+        /** P_Chat_SC begin_id */
+        begin_id?: (number|null);
+
+        /** P_Chat_SC end_id */
+        end_id?: (number|null);
+
+        /** P_Chat_SC chat_msgs */
+        chat_msgs?: (PB_ChatData.$Properties[]|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Chat_SC. */
+    type $Shape = P_Chat_SC.$Properties;
+}
+
+/**
+ * Properties of a P_Rank_CS.
+ * @deprecated Use P_Rank_CS.$Properties instead.
+ */
+export interface IP_Rank_CS extends P_Rank_CS.$Properties {
+}
+
+/** Represents a P_Rank_CS. */
+export class P_Rank_CS {
+
+    /**
+     * Constructs a new P_Rank_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Rank_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Rank_CS rank_type. */
+    rank_type?: (number|null);
+
+    /** P_Rank_CS rank_offset. */
+    rank_offset?: (number|null);
+
+    /**
+     * Creates a new P_Rank_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Rank_CS instance
+     */
+    static create(properties: P_Rank_CS.$Shape): P_Rank_CS & P_Rank_CS.$Shape;
+    static create(properties?: P_Rank_CS.$Properties): P_Rank_CS;
+
+    /**
+     * Encodes the specified P_Rank_CS message. Does not implicitly {@link P_Rank_CS.verify|verify} messages.
+     * @param message P_Rank_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Rank_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Rank_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Rank_CS & P_Rank_CS.$Shape} P_Rank_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Rank_CS & P_Rank_CS.$Shape;
+}
+
+export namespace P_Rank_CS {
+
+    /** Properties of a P_Rank_CS. */
+    interface $Properties {
+
+        /** P_Rank_CS rank_type */
+        rank_type?: (number|null);
+
+        /** P_Rank_CS rank_offset */
+        rank_offset?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Rank_CS. */
+    type $Shape = P_Rank_CS.$Properties;
+}
+
+/**
+ * Properties of a P_Rank_SC.
+ * @deprecated Use P_Rank_SC.$Properties instead.
+ */
+export interface IP_Rank_SC extends P_Rank_SC.$Properties {
+}
+
+/** Represents a P_Rank_SC. */
+export class P_Rank_SC {
+
+    /**
+     * Constructs a new P_Rank_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Rank_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Rank_SC rank_type. */
+    rank_type?: (number|null);
+
+    /** P_Rank_SC ret. */
+    ret?: (number|null);
+
+    /** P_Rank_SC rank_list. */
+    rank_list: PB_RankNode.$Properties[];
+
+    /** P_Rank_SC has_more. */
+    has_more?: (boolean|null);
+
+    /** P_Rank_SC total. */
+    total?: (number|null);
+
+    /**
+     * Creates a new P_Rank_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Rank_SC instance
+     */
+    static create(properties: P_Rank_SC.$Shape): P_Rank_SC & P_Rank_SC.$Shape;
+    static create(properties?: P_Rank_SC.$Properties): P_Rank_SC;
+
+    /**
+     * Encodes the specified P_Rank_SC message. Does not implicitly {@link P_Rank_SC.verify|verify} messages.
+     * @param message P_Rank_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Rank_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Rank_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Rank_SC & P_Rank_SC.$Shape} P_Rank_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Rank_SC & P_Rank_SC.$Shape;
+}
+
+export namespace P_Rank_SC {
+
+    /** Properties of a P_Rank_SC. */
+    interface $Properties {
+
+        /** P_Rank_SC rank_type */
+        rank_type?: (number|null);
+
+        /** P_Rank_SC ret */
+        ret?: (number|null);
+
+        /** P_Rank_SC rank_list */
+        rank_list?: (PB_RankNode.$Properties[]|null);
+
+        /** P_Rank_SC has_more */
+        has_more?: (boolean|null);
+
+        /** P_Rank_SC total */
+        total?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Rank_SC. */
+    type $Shape = P_Rank_SC.$Properties;
+}
+
+/**
+ * Properties of a P_Arena_CS.
+ * @deprecated Use P_Arena_CS.$Properties instead.
+ */
+export interface IP_Arena_CS extends P_Arena_CS.$Properties {
+}
+
+/** Represents a P_Arena_CS. */
+export class P_Arena_CS {
+
+    /**
+     * Constructs a new P_Arena_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Arena_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Arena_CS req_type. */
+    req_type?: (number|null);
+
+    /**
+     * Creates a new P_Arena_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Arena_CS instance
+     */
+    static create(properties: P_Arena_CS.$Shape): P_Arena_CS & P_Arena_CS.$Shape;
+    static create(properties?: P_Arena_CS.$Properties): P_Arena_CS;
+
+    /**
+     * Encodes the specified P_Arena_CS message. Does not implicitly {@link P_Arena_CS.verify|verify} messages.
+     * @param message P_Arena_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Arena_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Arena_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Arena_CS & P_Arena_CS.$Shape} P_Arena_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Arena_CS & P_Arena_CS.$Shape;
+}
+
+export namespace P_Arena_CS {
+
+    /** Properties of a P_Arena_CS. */
+    interface $Properties {
+
+        /** P_Arena_CS req_type */
+        req_type?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Arena_CS. */
+    type $Shape = P_Arena_CS.$Properties;
+}
+
+/**
+ * Properties of a P_Arena_SC.
+ * @deprecated Use P_Arena_SC.$Properties instead.
+ */
+export interface IP_Arena_SC extends P_Arena_SC.$Properties {
+}
+
+/** Represents a P_Arena_SC. */
+export class P_Arena_SC {
+
+    /**
+     * Constructs a new P_Arena_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Arena_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Arena_SC req_type. */
+    req_type?: (number|null);
+
+    /** P_Arena_SC ret. */
+    ret?: (number|null);
+
+    /** P_Arena_SC score. */
+    score?: (number|null);
+
+    /** P_Arena_SC remain_daily_challenge. */
+    remain_daily_challenge?: (number|null);
+
+    /** P_Arena_SC remain_daily_free_refresh. */
+    remain_daily_free_refresh?: (number|null);
+
+    /** P_Arena_SC opponents. */
+    opponents: PB_ArenaOpponentInfo.$Properties[];
+
+    /**
+     * Creates a new P_Arena_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Arena_SC instance
+     */
+    static create(properties: P_Arena_SC.$Shape): P_Arena_SC & P_Arena_SC.$Shape;
+    static create(properties?: P_Arena_SC.$Properties): P_Arena_SC;
+
+    /**
+     * Encodes the specified P_Arena_SC message. Does not implicitly {@link P_Arena_SC.verify|verify} messages.
+     * @param message P_Arena_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Arena_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Arena_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Arena_SC & P_Arena_SC.$Shape} P_Arena_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Arena_SC & P_Arena_SC.$Shape;
+}
+
+export namespace P_Arena_SC {
+
+    /** Properties of a P_Arena_SC. */
+    interface $Properties {
+
+        /** P_Arena_SC req_type */
+        req_type?: (number|null);
+
+        /** P_Arena_SC ret */
+        ret?: (number|null);
+
+        /** P_Arena_SC score */
+        score?: (number|null);
+
+        /** P_Arena_SC remain_daily_challenge */
+        remain_daily_challenge?: (number|null);
+
+        /** P_Arena_SC remain_daily_free_refresh */
+        remain_daily_free_refresh?: (number|null);
+
+        /** P_Arena_SC opponents */
+        opponents?: (PB_ArenaOpponentInfo.$Properties[]|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Arena_SC. */
+    type $Shape = P_Arena_SC.$Properties;
+}
+
+/**
+ * Properties of a P_ArenaBattleLog_SC.
+ * @deprecated Use P_ArenaBattleLog_SC.$Properties instead.
+ */
+export interface IP_ArenaBattleLog_SC extends P_ArenaBattleLog_SC.$Properties {
+}
+
+/** Represents a P_ArenaBattleLog_SC. */
+export class P_ArenaBattleLog_SC {
+
+    /**
+     * Constructs a new P_ArenaBattleLog_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_ArenaBattleLog_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_ArenaBattleLog_SC ret. */
+    ret?: (number|null);
+
+    /** P_ArenaBattleLog_SC battle_logs. */
+    battle_logs: PB_ArenaBattleLog.$Properties[];
+
+    /**
+     * Creates a new P_ArenaBattleLog_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_ArenaBattleLog_SC instance
+     */
+    static create(properties: P_ArenaBattleLog_SC.$Shape): P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape;
+    static create(properties?: P_ArenaBattleLog_SC.$Properties): P_ArenaBattleLog_SC;
+
+    /**
+     * Encodes the specified P_ArenaBattleLog_SC message. Does not implicitly {@link P_ArenaBattleLog_SC.verify|verify} messages.
+     * @param message P_ArenaBattleLog_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_ArenaBattleLog_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_ArenaBattleLog_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape} P_ArenaBattleLog_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape;
+}
+
+export namespace P_ArenaBattleLog_SC {
+
+    /** Properties of a P_ArenaBattleLog_SC. */
+    interface $Properties {
+
+        /** P_ArenaBattleLog_SC ret */
+        ret?: (number|null);
+
+        /** P_ArenaBattleLog_SC battle_logs */
+        battle_logs?: (PB_ArenaBattleLog.$Properties[]|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_ArenaBattleLog_SC. */
+    type $Shape = P_ArenaBattleLog_SC.$Properties;
+}
+
+/**
+ * Properties of a P_UeServer_CS.
+ * @deprecated Use P_UeServer_CS.$Properties instead.
+ */
+export interface IP_UeServer_CS extends P_UeServer_CS.$Properties {
+}
+
+/** Represents a P_UeServer_CS. */
+export class P_UeServer_CS {
+
+    /**
+     * Constructs a new P_UeServer_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_UeServer_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_UeServer_CS param. */
+    param: number[];
+
+    /**
+     * Creates a new P_UeServer_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_UeServer_CS instance
+     */
+    static create(properties: P_UeServer_CS.$Shape): P_UeServer_CS & P_UeServer_CS.$Shape;
+    static create(properties?: P_UeServer_CS.$Properties): P_UeServer_CS;
+
+    /**
+     * Encodes the specified P_UeServer_CS message. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
+     * @param message P_UeServer_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_UeServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_UeServer_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_CS & P_UeServer_CS.$Shape;
+}
+
+export namespace P_UeServer_CS {
+
+    /** Properties of a P_UeServer_CS. */
+    interface $Properties {
+
+        /** P_UeServer_CS param */
+        param?: (number[]|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_UeServer_CS. */
+    type $Shape = P_UeServer_CS.$Properties;
+}
+
+/**
+ * Properties of a P_UeServer_SC.
+ * @deprecated Use P_UeServer_SC.$Properties instead.
+ */
+export interface IP_UeServer_SC extends P_UeServer_SC.$Properties {
+}
+
+/** Represents a P_UeServer_SC. */
+export class P_UeServer_SC {
+
+    /**
+     * Constructs a new P_UeServer_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_UeServer_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_UeServer_SC ret. */
+    ret?: (number|null);
+
+    /** P_UeServer_SC server_ip. */
+    server_ip?: (string|null);
+
+    /** P_UeServer_SC server_port. */
+    server_port?: (number|null);
+
+    /**
+     * Creates a new P_UeServer_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_UeServer_SC instance
+     */
+    static create(properties: P_UeServer_SC.$Shape): P_UeServer_SC & P_UeServer_SC.$Shape;
+    static create(properties?: P_UeServer_SC.$Properties): P_UeServer_SC;
+
+    /**
+     * Encodes the specified P_UeServer_SC message. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
+     * @param message P_UeServer_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_UeServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_UeServer_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_SC & P_UeServer_SC.$Shape;
+}
+
+export namespace P_UeServer_SC {
+
+    /** Properties of a P_UeServer_SC. */
+    interface $Properties {
+
+        /** P_UeServer_SC ret */
+        ret?: (number|null);
+
+        /** P_UeServer_SC server_ip */
+        server_ip?: (string|null);
+
+        /** P_UeServer_SC server_port */
+        server_port?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_UeServer_SC. */
+    type $Shape = P_UeServer_SC.$Properties;
+}
+
+/**
+ * Properties of a P_GasBattle_CS.
+ * @deprecated Use P_GasBattle_CS.$Properties instead.
+ */
+export interface IP_GasBattle_CS extends P_GasBattle_CS.$Properties {
+}
+
+/** Represents a P_GasBattle_CS. */
+export class P_GasBattle_CS {
+
+    /**
+     * Constructs a new P_GasBattle_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_GasBattle_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_GasBattle_CS req_type. */
+    req_type?: (number|null);
+
+    /** P_GasBattle_CS battle_type. */
+    battle_type?: (number|null);
+
+    /** P_GasBattle_CS target_id. */
+    target_id?: (number|null);
+
+    /** P_GasBattle_CS report_key. */
+    report_key?: (string|null);
+
+    /**
+     * Creates a new P_GasBattle_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_GasBattle_CS instance
+     */
+    static create(properties: P_GasBattle_CS.$Shape): P_GasBattle_CS & P_GasBattle_CS.$Shape;
+    static create(properties?: P_GasBattle_CS.$Properties): P_GasBattle_CS;
+
+    /**
+     * Encodes the specified P_GasBattle_CS message. Does not implicitly {@link P_GasBattle_CS.verify|verify} messages.
+     * @param message P_GasBattle_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_GasBattle_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_GasBattle_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_GasBattle_CS & P_GasBattle_CS.$Shape} P_GasBattle_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GasBattle_CS & P_GasBattle_CS.$Shape;
+}
+
+export namespace P_GasBattle_CS {
+
+    /** Properties of a P_GasBattle_CS. */
+    interface $Properties {
+
+        /** P_GasBattle_CS req_type */
+        req_type?: (number|null);
+
+        /** P_GasBattle_CS battle_type */
+        battle_type?: (number|null);
+
+        /** P_GasBattle_CS target_id */
+        target_id?: (number|null);
+
+        /** P_GasBattle_CS report_key */
+        report_key?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_GasBattle_CS. */
+    type $Shape = P_GasBattle_CS.$Properties;
+}
+
+/**
+ * Properties of a P_GasBattle_SC.
+ * @deprecated Use P_GasBattle_SC.$Properties instead.
+ */
+export interface IP_GasBattle_SC extends P_GasBattle_SC.$Properties {
+}
+
+/** Represents a P_GasBattle_SC. */
+export class P_GasBattle_SC {
+
+    /**
+     * Constructs a new P_GasBattle_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_GasBattle_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_GasBattle_SC ret_type. */
+    ret_type?: (number|null);
+
+    /** P_GasBattle_SC battle_type. */
+    battle_type?: (number|null);
+
+    /** P_GasBattle_SC target_id. */
+    target_id?: (number|null);
+
+    /** P_GasBattle_SC total_matches. */
+    total_matches?: (number|null);
+
+    /** P_GasBattle_SC series_result. */
+    series_result?: (number|null);
+
+    /** P_GasBattle_SC win_matches. */
+    win_matches?: (number|null);
+
+    /** P_GasBattle_SC matches. */
+    matches: PB_BattleMatchResult.$Properties[];
+
+    /** P_GasBattle_SC score_change. */
+    score_change?: (number|null);
+
+    /** P_GasBattle_SC score_after. */
+    score_after?: (number|null);
+
+    /**
+     * Creates a new P_GasBattle_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_GasBattle_SC instance
+     */
+    static create(properties: P_GasBattle_SC.$Shape): P_GasBattle_SC & P_GasBattle_SC.$Shape;
+    static create(properties?: P_GasBattle_SC.$Properties): P_GasBattle_SC;
+
+    /**
+     * Encodes the specified P_GasBattle_SC message. Does not implicitly {@link P_GasBattle_SC.verify|verify} messages.
+     * @param message P_GasBattle_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_GasBattle_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_GasBattle_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_GasBattle_SC & P_GasBattle_SC.$Shape} P_GasBattle_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GasBattle_SC & P_GasBattle_SC.$Shape;
+}
+
+export namespace P_GasBattle_SC {
+
+    /** Properties of a P_GasBattle_SC. */
+    interface $Properties {
+
+        /** P_GasBattle_SC ret_type */
+        ret_type?: (number|null);
+
+        /** P_GasBattle_SC battle_type */
+        battle_type?: (number|null);
+
+        /** P_GasBattle_SC target_id */
+        target_id?: (number|null);
+
+        /** P_GasBattle_SC total_matches */
+        total_matches?: (number|null);
+
+        /** P_GasBattle_SC series_result */
+        series_result?: (number|null);
+
+        /** P_GasBattle_SC win_matches */
+        win_matches?: (number|null);
+
+        /** P_GasBattle_SC matches */
+        matches?: (PB_BattleMatchResult.$Properties[]|null);
+
+        /** P_GasBattle_SC score_change */
+        score_change?: (number|null);
+
+        /** P_GasBattle_SC score_after */
+        score_after?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_GasBattle_SC. */
+    type $Shape = P_GasBattle_SC.$Properties;
 }
 
 /**
@@ -3111,6 +4604,9 @@ export class P_SceneEnter_CS {
     /** P_SceneEnter_CS activity_id. */
     activity_id?: (number|null);
 
+    /** P_SceneEnter_CS line_id. */
+    line_id?: (number|null);
+
     /**
      * Creates a new P_SceneEnter_CS instance using the specified properties.
      * @param [properties] Properties to set
@@ -3149,6 +4645,9 @@ export namespace P_SceneEnter_CS {
         /** P_SceneEnter_CS activity_id */
         activity_id?: (number|null);
 
+        /** P_SceneEnter_CS line_id */
+        line_id?: (number|null);
+
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
@@ -3182,20 +4681,14 @@ export class P_SceneEnter_SC {
     /** P_SceneEnter_SC error. */
     error?: (string|null);
 
-    /** P_SceneEnter_SC scene_ip. */
-    scene_ip?: (string|null);
-
-    /** P_SceneEnter_SC scene_port. */
-    scene_port?: (number|null);
-
-    /** P_SceneEnter_SC token. */
-    token?: (string|null);
-
-    /** P_SceneEnter_SC expire_time. */
-    expire_time?: (number|null);
-
     /** P_SceneEnter_SC scene_id. */
     scene_id?: (number|null);
+
+    /** P_SceneEnter_SC remote_scene. */
+    remote_scene?: (boolean|null);
+
+    /** P_SceneEnter_SC line_id. */
+    line_id?: (number|null);
 
     /**
      * Creates a new P_SceneEnter_SC instance using the specified properties.
@@ -3235,20 +4728,14 @@ export namespace P_SceneEnter_SC {
         /** P_SceneEnter_SC error */
         error?: (string|null);
 
-        /** P_SceneEnter_SC scene_ip */
-        scene_ip?: (string|null);
-
-        /** P_SceneEnter_SC scene_port */
-        scene_port?: (number|null);
-
-        /** P_SceneEnter_SC token */
-        token?: (string|null);
-
-        /** P_SceneEnter_SC expire_time */
-        expire_time?: (number|null);
-
         /** P_SceneEnter_SC scene_id */
         scene_id?: (number|null);
+
+        /** P_SceneEnter_SC remote_scene */
+        remote_scene?: (boolean|null);
+
+        /** P_SceneEnter_SC line_id */
+        line_id?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
@@ -3256,148 +4743,6 @@ export namespace P_SceneEnter_SC {
 
     /** Shape of a P_SceneEnter_SC. */
     type $Shape = P_SceneEnter_SC.$Properties;
-}
-
-/**
- * Properties of a P_SceneAuth_CS.
- * @deprecated Use P_SceneAuth_CS.$Properties instead.
- */
-export interface IP_SceneAuth_CS extends P_SceneAuth_CS.$Properties {
-}
-
-/** Represents a P_SceneAuth_CS. */
-export class P_SceneAuth_CS {
-
-    /**
-     * Constructs a new P_SceneAuth_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_SceneAuth_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_SceneAuth_CS role_uid. */
-    role_uid?: (number|null);
-
-    /** P_SceneAuth_CS token. */
-    token?: (string|null);
-
-    /**
-     * Creates a new P_SceneAuth_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_SceneAuth_CS instance
-     */
-    static create(properties: P_SceneAuth_CS.$Shape): P_SceneAuth_CS & P_SceneAuth_CS.$Shape;
-    static create(properties?: P_SceneAuth_CS.$Properties): P_SceneAuth_CS;
-
-    /**
-     * Encodes the specified P_SceneAuth_CS message. Does not implicitly {@link P_SceneAuth_CS.verify|verify} messages.
-     * @param message P_SceneAuth_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_SceneAuth_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_SceneAuth_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_SceneAuth_CS & P_SceneAuth_CS.$Shape} P_SceneAuth_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneAuth_CS & P_SceneAuth_CS.$Shape;
-}
-
-export namespace P_SceneAuth_CS {
-
-    /** Properties of a P_SceneAuth_CS. */
-    interface $Properties {
-
-        /** P_SceneAuth_CS role_uid */
-        role_uid?: (number|null);
-
-        /** P_SceneAuth_CS token */
-        token?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_SceneAuth_CS. */
-    type $Shape = P_SceneAuth_CS.$Properties;
-}
-
-/**
- * Properties of a P_SceneAuth_SC.
- * @deprecated Use P_SceneAuth_SC.$Properties instead.
- */
-export interface IP_SceneAuth_SC extends P_SceneAuth_SC.$Properties {
-}
-
-/** Represents a P_SceneAuth_SC. */
-export class P_SceneAuth_SC {
-
-    /**
-     * Constructs a new P_SceneAuth_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_SceneAuth_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_SceneAuth_SC success. */
-    success?: (boolean|null);
-
-    /** P_SceneAuth_SC error. */
-    error?: (string|null);
-
-    /**
-     * Creates a new P_SceneAuth_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_SceneAuth_SC instance
-     */
-    static create(properties: P_SceneAuth_SC.$Shape): P_SceneAuth_SC & P_SceneAuth_SC.$Shape;
-    static create(properties?: P_SceneAuth_SC.$Properties): P_SceneAuth_SC;
-
-    /**
-     * Encodes the specified P_SceneAuth_SC message. Does not implicitly {@link P_SceneAuth_SC.verify|verify} messages.
-     * @param message P_SceneAuth_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_SceneAuth_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_SceneAuth_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_SceneAuth_SC & P_SceneAuth_SC.$Shape} P_SceneAuth_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneAuth_SC & P_SceneAuth_SC.$Shape;
-}
-
-export namespace P_SceneAuth_SC {
-
-    /** Properties of a P_SceneAuth_SC. */
-    interface $Properties {
-
-        /** P_SceneAuth_SC success */
-        success?: (boolean|null);
-
-        /** P_SceneAuth_SC error */
-        error?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_SceneAuth_SC. */
-    type $Shape = P_SceneAuth_SC.$Properties;
 }
 
 /**
@@ -3543,488 +4888,80 @@ export namespace P_SceneLeave_SC {
 }
 
 /**
- * Properties of a P_LoginReq_CS.
- * @deprecated Use P_LoginReq_CS.$Properties instead.
+ * Properties of a P_SceneKick_SC.
+ * @deprecated Use P_SceneKick_SC.$Properties instead.
  */
-export interface IP_LoginReq_CS extends P_LoginReq_CS.$Properties {
+export interface IP_SceneKick_SC extends P_SceneKick_SC.$Properties {
 }
 
-/** Represents a P_LoginReq_CS. */
-export class P_LoginReq_CS {
+/** Represents a P_SceneKick_SC. */
+export class P_SceneKick_SC {
 
     /**
-     * Constructs a new P_LoginReq_CS.
+     * Constructs a new P_SceneKick_SC.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_LoginReq_CS.$Properties);
+    constructor(properties?: P_SceneKick_SC.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_LoginReq_CS login_user_name. */
-    login_user_name?: (string|null);
+    /** P_SceneKick_SC scene_id. */
+    scene_id?: (number|null);
 
-    /** P_LoginReq_CS token. */
-    token?: (string|null);
+    /** P_SceneKick_SC line_id. */
+    line_id?: (number|null);
+
+    /** P_SceneKick_SC reason. */
+    reason?: (string|null);
 
     /**
-     * Creates a new P_LoginReq_CS instance using the specified properties.
+     * Creates a new P_SceneKick_SC instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_LoginReq_CS instance
+     * @returns P_SceneKick_SC instance
      */
-    static create(properties: P_LoginReq_CS.$Shape): P_LoginReq_CS & P_LoginReq_CS.$Shape;
-    static create(properties?: P_LoginReq_CS.$Properties): P_LoginReq_CS;
+    static create(properties: P_SceneKick_SC.$Shape): P_SceneKick_SC & P_SceneKick_SC.$Shape;
+    static create(properties?: P_SceneKick_SC.$Properties): P_SceneKick_SC;
 
     /**
-     * Encodes the specified P_LoginReq_CS message. Does not implicitly {@link P_LoginReq_CS.verify|verify} messages.
-     * @param message P_LoginReq_CS message or plain object to encode
+     * Encodes the specified P_SceneKick_SC message. Does not implicitly {@link P_SceneKick_SC.verify|verify} messages.
+     * @param message P_SceneKick_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_LoginReq_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_SceneKick_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_LoginReq_CS message from the specified reader or buffer.
+     * Decodes a P_SceneKick_SC message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_LoginReq_CS & P_LoginReq_CS.$Shape} P_LoginReq_CS
+     * @returns {P_SceneKick_SC & P_SceneKick_SC.$Shape} P_SceneKick_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_LoginReq_CS & P_LoginReq_CS.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_SceneKick_SC & P_SceneKick_SC.$Shape;
 }
 
-export namespace P_LoginReq_CS {
+export namespace P_SceneKick_SC {
 
-    /** Properties of a P_LoginReq_CS. */
+    /** Properties of a P_SceneKick_SC. */
     interface $Properties {
 
-        /** P_LoginReq_CS login_user_name */
-        login_user_name?: (string|null);
+        /** P_SceneKick_SC scene_id */
+        scene_id?: (number|null);
 
-        /** P_LoginReq_CS token */
-        token?: (string|null);
+        /** P_SceneKick_SC line_id */
+        line_id?: (number|null);
+
+        /** P_SceneKick_SC reason */
+        reason?: (string|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_LoginReq_CS. */
-    type $Shape = P_LoginReq_CS.$Properties;
-}
-
-/**
- * Properties of a P_LoginReq_SC.
- * @deprecated Use P_LoginReq_SC.$Properties instead.
- */
-export interface IP_LoginReq_SC extends P_LoginReq_SC.$Properties {
-}
-
-/** Represents a P_LoginReq_SC. */
-export class P_LoginReq_SC {
-
-    /**
-     * Constructs a new P_LoginReq_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_LoginReq_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_LoginReq_SC error_message. */
-    error_message?: (string|null);
-
-    /** P_LoginReq_SC token. */
-    token?: (string|null);
-
-    /**
-     * Creates a new P_LoginReq_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_LoginReq_SC instance
-     */
-    static create(properties: P_LoginReq_SC.$Shape): P_LoginReq_SC & P_LoginReq_SC.$Shape;
-    static create(properties?: P_LoginReq_SC.$Properties): P_LoginReq_SC;
-
-    /**
-     * Encodes the specified P_LoginReq_SC message. Does not implicitly {@link P_LoginReq_SC.verify|verify} messages.
-     * @param message P_LoginReq_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_LoginReq_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_LoginReq_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_LoginReq_SC & P_LoginReq_SC.$Shape} P_LoginReq_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_LoginReq_SC & P_LoginReq_SC.$Shape;
-}
-
-export namespace P_LoginReq_SC {
-
-    /** Properties of a P_LoginReq_SC. */
-    interface $Properties {
-
-        /** P_LoginReq_SC error_message */
-        error_message?: (string|null);
-
-        /** P_LoginReq_SC token */
-        token?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_LoginReq_SC. */
-    type $Shape = P_LoginReq_SC.$Properties;
-}
-
-/**
- * Properties of a P_GM_CS.
- * @deprecated Use P_GM_CS.$Properties instead.
- */
-export interface IP_GM_CS extends P_GM_CS.$Properties {
-}
-
-/** Represents a P_GM_CS. */
-export class P_GM_CS {
-
-    /**
-     * Constructs a new P_GM_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_GM_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_GM_CS params. */
-    params?: (string|null);
-
-    /**
-     * Creates a new P_GM_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_GM_CS instance
-     */
-    static create(properties: P_GM_CS.$Shape): P_GM_CS & P_GM_CS.$Shape;
-    static create(properties?: P_GM_CS.$Properties): P_GM_CS;
-
-    /**
-     * Encodes the specified P_GM_CS message. Does not implicitly {@link P_GM_CS.verify|verify} messages.
-     * @param message P_GM_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_GM_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_GM_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_GM_CS & P_GM_CS.$Shape} P_GM_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GM_CS & P_GM_CS.$Shape;
-}
-
-export namespace P_GM_CS {
-
-    /** Properties of a P_GM_CS. */
-    interface $Properties {
-
-        /** P_GM_CS params */
-        params?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_GM_CS. */
-    type $Shape = P_GM_CS.$Properties;
-}
-
-/**
- * Properties of a P_GM_SC.
- * @deprecated Use P_GM_SC.$Properties instead.
- */
-export interface IP_GM_SC extends P_GM_SC.$Properties {
-}
-
-/** Represents a P_GM_SC. */
-export class P_GM_SC {
-
-    /**
-     * Constructs a new P_GM_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_GM_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_GM_SC params. */
-    params?: (string|null);
-
-    /** P_GM_SC ret. */
-    ret?: (number|null);
-
-    /**
-     * Creates a new P_GM_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_GM_SC instance
-     */
-    static create(properties: P_GM_SC.$Shape): P_GM_SC & P_GM_SC.$Shape;
-    static create(properties?: P_GM_SC.$Properties): P_GM_SC;
-
-    /**
-     * Encodes the specified P_GM_SC message. Does not implicitly {@link P_GM_SC.verify|verify} messages.
-     * @param message P_GM_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_GM_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_GM_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_GM_SC & P_GM_SC.$Shape} P_GM_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GM_SC & P_GM_SC.$Shape;
-}
-
-export namespace P_GM_SC {
-
-    /** Properties of a P_GM_SC. */
-    interface $Properties {
-
-        /** P_GM_SC params */
-        params?: (string|null);
-
-        /** P_GM_SC ret */
-        ret?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_GM_SC. */
-    type $Shape = P_GM_SC.$Properties;
-}
-
-/**
- * Properties of a P_UeServer_CS.
- * @deprecated Use P_UeServer_CS.$Properties instead.
- */
-export interface IP_UeServer_CS extends P_UeServer_CS.$Properties {
-}
-
-/** Represents a P_UeServer_CS. */
-export class P_UeServer_CS {
-
-    /**
-     * Constructs a new P_UeServer_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_UeServer_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_UeServer_CS param. */
-    param: number[];
-
-    /**
-     * Creates a new P_UeServer_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_UeServer_CS instance
-     */
-    static create(properties: P_UeServer_CS.$Shape): P_UeServer_CS & P_UeServer_CS.$Shape;
-    static create(properties?: P_UeServer_CS.$Properties): P_UeServer_CS;
-
-    /**
-     * Encodes the specified P_UeServer_CS message. Does not implicitly {@link P_UeServer_CS.verify|verify} messages.
-     * @param message P_UeServer_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_UeServer_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_UeServer_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_UeServer_CS & P_UeServer_CS.$Shape} P_UeServer_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_CS & P_UeServer_CS.$Shape;
-}
-
-export namespace P_UeServer_CS {
-
-    /** Properties of a P_UeServer_CS. */
-    interface $Properties {
-
-        /** P_UeServer_CS param */
-        param?: (number[]|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_UeServer_CS. */
-    type $Shape = P_UeServer_CS.$Properties;
-}
-
-/**
- * Properties of a P_UeServer_SC.
- * @deprecated Use P_UeServer_SC.$Properties instead.
- */
-export interface IP_UeServer_SC extends P_UeServer_SC.$Properties {
-}
-
-/** Represents a P_UeServer_SC. */
-export class P_UeServer_SC {
-
-    /**
-     * Constructs a new P_UeServer_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_UeServer_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_UeServer_SC ret. */
-    ret?: (number|null);
-
-    /** P_UeServer_SC server_ip. */
-    server_ip?: (string|null);
-
-    /** P_UeServer_SC server_port. */
-    server_port?: (number|null);
-
-    /**
-     * Creates a new P_UeServer_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_UeServer_SC instance
-     */
-    static create(properties: P_UeServer_SC.$Shape): P_UeServer_SC & P_UeServer_SC.$Shape;
-    static create(properties?: P_UeServer_SC.$Properties): P_UeServer_SC;
-
-    /**
-     * Encodes the specified P_UeServer_SC message. Does not implicitly {@link P_UeServer_SC.verify|verify} messages.
-     * @param message P_UeServer_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_UeServer_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_UeServer_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_UeServer_SC & P_UeServer_SC.$Shape} P_UeServer_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UeServer_SC & P_UeServer_SC.$Shape;
-}
-
-export namespace P_UeServer_SC {
-
-    /** Properties of a P_UeServer_SC. */
-    interface $Properties {
-
-        /** P_UeServer_SC ret */
-        ret?: (number|null);
-
-        /** P_UeServer_SC server_ip */
-        server_ip?: (string|null);
-
-        /** P_UeServer_SC server_port */
-        server_port?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_UeServer_SC. */
-    type $Shape = P_UeServer_SC.$Properties;
-}
-
-/**
- * Properties of a P_UserHeartbeat.
- * @deprecated Use P_UserHeartbeat.$Properties instead.
- */
-export interface IP_UserHeartbeat extends P_UserHeartbeat.$Properties {
-}
-
-/** Represents a P_UserHeartbeat. */
-export class P_UserHeartbeat {
-
-    /**
-     * Constructs a new P_UserHeartbeat.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_UserHeartbeat.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_UserHeartbeat time. */
-    time?: (number|null);
-
-    /**
-     * Creates a new P_UserHeartbeat instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_UserHeartbeat instance
-     */
-    static create(properties: P_UserHeartbeat.$Shape): P_UserHeartbeat & P_UserHeartbeat.$Shape;
-    static create(properties?: P_UserHeartbeat.$Properties): P_UserHeartbeat;
-
-    /**
-     * Encodes the specified P_UserHeartbeat message. Does not implicitly {@link P_UserHeartbeat.verify|verify} messages.
-     * @param message P_UserHeartbeat message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_UserHeartbeat.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_UserHeartbeat message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_UserHeartbeat & P_UserHeartbeat.$Shape} P_UserHeartbeat
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UserHeartbeat & P_UserHeartbeat.$Shape;
-}
-
-export namespace P_UserHeartbeat {
-
-    /** Properties of a P_UserHeartbeat. */
-    interface $Properties {
-
-        /** P_UserHeartbeat time */
-        time?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_UserHeartbeat. */
-    type $Shape = P_UserHeartbeat.$Properties;
+    /** Shape of a P_SceneKick_SC. */
+    type $Shape = P_SceneKick_SC.$Properties;
 }
 
 /**
@@ -4173,374 +5110,6 @@ export namespace P_SyncRoleInfoRet_SC {
 
     /** Shape of a P_SyncRoleInfoRet_SC. */
     type $Shape = P_SyncRoleInfoRet_SC.$Properties;
-}
-
-/**
- * Properties of a P_Chat_CS.
- * @deprecated Use P_Chat_CS.$Properties instead.
- */
-export interface IP_Chat_CS extends P_Chat_CS.$Properties {
-}
-
-/** Represents a P_Chat_CS. */
-export class P_Chat_CS {
-
-    /**
-     * Constructs a new P_Chat_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_Chat_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_Chat_CS req_type. */
-    req_type?: (number|null);
-
-    /** P_Chat_CS type. */
-    type?: (number|null);
-
-    /** P_Chat_CS chat_msg. */
-    chat_msg?: (string|null);
-
-    /** P_Chat_CS begin_id. */
-    begin_id?: (number|null);
-
-    /** P_Chat_CS get_count. */
-    get_count?: (number|null);
-
-    /**
-     * Creates a new P_Chat_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_Chat_CS instance
-     */
-    static create(properties: P_Chat_CS.$Shape): P_Chat_CS & P_Chat_CS.$Shape;
-    static create(properties?: P_Chat_CS.$Properties): P_Chat_CS;
-
-    /**
-     * Encodes the specified P_Chat_CS message. Does not implicitly {@link P_Chat_CS.verify|verify} messages.
-     * @param message P_Chat_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_Chat_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_Chat_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_Chat_CS & P_Chat_CS.$Shape} P_Chat_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Chat_CS & P_Chat_CS.$Shape;
-}
-
-export namespace P_Chat_CS {
-
-    /** Properties of a P_Chat_CS. */
-    interface $Properties {
-
-        /** P_Chat_CS req_type */
-        req_type?: (number|null);
-
-        /** P_Chat_CS type */
-        type?: (number|null);
-
-        /** P_Chat_CS chat_msg */
-        chat_msg?: (string|null);
-
-        /** P_Chat_CS begin_id */
-        begin_id?: (number|null);
-
-        /** P_Chat_CS get_count */
-        get_count?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_Chat_CS. */
-    type $Shape = P_Chat_CS.$Properties;
-}
-
-/**
- * Properties of a P_Chat_SC.
- * @deprecated Use P_Chat_SC.$Properties instead.
- */
-export interface IP_Chat_SC extends P_Chat_SC.$Properties {
-}
-
-/** Represents a P_Chat_SC. */
-export class P_Chat_SC {
-
-    /**
-     * Constructs a new P_Chat_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_Chat_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_Chat_SC type. */
-    type?: (number|null);
-
-    /** P_Chat_SC begin_id. */
-    begin_id?: (number|null);
-
-    /** P_Chat_SC end_id. */
-    end_id?: (number|null);
-
-    /** P_Chat_SC chat_msgs. */
-    chat_msgs: PB_ChatData.$Properties[];
-
-    /**
-     * Creates a new P_Chat_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_Chat_SC instance
-     */
-    static create(properties: P_Chat_SC.$Shape): P_Chat_SC & P_Chat_SC.$Shape;
-    static create(properties?: P_Chat_SC.$Properties): P_Chat_SC;
-
-    /**
-     * Encodes the specified P_Chat_SC message. Does not implicitly {@link P_Chat_SC.verify|verify} messages.
-     * @param message P_Chat_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_Chat_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_Chat_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_Chat_SC & P_Chat_SC.$Shape} P_Chat_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Chat_SC & P_Chat_SC.$Shape;
-}
-
-export namespace P_Chat_SC {
-
-    /** Properties of a P_Chat_SC. */
-    interface $Properties {
-
-        /** P_Chat_SC type */
-        type?: (number|null);
-
-        /** P_Chat_SC begin_id */
-        begin_id?: (number|null);
-
-        /** P_Chat_SC end_id */
-        end_id?: (number|null);
-
-        /** P_Chat_SC chat_msgs */
-        chat_msgs?: (PB_ChatData.$Properties[]|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_Chat_SC. */
-    type $Shape = P_Chat_SC.$Properties;
-}
-
-/**
- * Properties of a P_GasBattle_CS.
- * @deprecated Use P_GasBattle_CS.$Properties instead.
- */
-export interface IP_GasBattle_CS extends P_GasBattle_CS.$Properties {
-}
-
-/** Represents a P_GasBattle_CS. */
-export class P_GasBattle_CS {
-
-    /**
-     * Constructs a new P_GasBattle_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_GasBattle_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_GasBattle_CS req_type. */
-    req_type?: (number|null);
-
-    /** P_GasBattle_CS battle_type. */
-    battle_type?: (number|null);
-
-    /** P_GasBattle_CS target_id. */
-    target_id?: (number|null);
-
-    /** P_GasBattle_CS report_key. */
-    report_key?: (string|null);
-
-    /**
-     * Creates a new P_GasBattle_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_GasBattle_CS instance
-     */
-    static create(properties: P_GasBattle_CS.$Shape): P_GasBattle_CS & P_GasBattle_CS.$Shape;
-    static create(properties?: P_GasBattle_CS.$Properties): P_GasBattle_CS;
-
-    /**
-     * Encodes the specified P_GasBattle_CS message. Does not implicitly {@link P_GasBattle_CS.verify|verify} messages.
-     * @param message P_GasBattle_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_GasBattle_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_GasBattle_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_GasBattle_CS & P_GasBattle_CS.$Shape} P_GasBattle_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GasBattle_CS & P_GasBattle_CS.$Shape;
-}
-
-export namespace P_GasBattle_CS {
-
-    /** Properties of a P_GasBattle_CS. */
-    interface $Properties {
-
-        /** P_GasBattle_CS req_type */
-        req_type?: (number|null);
-
-        /** P_GasBattle_CS battle_type */
-        battle_type?: (number|null);
-
-        /** P_GasBattle_CS target_id */
-        target_id?: (number|null);
-
-        /** P_GasBattle_CS report_key */
-        report_key?: (string|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_GasBattle_CS. */
-    type $Shape = P_GasBattle_CS.$Properties;
-}
-
-/**
- * Properties of a P_GasBattle_SC.
- * @deprecated Use P_GasBattle_SC.$Properties instead.
- */
-export interface IP_GasBattle_SC extends P_GasBattle_SC.$Properties {
-}
-
-/** Represents a P_GasBattle_SC. */
-export class P_GasBattle_SC {
-
-    /**
-     * Constructs a new P_GasBattle_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_GasBattle_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_GasBattle_SC ret_type. */
-    ret_type?: (number|null);
-
-    /** P_GasBattle_SC battle_type. */
-    battle_type?: (number|null);
-
-    /** P_GasBattle_SC target_id. */
-    target_id?: (number|null);
-
-    /** P_GasBattle_SC total_matches. */
-    total_matches?: (number|null);
-
-    /** P_GasBattle_SC series_result. */
-    series_result?: (number|null);
-
-    /** P_GasBattle_SC win_matches. */
-    win_matches?: (number|null);
-
-    /** P_GasBattle_SC matches. */
-    matches: PB_BattleMatchResult.$Properties[];
-
-    /** P_GasBattle_SC score_change. */
-    score_change?: (number|null);
-
-    /** P_GasBattle_SC score_after. */
-    score_after?: (number|null);
-
-    /**
-     * Creates a new P_GasBattle_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_GasBattle_SC instance
-     */
-    static create(properties: P_GasBattle_SC.$Shape): P_GasBattle_SC & P_GasBattle_SC.$Shape;
-    static create(properties?: P_GasBattle_SC.$Properties): P_GasBattle_SC;
-
-    /**
-     * Encodes the specified P_GasBattle_SC message. Does not implicitly {@link P_GasBattle_SC.verify|verify} messages.
-     * @param message P_GasBattle_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_GasBattle_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_GasBattle_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_GasBattle_SC & P_GasBattle_SC.$Shape} P_GasBattle_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GasBattle_SC & P_GasBattle_SC.$Shape;
-}
-
-export namespace P_GasBattle_SC {
-
-    /** Properties of a P_GasBattle_SC. */
-    interface $Properties {
-
-        /** P_GasBattle_SC ret_type */
-        ret_type?: (number|null);
-
-        /** P_GasBattle_SC battle_type */
-        battle_type?: (number|null);
-
-        /** P_GasBattle_SC target_id */
-        target_id?: (number|null);
-
-        /** P_GasBattle_SC total_matches */
-        total_matches?: (number|null);
-
-        /** P_GasBattle_SC series_result */
-        series_result?: (number|null);
-
-        /** P_GasBattle_SC win_matches */
-        win_matches?: (number|null);
-
-        /** P_GasBattle_SC matches */
-        matches?: (PB_BattleMatchResult.$Properties[]|null);
-
-        /** P_GasBattle_SC score_change */
-        score_change?: (number|null);
-
-        /** P_GasBattle_SC score_after */
-        score_after?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_GasBattle_SC. */
-    type $Shape = P_GasBattle_SC.$Properties;
 }
 
 /**
@@ -4940,394 +5509,287 @@ export namespace P_SyncLineupUpdate_CS {
 }
 
 /**
- * Properties of a P_Rank_CS.
- * @deprecated Use P_Rank_CS.$Properties instead.
+ * Properties of a P_UseItem_CS.
+ * @deprecated Use P_UseItem_CS.$Properties instead.
  */
-export interface IP_Rank_CS extends P_Rank_CS.$Properties {
+export interface IP_UseItem_CS extends P_UseItem_CS.$Properties {
 }
 
-/** Represents a P_Rank_CS. */
-export class P_Rank_CS {
+/** Represents a P_UseItem_CS. */
+export class P_UseItem_CS {
 
     /**
-     * Constructs a new P_Rank_CS.
+     * Constructs a new P_UseItem_CS.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_Rank_CS.$Properties);
+    constructor(properties?: P_UseItem_CS.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_Rank_CS rank_type. */
-    rank_type?: (number|null);
+    /** P_UseItem_CS slot_index. */
+    slot_index?: (number|null);
 
-    /** P_Rank_CS rank_offset. */
-    rank_offset?: (number|null);
+    /** P_UseItem_CS num. */
+    num?: (number|null);
 
     /**
-     * Creates a new P_Rank_CS instance using the specified properties.
+     * Creates a new P_UseItem_CS instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_Rank_CS instance
+     * @returns P_UseItem_CS instance
      */
-    static create(properties: P_Rank_CS.$Shape): P_Rank_CS & P_Rank_CS.$Shape;
-    static create(properties?: P_Rank_CS.$Properties): P_Rank_CS;
+    static create(properties: P_UseItem_CS.$Shape): P_UseItem_CS & P_UseItem_CS.$Shape;
+    static create(properties?: P_UseItem_CS.$Properties): P_UseItem_CS;
 
     /**
-     * Encodes the specified P_Rank_CS message. Does not implicitly {@link P_Rank_CS.verify|verify} messages.
-     * @param message P_Rank_CS message or plain object to encode
+     * Encodes the specified P_UseItem_CS message. Does not implicitly {@link P_UseItem_CS.verify|verify} messages.
+     * @param message P_UseItem_CS message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_Rank_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_UseItem_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_Rank_CS message from the specified reader or buffer.
+     * Decodes a P_UseItem_CS message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_Rank_CS & P_Rank_CS.$Shape} P_Rank_CS
+     * @returns {P_UseItem_CS & P_UseItem_CS.$Shape} P_UseItem_CS
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Rank_CS & P_Rank_CS.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UseItem_CS & P_UseItem_CS.$Shape;
 }
 
-export namespace P_Rank_CS {
+export namespace P_UseItem_CS {
 
-    /** Properties of a P_Rank_CS. */
+    /** Properties of a P_UseItem_CS. */
     interface $Properties {
 
-        /** P_Rank_CS rank_type */
-        rank_type?: (number|null);
+        /** P_UseItem_CS slot_index */
+        slot_index?: (number|null);
 
-        /** P_Rank_CS rank_offset */
-        rank_offset?: (number|null);
+        /** P_UseItem_CS num */
+        num?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_Rank_CS. */
-    type $Shape = P_Rank_CS.$Properties;
+    /** Shape of a P_UseItem_CS. */
+    type $Shape = P_UseItem_CS.$Properties;
 }
 
 /**
- * Properties of a P_Rank_SC.
- * @deprecated Use P_Rank_SC.$Properties instead.
+ * Properties of a P_UseItem_SC.
+ * @deprecated Use P_UseItem_SC.$Properties instead.
  */
-export interface IP_Rank_SC extends P_Rank_SC.$Properties {
+export interface IP_UseItem_SC extends P_UseItem_SC.$Properties {
 }
 
-/** Represents a P_Rank_SC. */
-export class P_Rank_SC {
+/** Represents a P_UseItem_SC. */
+export class P_UseItem_SC {
 
     /**
-     * Constructs a new P_Rank_SC.
+     * Constructs a new P_UseItem_SC.
      * @param [properties] Properties to set
      */
-    constructor(properties?: P_Rank_SC.$Properties);
+    constructor(properties?: P_UseItem_SC.$Properties);
 
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** P_Rank_SC rank_type. */
-    rank_type?: (number|null);
+    /** P_UseItem_SC success. */
+    success?: (boolean|null);
 
-    /** P_Rank_SC ret. */
+    /** P_UseItem_SC error. */
+    error?: (string|null);
+
+    /** P_UseItem_SC slot_index. */
+    slot_index?: (number|null);
+
+    /**
+     * Creates a new P_UseItem_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_UseItem_SC instance
+     */
+    static create(properties: P_UseItem_SC.$Shape): P_UseItem_SC & P_UseItem_SC.$Shape;
+    static create(properties?: P_UseItem_SC.$Properties): P_UseItem_SC;
+
+    /**
+     * Encodes the specified P_UseItem_SC message. Does not implicitly {@link P_UseItem_SC.verify|verify} messages.
+     * @param message P_UseItem_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_UseItem_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_UseItem_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_UseItem_SC & P_UseItem_SC.$Shape} P_UseItem_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_UseItem_SC & P_UseItem_SC.$Shape;
+}
+
+export namespace P_UseItem_SC {
+
+    /** Properties of a P_UseItem_SC. */
+    interface $Properties {
+
+        /** P_UseItem_SC success */
+        success?: (boolean|null);
+
+        /** P_UseItem_SC error */
+        error?: (string|null);
+
+        /** P_UseItem_SC slot_index */
+        slot_index?: (number|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_UseItem_SC. */
+    type $Shape = P_UseItem_SC.$Properties;
+}
+
+/**
+ * Properties of a P_GM_CS.
+ * @deprecated Use P_GM_CS.$Properties instead.
+ */
+export interface IP_GM_CS extends P_GM_CS.$Properties {
+}
+
+/** Represents a P_GM_CS. */
+export class P_GM_CS {
+
+    /**
+     * Constructs a new P_GM_CS.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_GM_CS.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_GM_CS params. */
+    params?: (string|null);
+
+    /**
+     * Creates a new P_GM_CS instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_GM_CS instance
+     */
+    static create(properties: P_GM_CS.$Shape): P_GM_CS & P_GM_CS.$Shape;
+    static create(properties?: P_GM_CS.$Properties): P_GM_CS;
+
+    /**
+     * Encodes the specified P_GM_CS message. Does not implicitly {@link P_GM_CS.verify|verify} messages.
+     * @param message P_GM_CS message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_GM_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_GM_CS message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_GM_CS & P_GM_CS.$Shape} P_GM_CS
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GM_CS & P_GM_CS.$Shape;
+}
+
+export namespace P_GM_CS {
+
+    /** Properties of a P_GM_CS. */
+    interface $Properties {
+
+        /** P_GM_CS params */
+        params?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_GM_CS. */
+    type $Shape = P_GM_CS.$Properties;
+}
+
+/**
+ * Properties of a P_GM_SC.
+ * @deprecated Use P_GM_SC.$Properties instead.
+ */
+export interface IP_GM_SC extends P_GM_SC.$Properties {
+}
+
+/** Represents a P_GM_SC. */
+export class P_GM_SC {
+
+    /**
+     * Constructs a new P_GM_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_GM_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_GM_SC params. */
+    params?: (string|null);
+
+    /** P_GM_SC ret. */
     ret?: (number|null);
 
-    /** P_Rank_SC rank_list. */
-    rank_list: PB_RankNode.$Properties[];
-
-    /** P_Rank_SC has_more. */
-    has_more?: (boolean|null);
-
-    /** P_Rank_SC total. */
-    total?: (number|null);
-
     /**
-     * Creates a new P_Rank_SC instance using the specified properties.
+     * Creates a new P_GM_SC instance using the specified properties.
      * @param [properties] Properties to set
-     * @returns P_Rank_SC instance
+     * @returns P_GM_SC instance
      */
-    static create(properties: P_Rank_SC.$Shape): P_Rank_SC & P_Rank_SC.$Shape;
-    static create(properties?: P_Rank_SC.$Properties): P_Rank_SC;
+    static create(properties: P_GM_SC.$Shape): P_GM_SC & P_GM_SC.$Shape;
+    static create(properties?: P_GM_SC.$Properties): P_GM_SC;
 
     /**
-     * Encodes the specified P_Rank_SC message. Does not implicitly {@link P_Rank_SC.verify|verify} messages.
-     * @param message P_Rank_SC message or plain object to encode
+     * Encodes the specified P_GM_SC message. Does not implicitly {@link P_GM_SC.verify|verify} messages.
+     * @param message P_GM_SC message or plain object to encode
      * @param [writer] Writer to encode to
      * @returns Writer
      */
-    static encode(message: P_Rank_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+    static encode(message: P_GM_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
 
     /**
-     * Decodes a P_Rank_SC message from the specified reader or buffer.
+     * Decodes a P_GM_SC message from the specified reader or buffer.
      * @param reader Reader or buffer to decode from
      * @param [length] Message length if known beforehand
-     * @returns {P_Rank_SC & P_Rank_SC.$Shape} P_Rank_SC
+     * @returns {P_GM_SC & P_GM_SC.$Shape} P_GM_SC
      * @throws {Error} If the payload is not a reader or valid buffer
      * @throws {$protobuf.util.ProtocolError} If required fields are missing
      */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Rank_SC & P_Rank_SC.$Shape;
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_GM_SC & P_GM_SC.$Shape;
 }
 
-export namespace P_Rank_SC {
+export namespace P_GM_SC {
 
-    /** Properties of a P_Rank_SC. */
+    /** Properties of a P_GM_SC. */
     interface $Properties {
 
-        /** P_Rank_SC rank_type */
-        rank_type?: (number|null);
+        /** P_GM_SC params */
+        params?: (string|null);
 
-        /** P_Rank_SC ret */
+        /** P_GM_SC ret */
         ret?: (number|null);
 
-        /** P_Rank_SC rank_list */
-        rank_list?: (PB_RankNode.$Properties[]|null);
-
-        /** P_Rank_SC has_more */
-        has_more?: (boolean|null);
-
-        /** P_Rank_SC total */
-        total?: (number|null);
-
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
     }
 
-    /** Shape of a P_Rank_SC. */
-    type $Shape = P_Rank_SC.$Properties;
-}
-
-/**
- * Properties of a P_Arena_CS.
- * @deprecated Use P_Arena_CS.$Properties instead.
- */
-export interface IP_Arena_CS extends P_Arena_CS.$Properties {
-}
-
-/** Represents a P_Arena_CS. */
-export class P_Arena_CS {
-
-    /**
-     * Constructs a new P_Arena_CS.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_Arena_CS.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_Arena_CS req_type. */
-    req_type?: (number|null);
-
-    /**
-     * Creates a new P_Arena_CS instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_Arena_CS instance
-     */
-    static create(properties: P_Arena_CS.$Shape): P_Arena_CS & P_Arena_CS.$Shape;
-    static create(properties?: P_Arena_CS.$Properties): P_Arena_CS;
-
-    /**
-     * Encodes the specified P_Arena_CS message. Does not implicitly {@link P_Arena_CS.verify|verify} messages.
-     * @param message P_Arena_CS message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_Arena_CS.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_Arena_CS message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_Arena_CS & P_Arena_CS.$Shape} P_Arena_CS
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Arena_CS & P_Arena_CS.$Shape;
-}
-
-export namespace P_Arena_CS {
-
-    /** Properties of a P_Arena_CS. */
-    interface $Properties {
-
-        /** P_Arena_CS req_type */
-        req_type?: (number|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_Arena_CS. */
-    type $Shape = P_Arena_CS.$Properties;
-}
-
-/**
- * Properties of a P_Arena_SC.
- * @deprecated Use P_Arena_SC.$Properties instead.
- */
-export interface IP_Arena_SC extends P_Arena_SC.$Properties {
-}
-
-/** Represents a P_Arena_SC. */
-export class P_Arena_SC {
-
-    /**
-     * Constructs a new P_Arena_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_Arena_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_Arena_SC req_type. */
-    req_type?: (number|null);
-
-    /** P_Arena_SC ret. */
-    ret?: (number|null);
-
-    /** P_Arena_SC score. */
-    score?: (number|null);
-
-    /** P_Arena_SC daily_challenge_count. */
-    daily_challenge_count?: (number|null);
-
-    /** P_Arena_SC daily_refresh_count. */
-    daily_refresh_count?: (number|null);
-
-    /** P_Arena_SC opponents. */
-    opponents: PB_ArenaOpponentInfo.$Properties[];
-
-    /**
-     * Creates a new P_Arena_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_Arena_SC instance
-     */
-    static create(properties: P_Arena_SC.$Shape): P_Arena_SC & P_Arena_SC.$Shape;
-    static create(properties?: P_Arena_SC.$Properties): P_Arena_SC;
-
-    /**
-     * Encodes the specified P_Arena_SC message. Does not implicitly {@link P_Arena_SC.verify|verify} messages.
-     * @param message P_Arena_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_Arena_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_Arena_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_Arena_SC & P_Arena_SC.$Shape} P_Arena_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Arena_SC & P_Arena_SC.$Shape;
-}
-
-export namespace P_Arena_SC {
-
-    /** Properties of a P_Arena_SC. */
-    interface $Properties {
-
-        /** P_Arena_SC req_type */
-        req_type?: (number|null);
-
-        /** P_Arena_SC ret */
-        ret?: (number|null);
-
-        /** P_Arena_SC score */
-        score?: (number|null);
-
-        /** P_Arena_SC daily_challenge_count */
-        daily_challenge_count?: (number|null);
-
-        /** P_Arena_SC daily_refresh_count */
-        daily_refresh_count?: (number|null);
-
-        /** P_Arena_SC opponents */
-        opponents?: (PB_ArenaOpponentInfo.$Properties[]|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_Arena_SC. */
-    type $Shape = P_Arena_SC.$Properties;
-}
-
-/**
- * Properties of a P_ArenaBattleLog_SC.
- * @deprecated Use P_ArenaBattleLog_SC.$Properties instead.
- */
-export interface IP_ArenaBattleLog_SC extends P_ArenaBattleLog_SC.$Properties {
-}
-
-/** Represents a P_ArenaBattleLog_SC. */
-export class P_ArenaBattleLog_SC {
-
-    /**
-     * Constructs a new P_ArenaBattleLog_SC.
-     * @param [properties] Properties to set
-     */
-    constructor(properties?: P_ArenaBattleLog_SC.$Properties);
-
-    /** Unknown fields preserved while decoding when enabled */
-    $unknowns?: Uint8Array[];
-
-    /** P_ArenaBattleLog_SC ret. */
-    ret?: (number|null);
-
-    /** P_ArenaBattleLog_SC battle_logs. */
-    battle_logs: PB_ArenaBattleLog.$Properties[];
-
-    /**
-     * Creates a new P_ArenaBattleLog_SC instance using the specified properties.
-     * @param [properties] Properties to set
-     * @returns P_ArenaBattleLog_SC instance
-     */
-    static create(properties: P_ArenaBattleLog_SC.$Shape): P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape;
-    static create(properties?: P_ArenaBattleLog_SC.$Properties): P_ArenaBattleLog_SC;
-
-    /**
-     * Encodes the specified P_ArenaBattleLog_SC message. Does not implicitly {@link P_ArenaBattleLog_SC.verify|verify} messages.
-     * @param message P_ArenaBattleLog_SC message or plain object to encode
-     * @param [writer] Writer to encode to
-     * @returns Writer
-     */
-    static encode(message: P_ArenaBattleLog_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-    /**
-     * Decodes a P_ArenaBattleLog_SC message from the specified reader or buffer.
-     * @param reader Reader or buffer to decode from
-     * @param [length] Message length if known beforehand
-     * @returns {P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape} P_ArenaBattleLog_SC
-     * @throws {Error} If the payload is not a reader or valid buffer
-     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-     */
-    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_ArenaBattleLog_SC & P_ArenaBattleLog_SC.$Shape;
-}
-
-export namespace P_ArenaBattleLog_SC {
-
-    /** Properties of a P_ArenaBattleLog_SC. */
-    interface $Properties {
-
-        /** P_ArenaBattleLog_SC ret */
-        ret?: (number|null);
-
-        /** P_ArenaBattleLog_SC battle_logs */
-        battle_logs?: (PB_ArenaBattleLog.$Properties[]|null);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-    }
-
-    /** Shape of a P_ArenaBattleLog_SC. */
-    type $Shape = P_ArenaBattleLog_SC.$Properties;
+    /** Shape of a P_GM_SC. */
+    type $Shape = P_GM_SC.$Properties;
 }
 
 /**
@@ -5509,6 +5971,9 @@ export class PB_ScenePos {
     /** PB_ScenePos pos. */
     pos?: (PB_Vector3.$Properties|null);
 
+    /** PB_ScenePos line_id. */
+    line_id?: (number|null);
+
     /**
      * Creates a new PB_ScenePos instance using the specified properties.
      * @param [properties] Properties to set
@@ -5546,6 +6011,9 @@ export namespace PB_ScenePos {
 
         /** PB_ScenePos pos */
         pos?: (PB_Vector3.$Properties|null);
+
+        /** PB_ScenePos line_id */
+        line_id?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];

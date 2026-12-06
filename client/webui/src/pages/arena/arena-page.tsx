@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { gameStore } from '@/store/game-store'
 import { arenaStore } from '@/store/arena/arena-store'
 import gameSocket from '@/services/network/connection'
-import { MHT, BattleType, ARENA_MAX_DAILY_CHALLENGE, ARENA_MAX_DAILY_REFRESH } from '@/types'
+import { MHT, BattleType } from '@/types'
 import type { P_Arena_SC } from '@/types'
 import OpponentCardPanel from '@/components/arena/opponent-card-panel'
 import OpponentDetailPanel from '@/components/arena/opponent-detail-panel'
@@ -15,11 +15,15 @@ import ArenaRankPanel from '@/components/arena/arena-rank-panel'
 import BattleLogPanel from '@/components/arena/battle-log-panel'
 import { onBattleResult, sendBattle } from '@/services/battle'
 
+/** 对手卡片固定展示行数 */
+const OPPONENT_CARD_ROWS = 5
+
 export default function ArenaPage() {
   const navigate = useNavigate()
+  const synced = arenaStore(s => s.synced)
   const score = arenaStore(s => s.score)
-  const dailyChallengeCount = arenaStore(s => s.dailyChallengeCount)
-  const dailyRefreshCount = arenaStore(s => s.dailyRefreshCount)
+  const remainChallenge = arenaStore(s => s.remainChallenge)
+  const remainFreeRefresh = arenaStore(s => s.remainFreeRefresh)
   const opponents = arenaStore(s => s.opponents)
   const showRank = arenaStore(s => s.showRank)
   const showOpponentDetail = arenaStore(s => s.showOpponentDetail)
@@ -28,7 +32,6 @@ export default function ArenaPage() {
   const setOpponents = arenaStore(s => s.setOpponents)
   const setShowArena = arenaStore(s => s.setShowArena)
   const setShowRank = arenaStore(s => s.setShowRank)
-  const setShowOpponentDetail = arenaStore(s => s.setShowOpponentDetail)
 
   const showBattleLog = arenaStore(s => s.showBattleLog)
   const setShowBattleLog = arenaStore(s => s.setShowBattleLog)
@@ -37,24 +40,22 @@ export default function ArenaPage() {
   // 注册协议处理器 + 进入竞技场
   useEffect(() => {
     const arenaHandler = (body: P_Arena_SC) => {
-      if (body.req_type === 1 && body.ret === 1) {
+      if (body.ret !== 1) return
+      if (body.req_type === 1 || body.req_type === 3) {
+        // 服务端主动同步(进入/战后)整体覆盖
         setArenaInfo(body)
-      } else if (body.req_type === 2 && body.ret === 1) {
-        setOpponents(body.opponents!)
-        arenaStore.setState({ dailyRefreshCount: body.daily_refresh_count! })
+      } else if (body.req_type === 2) {
+        setOpponents(body.opponents ?? [])
+        arenaStore.setState({
+          remainFreeRefresh: body.remain_daily_free_refresh ?? 0,
+        })
       }
     }
 
     const offArena = gameSocket.onMessage(MHT.MHT_ARENA_SC, arenaHandler)
 
-    // 注册竞技场战报回调
-    const unsub = onBattleResult(BattleType.ARENA, (body) => {
-      if (body.score_after != null) {
-        arenaStore.setState({ score: body.score_after })
-      }
-      arenaStore.setState(s => ({
-        dailyChallengeCount: (s as any).dailyChallengeCount + 1,
-      }))
+    // 注册竞技场战报回调: 积分与次数都由服务端随后推送, 这里不做本地推算
+    const unsub = onBattleResult(BattleType.ARENA, () => {
       arenaStore.setState({ showOpponentDetail: false })
     })
 
@@ -70,9 +71,9 @@ export default function ArenaPage() {
     }
   }, [setArenaInfo, setOpponents])
 
-  // 计算剩余次数
-  const remainingChallenges = Math.max(0, ARENA_MAX_DAILY_CHALLENGE - dailyChallengeCount)
-  const remainingRefresh = Math.max(0, ARENA_MAX_DAILY_REFRESH - dailyRefreshCount)
+  // 剩余次数
+  const remainingChallenges = remainChallenge ?? 0
+  const remainingRefresh = remainFreeRefresh ?? 0
 
   // 刷新对手
   const handleRefresh = useCallback(() => {
@@ -113,13 +114,19 @@ export default function ArenaPage() {
         <div className="arena-topbar-right">
           <div className="arena-score-display">
             <span className="arena-score-icon">🏆</span>
-            <span className="arena-score-value">{score}</span>
+            <span className="arena-score-value">{synced ? score : '--'}</span>
           </div>
         </div>
       </div>
 
       {/* ---- 主体区域 ---- */}
       <div className="arena-body">
+        {!synced ? (
+          <div className="arena-center-area">
+            <div className="arena-opponents-title">正在同步竞技场数据...</div>
+          </div>
+        ) : (
+          <>
         {/* 左侧按钮区 */}
         <div className="arena-side left">
           <button
@@ -142,7 +149,7 @@ export default function ArenaPage() {
         <div className="arena-center-area">
           <div className="arena-opponents-title">可挑战对手</div>
           <div className="arena-opponents-list">
-            {Array.from({ length: 5 }, (_, i) => {
+            {Array.from({ length: OPPONENT_CARD_ROWS }, (_, i) => {
               const opp = opponents[i]
               return opp ? (
                 <OpponentCardPanel
@@ -183,11 +190,13 @@ export default function ArenaPage() {
         <div className="arena-side right">
           <div className="arena-info-display">
             <div className="arena-info-item">
-              <span>挑战次数</span>
-              <span className="arena-info-value">{remainingChallenges}/{ARENA_MAX_DAILY_CHALLENGE}</span>
+              <span>剩余挑战</span>
+              <span className="arena-info-value">{remainingChallenges}</span>
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* ---- 弹窗 ---- */}

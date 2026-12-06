@@ -7,11 +7,6 @@ import { MHT } from '@/types/protobuf/mht'
 import { gameStore } from '@/store/game-store'
 import { LOCAL_STORAGE_KEYS, SESSION_STORAGE_KEYS } from '@/shared/constants/storage'
 
-/** 登录成功时调用 */
-export function resetReconnect(): void
-{
-}
-
 // ---- 注册全局重连事件监听 (模块加载时执行) ----
 
 // WS 连接后: 检测是否需要重连, 网关会自动创建 TCP, 等待连接结果即可
@@ -95,6 +90,9 @@ gameSocket.onMessage<any>(MHT.MHT_LOGIN_SC, (body) =>
   state.setToken(token)
   state.setConnected(true)
   state.setReconnecting(false)
+  state.setReconnectFailed(false)
+  // 真正完成登录才算恢复 重置重连计数
+  gameSocket.resetReconnectAttempts()
   localStorage.setItem(LOCAL_STORAGE_KEYS.LOGIN_USERNAME, state.username)
   if (state.username) sessionStorage.setItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME, state.username)
   // 保存重连凭证, 页面刷新后仍可恢复会话

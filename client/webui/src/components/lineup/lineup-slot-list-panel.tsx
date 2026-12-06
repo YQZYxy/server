@@ -14,7 +14,7 @@ interface LineupSlotListPanelProps {
 }
 
 export function LineupSlotListPanel({ heroes, onHeroClick, emptyText }: LineupSlotListPanelProps) {
-  const validHeroes = heroes!.filter(h => h.hero_id)
+  const validHeroes = (heroes ?? []).filter(h => h.hero_id)
 
   if (validHeroes.length === 0) {
     return <div className="arena-empty-hint">{emptyText}</div>

@@ -28,9 +28,10 @@ export default function ChatPage() {
   const anchorMsgIdRef = useRef(0) // loadMore前可见的第一条消息id
 
   const channel = channels[currentType]
-  const messages = channel!.messages
-  const loading = channel!.loading
-  const has_more = channel!.has_more
+  const messages = channel?.messages ?? []
+  const loading = channel?.loading ?? false
+  const has_more = channel?.has_more ?? false
+  const error = channel?.error ?? ''
 
   // 每次进入都从服务器拉最新
   useEffect(() => {
@@ -135,7 +136,13 @@ export default function ChatPage() {
           </div>
         )}
 
-        {messages.length === 0 && !loading && (
+        {error !== '' && (
+          <div className="chat-loading">
+            <span>{error}</span>
+          </div>
+        )}
+
+        {messages.length === 0 && !loading && error === '' && (
           <div className="empty-hint">暂无聊天消息</div>
         )}
 

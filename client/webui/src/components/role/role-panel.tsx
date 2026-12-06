@@ -7,6 +7,7 @@ import gameSocket from '@/services/network/connection'
 import { MHT } from '@/types'
 import { BattleType,GetHeroIcon, GetHeroName } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
+import PanelPending from '@/components/common/panel-pending'
 
 // 注册协议处理器
 gameSocket.onMessage(MHT.MHT_SYNC_ROLE_INFO_RET_SC, (body) => gameStore.setState({ roleInfo: body }))
@@ -15,11 +16,15 @@ export default function RolePanel() {
   const roleInfo = gameStore((s) => s.roleInfo)
   const heroData = gameStore((s) => s.heroData)
   const lineupData = gameStore((s) => s.lineupData)
-  if (!roleInfo || !heroData || !lineupData) throw new Error('角色数据未同步')
 
-  const baseInfo = roleInfo.role_base_info!
-  const heroes = heroData.hero_data!.heroes!
-  const lineups = lineupData.lineup_data!.lineups!
+  const baseInfo = roleInfo?.role_base_info
+  const heroes = heroData?.hero_data?.heroes
+  const lineups = lineupData?.lineup_data?.lineups
+
+  if (!baseInfo || !heroes || !lineups) {
+    return <PanelPending title="角色数据" className="role-panel" />
+  }
+
   const mainLineup = lineups.find(l => l.battle_type === BattleType.MAIN_BATTLE)
 
   return (

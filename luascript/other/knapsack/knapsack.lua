@@ -547,4 +547,21 @@ function M.PrintKnapsack(role)
     LOG_INFO("=============================================")
 end
 
+-- 使用道具
+GLO.MsgManager.RegisterMsg(MHT.MHT_USE_ITEM_CS, function(netid, role, msg_data)
+    if not role then
+        return
+    end
+
+    local slot_index = msg_data.slot_index or 0
+    local num = msg_data.num or 1
+    local ok = M.UseItemBySlot(role, slot_index, num)
+
+    Protobuf.SendMsgToRole(role, MHT.MHT_USE_ITEM_SC, {
+        success = ok,
+        error = ok and "" or "使用道具失败",
+        slot_index = slot_index,
+    })
+end)
+
 return M

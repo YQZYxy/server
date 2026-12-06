@@ -94,6 +94,16 @@ MsgManager.RegisterMsg(MHT.MHT_GAS_BATTLE_CS, function(netid, role, msg_data)
         return
     end
 
+    -- 战斗奖励写入角色数据 托管期间必须由承载节点处理
+    if not role:IsLocalActive() then
+        Protobuf.SendMsgToRole(role, MHT.MHT_GAS_BATTLE_SC, {
+            ret_type = msg_data.req_type or 0,
+            battle_type = msg_data.battle_type or 0,
+            target_id = msg_data.target_id or 0,
+        })
+        return
+    end
+
     if L.REQ_TYPE_BATTLE == msg_data.req_type then
         M.HandleBattleStart(role, msg_data)
         return

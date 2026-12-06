@@ -164,22 +164,6 @@ EventManager.RegisterListener(EventManager.cpp_OnRoleLogin, function(event_data)
     end
 end,EventManager.EVENT_PRIORITY_ROLE_LOGIN_CREATE_ROLE)
 
--- 断线重连: 复用登录事件重推数据
-EventManager.RegisterListener(EventManager.cpp_OnRoleReconnect, function(event_data)
-    local uid = event_data.uid
-
-    local role = M.GetRole(uid)
-    if not role then
-        LOG_ERROR("断线重连角色不存在 uid:" .. tostring(uid))
-        return
-    end
-
-    -- 复用登录事件的数据下发(各业务模块监听 cpp_OnRoleLogin), 重连不做首次登录副作用
-    EventManager.TriggerEvent(EventManager.cpp_OnRoleLogin, { uid = uid })
-
-    LOG_INFO("断线重连完成 uid:" .. tostring(uid))
-end,EventManager.EVENT_PRIORITY_ROLE_LOGIN_CREATE_ROLE)
-
 -- 角色登出事件
 EventManager.RegisterListener(EventManager.cpp_OnRoleLogout, function(event_data)
     local uid = event_data.uid

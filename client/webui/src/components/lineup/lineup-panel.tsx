@@ -8,11 +8,14 @@ import gameSocket from '@/services/network/connection'
 import { MHT, BattleType, BATTLE_TYPE_CONFIGS, MAX_LINEUP_SLOTS, MAX_LINEUP_SLOT_COUNT } from '@/types'
 import { GetHeroIcon, GetHeroName } from '@/types'
 import PanelShell from '@/components/common/panel-shell'
+import PanelPending from '@/components/common/panel-pending'
 import { useDraggable } from '@/hooks/use-drag-system'
 import LineupSlotPanel from './lineup-slot-panel'
 
 // 阵容类型选择列表
 const BATTLE_TYPES = BATTLE_TYPE_CONFIGS
+/** 保存阵容等待服务端确认的超时(ms) */
+const LINEUP_SAVE_TIMEOUT_MS = 5000
 
 // ---- 可拖拽英雄卡片子组件 ----
 function HeroCard({
@@ -52,14 +55,10 @@ export default function LineupPanel() {
   const heroData = gameStore(s => s.heroData)
   const lineupData = gameStore(s => s.lineupData)
 
-  const heroes = useMemo(() => {
-    if (!heroData) throw new Error('英雄数据未同步')
-    return heroData.hero_data!.heroes!
-  }, [heroData])
-  const lineups = useMemo(() => {
-    if (!lineupData) throw new Error('阵容数据未同步')
-    return lineupData.lineup_data!.lineups!
-  }, [lineupData])
+  const heroes = heroData?.hero_data?.heroes
+  const lineups = lineupData?.lineup_data?.lineups
+  // hooks 内部统一用数组, 服务端数据未到时为空数组
+  const lineup_list = lineups ?? []
 
   // 当前选中的战斗类型
   const [selectedBattleType, setSelectedBattleType] = useState<BattleType>(BattleType.MAIN_BATTLE)
@@ -80,12 +79,18 @@ export default function LineupPanel() {
   }
 
   const [localSlots, setLocalSlots] = useState<number[]>(() => {
-    const lineup = lineups.find(l => l.battle_type === selectedBattleType && l.slot! === 0)
+    const lineup = lineup_list.find(l => l.battle_type === selectedBattleType && l.slot! === 0)
     return toFixedSlots(lineup?.hero_ids ?? [])
   })
 
   const [isDirty, setIsDirty] = useState(false)
+  // 保存请求已发出但服务端还没确认
+  const [saving, setSaving] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState(-1)
+
+  // 保存时提交的内容与超时计时器, 服务端回包后据此判定是否真的保存成功
+  const submittedRef = useRef<number[] | null>(null)
+  const saveTimerRef = useRef<number | null>(null)
 
   // 当前阵容已上阵英雄ID集合
   const linedUpIds = useMemo(() => new Set(localSlots.filter(id => id > 0)), [localSlots])
@@ -93,21 +98,34 @@ export default function LineupPanel() {
   // 其它阵容槽位已上阵英雄ID集合
   const otherLineupIds = useMemo(() => {
     const s = new Set<number>()
-    for (const l of lineups) {
+    for (const l of lineup_list) {
       if (l.battle_type === selectedBattleType && l.slot! !== selectedLineupSlot) {
         for (const id of l.hero_ids ?? []) if (id > 0) s.add(id)
       }
     }
     return s
-  }, [lineups, selectedBattleType, selectedLineupSlot])
+  }, [lineup_list, selectedBattleType, selectedLineupSlot])
 
   // 加载指定 (battle_type, slot) 阵容到本地编辑
   const loadLineup = useCallback((bt: BattleType, slotIdx: number) => {
-    const lineup = lineups.find(l => l.battle_type === bt && l.slot! === slotIdx)
+    const lineup = lineup_list.find(l => l.battle_type === bt && l.slot! === slotIdx)
     setLocalSlots(toFixedSlots(lineup?.hero_ids ?? []))
     setSelectedSlot(-1)
     setIsDirty(false)
-  }, [lineups])
+  }, [lineup_list])
+
+  // 首次拿到服务端阵容时载入一次, 之后由用户操作驱动
+  const loadedRef = useRef(false)
+  useEffect(() => {
+    if (loadedRef.current || !lineups) return
+    loadedRef.current = true
+    loadLineup(selectedBattleType, selectedLineupSlot)
+  }, [lineups, selectedBattleType, selectedLineupSlot, loadLineup])
+
+  // 面板卸载时清掉超时计时器
+  useEffect(() => () => {
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+  }, [])
 
   // 切换到指定战斗类型(重置为第1队)
   const switchBattleType = useCallback((bt: BattleType) => {
@@ -215,15 +233,21 @@ export default function LineupPanel() {
     }
   }, [linedUpIds, otherLineupIds, selectedSlot, localSlots])
 
-  // 保存
+  // 保存: 只发请求, 以服务端回包为准, 本地不假设成功
   const handleSave = useCallback(() => {
+    submittedRef.current = [...localSlots]
+    setSaving(true)
     gameSocket.send(MHT.MHT_SYNC_LINEUP_UPDATE_CS, {
       battle_type: selectedBattleType,
       slot: selectedLineupSlot,
       hero_ids: localSlots,
     })
-    setIsDirty(false)
-    gameStore.getState().showToast(`阵容已保存(第${selectedLineupSlot + 1}队)`, 'success')
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = window.setTimeout(() => {
+      submittedRef.current = null
+      setSaving(false)
+      gameStore.getState().showToast('阵容保存超时, 请重试', 'error')
+    }, LINEUP_SAVE_TIMEOUT_MS)
   }, [selectedBattleType, selectedLineupSlot, localSlots])
 
   // 还原
@@ -232,24 +256,44 @@ export default function LineupPanel() {
     setIsDirty(true)
   }, [])
 
-  // 监听阵容变更响应
+  // 监听阵容变更响应: 服务端是唯一权威, 回包内容覆盖本地编辑态
   useEffect(() => {
     const handler = (body: any) => {
       gameStore.setState({ lineupData: body })
       const bt = battleTypeRef.current
       const slotIdx = lineupSlotRef.current
-      const lineup = body.lineup_data.lineups.find(
+      const lineups_in_body = body?.lineup_data?.lineups ?? []
+      const lineup = lineups_in_body.find(
         (l: any) => l.battle_type === bt && l.slot! === slotIdx,
       )
-      if (lineup) {
-        setSelectedBattleType(bt)
-        setSelectedLineupSlot(slotIdx)
-        setLocalSlots(toFixedSlots(lineup.hero_ids ?? []))
-        setIsDirty(false)
+      const server_ids = toFixedSlots(lineup?.hero_ids ?? [])
+
+      // 有在途保存时判定服务端是否真的接受了这次提交
+      const submitted = submittedRef.current
+      if (submitted)
+      {
+        if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
+        submittedRef.current = null
+        setSaving(false)
+        const saved = server_ids.every((id, i) => id === (submitted[i] ?? 0))
+        gameStore.getState().showToast(
+          saved ? `阵容已保存(第${slotIdx + 1}队)` : '阵容保存失败, 已恢复服务端数据',
+          saved ? 'success' : 'error',
+        )
       }
+
+      setSelectedBattleType(bt)
+      setSelectedLineupSlot(slotIdx)
+      setLocalSlots(server_ids)
+      setIsDirty(false)
     }
     return gameSocket.onMessage(MHT.MHT_SYNC_LINEUP_DATA_SC, handler)
   }, [])
+
+  // 服务端数据未到时不渲染半成品界面
+  if (!heroes || !lineups) {
+    return <PanelPending title="阵容" className="lineup-panel" />
+  }
 
   return (
     <PanelShell title="阵容" className="lineup-panel">
@@ -297,10 +341,14 @@ export default function LineupPanel() {
 
       {/* 操作按钮 */}
       <div className="lineup-actions">
-        <button className="lineup-action-btn primary" onClick={handleSave} disabled={!isDirty}>
-          💾 保存
+        <button
+          className="lineup-action-btn primary"
+          onClick={handleSave}
+          disabled={!isDirty || saving}
+        >
+          {saving ? '保存中...' : '💾 保存'}
         </button>
-        <button className="lineup-action-btn" onClick={handleReset}>
+        <button className="lineup-action-btn" onClick={handleReset} disabled={saving}>
           🔄 清空
         </button>
       </div>

@@ -30,7 +30,7 @@ EventManager.RegisterListener(EventManager.cpp_OnGmCommand, function(event_data)
 		LOG_WARN("耗时:%.2fms 指令失败: %s - %s ", duration, command, result or "未知错误")
 	end
 
-	M.SendMsg(netid, command, success, result)
+	M.SendMsg(uid, netid, command, success, result)
 end,EventManager.EVENT_PRIORITY_GM_MAIN)
 
 -- ===================注册 GM 指令============
@@ -93,11 +93,17 @@ function M.ExecuteCommand(command_string, netid, uid)
 end
 
 -- ================ 发送GM执行是否成功 =================
-function M.SendMsg(netid, command_string, success, result)
-	Protobuf.SendMsg(netid, MHT.MHT_GM_SC, {
+-- uid 优先: 角色在托管节点时连接不在本节点 必须走角色出口
+function M.SendMsg(uid, netid, command_string, success, result)
+	local body = {
 		params = command_string .. "  ==> ".. tostring(result),
 		ret = success and 0 or -1
-	})
+	}
+	if uid and uid > 0 then
+		Protobuf.SendMsgToUid(uid, MHT.MHT_GM_SC, body)
+		return
+	end
+	Protobuf.SendMsg(netid, MHT.MHT_GM_SC, body)
 end
 
 -- ==============记录指令历史===================
@@ -148,5 +154,31 @@ function M.Cmd_Help(args)
 end
 -- 注册示例 GM 指令
 M.RegisterCommand("help", "显示帮助", M.Cmd_Help)
+
+-- 模拟发货
+-- 用法: deliver <item_id> <num>
+function M.Cmd_Deliver(args, role)
+	if not role then
+		return false, "角色不在线"
+	end
+
+	local item_id = tonumber(args[1]) or 0
+	local num = tonumber(args[2]) or 0
+	if item_id <= 0 or num <= 0 then
+		return false, "用法: deliver <item_id> <num>"
+	end
+
+	if not role:IsDataOwner() then
+		return false, "当前节点不承载该角色"
+	end
+
+	local ok = GLO.Knapsack.AddItems(role, { { item_id = item_id, num = num } },
+		GLO.Knapsack.ITEM_REASON.GM, "gm deliver")
+	if not ok then
+		return false, "背包空间不足"
+	end
+	return true, "已发放"
+end
+M.RegisterCommand("deliver", "模拟发货 deliver <item_id> <num>", M.Cmd_Deliver)
 
 return M

@@ -10,14 +10,16 @@ export const HEARTBEAT_INTERVAL_MS = 10000
 // 必须大于心跳间隔, 否则空闲时会被误判
 export const HEARTBEAT_WATCHDOG_TIMEOUT_MS = 25000
 
+// 重连窗口必须小于服务端的重连宽限期30s
+// 总退避 = 2+4+5+5+5 = 21s 留 9s 给建连和网络往返 超时后再重连服务端已清掉角色
 /** 最大重连次数 */
-export const MAX_RECONNECT_ATTEMPTS = 10
+export const MAX_RECONNECT_ATTEMPTS = 5
 
 /** 重连基础间隔 (ms) */
 export const RECONNECT_BASE_DELAY_MS = 2000
 
 /** 重连最大间隔 (ms) */
-export const RECONNECT_MAX_DELAY_MS = 10000
+export const RECONNECT_MAX_DELAY_MS = 5000
 
 /** 请求-响应协议的默认超时 (ms) */
 export const DEFAULT_REQUEST_TIMEOUT_MS = 5000

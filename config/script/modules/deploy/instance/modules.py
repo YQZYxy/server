@@ -133,7 +133,13 @@ class DeployRunner(ModuleRunner):
                 continue
 
             if instance_dir.exists():
-                remove_path(instance_dir)
+                try:
+                    remove_path(instance_dir)
+                except OSError as error:
+                    raise ModuleError(
+                        "%s: 实例目录正在被占用, 请先停止该实例的服务再重建\n  %s\n  %s"
+                        % (node.name, instance_dir, error)
+                    )
             instance_dir.mkdir(parents=True, exist_ok=True)
 
             # 可执行文件与运行库只在工作目录保留一份

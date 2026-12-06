@@ -4,7 +4,7 @@
 // ====================================================================
 
 import { loadConfig } from '@/services/config'
-import { PE_MAP_TILE_TYPE } from './protobuf'
+import { PE_MAP_TILE_TYPE, PE_SCENE_TYPE } from './protobuf'
 
 /** 格子类型, 与服务端 PE_MAP_TILE_TYPE 共用一份定义 */
 export const Tile = {
@@ -15,6 +15,13 @@ export const Tile = {
   Water: PE_MAP_TILE_TYPE.MAP_TILE_WATER,
 } as const
 export type Tile = typeof Tile[keyof typeof Tile]
+
+/** 场景承载类型, 与服务端 PE_SCENE_TYPE 共用一份定义 */
+export const SceneType = {
+  Local: PE_SCENE_TYPE.SCENE_TYPE_LOCAL,
+  Cross: PE_SCENE_TYPE.SCENE_TYPE_CROSS,
+} as const
+export type SceneType = typeof SceneType[keyof typeof SceneType]
 
 /** 格子坐标 */
 export interface Cell
@@ -54,11 +61,8 @@ export interface DamageFloat
 export const SCENE_ENTER_MAX_RETRY = 3
 /** 进入场景补发间隔(ms) */
 export const SCENE_ENTER_RETRY_DELAY_MS = 3000
-
-/** 视口宽度(像素), 摄像机跟随玩家 */
-export const VIEW_WIDTH = 900
-/** 视口高度(像素), 摄像机跟随玩家 */
-export const VIEW_HEIGHT = 600
+/** 进场总超时(ms), 超时仍未拿到服务端落点视为失败, 不展示场景 */
+export const SCENE_ENTER_TIMEOUT_MS = 12000
 
 /** 移动速度(格/秒) */
 export const MOVE_TILES_PER_SEC = 5
@@ -79,10 +83,8 @@ export const MAX_FRAME_DELTA_SEC = 0.1
 /** 位置变化判定阈值 */
 export const POSITION_REPORT_EPSILON = 0.001
 
-/** 默认血量 */
-export const DEFAULT_MAX_HP = 1000
-/** 默认等级 */
-export const DEFAULT_LEVEL = 1
+/** 血量比例未下发时的哨兵值, 渲染层据此不画血条 */
+export const HP_RATIO_NONE = -1
 
 /** 格子描边默认开关 */
 export const DEFAULT_SHOW_GRID = false
@@ -109,8 +111,8 @@ export interface MapConfigItem
   map_id: number
   /** 场景名字 */
   name: string
-  /** 场景承载类型 */
-  scene_type: number
+  /** 场景承载类型, 取值见 SceneType */
+  scene_type: SceneType
   /** 单格像素大小 */
   tile_size: number
   /** 每行一个字符串, 每个字符一个格子 */

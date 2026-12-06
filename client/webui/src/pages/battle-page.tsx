@@ -16,12 +16,14 @@ const BATTLE_PANELS = getPagePanels('battle')
 const BATTLE_TOP_BTNS = getPanelsBySlot('battle', 'top')
 const BATTLE_LEFT_BTNS = getPanelsBySlot('battle', 'left')
 const BATTLE_RIGHT_BTNS = getPanelsBySlot('battle', 'right')
+/** 关卡配置加载超时(ms) */
+const BATTLE_CONFIG_TIMEOUT_MS = 10000
 
 export default function BattlePage() {
   const navigate = useNavigate()
   const modeIdx = gameStore(s => s.battleModeIndex)
   const levelIdx = gameStore(s => s.battleLevelIndex)
-  const username = gameStore(s => s.username)
+  const roleName = gameStore(s => s.roleInfo?.role_base_info?.name ?? '')
 
   const setBattleModeIndex = gameStore(s => s.setBattleModeIndex)
   const setBattleLevelIndex = gameStore(s => s.setBattleLevelIndex)
@@ -30,10 +32,29 @@ export default function BattlePage() {
   const setLoading = gameStore(s => s.setLoading)
 
   const [modesReady, setModesReady] = useState(false)
+  const [modesError, setModesError] = useState('')
 
-  // 构建战斗模式
+  // 构建战斗模式: 配置读不到或超时都要明确报错
   useEffect(() => {
-    buildBattleModes().then(() => setModesReady(true))
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (!cancelled) setModesError('关卡配置加载超时')
+    }, BATTLE_CONFIG_TIMEOUT_MS)
+    buildBattleModes()
+      .then(() => {
+        if (cancelled) return
+        window.clearTimeout(timer)
+        setModesReady(true)
+      })
+      .catch((e: any) => {
+        if (cancelled) return
+        window.clearTimeout(timer)
+        setModesError(String(e?.message ?? '关卡配置加载失败'))
+      })
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [])
 
   const mode = modesReady ? BATTLE_MODES[modeIdx] : undefined
@@ -71,17 +92,33 @@ export default function BattlePage() {
   }, [mode, levelIdx, setBattleLevelIndex])
 
   const reqBattle = useCallback(() => {
-    if (!level) throw new Error('未选择战斗关卡')
-    sendBattle(mode!.battle_type, level.id)
+    if (!level || !mode) {
+      gameStore.getState().showToast('未选择战斗关卡', 'error')
+      return
+    }
+    sendBattle(mode.battle_type, level.id)
     setLoading(true)
   }, [level, mode, setLoading])
 
   // 配置未加载完成时显示加载状态
+  if (modesError !== '') {
+    return (
+      <div className="battle-select-page">
+        <div className="battle-topbar">
+          <div className="battle-topbar-left"><h2>{roleName}</h2></div>
+        </div>
+        <div className="battle-body" style={{ justifyContent: 'center', alignItems: 'center', display: 'flex' }}>
+          <span>{modesError}, 请刷新页面重试</span>
+        </div>
+      </div>
+    )
+  }
+
   if (!modesReady || BATTLE_MODES.length === 0) {
     return (
       <div className="battle-select-page">
         <div className="battle-topbar">
-          <div className="battle-topbar-left"><h2>{username}</h2></div>
+          <div className="battle-topbar-left"><h2>{roleName}</h2></div>
         </div>
         <div className="battle-body" style={{ justifyContent: 'center', alignItems: 'center', display: 'flex' }}>
           <span>加载关卡配置中...</span>
@@ -100,7 +137,7 @@ export default function BattlePage() {
 
       {/* ---- 顶部栏 ---- */}
       <div className="battle-topbar">
-        <div className="battle-topbar-left"><h2>{username}</h2></div>
+        <div className="battle-topbar-left"><h2>{roleName}</h2></div>
         <div className="battle-topbar-right">
           {BATTLE_TOP_BTNS
             .filter((btn) => btn.panel === 'mode')

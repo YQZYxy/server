@@ -11,9 +11,9 @@ import { RequiredNumber, RequiredString } from '@/shared/utils/protocol'
 import { MHT } from '@/types/protobuf/mht'
 import type { DamageFloat, RemoteRole } from '@/types/mmo'
 import {
-  DEFAULT_MAX_HP,
   SCENE_ENTER_MAX_RETRY,
   SCENE_ENTER_RETRY_DELAY_MS,
+  SCENE_ENTER_TIMEOUT_MS,
 } from '@/types/mmo'
 
 /** 场景同步参数 */
@@ -29,6 +29,8 @@ export interface MmoSceneSyncOptions
   tileSize: number
   /** 地图配置就绪后才发起进场 */
   enabled: boolean
+  /** 强制重进序号, 变化即重新发起进场(场景被服务端踢回时使用) */
+  reenterSeq?: number
 }
 
 /** 场景同步结果 */
@@ -36,12 +38,14 @@ export interface MmoSceneSyncResult
 {
   /** 远端玩家 */
   remotes: Record<number, RemoteRole>
-  /** 自身血量 */
-  selfHp: number
-  /** 自身最大血量 */
-  selfMaxHp: number
+  /** 自身血量, 服务端未下发时为 null */
+  selfHp: number | null
+  /** 自身最大血量, 服务端未下发时为 null */
+  selfMaxHp: number | null
   /** 服务端下发的落点(格子坐标), 未下发时为 null, 非 null 即代表服务端已确认进场 */
   selfEnterPos: { x: number; y: number } | null
+  /** 进场失败原因, 非空表示服务端始终没确认, 界面应保持加载提示 */
+  enterError: string
   /** 自身实体id */
   selfObjIdRef: MutableRefObject<number>
   /** 伤害飘字 */
@@ -54,14 +58,18 @@ export function useMmoSceneSync({
   myUid,
   tileSize,
   enabled,
+  reenterSeq = 0,
 }: MmoSceneSyncOptions): MmoSceneSyncResult
 {
   const [remotes, setRemotes] = useState<Record<number, RemoteRole>>({})
-  const [selfHp, setSelfHp] = useState(DEFAULT_MAX_HP)
-  const [selfMaxHp, setSelfMaxHp] = useState(DEFAULT_MAX_HP)
+  // 血量一律以服务端下发为准 没拿到就是 null 界面不显示
+  const [selfHp, setSelfHp] = useState<number | null>(null)
+  const [selfMaxHp, setSelfMaxHp] = useState<number | null>(null)
   const [selfEnterPos, setSelfEnterPos] = useState<{ x: number; y: number } | null>(null)
+  const [enterError, setEnterError] = useState('')
 
   const selfObjIdRef = useRef(0)
+  const selfEnterPosRef = useRef<{ x: number; y: number } | null>(null)
   const floatsRef = useRef<DamageFloat[]>([])
   // myUid 可能晚于协议注册才就绪, 用 ref 保证事件里拿到最新值
   const myUidRef = useRef(myUid)
@@ -76,15 +84,27 @@ export function useMmoSceneSync({
     const clearRemotes = () =>
     {
       selfObjIdRef.current = 0
+      selfEnterPosRef.current = null
       floatsRef.current = []
       setRemotes({})
       setSelfEnterPos(null)
+      setSelfHp(null)
+      setSelfMaxHp(null)
     }
 
     clearRemotes()
+    setEnterError('')
 
     let enterRetry = 0
     let enterTimer: number | null = null
+    // 服务端始终不确认时按加载超时处理
+    const timeoutTimer = window.setTimeout(() =>
+    {
+      if (selfEnterPosRef.current === null)
+      {
+        setEnterError('服务器未确认进场')
+      }
+    }, SCENE_ENTER_TIMEOUT_MS)
 
     const sendEnterScene = () =>
     {
@@ -222,12 +242,15 @@ export function useMmoSceneSync({
         if (objId !== 0) selfObjIdRef.current = objId
         setSelfMaxHp(maxHp)
         setSelfHp(hp)
-        // 进场回包带服务端权威落点
+        // 只有带落点的同步才是进场回包, 后续血量变化的包不带 pos
         if (tileSize > 0 && body.pos)
         {
-          const worldX = Number(body.pos.x ?? 0)
-          const worldY = Number(body.pos.y ?? 0)
-          setSelfEnterPos({ x: worldX / tileSize, y: worldY / tileSize })
+          const worldX = RequiredNumber(body.pos.x, 'ROLE_STATE.pos.x')
+          const worldY = RequiredNumber(body.pos.y, 'ROLE_STATE.pos.y')
+          const enter_pos = { x: worldX / tileSize, y: worldY / tileSize }
+          selfEnterPosRef.current = enter_pos
+          setSelfEnterPos(enter_pos)
+          window.clearTimeout(timeoutTimer)
         }
         return
       }
@@ -257,15 +280,16 @@ export function useMmoSceneSync({
       offConnected()
       offDisconnected()
       if (enterTimer) window.clearTimeout(enterTimer)
+      window.clearTimeout(timeoutTimer)
       // 切换场景连接时不通知服务端离场
       if (socket === gameSocket)
       {
         socket.send(MHT.MHT_MMO_LEAVE_SCENE_CS, { scene_id: sceneId })
       }
     }
-    // 仅连接/场景/地图就绪状态变化时重建
+    // 仅连接/场景/地图就绪状态/强制重进变化时重建
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, sceneId, enabled])
+  }, [socket, sceneId, enabled, reenterSeq])
 
-  return { remotes, selfHp, selfMaxHp, selfEnterPos, selfObjIdRef, floatsRef }
+  return { remotes, selfHp, selfMaxHp, selfEnterPos, enterError, selfObjIdRef, floatsRef }
 }

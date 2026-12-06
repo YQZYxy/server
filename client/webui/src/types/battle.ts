@@ -2,7 +2,7 @@
 //  战斗系统类型与常量
 // ============================================================
 
-import { getCachedConfig } from '@/services/config/configmanager'
+import { getCachedConfig, loadConfig } from '@/services/config/configmanager'
 
 // 怪物组条目(每个怪物实例的属性)
 export interface MonsterGroupEntry {
@@ -130,11 +130,16 @@ export function getBattlemonstergroupConfig(): BattlemonstergroupConfig[] | unde
 
 /** 从配置构建战斗模式关卡列表 */
 export async function buildBattleModes(): Promise<BattleModeConfig[]> {
-  const stages = getBattlestageConfig()!
+  // 关卡配置缺一不可
+  const stages = await loadConfig<BattlestageConfig[]>('battlestageconfig')
+  if (!stages || stages.length === 0) {
+    throw new Error('主线关卡配置为空')
+  }
 
   const modes: BattleModeConfig[] = BATTLE_MODE_TEMPLATES.map(t => ({ ...t, levels: [] }))
 
-  const mainMode = modes.find(m => m.id === 'main')!
+  const mainMode = modes.find(m => m.id === 'main')
+  if (!mainMode) throw new Error('缺少主线战斗模式定义')
   mainMode.levels = stages.map(s => ({
     id: s.level_id,
     label: s.name,

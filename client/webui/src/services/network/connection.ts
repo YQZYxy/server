@@ -122,7 +122,6 @@ export class GameSocket
     {
       console.log('[WS] 已连接')
       this.m_state = ConnectionState.Connected
-      this.m_reconnectAttempts = 0
       this.m_lastRecvTime = Date.now()
       this.emitEvent('connected')
     }
@@ -164,6 +163,7 @@ export class GameSocket
     const state = gameStore.getState()
     state.setConnected(false)
     state.setReconnecting(false)
+    state.setReconnectFailed(false)
     sessionStorage.removeItem(SESSION_STORAGE_KEYS.RECONNECT_USERNAME)
 
     this.m_intentionalDisconnect = true
@@ -375,9 +375,22 @@ export class GameSocket
     }
   }
 
+  /** 登录成功: 重置重连计数 只有真正完成登录才算恢复 避免 WS 连上但登录失败时无限重试 */
+  resetReconnectAttempts(): void
+  {
+    this.m_reconnectAttempts = 0
+  }
+
   private scheduleReconnect(): void
   {
-    if (this.m_reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) return
+    if (this.m_reconnectAttempts >= MAX_RECONNECT_ATTEMPTS)
+    {
+      // 重试窗口已用尽 服务端重连宽限期也已过期 只能让玩家刷新页面重新登录
+      console.warn('[WS] 重连次数用尽')
+      gameStore.getState().setReconnecting(false)
+      gameStore.getState().setReconnectFailed(true)
+      return
+    }
     this.m_reconnectAttempts++
     const delay = Math.min(
       RECONNECT_BASE_DELAY_MS * this.m_reconnectAttempts,
@@ -465,11 +478,5 @@ export class GameSocket
 }
 
 export const gameSocket = new GameSocket()
-
-/** 创建独立连接, 不影响登录服连接 */
-export function createGameSocket(baseUrl = '', token = ''): GameSocket
-{
-  return new GameSocket(baseUrl, token)
-}
 
 export default gameSocket

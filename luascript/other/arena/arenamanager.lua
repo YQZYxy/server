@@ -425,6 +425,12 @@ MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
         return
     end
 
+    -- 竞技场数据属于归属服 托管期间角色数据在承载节点 禁止在本服处理
+    if not role:IsLocalActive() then
+        Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, { req_type = msg_data.req_type or 0, ret = 0 })
+        return
+    end
+
     local req_type = msg_data.req_type or 0
 
     if req_type == 1 then
@@ -442,6 +448,21 @@ MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
 end)
 
 -- ==================== 注册处理 ====================
+
+-- 构建竞技场状态同步包
+-- @param user: 竞技场用户
+-- @param req_type: 1进入 2刷新 3战后刷新
+-- @param opponents: 对手信息列表, 不需要刷新对手时传 nil
+function M.BuildArenaSyncProto(user, req_type, opponents)
+    return {
+        req_type = req_type,
+        ret = 1,
+        score = user.score,
+        remain_daily_challenge = user:GetRemainingChallenges(),
+        remain_daily_free_refresh = user:GetRemainingFreeRefreshes(),
+        opponents = opponents or {},
+    }
+end
 
 function M.HandleRegister(role)
     local uid = role.uid
@@ -482,14 +503,7 @@ function M.HandleRegister(role)
     -- 构建对手信息列表
     local opponents = M.BuildOpponentInfoList(opponent_uids, uid)
 
-    Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, {
-        req_type = 1,
-        ret = 1,
-        score = user.score,
-        daily_challenge_count = user.daily_challenge_count,
-        daily_refresh_count = user.daily_refresh_count,
-        opponents = opponents,
-    })
+    Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, M.BuildArenaSyncProto(user, 1, opponents))
 end
 
 -- ==================== 刷新处理 ====================
@@ -528,14 +542,7 @@ function M.HandleRefresh(role)
 
     local opponents = M.BuildOpponentInfoList(opponent_uids, uid)
 
-    Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, {
-        req_type = 2,
-        ret = 1,
-        score = user.score,
-        daily_challenge_count = user.daily_challenge_count,
-        daily_refresh_count = user.daily_refresh_count,
-        opponents = opponents,
-    })
+    Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, M.BuildArenaSyncProto(user, 2, opponents))
 end
 
 -- ==================== 战后处理 ====================
@@ -632,9 +639,13 @@ function M.OnArenaBattleEnd(attacker_uid, defender_uid, battle_result, report_ke
     M.MarkDirty(defender_uid)
 
     LOG_INFO("战斗结果: atk=%d(%s) vs def=%d(%s), win=%s, score_change=%d, atk_score=%d->%d",
-        attacker_uid, attacker.name or "", defender_uid, defender.name or "",
-        tostring(is_attacker_win), score_change,
+        attacker_uid, attacker.name or "", defender_uid, defender.name or "", tostring(is_attacker_win), score_change,
         old_attacker_score, attacker.score)
+
+    -- 战后把最新状态推给攻击方, 客户端不本地累加次数
+    local attacker_opponents = M.BuildOpponentInfoList(attacker.opponent_uids or {}, attacker_uid)
+    Protobuf.SendMsgToUid(attacker_uid, MHT.MHT_ARENA_SC,
+        M.BuildArenaSyncProto(attacker, 3, attacker_opponents))
 
     return {
         is_win = is_attacker_win,

@@ -101,8 +101,7 @@ function decodeEvent(evt: BattleEvent, names: NameMap): string {
 }
 
 export function ReportPanel({ reportText: propText, onClose, data: propData }: ReportPanelProps = {}) {
-  const reportText = propText ?? (propData!.replay_text as string)
-  if (!reportText) throw new Error('战报面板缺少战报文本')
+  const reportText = propText ?? (propData?.replay_text as string | undefined) ?? ''
 
   const handleClose = useCallback(() => {
     onClose?.()

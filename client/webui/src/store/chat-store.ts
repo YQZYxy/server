@@ -4,6 +4,8 @@ import { CHAT_CHANNELS, MHT } from '@/types'
 import gameSocket from '@/services/network/connection'
 
 const PAGE_SIZE = 20
+/** 拉取聊天记录等待服务端的超时(ms) */
+const CHAT_REQUEST_TIMEOUT_MS = 8000
 
 interface ChannelState {
   messages: PB_ChatData[]        // 按时间升序(旧→新)
@@ -11,6 +13,7 @@ interface ChannelState {
   has_more: boolean              // 是否还有更旧的消息
   loading: boolean               // 正在加载历史
   prepended: boolean             // 当前消息是handleMore前置插入的结果
+  error: string                  // 请求失败原因, 非空时界面提示重试
 }
 
 interface ChatState {
@@ -36,6 +39,7 @@ function createEmptyChannel(): ChannelState {
     has_more: true,
     loading: false,
     prepended: false,
+    error: '',
   }
 }
 
@@ -52,9 +56,35 @@ function createInitialChannels(): Record<number, ChannelState> {
 // 用于全局处理器区分"请求响应"和"服务器推送广播"
 
 let _pendingReq: { type: number; mode: 'latest' | 'more' } | null = null
+// 请求超时计时器, 服务端不回应时把界面从加载态放出来
+let _reqTimer: number | null = null
+
+function ClearReqTimer(): void {
+  if (_reqTimer !== null) {
+    window.clearTimeout(_reqTimer)
+    _reqTimer = null
+  }
+}
 
 function setPendingReq(type: number, mode: 'latest' | 'more') {
   _pendingReq = { type, mode }
+  ClearReqTimer()
+  _reqTimer = window.setTimeout(() => {
+    _reqTimer = null
+    const pending = _pendingReq
+    _pendingReq = null
+    if (!pending) return
+    chatStore.setState(s => {
+      const ch = s.channels[pending.type]
+      if (!ch) return s
+      return {
+        channels: {
+          ...s.channels,
+          [pending.type]: { ...ch, loading: false, error: '加载超时, 请重试' },
+        },
+      }
+    })
+  }, CHAT_REQUEST_TIMEOUT_MS)
 }
 
 // ==================== Store ====================
@@ -85,7 +115,7 @@ export const chatStore = create<ChatState>((set, get) => ({
     set(s => ({
       channels: {
         ...s.channels,
-        [type]: { messages: [], oldest_loaded_id: 0, has_more: true, loading: true, prepended: false },
+        [type]: { messages: [], oldest_loaded_id: 0, has_more: true, loading: true, prepended: false, error: '' },
       },
     }))
     setPendingReq(type, 'latest')
@@ -120,7 +150,7 @@ export const chatStore = create<ChatState>((set, get) => ({
     set(s => {
       const ch = s.channels[type] || createEmptyChannel()
       const has_more = begin_id > 1
-      const oldest = messages.length > 0 ? messages[0].chat_id! : 0
+      const oldest = messages.length > 0 ? (messages[0].chat_id ?? 0) : 0
       return {
         channels: {
           ...s.channels,
@@ -130,6 +160,7 @@ export const chatStore = create<ChatState>((set, get) => ({
             has_more,
             loading: false,
             prepended: false,
+            error: '',
           },
         },
       }
@@ -140,7 +171,7 @@ export const chatStore = create<ChatState>((set, get) => ({
     set(s => {
       const ch = s.channels[type] || createEmptyChannel()
       const has_more = begin_id > 1
-      const oldest = messages.length > 0 ? messages[0].chat_id! : ch.oldest_loaded_id
+      const oldest = messages.length > 0 ? (messages[0].chat_id ?? ch.oldest_loaded_id) : ch.oldest_loaded_id
       return {
         channels: {
           ...s.channels,
@@ -150,6 +181,7 @@ export const chatStore = create<ChatState>((set, get) => ({
             has_more,
             loading: false,
             prepended: true,
+            error: '',
           },
         },
       }
@@ -169,6 +201,7 @@ gameSocket.onMessage(MHT.MHT_CHAT_SC, (body: any) => {
   if (_pendingReq && _pendingReq.type === type) {
     const mode = _pendingReq.mode
     _pendingReq = null
+    ClearReqTimer()
     // 服务器返回顺序为新→旧,翻转为旧→新
     const sorted = msgs ? [...msgs].reverse() : []
     if (mode === 'latest') {

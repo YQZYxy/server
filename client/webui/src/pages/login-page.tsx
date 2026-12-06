@@ -109,13 +109,16 @@ export default function LoginPage() {
     if (e.key === 'Enter') doLogin()
   }
 
+  // 没选服时页面正在跳回选服列表, 这里不渲染任何内容
+  if (!selectedServer) return null
+
   return (
     <div className="login-page">
       <div className="login-box">
         <h1>我的小鱼</h1>
         <div className="login-server">
           <span className="login-server-label">当前服务器</span>
-          <span className="login-server-name">{selectedServer!.name}</span>
+          <span className="login-server-name">{selectedServer.name}</span>
           <button className="login-server-switch" onClick={() => navigate('/servers')}>
             切换
           </button>

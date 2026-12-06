@@ -67,7 +67,11 @@ export function getHeroLevelConfig(): HeroLevelConfig[] | undefined {
 /** 获取英雄配置, 缺失即抛错 */
 export function GetHeroConfig(heroId: number)
 {
-  const configs = getHeroConfig()!
+  const configs = getHeroConfig()
+  if (!configs)
+  {
+    throw new Error('英雄配置未加载')
+  }
   const hero = configs.find(c => c.hero_id === heroId)
   if (!hero)
   {
@@ -97,7 +101,11 @@ export function GetHeroName(heroId: number): string
 /** 获取技能名 */
 export function GetAbilityName(abilityId: number): string
 {
-  const configs = getAbilityConfig()!
+  const configs = getAbilityConfig()
+  if (!configs)
+  {
+    throw new Error('能力配置未加载')
+  }
   const ability = configs.find(c => c.ability_id === abilityId)
   if (!ability)
   {

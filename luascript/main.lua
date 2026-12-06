@@ -21,6 +21,7 @@ local _allowed_globals = {
     ShutdownGlobal = true,
     LoadGlobalForMysql = true,
     OnMsgCallLogic = true,
+    OnRoleDataReload = true,
 }
 
 -- 全局环境保护
@@ -184,4 +185,10 @@ end
 -- C++协议回调
 function OnMsgCallLogic(netid, msg_type, msg_str, uid)
     GLO.MsgManager.OnRecv(netid, msg_type, msg_str, uid)
+end
+
+-- 角色数据被跨服迁回整份覆盖 清掉Lua缓存强制重新读
+function OnRoleDataReload(role_uid)
+    LOG_INFO("角色数据已切换 清理Lua缓存 uid:" .. tostring(role_uid))
+    GLO.RoleData.ClearCache(role_uid)
 end

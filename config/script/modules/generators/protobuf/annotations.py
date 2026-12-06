@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """协议号注释解析: 扫描 .proto 中写在 message 行尾的 // MHT_XXX = N.
 
@@ -31,11 +31,17 @@ MHT_PATTERN = re.compile(
 MESSAGE_PATTERN = re.compile(r'\bmessage\s+([A-Za-z_]\w*)')
 
 # 数字区间, 只用于生成注释分块
+# 分域说明
+# 20000~29999 归属域(按uid回原服) / 30000~39999 承载域(节点运行时) / 40000~49999 角色域(角色数据)
+# 承载域与角色域都跟随角色当前承载节点 分段只为区分运行时交互与数据业务
 GROUP_RULES = (
-    (20000, "内部协议"),
-    (30000, "战斗服协议"),
+    (10000, "内部协议"),
+    (20000, "UE场景服协议"),
+    (30000, "归属域协议"),
+    (40000, "承载域协议"),
+    (50000, "角色域协议"),
 )
-GROUP_DEFAULT = "外部协议"
+GROUP_DEFAULT = "预留协议"
 
 # 警告里最多列出多少条, 防止刷屏
 WARN_DETAIL_LIMIT = 10

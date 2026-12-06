@@ -9,11 +9,10 @@ import {
   ACTOR_COLOR_SELF,
   ACTOR_COLOR_SELF_ATTACK,
   DAMAGE_FLOAT_MS,
+  HP_RATIO_NONE,
   MOVE_TILES_PER_SEC,
   REMOTE_LERP_CATCHUP_FACTOR,
   REMOTE_LERP_SNAP_DISTANCE,
-  VIEW_HEIGHT,
-  VIEW_WIDTH,
 } from '@/types/mmo'
 
 /** 血条颜色阈值 */
@@ -26,13 +25,14 @@ const DAMAGE_FLOAT_START_PX = 18
 /** 地图范围外的底色, 避免未覆盖的区域露出页面背景 */
 const MAP_VOID_COLOR = '#12131a'
 
-/** 格子绘制, 不同类型不同纹理 */
+/** 格子绘制, 不同类型不同纹理; 宽高分开传入以保证相邻格子边界能紧密对齐 */
 export function DrawTile(
   ctx: CanvasRenderingContext2D,
   tile: number,
   sx: number,
   sy: number,
-  size: number,
+  tile_w: number,
+  tile_h: number,
   show_grid: boolean,
 ): void
 {
@@ -42,19 +42,19 @@ export function DrawTile(
     throw new Error(`未知格子类型: ${tile}`)
   }
   ctx.fillStyle = tileColor
-  ctx.fillRect(sx, sy, size, size)
+  ctx.fillRect(sx, sy, tile_w, tile_h)
 
   if (tile === Tile.Block)
   {
     ctx.strokeStyle = 'rgba(255,255,255,0.08)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(sx, sy + size / 2)
-    ctx.lineTo(sx + size, sy + size / 2)
-    ctx.moveTo(sx + size / 2, sy)
-    ctx.lineTo(sx + size / 2, sy + size / 2)
-    ctx.moveTo(sx + size / 4, sy + size / 2)
-    ctx.lineTo(sx + size / 4, sy + size)
+    ctx.moveTo(sx, sy + tile_h / 2)
+    ctx.lineTo(sx + tile_w, sy + tile_h / 2)
+    ctx.moveTo(sx + tile_w / 2, sy)
+    ctx.lineTo(sx + tile_w / 2, sy + tile_h / 2)
+    ctx.moveTo(sx + tile_w / 4, sy + tile_h / 2)
+    ctx.lineTo(sx + tile_w / 4, sy + tile_h)
     ctx.stroke()
   }
   else if (tile === Tile.Water)
@@ -63,10 +63,10 @@ export function DrawTile(
     ctx.lineWidth = 1
     for (let i = 1; i <= 2; i += 1)
     {
-      const wy = sy + (size * i) / 3
+      const wy = sy + (tile_h * i) / 3
       ctx.beginPath()
       ctx.moveTo(sx + 2, wy)
-      ctx.quadraticCurveTo(sx + size / 2, wy - 3, sx + size - 2, wy)
+      ctx.quadraticCurveTo(sx + tile_w / 2, wy - 3, sx + tile_w - 2, wy)
       ctx.stroke()
     }
   }
@@ -85,15 +85,15 @@ export function DrawTile(
   {
     ctx.strokeStyle = 'rgba(140,200,255,0.5)'
     ctx.lineWidth = 2
-    ctx.strokeRect(sx + 1, sy + 1, size - 2, size - 2)
+    ctx.strokeRect(sx + 1, sy + 1, tile_w - 2, tile_h - 2)
   }
   else if (tile === Tile.Npc)
   {
     ctx.fillStyle = 'rgba(255,220,140,0.9)'
     ctx.beginPath()
-    ctx.arc(sx + size / 2, sy + size / 2 - 2, size * 0.2, 0, Math.PI * 2)
+    ctx.arc(sx + tile_w / 2, sy + tile_h / 2 - 2, tile_w * 0.2, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillRect(sx + size * 0.35, sy + size * 0.55, size * 0.3, size * 0.25)
+    ctx.fillRect(sx + tile_w * 0.35, sy + tile_h * 0.55, tile_w * 0.3, tile_h * 0.25)
   }
 
   // 描边可按需关闭 省掉每格一次strokeRect
@@ -101,7 +101,7 @@ export function DrawTile(
   {
     ctx.strokeStyle = 'rgba(0,0,0,0.1)'
     ctx.lineWidth = 1
-    ctx.strokeRect(sx, sy, size, size)
+    ctx.strokeRect(sx, sy, tile_w, tile_h)
   }
 }
 
@@ -182,6 +182,8 @@ export interface SceneFrameState
   grid: number[][]
   /** 单格像素大小, 来自地图配置 */
   tileSize: number
+  /** 设备像素比, 格子边界按它对齐避免出现发丝缝 */
+  dpr: number
   /** 摄像机所在格子中心坐标 */
   cameraX: number
   cameraY: number
@@ -202,6 +204,34 @@ export interface SceneFrameState
   showGrid: boolean
 }
 
+/** 摄像机像素坐标: 角色居中, 靠近地图边界时镜头与边界对齐不再居中 */
+export function ResolveCameraPixels(
+  camera_x: number,
+  camera_y: number,
+  tile_size: number,
+  map_width: number,
+  map_height: number,
+  view_width: number,
+  view_height: number,
+): { x: number; y: number }
+{
+  const map_pixel_width = map_width * tile_size
+  const map_pixel_height = map_height * tile_size
+  const half_view_width = view_width / 2
+  const half_view_height = view_height / 2
+
+  // 地图比视口还小时整体居中; 否则把镜头夹在 [半视口, 地图尺寸-半视口] 之间
+  // 夹住之后角色不再处于视口正中, 地图边缘贴住视口边缘
+  const pixel_x = map_pixel_width <= view_width
+    ? map_pixel_width / 2
+    : Math.min(Math.max(camera_x * tile_size, half_view_width), map_pixel_width - half_view_width)
+  const pixel_y = map_pixel_height <= view_height
+    ? map_pixel_height / 2
+    : Math.min(Math.max(camera_y * tile_size, half_view_height), map_pixel_height - half_view_height)
+
+  return { x: pixel_x, y: pixel_y }
+}
+
 /** 绘制一帧场景 */
 export function DrawSceneFrame(
   ctx: CanvasRenderingContext2D,
@@ -213,15 +243,20 @@ export function DrawSceneFrame(
   const tileSize = state.tileSize
   const mapWidth = state.grid.length > 0 ? state.grid[0].length : 0
   const mapHeight = state.grid.length
-  const camX = state.cameraX * tileSize
-  const camY = state.cameraY * tileSize
-  // 相机偏移取整像素: 相机位置是插值出来的小数, 直接用来定位格子会让相邻格子之间闪出缝隙
-  const offsetX = Math.round(VIEW_WIDTH / 2 - camX)
-  const offsetY = Math.round(VIEW_HEIGHT / 2 - camY)
-  const startX = Math.max(0, Math.floor((camX - VIEW_WIDTH / 2) / tileSize))
-  const endX = Math.min(mapWidth - 1, Math.ceil((camX + VIEW_WIDTH / 2) / tileSize))
-  const startY = Math.max(0, Math.floor((camY - VIEW_HEIGHT / 2) / tileSize))
-  const endY = Math.min(mapHeight - 1, Math.ceil((camY + VIEW_HEIGHT / 2) / tileSize))
+  const camera = ResolveCameraPixels(state.cameraX, state.cameraY, tileSize,
+    mapWidth, mapHeight, canvasWidth, canvasHeight)
+  const camX = camera.x
+  const camY = camera.y
+  const dpr = state.dpr > 0 ? state.dpr : 1
+  // 把 CSS 像素坐标对齐到设备像素: 非整数 DPR 下直接取整会让格子边界落在半像素上
+  const toDevice = (value: number) => Math.round(value * dpr)
+  // 格子以外的对象(角色/飘字/路径)用 CSS 像素取整, 保持移动平滑
+  const offsetX = Math.round(canvasWidth / 2 - camX)
+  const offsetY = Math.round(canvasHeight / 2 - camY)
+  const startX = Math.max(0, Math.floor((camX - canvasWidth / 2) / tileSize))
+  const endX = Math.min(mapWidth - 1, Math.ceil((camX + canvasWidth / 2) / tileSize))
+  const startY = Math.max(0, Math.floor((camY - canvasHeight / 2) / tileSize))
+  const endY = Math.min(mapHeight - 1, Math.ceil((camY + canvasHeight / 2) / tileSize))
 
   // 先铺满底色再画格子, 地图边界外与格子间隙都不会露出页面背景
   ctx.fillStyle = MAP_VOID_COLOR
@@ -229,11 +264,18 @@ export function DrawSceneFrame(
 
   for (let y = startY; y <= endY; y += 1)
   {
+    // 行的上下边界各自对齐设备像素, 相邻行共用同一条边界就不会漏缝
+    const deviceY = toDevice(y * tileSize + offsetY)
+    const deviceY2 = toDevice((y + 1) * tileSize + offsetY)
+    const sy = deviceY / dpr
+    const tileHeight = (deviceY2 - deviceY) / dpr
     for (let x = startX; x <= endX; x += 1)
     {
-      const sx = x * tileSize + offsetX
-      const sy = y * tileSize + offsetY
-      DrawTile(ctx, state.grid[y][x], sx, sy, tileSize, state.showGrid)
+      const deviceX = toDevice(x * tileSize + offsetX)
+      const deviceX2 = toDevice((x + 1) * tileSize + offsetX)
+      const sx = deviceX / dpr
+      const tileWidth = (deviceX2 - deviceX) / dpr
+      DrawTile(ctx, state.grid[y][x], sx, sy, tileWidth, tileHeight, state.showGrid)
     }
   }
 
@@ -284,13 +326,14 @@ export function DrawSceneFrame(
 
     const px = role.rx + offsetX
     const py = role.ry + offsetY
-    if (px < -tileSize || py < -tileSize || px > VIEW_WIDTH + tileSize || py > VIEW_HEIGHT + tileSize)
+    if (px < -tileSize || py < -tileSize || px > canvasWidth + tileSize || py > canvasHeight + tileSize)
     {
       continue
     }
 
     const label = role.name
-    const hpRatio = role.maxHp > 0 ? role.hp / role.maxHp : 1
+    // maxHp 没同步到时传负值表示不画血条, 不用满血假装
+    const hpRatio = role.maxHp > 0 ? role.hp / role.maxHp : HP_RATIO_NONE
     DrawActor(ctx, px, py, tileSize, label, '#c96a5a', false, hpRatio, role.dead)
   }
 
@@ -329,6 +372,7 @@ export function DrawSceneFrame(
     state.selfAttacking ? ACTOR_COLOR_SELF_ATTACK : ACTOR_COLOR_SELF,
     state.selfAttacking,
     state.selfHpRatio,
-    state.selfHpRatio <= 0,
+    // hpRatio 为负表示服务端还没下发血量, 这种情况不算死亡
+    state.selfHpRatio === 0,
   )
 }

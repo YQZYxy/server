@@ -38,6 +38,8 @@ SERVER_GATEWAY = "gatewayserver"
 HUB_ROLES = (ROLE_ZONE_HUB, ROLE_GLOBAL_HUB)
 DEFAULT_HUB_EXECUTABLES = [SERVER_GLOBAL]
 DEFAULT_SERVER_EXECUTABLES = [SERVER_GATEWAY, SERVER_LOGIC, SERVER_DB]
+# 跨服节点不再对客户端提供入口 客户端只连归属服网关
+DEFAULT_CROSS_EXECUTABLES = [SERVER_LOGIC, SERVER_DB]
 
 # 所有节点统一配置这些端口字段; 未使用的端口填 0
 PORT_KEYS = ("gateway", "logic", "ue", "db", "rpc")
@@ -47,8 +49,8 @@ UNIQUE_PORT_KEYS = PORT_KEYS
 # 各角色实际使用的端口, 这些必须大于 0; 其余填 0
 USED_PORT_KEYS = {
     ROLE_SERVER: ("gateway", "logic", "ue", "db"),
-    ROLE_ZONE_CROSS: ("gateway", "logic", "db"),
-    ROLE_BIG_CROSS: ("gateway", "logic", "db"),
+    ROLE_ZONE_CROSS: ("logic", "db"),
+    ROLE_BIG_CROSS: ("logic", "db"),
     ROLE_ZONE_HUB: (),
     ROLE_GLOBAL_HUB: (),
 }
@@ -324,9 +326,12 @@ def ParseNode(raw_node, role, zone_id, label):
 
     executables = raw_node.get("executables")
     if executables is None:
-        executables = list(
-            DEFAULT_HUB_EXECUTABLES if role in HUB_ROLES else DEFAULT_SERVER_EXECUTABLES
-        )
+        if role in HUB_ROLES:
+            executables = list(DEFAULT_HUB_EXECUTABLES)
+        elif role in (ROLE_ZONE_CROSS, ROLE_BIG_CROSS):
+            executables = list(DEFAULT_CROSS_EXECUTABLES)
+        else:
+            executables = list(DEFAULT_SERVER_EXECUTABLES)
     if not isinstance(executables, list) or not executables:
         raise ModuleError("%s: executables 不能为空" % label)
 
