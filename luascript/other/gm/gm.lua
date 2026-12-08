@@ -168,7 +168,7 @@ function M.Cmd_Deliver(args, role)
 		return false, "用法: deliver <item_id> <num>"
 	end
 
-	if not role:IsDataOwner() then
+	if not role:IsDataAuthority() then
 		return false, "当前节点不承载该角色"
 	end
 

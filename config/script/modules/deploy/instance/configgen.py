@@ -39,25 +39,7 @@ def build_instance_config(node, topology, base):
             entry["rpc"] = {"enabled": False}
         services[exe] = entry
 
-    # 只有分区内、且加入集群的普通服需要分区视图
-    if node.role == ROLE_SERVER and SERVER_LOGIC in services and node.Port("rpc") > 0:
-        zone_server_ids = [
-            item.server_id
-            for group in topology.zones
-            if group.zone_id == zone_id
-            for item in group.nodes
-            if item.role == ROLE_SERVER and item.Port("rpc") > 0
-        ]
-        services[SERVER_LOGIC]["zone"] = {
-            "enabled": True,
-            "zones": [
-                {
-                    "zone_id": zone_id,
-                    "server_ids": zone_server_ids,
-                    "hub_name": "",
-                }
-            ],
-        }
+    # 只有加入集群的普通服需要 rpc 端口, 这里不额外生成框架配置段
 
     ports = node.ports
     config = {
@@ -96,7 +78,6 @@ def build_instance_config(node, topology, base):
         }
         if node.Port("rpc") > 0
         else {"enabled": False},
-        "zone": {"enabled": False, "zones": []},
         "services": services,
     }
     return config

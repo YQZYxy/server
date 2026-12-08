@@ -18,6 +18,7 @@ interface GameState {
   wsConnected: boolean     // WebSocket 连接状态
   reconnecting: boolean    // 正在重连中
   reconnectFailed: boolean // 重连窗口用尽 只能刷新页面恢复
+  kickOutReason: string    // 被服务端踢出的原因 非空时停止重连等玩家主动操作
   username: string
   token: string
 
@@ -51,6 +52,7 @@ interface GameState {
   setWsConnected: (v: boolean) => void
   setReconnecting: (v: boolean) => void
   setReconnectFailed: (v: boolean) => void
+  setKickOutReason: (v: string) => void
   setUsername: (v: string) => void
   setToken: (v: string) => void
   addGMLog: (log: string) => void
@@ -73,6 +75,7 @@ export const gameStore = create<GameState>((set) => ({
   wsConnected: false,
   reconnecting: false,
   reconnectFailed: false,
+  kickOutReason: '',
   username: '',
   token: '',
 
@@ -106,6 +109,7 @@ export const gameStore = create<GameState>((set) => ({
   setWsConnected: (v) => set({ wsConnected: v }),
   setReconnecting: (v) => set({ reconnecting: v }),
   setReconnectFailed: (v) => set({ reconnectFailed: v }),
+  setKickOutReason: (v) => set({ kickOutReason: v }),
   setUsername: (v) => set({ username: v }),
   setToken: (v) => set({ token: v }),
   addGMLog: (log) => set((s) => ({ gmLogs: [...s.gmLogs, log] })),

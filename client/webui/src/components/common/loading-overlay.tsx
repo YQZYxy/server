@@ -8,7 +8,25 @@ export default function LoadingOverlay() {
   const loading = gameStore((s) => s.loading)
   const reconnecting = gameStore((s) => s.reconnecting)
   const reconnectFailed = gameStore((s) => s.reconnectFailed)
+  const kickOutReason = gameStore((s) => s.kickOutReason)
 
+  // 被服务端踢出: 不自动重连 等玩家主动重新登录
+  if (kickOutReason) {
+    return (
+      <div id="loading-overlay" className="overlay">
+        <p>{kickOutReason}</p>
+        <button
+          className="overlay-action"
+          onClick={() => {
+            gameStore.getState().setKickOutReason('')
+            window.location.href = '/login'
+          }}
+        >
+          重新登录
+        </button>
+      </div>
+    )
+  }
   if (reconnectFailed) {
     return (
       <div id="loading-overlay" className="overlay">

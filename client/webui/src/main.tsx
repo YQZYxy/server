@@ -27,6 +27,8 @@ import './styles/rank.css'
 import './styles/arena.css'
 // 断线重连
 import './services/network/reconnect'
+// 服务器统一错误提示
+import './services/network/error-toast'
 // 预加载配置
 import { preloadAllConfigs } from './services/config/configmanager'
 

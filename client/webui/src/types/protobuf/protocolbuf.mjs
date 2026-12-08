@@ -2920,6 +2920,7 @@ export const P_InitRoleData_S = $root.P_InitRoleData_S = (() => {
      * @property {string|null} [user_name] P_InitRoleData_S user_name
      * @property {number|null} [netid] P_InitRoleData_S netid
      * @property {number|null} [ret] P_InitRoleData_S ret
+     * @property {number|null} [uid] P_InitRoleData_S uid
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
@@ -2991,6 +2992,14 @@ export const P_InitRoleData_S = $root.P_InitRoleData_S = (() => {
      */
     P_InitRoleData_S.prototype.ret = null;
 
+    /**
+     * P_InitRoleData_S uid.
+     * @member {number|null|undefined} uid
+     * @memberof P_InitRoleData_S
+     * @instance
+     */
+    P_InitRoleData_S.prototype.uid = null;
+
     // OneOf field names bound to virtual getters and setters
     let $oneOfFields;
 
@@ -3021,6 +3030,12 @@ export const P_InitRoleData_S = $root.P_InitRoleData_S = (() => {
     // Virtual OneOf for proto3 optional field
     $Object.defineProperty(P_InitRoleData_S.prototype, "_ret", {
         get: $util.oneOfGetter($oneOfFields = ["ret"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_InitRoleData_S.prototype, "_uid", {
+        get: $util.oneOfGetter($oneOfFields = ["uid"]),
         set: $util.oneOfSetter($oneOfFields)
     });
 
@@ -3066,6 +3081,8 @@ export const P_InitRoleData_S = $root.P_InitRoleData_S = (() => {
             writer.uint32(/* id 4, wireType 0 =*/32).int32(message.netid);
         if (message.ret != null && $Object.hasOwnProperty.call(message, "ret"))
             writer.uint32(/* id 5, wireType 0 =*/40).int32(message.ret);
+        if (message.uid != null && $Object.hasOwnProperty.call(message, "uid"))
+            writer.uint32(/* id 6, wireType 0 =*/48).int64(message.uid);
         if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
             for (let i = 0; i < message.$unknowns.length; ++i)
                 writer.raw(message.$unknowns[i]);
@@ -3133,6 +3150,13 @@ export const P_InitRoleData_S = $root.P_InitRoleData_S = (() => {
                         break;
                     message.ret = reader.int32();
                     message._ret = "ret";
+                    continue;
+                }
+            case 6: {
+                    if (wireType !== 0)
+                        break;
+                    message.uid = reader.int64();
+                    message._uid = "uid";
                     continue;
                 }
             }
@@ -14244,6 +14268,318 @@ export const P_GM_SC = $root.P_GM_SC = (() => {
     return P_GM_SC;
 })();
 
+export const P_Error_SC = $root.P_Error_SC = (() => {
+
+    /**
+     * Properties of a P_Error_SC.
+     * @typedef {Object} P_Error_SC.$Properties
+     * @property {number|null} [err_code] P_Error_SC err_code
+     * @property {string|null} [err_msg] P_Error_SC err_msg
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a P_Error_SC.
+     * @exports IP_Error_SC
+     * @interface IP_Error_SC
+     * @augments P_Error_SC.$Properties
+     * @deprecated Use P_Error_SC.$Properties instead.
+     */
+
+    /**
+     * Shape of a P_Error_SC.
+     * @typedef {P_Error_SC.$Properties} P_Error_SC.$Shape
+     */
+
+    /**
+     * Constructs a new P_Error_SC.
+     * @exports P_Error_SC
+     * @classdesc Represents a P_Error_SC.
+     * @constructor
+     * @param {P_Error_SC.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const P_Error_SC = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * P_Error_SC err_code.
+     * @member {number|null|undefined} err_code
+     * @memberof P_Error_SC
+     * @instance
+     */
+    P_Error_SC.prototype.err_code = null;
+
+    /**
+     * P_Error_SC err_msg.
+     * @member {string|null|undefined} err_msg
+     * @memberof P_Error_SC
+     * @instance
+     */
+    P_Error_SC.prototype.err_msg = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_Error_SC.prototype, "_err_code", {
+        get: $util.oneOfGetter($oneOfFields = ["err_code"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_Error_SC.prototype, "_err_msg", {
+        get: $util.oneOfGetter($oneOfFields = ["err_msg"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new P_Error_SC instance using the specified properties.
+     * @function create
+     * @memberof P_Error_SC
+     * @static
+     * @param {P_Error_SC.$Properties=} [properties] Properties to set
+     * @returns {P_Error_SC} P_Error_SC instance
+     * @type {{
+     *   (properties: P_Error_SC.$Shape): P_Error_SC & P_Error_SC.$Shape;
+     *   (properties?: P_Error_SC.$Properties): P_Error_SC;
+     * }}
+     */
+    P_Error_SC.create = function(properties) {
+        return new P_Error_SC(properties);
+    };
+
+    /**
+     * Encodes the specified P_Error_SC message. Does not implicitly {@link P_Error_SC.verify|verify} messages.
+     * @function encode
+     * @memberof P_Error_SC
+     * @static
+     * @param {P_Error_SC.$Properties} message P_Error_SC message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    P_Error_SC.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.err_code != null && $Object.hasOwnProperty.call(message, "err_code"))
+            writer.uint32(/* id 1, wireType 0 =*/8).int32(message.err_code);
+        if (message.err_msg != null && $Object.hasOwnProperty.call(message, "err_msg"))
+            writer.uint32(/* id 2, wireType 2 =*/18).string(message.err_msg);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a P_Error_SC message from the specified reader or buffer.
+     * @function decode
+     * @memberof P_Error_SC
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {P_Error_SC & P_Error_SC.$Shape} P_Error_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    P_Error_SC.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_Error_SC();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 0)
+                        break;
+                    message.err_code = reader.int32();
+                    message._err_code = "err_code";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 2)
+                        break;
+                    message.err_msg = reader.stringVerify();
+                    message._err_msg = "err_msg";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return P_Error_SC;
+})();
+
+export const P_KickOut_SC = $root.P_KickOut_SC = (() => {
+
+    /**
+     * Properties of a P_KickOut_SC.
+     * @typedef {Object} P_KickOut_SC.$Properties
+     * @property {string|null} [reason] P_KickOut_SC reason
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a P_KickOut_SC.
+     * @exports IP_KickOut_SC
+     * @interface IP_KickOut_SC
+     * @augments P_KickOut_SC.$Properties
+     * @deprecated Use P_KickOut_SC.$Properties instead.
+     */
+
+    /**
+     * Shape of a P_KickOut_SC.
+     * @typedef {P_KickOut_SC.$Properties} P_KickOut_SC.$Shape
+     */
+
+    /**
+     * Constructs a new P_KickOut_SC.
+     * @exports P_KickOut_SC
+     * @classdesc Represents a P_KickOut_SC.
+     * @constructor
+     * @param {P_KickOut_SC.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const P_KickOut_SC = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * P_KickOut_SC reason.
+     * @member {string|null|undefined} reason
+     * @memberof P_KickOut_SC
+     * @instance
+     */
+    P_KickOut_SC.prototype.reason = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(P_KickOut_SC.prototype, "_reason", {
+        get: $util.oneOfGetter($oneOfFields = ["reason"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new P_KickOut_SC instance using the specified properties.
+     * @function create
+     * @memberof P_KickOut_SC
+     * @static
+     * @param {P_KickOut_SC.$Properties=} [properties] Properties to set
+     * @returns {P_KickOut_SC} P_KickOut_SC instance
+     * @type {{
+     *   (properties: P_KickOut_SC.$Shape): P_KickOut_SC & P_KickOut_SC.$Shape;
+     *   (properties?: P_KickOut_SC.$Properties): P_KickOut_SC;
+     * }}
+     */
+    P_KickOut_SC.create = function(properties) {
+        return new P_KickOut_SC(properties);
+    };
+
+    /**
+     * Encodes the specified P_KickOut_SC message. Does not implicitly {@link P_KickOut_SC.verify|verify} messages.
+     * @function encode
+     * @memberof P_KickOut_SC
+     * @static
+     * @param {P_KickOut_SC.$Properties} message P_KickOut_SC message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    P_KickOut_SC.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+            writer.uint32(/* id 1, wireType 2 =*/10).string(message.reason);
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a P_KickOut_SC message from the specified reader or buffer.
+     * @function decode
+     * @memberof P_KickOut_SC
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {P_KickOut_SC & P_KickOut_SC.$Shape} P_KickOut_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    P_KickOut_SC.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.P_KickOut_SC();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 2)
+                        break;
+                    message.reason = reader.stringVerify();
+                    message._reason = "reason";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return P_KickOut_SC;
+})();
+
 export const PB_MessageHead = $root.PB_MessageHead = (() => {
 
     /**
@@ -19499,13 +19835,318 @@ export const PB_RoleGrowthData = $root.PB_RoleGrowthData = (() => {
     return PB_RoleGrowthData;
 })();
 
+export const PB_MmoSceneExtra = $root.PB_MmoSceneExtra = (() => {
+
+    /**
+     * Properties of a PB_MmoSceneExtra.
+     * @typedef {Object} PB_MmoSceneExtra.$Properties
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoSceneExtra.
+     * @exports IPB_MmoSceneExtra
+     * @interface IPB_MmoSceneExtra
+     * @augments PB_MmoSceneExtra.$Properties
+     * @deprecated Use PB_MmoSceneExtra.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoSceneExtra.
+     * @typedef {PB_MmoSceneExtra.$Properties} PB_MmoSceneExtra.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoSceneExtra.
+     * @exports PB_MmoSceneExtra
+     * @classdesc Represents a PB_MmoSceneExtra.
+     * @constructor
+     * @param {PB_MmoSceneExtra.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoSceneExtra = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * Creates a new PB_MmoSceneExtra instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoSceneExtra
+     * @static
+     * @param {PB_MmoSceneExtra.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoSceneExtra} PB_MmoSceneExtra instance
+     * @type {{
+     *   (properties: PB_MmoSceneExtra.$Shape): PB_MmoSceneExtra & PB_MmoSceneExtra.$Shape;
+     *   (properties?: PB_MmoSceneExtra.$Properties): PB_MmoSceneExtra;
+     * }}
+     */
+    PB_MmoSceneExtra.create = function(properties) {
+        return new PB_MmoSceneExtra(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoSceneExtra message. Does not implicitly {@link PB_MmoSceneExtra.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoSceneExtra
+     * @static
+     * @param {PB_MmoSceneExtra.$Properties} message PB_MmoSceneExtra message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoSceneExtra.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoSceneExtra message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoSceneExtra
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoSceneExtra & PB_MmoSceneExtra.$Shape} PB_MmoSceneExtra
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoSceneExtra.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoSceneExtra();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            reader.skipType(tag & 7, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoSceneExtra;
+})();
+
+export const PB_MmoSceneSave = $root.PB_MmoSceneSave = (() => {
+
+    /**
+     * Properties of a PB_MmoSceneSave.
+     * @typedef {Object} PB_MmoSceneSave.$Properties
+     * @property {PB_ScenePos.$Properties|null} [place] PB_MmoSceneSave place
+     * @property {number|null} [last_time] PB_MmoSceneSave last_time
+     * @property {PB_MmoSceneExtra.$Properties|null} [extra] PB_MmoSceneSave extra
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+
+    /**
+     * Properties of a PB_MmoSceneSave.
+     * @exports IPB_MmoSceneSave
+     * @interface IPB_MmoSceneSave
+     * @augments PB_MmoSceneSave.$Properties
+     * @deprecated Use PB_MmoSceneSave.$Properties instead.
+     */
+
+    /**
+     * Shape of a PB_MmoSceneSave.
+     * @typedef {PB_MmoSceneSave.$Properties} PB_MmoSceneSave.$Shape
+     */
+
+    /**
+     * Constructs a new PB_MmoSceneSave.
+     * @exports PB_MmoSceneSave
+     * @classdesc Represents a PB_MmoSceneSave.
+     * @constructor
+     * @param {PB_MmoSceneSave.$Properties=} [properties] Properties to set
+     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+     */
+    const PB_MmoSceneSave = function (properties) {
+        if (properties)
+            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                    this[keys[i]] = properties[keys[i]];
+    };
+
+    /**
+     * PB_MmoSceneSave place.
+     * @member {PB_ScenePos.$Properties|null|undefined} place
+     * @memberof PB_MmoSceneSave
+     * @instance
+     */
+    PB_MmoSceneSave.prototype.place = null;
+
+    /**
+     * PB_MmoSceneSave last_time.
+     * @member {number|null|undefined} last_time
+     * @memberof PB_MmoSceneSave
+     * @instance
+     */
+    PB_MmoSceneSave.prototype.last_time = null;
+
+    /**
+     * PB_MmoSceneSave extra.
+     * @member {PB_MmoSceneExtra.$Properties|null|undefined} extra
+     * @memberof PB_MmoSceneSave
+     * @instance
+     */
+    PB_MmoSceneSave.prototype.extra = null;
+
+    // OneOf field names bound to virtual getters and setters
+    let $oneOfFields;
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoSceneSave.prototype, "_place", {
+        get: $util.oneOfGetter($oneOfFields = ["place"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoSceneSave.prototype, "_last_time", {
+        get: $util.oneOfGetter($oneOfFields = ["last_time"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    // Virtual OneOf for proto3 optional field
+    $Object.defineProperty(PB_MmoSceneSave.prototype, "_extra", {
+        get: $util.oneOfGetter($oneOfFields = ["extra"]),
+        set: $util.oneOfSetter($oneOfFields)
+    });
+
+    /**
+     * Creates a new PB_MmoSceneSave instance using the specified properties.
+     * @function create
+     * @memberof PB_MmoSceneSave
+     * @static
+     * @param {PB_MmoSceneSave.$Properties=} [properties] Properties to set
+     * @returns {PB_MmoSceneSave} PB_MmoSceneSave instance
+     * @type {{
+     *   (properties: PB_MmoSceneSave.$Shape): PB_MmoSceneSave & PB_MmoSceneSave.$Shape;
+     *   (properties?: PB_MmoSceneSave.$Properties): PB_MmoSceneSave;
+     * }}
+     */
+    PB_MmoSceneSave.create = function(properties) {
+        return new PB_MmoSceneSave(properties);
+    };
+
+    /**
+     * Encodes the specified PB_MmoSceneSave message. Does not implicitly {@link PB_MmoSceneSave.verify|verify} messages.
+     * @function encode
+     * @memberof PB_MmoSceneSave
+     * @static
+     * @param {PB_MmoSceneSave.$Properties} message PB_MmoSceneSave message or plain object to encode
+     * @param {$protobuf.Writer} [writer] Writer to encode to
+     * @returns {$protobuf.Writer} Writer
+     */
+    PB_MmoSceneSave.encode = function (message, writer, _depth) {
+        if (!writer)
+            writer = $Writer.create();
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $util.recursionLimit)
+            throw $Error("max depth exceeded");
+        if (message.place != null && $Object.hasOwnProperty.call(message, "place"))
+            $root.PB_ScenePos.encode(message.place, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+        if (message.last_time != null && $Object.hasOwnProperty.call(message, "last_time"))
+            writer.uint32(/* id 2, wireType 0 =*/16).int64(message.last_time);
+        if (message.extra != null && $Object.hasOwnProperty.call(message, "extra"))
+            $root.PB_MmoSceneExtra.encode(message.extra, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+            for (let i = 0; i < message.$unknowns.length; ++i)
+                writer.raw(message.$unknowns[i]);
+        return writer;
+    };
+
+    /**
+     * Decodes a PB_MmoSceneSave message from the specified reader or buffer.
+     * @function decode
+     * @memberof PB_MmoSceneSave
+     * @static
+     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+     * @param {number} [length] Message length if known beforehand
+     * @returns {PB_MmoSceneSave & PB_MmoSceneSave.$Shape} PB_MmoSceneSave
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    PB_MmoSceneSave.decode = function (reader, length, _end, _depth, _target) {
+        if (!(reader instanceof $Reader))
+            reader = $Reader.create(reader);
+        if (_depth === $undefined)
+            _depth = 0;
+        if (_depth > $Reader.recursionLimit)
+            throw $Error("max depth exceeded");
+        let end = length === $undefined ? reader.len : reader.pos + length, message = _target || new $root.PB_MmoSceneSave();
+        while (reader.pos < end) {
+            let start = reader.pos;
+            let tag = reader.tag();
+            if (tag === _end) {
+                _end = $undefined;
+                break;
+            }
+            let wireType = tag & 7;
+            switch (tag >>>= 3) {
+            case 1: {
+                    if (wireType !== 2)
+                        break;
+                    message.place = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.place);
+                    message._place = "place";
+                    continue;
+                }
+            case 2: {
+                    if (wireType !== 0)
+                        break;
+                    message.last_time = reader.int64();
+                    message._last_time = "last_time";
+                    continue;
+                }
+            case 3: {
+                    if (wireType !== 2)
+                        break;
+                    message.extra = $root.PB_MmoSceneExtra.decode(reader, reader.uint32(), $undefined, _depth + 1, message.extra);
+                    message._extra = "extra";
+                    continue;
+                }
+            }
+            reader.skipType(wireType, _depth, tag);
+            if (!reader.discardUnknown) {
+                $util.makeProp(message, "$unknowns", false);
+                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+            }
+        }
+        if (_end !== $undefined)
+            throw $Error("missing end group");
+        return message;
+    };
+
+    return PB_MmoSceneSave;
+})();
+
 export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
 
     /**
      * Properties of a PB_MmoSceneData.
      * @typedef {Object} PB_MmoSceneData.$Properties
-     * @property {PB_ScenePos.$Properties|null} [current] PB_MmoSceneData current
-     * @property {PB_ScenePos.$Properties|null} [last] PB_MmoSceneData last
+     * @property {Array.<PB_MmoSceneSave.$Properties>|null} [scenes] PB_MmoSceneData scenes
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
 
@@ -19531,6 +20172,7 @@ export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
      * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
      */
     const PB_MmoSceneData = function (properties) {
+        this.scenes = [];
         if (properties)
             for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                 if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -19538,35 +20180,12 @@ export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
     };
 
     /**
-     * PB_MmoSceneData current.
-     * @member {PB_ScenePos.$Properties|null|undefined} current
+     * PB_MmoSceneData scenes.
+     * @member {Array.<PB_MmoSceneSave.$Properties>} scenes
      * @memberof PB_MmoSceneData
      * @instance
      */
-    PB_MmoSceneData.prototype.current = null;
-
-    /**
-     * PB_MmoSceneData last.
-     * @member {PB_ScenePos.$Properties|null|undefined} last
-     * @memberof PB_MmoSceneData
-     * @instance
-     */
-    PB_MmoSceneData.prototype.last = null;
-
-    // OneOf field names bound to virtual getters and setters
-    let $oneOfFields;
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_MmoSceneData.prototype, "_current", {
-        get: $util.oneOfGetter($oneOfFields = ["current"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
-
-    // Virtual OneOf for proto3 optional field
-    $Object.defineProperty(PB_MmoSceneData.prototype, "_last", {
-        get: $util.oneOfGetter($oneOfFields = ["last"]),
-        set: $util.oneOfSetter($oneOfFields)
-    });
+    PB_MmoSceneData.prototype.scenes = $util.emptyArray;
 
     /**
      * Creates a new PB_MmoSceneData instance using the specified properties.
@@ -19600,10 +20219,9 @@ export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
             _depth = 0;
         if (_depth > $util.recursionLimit)
             throw $Error("max depth exceeded");
-        if (message.current != null && $Object.hasOwnProperty.call(message, "current"))
-            $root.PB_ScenePos.encode(message.current, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
-        if (message.last != null && $Object.hasOwnProperty.call(message, "last"))
-            $root.PB_ScenePos.encode(message.last, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+        if (message.scenes != null && message.scenes.length)
+            for (let i = 0; i < message.scenes.length; ++i)
+                $root.PB_MmoSceneSave.encode(message.scenes[i], writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
         if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
             for (let i = 0; i < message.$unknowns.length; ++i)
                 writer.raw(message.$unknowns[i]);
@@ -19641,15 +20259,9 @@ export const PB_MmoSceneData = $root.PB_MmoSceneData = (() => {
             case 1: {
                     if (wireType !== 2)
                         break;
-                    message.current = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.current);
-                    message._current = "current";
-                    continue;
-                }
-            case 2: {
-                    if (wireType !== 2)
-                        break;
-                    message.last = $root.PB_ScenePos.decode(reader, reader.uint32(), $undefined, _depth + 1, message.last);
-                    message._last = "last";
+                    if (!(message.scenes && message.scenes.length))
+                        message.scenes = [];
+                    message.scenes.push($root.PB_MmoSceneSave.decode(reader, reader.uint32(), $undefined, _depth + 1));
                     continue;
                 }
             }

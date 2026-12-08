@@ -94,13 +94,9 @@ MsgManager.RegisterMsg(MHT.MHT_GAS_BATTLE_CS, function(netid, role, msg_data)
         return
     end
 
-    -- 战斗奖励写入角色数据 托管期间必须由承载节点处理
-    if not role:IsLocalActive() then
-        Protobuf.SendMsgToRole(role, MHT.MHT_GAS_BATTLE_SC, {
-            ret_type = msg_data.req_type or 0,
-            battle_type = msg_data.battle_type or 0,
-            target_id = msg_data.target_id or 0,
-        })
+    -- 战斗奖励写入角色数据 归属域协议只在归属服本服(LOCAL)执行 跨服期间归属服是只读代理
+    if not role:IsLocal() then
+        cpp_SendError(role.uid, ErrorCode.ERROR_CODE_NOT_IN_HOME)
         return
     end
 

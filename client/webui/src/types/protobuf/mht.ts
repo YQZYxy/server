@@ -70,18 +70,20 @@ export const MHT = {
   MHT_SCENE_LEAVE_CS: 30013,  // 客户端 -> 当前节点: 申请退出当前跨服场景, 结算完成后回包
   MHT_SCENE_LEAVE_SC: 30014,  // 当前节点 -> 客户端: 退出场景结果
   MHT_SCENE_KICK_SC: 30015,  // 当前节点 -> 客户端: 承载场景失效 玩家被送回归属服场景 跨服节点崩溃或会话迁移失败时下发 客户端按 scene_id 重新进入归属服场景
-  MHT_SYNC_ROLE_INFO_REQ_CS: 40000,  // 角色数据请求
-  MHT_SYNC_ROLE_INFO_RET_SC: 40001,  // 角色数据返回
-  MHT_SYNC_KNAPSACK_DATA_SC: 40002,  // 背包数据同步
-  MHT_SYNC_ROLE_EXTRA_DATA_SC: 40003,  // 角色额外数据同步
-  MHT_SYNC_TASK_DATA_SC: 40004,  // 任务数据同步
-  MHT_SYNC_HERO_DATA_SC: 40005,  // 英雄数据同步
-  MHT_SYNC_LINEUP_DATA_SC: 40006,  // 阵容数据同步
-  MHT_SYNC_LINEUP_UPDATE_CS: 40007,  // 阵容变更请求
-  MHT_USE_ITEM_CS: 40008,  // 使用道具请求
-  MHT_USE_ITEM_SC: 40009,  // 使用道具结果
-  MHT_GM_CS: 40010,  // GM指令请求
-  MHT_GM_SC: 40011,  // GM指令返回
+  MHT_SYNC_ROLE_INFO_REQ_CS: 30016,  // 角色数据请求
+  MHT_SYNC_ROLE_INFO_RET_SC: 30017,  // 角色数据返回
+  MHT_SYNC_KNAPSACK_DATA_SC: 30018,  // 背包数据同步
+  MHT_SYNC_ROLE_EXTRA_DATA_SC: 30019,  // 角色额外数据同步
+  MHT_SYNC_TASK_DATA_SC: 30020,  // 任务数据同步
+  MHT_SYNC_HERO_DATA_SC: 30021,  // 英雄数据同步
+  MHT_SYNC_LINEUP_DATA_SC: 30022,  // 阵容数据同步
+  MHT_SYNC_LINEUP_UPDATE_CS: 30023,  // 阵容变更请求
+  MHT_USE_ITEM_CS: 30024,  // 使用道具请求
+  MHT_USE_ITEM_SC: 30025,  // 使用道具结果
+  MHT_GM_CS: 30026,  // GM指令请求
+  MHT_GM_SC: 30027,  // GM指令返回
+  MHT_ERROR_SC: 30028,  // 通用错误提示 服务器统一错误出口下发 客户端按 err_msg 直接展示 不需要自己映射错误码 错误码定义见 share/errorcode.hpp
+  MHT_KICK_OUT_SC: 30029,  // 服务端踢出客户端(顶号等) 客户端收到后必须停止自动重连 只有玩家主动操作才能重新连接
 } as const
 
 // ==================== 消息类型映射 ====================
@@ -152,17 +154,19 @@ export const PROTO_BODY_TYPE: Record<number, string> = {
   30013: 'P_SceneLeave_CS',
   30014: 'P_SceneLeave_SC',
   30015: 'P_SceneKick_SC',
-  40000: 'P_SyncRoleInfoReq_CS',
-  40001: 'P_SyncRoleInfoRet_SC',
-  40002: 'P_SyncKnapsackData_SC',
-  40003: 'P_SyncRoleExtraData_SC',
-  40004: 'P_SyncTaskData_SC',
-  40005: 'P_SyncHeroData_SC',
-  40006: 'P_SyncLineupData_SC',
-  40007: 'P_SyncLineupUpdate_CS',
-  40008: 'P_UseItem_CS',
-  40009: 'P_UseItem_SC',
-  40010: 'P_GM_CS',
-  40011: 'P_GM_SC',
+  30016: 'P_SyncRoleInfoReq_CS',
+  30017: 'P_SyncRoleInfoRet_SC',
+  30018: 'P_SyncKnapsackData_SC',
+  30019: 'P_SyncRoleExtraData_SC',
+  30020: 'P_SyncTaskData_SC',
+  30021: 'P_SyncHeroData_SC',
+  30022: 'P_SyncLineupData_SC',
+  30023: 'P_SyncLineupUpdate_CS',
+  30024: 'P_UseItem_CS',
+  30025: 'P_UseItem_SC',
+  30026: 'P_GM_CS',
+  30027: 'P_GM_SC',
+  30028: 'P_Error_SC',
+  30029: 'P_KickOut_SC',
 }
 

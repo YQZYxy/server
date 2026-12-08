@@ -8,7 +8,8 @@
         description = "自定义场景"
         default_interval = 1.0
         async def on_step(self, bot):
-            await bot.send(30019, bot.codec.new("P_SyncLineupUpdate_CS", battle_type=1))
+            await bot.send(bot.codec.msg_type("MHT_SYNC_LINEUP_UPDATE_CS"),
+                           bot.codec.new("P_SyncLineupUpdate_CS", battle_type=1))
 
 钩子说明:
     on_login(bot)  登录成功、心跳已启动后调用一次

@@ -7,23 +7,21 @@
 //   0~9999      内部协议   进程间通信
 //   10000~19999 UE 场景服  UE 进程
 //   20000~29999 归属域     永远在归属服执行 跨服时由托管节点转发回归属服
-//   30000~39999 承载域     跟着角色走 在角色当前所在节点就地执行 管节点运行时(场景/移动/AOI/实时战斗)
-//   40000~49999 角色域     跟着角色走 在角色当前所在节点就地执行 管角色数据(会落库的业务)
+//   30000~39999 角色域     跟着角色走 在角色当前所在节点就地执行 场景运行时与角色数据都放这里
+//   40000~59999 预留
 //
-// 改角色数据的协议一律放 4xxxx
-//   归属域 2xxxx只做决策与校验 资格/订单/去重/全服进度 禁止直接改 RoleData
-//   玩家跨服时归属服只剩只读代理 Save/ForceSave 直接跳过 迁回时数据被托管节点整份覆盖
-//   会改角色数据的调试/后台协议也必须放 4xxxx 否则跨服中无法修改
+// 协议域只决定谁执行 不决定谁能改数据
+//   能不能写角色数据只看运行时状态 用 Role:IsDataAuthority()
+//   LOCAL(本服角色) 与 HOST(托管角色) 都能写 APPLYING/HOSTED(迁移中)都不能写
+//
+// 归属域(2xxxx)永远在归属服执行 但跨服期间归属服只是只读代理
+//   纯查询类(聊天/排行)跨服时照常可用
+//   需要改角色数据的玩法(竞技场/战斗)入口用 Role:IsLocal() 守卫 跨服时直接拒绝
+//   要在任何节点都能改角色数据 一律放角色域(3xxxx)
 //
 // 回包一律走角色出口 不用 netid
 //   用 Protobuf.SendMsgToRole / SendMsgToUid 玩家跨服时连接不在本节点 按 netid 发包会丢
 //   登录回包是唯一例外 见 P_LoginReq_SC
-//
-// 判断能否写角色数据用 Role:IsDataOwner()
-//   LOCAL(本服角色) 与 HOST(托管角色) 都算 都能写
-//
-// 只影响场景表现的才放 3xxxx(承载域)
-//   移动/技能/AOI/场景进出 这些不写角色存档 跨服时在托管节点执行
 //
 // ====================================================================
 // 号段按域划分 生成器按 domain 分组校验
@@ -212,6 +210,7 @@ message P_InitRoleData_S	// MHT_INIT_ROLE_DATA_S = 1003
 	optional string user_name				= 3;
 	optional int32 netid				= 4;
 	optional int32 ret					= 5;	//1成功 0失败
+	optional int64 uid					= 6;	// 回显请求的uid 查找失败时也能对应到请求
 }
 
 
@@ -511,10 +510,10 @@ message P_GasBattle_SC	// MHT_GAS_BATTLE_SC = 20016
 }
 
 // =======================================================================================================================
-// ============================承载域(Host)跟着角色当前所在节点就地执行,管节点运行时(如场景战斗表现) 协议起始30000==============
+// ============================角色域(Role)跟着角色当前所在节点就地执行 协议起始30000=============================
 // =======================================================================================================================
-// 本域约束: 只放影响场景表现且不写角色存档的协议 跨服时在托管节点执行 归属服不处理
-// 和角色域的区别: 这里管"角色此刻在哪个节点上跑" 角色域管"角色存了什么数据"
+// 本域协议由角色当前所在节点处理 场景运行时与角色数据都在这里
+// 能否写角色数据只看运行时状态 Role:IsDataAuthority() 归属服本服(LOCAL)与托管节点(HOST)都能写
 
 // =============================场景与AOI协议========================================
 
@@ -647,17 +646,10 @@ message P_SceneKick_SC	// MHT_SCENE_KICK_SC = 30015
 	optional string reason		= 3;	// 踢出原因
 }
 
-// ==================================================================================================================
-// ================角色域(Role)跟着角色当前所在节点就地执行,管角色数据(会落库的业务) 协议起始40000================================
-// ==================================================================================================================
-// 本域约束: 会改角色数据的业务都放这里 归属服托管期间是只读代理 由承载节点唯一权威写入
-
 // ============================角色数据=======================================
 
-
-
 // 角色数据请求
-message P_SyncRoleInfoReq_CS	// MHT_SYNC_ROLE_INFO_REQ_CS = 40000
+message P_SyncRoleInfoReq_CS	// MHT_SYNC_ROLE_INFO_REQ_CS = 30016
 {
 	optional int32 req_type				= 1;
 	optional int32 token				= 2;
@@ -665,20 +657,20 @@ message P_SyncRoleInfoReq_CS	// MHT_SYNC_ROLE_INFO_REQ_CS = 40000
 }
 
 // 角色数据返回
-message P_SyncRoleInfoRet_SC	// MHT_SYNC_ROLE_INFO_RET_SC = 40001
+message P_SyncRoleInfoRet_SC	// MHT_SYNC_ROLE_INFO_RET_SC = 30017
 {
 	optional PB_RoleBaseInfo role_base_info		= 1;
 	optional int32 server_id					= 2;
 }
 
 // 背包数据同步
-message P_SyncKnapsackData_SC	// MHT_SYNC_KNAPSACK_DATA_SC = 40002
+message P_SyncKnapsackData_SC	// MHT_SYNC_KNAPSACK_DATA_SC = 30018
 {
 	optional PB_KnapsackData knapsack_data		= 1;	// 背包数据
 }
 
 // 角色额外数据同步
-message P_SyncRoleExtraData_SC	// MHT_SYNC_ROLE_EXTRA_DATA_SC = 40003
+message P_SyncRoleExtraData_SC	// MHT_SYNC_ROLE_EXTRA_DATA_SC = 30019
 {
 
 }
@@ -686,7 +678,7 @@ message P_SyncRoleExtraData_SC	// MHT_SYNC_ROLE_EXTRA_DATA_SC = 40003
 // ============================任务=======================================
 
 // 任务数据同步
-message P_SyncTaskData_SC	// MHT_SYNC_TASK_DATA_SC = 40004
+message P_SyncTaskData_SC	// MHT_SYNC_TASK_DATA_SC = 30020
 {
 	optional PB_TaskData task_data				= 1;	// 任务数据
 }
@@ -694,7 +686,7 @@ message P_SyncTaskData_SC	// MHT_SYNC_TASK_DATA_SC = 40004
 // ============================英雄信息=======================================
 
 // 英雄数据同步
-message P_SyncHeroData_SC	// MHT_SYNC_HERO_DATA_SC = 40005
+message P_SyncHeroData_SC	// MHT_SYNC_HERO_DATA_SC = 30021
 {
 	optional PB_HeroListData hero_data			= 1;	// 英雄列表数据
 }
@@ -702,13 +694,13 @@ message P_SyncHeroData_SC	// MHT_SYNC_HERO_DATA_SC = 40005
 // ============================阵容=======================================
 
 // 阵容数据同步
-message P_SyncLineupData_SC	// MHT_SYNC_LINEUP_DATA_SC = 40006
+message P_SyncLineupData_SC	// MHT_SYNC_LINEUP_DATA_SC = 30022
 {
 	optional PB_LineupListData lineup_data		= 1;	// 阵容列表数据
 }
 
 // 阵容变更请求
-message P_SyncLineupUpdate_CS	// MHT_SYNC_LINEUP_UPDATE_CS = 40007
+message P_SyncLineupUpdate_CS	// MHT_SYNC_LINEUP_UPDATE_CS = 30023
 {
 	optional int32 battle_type			= 1;	// 战斗类型
 	repeated int32 hero_ids				= 2;	// 新阵容英雄id列表
@@ -716,14 +708,14 @@ message P_SyncLineupUpdate_CS	// MHT_SYNC_LINEUP_UPDATE_CS = 40007
 }
 
 // 使用道具请求
-message P_UseItem_CS	// MHT_USE_ITEM_CS = 40008
+message P_UseItem_CS	// MHT_USE_ITEM_CS = 30024
 {
 	optional int32 slot_index			= 1;	// 背包格子索引
 	optional int32 num					= 2;	// 使用数量
 }
 
 // 使用道具结果
-message P_UseItem_SC	// MHT_USE_ITEM_SC = 40009
+message P_UseItem_SC	// MHT_USE_ITEM_SC = 30025
 {
 	optional bool success				= 1;	// 是否成功
 	optional string error				= 2;	// 失败原因
@@ -731,14 +723,27 @@ message P_UseItem_SC	// MHT_USE_ITEM_SC = 40009
 }
 
 // GM指令请求
-message P_GM_CS	// MHT_GM_CS = 40010
+message P_GM_CS	// MHT_GM_CS = 30026
 {
 	optional string params					= 1;
 }
 
 // GM指令返回
-message P_GM_SC	// MHT_GM_SC = 40011
+message P_GM_SC	// MHT_GM_SC = 30027
 {
 	optional string params					= 1;
 	optional int32 ret						= 2;
+}
+
+// 通用错误提示
+message P_Error_SC	// MHT_ERROR_SC = 30028
+{
+	optional int32 err_code					= 1;	// 错误码 见 ERROR_CODE
+	optional string err_msg					= 2;	// 已按客户端语言本地化的提示文本
+}
+
+// 服务端踢出客户端
+message P_KickOut_SC	// MHT_KICK_OUT_SC = 30029
+{
+	optional string reason					= 1;	// 踢出原因 直接展示给玩家
 }

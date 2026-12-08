@@ -20,8 +20,7 @@ TARGETS = (
 RANGE_MARKS = (
     ("MHT_DOMAIN_UE_BEGIN", "10000", "UE协议类型起始"),
     ("MHT_DOMAIN_HOME_BEGIN", "20000", "归属域协议起始"),
-    ("MHT_DOMAIN_HOST_BEGIN", "30000", "承载域协议起始"),
-    ("MHT_DOMAIN_ROLE_BEGIN", "40000", "角色域协议起始"),
+    ("MHT_DOMAIN_ROLE_BEGIN", "30000", "角色域协议起始"),
 )
 
 # 前端生成入口: 客户端只要这一个文件, import 的依赖由 pbjs 自动带入

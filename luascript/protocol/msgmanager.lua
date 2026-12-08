@@ -19,8 +19,8 @@ local m_msg_func_list = {}
 -- 约束:
 --   回包用 Protobuf.SendMsgToRole / SendMsgToUid 不要用 netid
 --      玩家在跨服时连接在承载节点 按 netid 发包会丢
---   归属域 (2xxxx) 只做决策与校验 不要改 RoleData 玩家跨服时归属服是只读代理
---   改角色数据前后用 role:IsDataOwner() 判断 本服角色与托管角色都算持有数据
+--   归属域 (2xxxx) 跨服时归属服是只读代理 需要改 RoleData 的玩法用 role:IsLocal() 守卫
+--   改角色数据前后用 role:IsDataAuthority() 判断 本服角色与托管角色都算持有数据
 --   改完角色数据关键节点显式 GLO.RoleData.Flush(uid, true) 保证快照与迁回带上
 function M.RegisterMsg(msg_type, func)
     if not msg_type or type(func) ~= "function" then

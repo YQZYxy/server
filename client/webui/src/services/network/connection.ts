@@ -105,6 +105,9 @@ export class GameSocket
   {
     if (this.m_ws?.readyState === WebSocket.OPEN) return
 
+    // 玩家主动连接 清掉上一次的踢出状态
+    gameStore.getState().setKickOutReason('')
+
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
     // 指定了地址时直连该网关, 否则走当前页面地址的代理
     const url = this.m_baseUrl

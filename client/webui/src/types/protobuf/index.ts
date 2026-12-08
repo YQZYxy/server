@@ -101,6 +101,12 @@ export type PB_MmoRoleState = _proto.PB_MmoRoleState.$Properties
 export const PB_MmoSceneData = _proto.PB_MmoSceneData
 export type PB_MmoSceneData = _proto.PB_MmoSceneData.$Properties
 
+export const PB_MmoSceneExtra = _proto.PB_MmoSceneExtra
+export type PB_MmoSceneExtra = _proto.PB_MmoSceneExtra.$Properties
+
+export const PB_MmoSceneSave = _proto.PB_MmoSceneSave
+export type PB_MmoSceneSave = _proto.PB_MmoSceneSave.$Properties
+
 export const PB_RankNode = _proto.PB_RankNode
 export type PB_RankNode = _proto.PB_RankNode.$Properties
 
@@ -167,6 +173,9 @@ export type P_Chat_SC = _proto.P_Chat_SC.$Properties
 export const P_DBHeartbeat = _proto.P_DBHeartbeat
 export type P_DBHeartbeat = _proto.P_DBHeartbeat.$Properties
 
+export const P_Error_SC = _proto.P_Error_SC
+export type P_Error_SC = _proto.P_Error_SC.$Properties
+
 export const P_GM_CS = _proto.P_GM_CS
 export type P_GM_CS = _proto.P_GM_CS.$Properties
 
@@ -196,6 +205,9 @@ export type P_InitRoleData_C = _proto.P_InitRoleData_C.$Properties
 
 export const P_InitRoleData_S = _proto.P_InitRoleData_S
 export type P_InitRoleData_S = _proto.P_InitRoleData_S.$Properties
+
+export const P_KickOut_SC = _proto.P_KickOut_SC
+export type P_KickOut_SC = _proto.P_KickOut_SC.$Properties
 
 export const P_LoginReq_CS = _proto.P_LoginReq_CS
 export type P_LoginReq_CS = _proto.P_LoginReq_CS.$Properties

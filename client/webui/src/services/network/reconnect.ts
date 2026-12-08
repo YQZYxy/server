@@ -99,6 +99,16 @@ gameSocket.onMessage<any>(MHT.MHT_LOGIN_SC, (body) =>
   sessionStorage.setItem(SESSION_STORAGE_KEYS.RECONNECT_TOKEN, token)
 })
 
+// 被服务端踢出(顶号等): 停止自动重连 只有玩家主动操作才能重新连接
+gameSocket.onMessage<any>(MHT.MHT_KICK_OUT_SC, (body) =>
+{
+  const reason = body?.reason || '账号已在其他地方登录'
+  console.log('[Kick] 被服务端踢出:', reason)
+  // disconnect 会清掉重连凭证与重连计时 之后不会再自动重连
+  gameSocket.disconnect()
+  gameStore.getState().setKickOutReason(reason)
+})
+
 console.log('[Reconnect] 重连模块已初始化')
 
 // F5 刷新后自动连接 WS

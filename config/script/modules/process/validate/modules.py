@@ -184,7 +184,7 @@ class ValidateConfigRunner(ModuleRunner):
         return merged, "%s (实例未部署, 由分区清单 + 公共配置生成)" % target.name
 
     def ApplyOverrides(self, merged, ports):
-        """替换成隔离端口并关闭集群/分区, 避免影响现有服务"""
+        """替换成隔离端口并关闭集群, 避免影响现有服务"""
         logic = merged.get("logicserver")
         if not isinstance(logic, dict):
             raise ModuleError("配置缺少 logicserver 节点")
@@ -200,10 +200,6 @@ class ValidateConfigRunner(ModuleRunner):
                 rpc["enabled"] = False
                 rpc["listen_port"] = 0
                 rpc["peers"] = []
-            zone = plugin.get("zone")
-            if isinstance(zone, dict):
-                zone["enabled"] = False
-                zone["zones"] = []
 
     def CheckStaticFiles(self):
         """启动前先做静态检查, 常见的 JSON 错误直接指出文件"""

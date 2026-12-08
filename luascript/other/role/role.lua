@@ -24,20 +24,20 @@ function Role:GetRoleBaseData()
     return GLO.RoleData.GetBaseInfo(self.uid)
 end
 
--- 是否可以在本服正常处理业务(归属节点且不在迁移流程中)
-function Role:IsLocalActive()
-    return cpp_RoleIsLocalActive(self.uid)
+-- 角色是否处于归属服本服稳态(归属节点且不在迁移流程中) 归属域玩法据此判断能否处理
+function Role:IsLocal()
+    return cpp_RoleIsLocal(self.uid)
 end
 
 -- 本节点是否持有该角色的权威数据(归属节点或承载节点)
 -- 只有这里返回true才能改角色数据
-function Role:IsDataOwner()
-    return cpp_RoleIsDataOwner(self.uid)
+function Role:IsDataAuthority()
+    return cpp_RoleIsDataAuthority(self.uid)
 end
 
 -- 本节点是否正在承载该角色(数据归属其他服)
-function Role:IsHost()
-    return cpp_RoleIsHost(self.uid)
+function Role:IsHosting()
+    return cpp_RoleIsHosting(self.uid)
 end
 
 -- 角色是否正在迁移(申请迁出或已迁出)

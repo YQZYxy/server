@@ -425,9 +425,9 @@ MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
         return
     end
 
-    -- 竞技场数据属于归属服 托管期间角色数据在承载节点 禁止在本服处理
-    if not role:IsLocalActive() then
-        Protobuf.SendMsgToRole(role, MHT.MHT_ARENA_SC, { req_type = msg_data.req_type or 0, ret = 0 })
+    -- 竞技场是归属域玩法 只在归属服本服(LOCAL)执行 跨服期间归属服是只读代理
+    if not role:IsLocal() then
+        cpp_SendError(role.uid, ErrorCode.ERROR_CODE_NOT_IN_HOME)
         return
     end
 

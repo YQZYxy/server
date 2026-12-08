@@ -53,12 +53,24 @@ message PB_RoleGrowthData
 
 // ==================== MMO 场景存档 ====================
 
-// 场景存档: 当前场景与上一场景
-// 进入新场景前把当前场景写入 last, 退出当前场景时优先回到 last
+// 场景业务自定义数据
+message PB_MmoSceneExtra
+{
+}
+
+// 单个场景的存档
+message PB_MmoSceneSave
+{
+	optional PB_ScenePos place = 1;			// 场景id 坐标 分线
+	optional int64 last_time = 2;			// 最近一次在该场景的时刻 用于挑选返回场景
+	optional PB_MmoSceneExtra extra = 3;	// 自定义数据
+}
+
+// MMO 场景存档: 场景id -> 存档项
+// 进了哪个场景就用哪个场景的坐标 没有存档时由场景决定落点
 message PB_MmoSceneData
 {
-	optional PB_ScenePos current = 1;			// 当前/最近一次所在场景与坐标
-	optional PB_ScenePos last = 2;				// 上一个场景与坐标(退出当前场景的返回点)
+	repeated PB_MmoSceneSave scenes = 1;	// 场景存档列表
 }
 
 // ==================== 角色数据 ====================

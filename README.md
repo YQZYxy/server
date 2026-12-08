@@ -39,6 +39,7 @@ C++17 多进程游戏服务器框架: CMake 构建, Python 统一脚本入口, L
   中心服只接受连接, 所以 `h_N` 只会收到本分区的服务器, `ha_0` 只收到各分区中心与大跨服.
 - 跨分区访问经 `ha_0` 两跳转发 (`CLUSTER_FRAME_DEFAULT_TTL` 默认 8 跳足够).
 - 一个实例目录可运行多个进程, 共用同一份配置.
+- 跨服的 `dbserver` 只承载跨服共享数据(排行榜/竞技场/活动状态), 玩家角色数据始终在归属服库.
 
 ## 目录结构
 
@@ -53,8 +54,8 @@ logicserver/              逻辑服
 dbserver/                 数据服 
 
 share/
-  module/                 基础设施: 模块/网络/日志/定时器/线程池/排行榜/WebSocket
-  plugin/                 通用框架: 节点/集群/分区/跨服/场景AOI/活动
+  module/                 基础设施与通用业务框架: 模块/网络/日志/定时器/线程池/排行榜/活动/WebSocket
+  module/plugin/          通用框架: 节点/集群/跨服/场景AOI
   proto/                  .proto 定义与 protoc
   protocol/               生成的 C++ 协议代码
   lua/                    Lua 运行时与 sol2 封装
@@ -227,6 +228,7 @@ python auto.py --cli --module reset_db --option instances=s2 --option assume_yes
 ```
 
   生成后 `h_2` 只接受本分区的 `s3` 与 `c_40002`, 大跨服 `bc_*` 经全局中心 `ha_0` 对所有分区可见.
+- 跨服实例的 `db_name` (`xy_c_N`) 只存跨服共享数据(排行榜/竞技场/活动状态), 不存玩家角色数据; 角色数据只在归属服库 (`xy_sN`).
 - 已存在目录默认跳过; 数据库初始化只创建不存在的库, 清库使用 `reset_db`.
 - 启动前同步 `config/logicconfig`、`luascript`、`client/webui/dist`, 源有变化才覆盖.
 - `stop` 默认同时关闭 Vite, 可用 `--option webui=false` 保留.
@@ -251,43 +253,44 @@ share/proto/*.proto
 | 0~9999 | 内部协议 | 进程间 (网关/DB/集群/会话迁移) | 客户端不可见 |
 | 10000~19999 | UE 场景服 | UE 进程 | UE 注册与心跳 |
 | 20000~29999 | 归属域 (Home) | **永远在归属服** | 登录/聊天/排行/竞技场/心跳/充值订单/邮件 |
-| 30000~39999 | 承载域 (Host) | **跟着角色走** | 进出场景/移动/技能/AOI/场景失效纠正 |
-| 40000~49999 | 角色域 (Role) | **跟着角色走** | 背包/道具/阵容/角色数据同步/发货落地/GM |
-| 50000~59999 | 预留 | - | - |
+| 30000~39999 | 角色域 (Role) | **跟着角色走** | 场景运行时+角色数据: 进出场景/移动/技能/AOI/背包/道具/阵容/发货落地/GM |
+| 40000~59999 | 预留 | - | - |
 
-承载域与角色域都是"角色在哪就在哪执行", 区别只在管什么: **承载域管角色此刻在哪个节点上跑 (场景运行时), 角色域管角色存了什么数据 (会落库的业务)**.
+**只有两段执行策略**: 归属域(2xxxx)永远在归属服执行, 角色域(3xxxx)跟着角色当前所在节点执行.
+
+归属域里需要改角色数据的玩法在角色跨服时不可用: 归属服此时只是只读代理, 这类玩法入口用 `Role:IsLocal()` 守卫, 跨服时直接拒绝. 纯查询类不受影响.
 
 ### 协议域怎么选
 
 两个维度不能混: **协议域决定由哪个节点执行, 运行时状态决定谁能写角色数据**.
 
-1. 只影响场景表现 (位置/战斗/AOI) -> **3xxxx 承载域**.
-2. 改角色自己的数据 (背包/领奖/属性/掉落入包) -> **4xxxx 角色域**, 人在哪就在哪改, 归属服与托管节点共用同一套逻辑.
-3. 要算全服/跨区的东西 (排行/匹配/公会/订单去重) -> **2xxxx 归属域**.
+1. 要算全服/跨区的东西 (排行/匹配/公会/订单去重) -> **2xxxx 归属域**.
+2. 其余一律 **3xxxx 角色域**, 人在哪就在哪执行, 归属服与托管节点共用同一套逻辑. 场景运行时(位置/战斗/AOI)和角色数据(背包/领奖/掉落)都放这里, 不再细分.
 
-### 改角色数据的业务只放承载节点
+### 谁能写角色数据
 
-**谁是承载节点谁改数据, 不跨节点投递.**
+**只看运行时状态, 和协议号无关.**
 
-- 承载节点 = 角色当前所在节点: 本服场景时是归属服, 跨服时是托管节点. 两边跑的是同一套 4xxxx 逻辑.
-- 归属域 (2xxxx) 只做决策与校验 (订单/资格/去重), **永远不要直接改 RoleData**: 角色跨服时归属服只剩只读代理, `Save/ForceSave` 直接跳过, 迁回时又被托管数据整份覆盖.
-- 外部触发 (充值到账/后台补发/定时发奖) 不要跨节点推送: **先写落库的待领记录 (邮件/商店/奖励中心), 角色领取时由承载节点发放**. 领取协议是 4xxxx, 角色在哪都能领.
+- 用 `Role:IsDataAuthority()` 判断: `LOCAL`(本服角色) 与 `HOST`(托管角色) 都能写; `APPLYING`/`HOSTED`(迁移中)都不能写.
+- 归属域 (2xxxx) 永远在归属服执行. 角色处于 `LOCAL` 时归属服就是承载节点, 归属域协议改数据是合法的; 跨服期间归属服只剩只读代理, `Save/ForceSave` 直接跳过(跨服节点也不落库, 见「角色数据存储」).
+- 外部触发 (充值到账/后台补发/定时发奖) 不要跨节点推送: **先写落库的待领记录 (邮件/商店/奖励中心), 角色领取时由承载节点发放**. 领取协议是 3xxxx, 角色在哪都能领.
 
 实例需求落点:
 
 | 需求 | 场景/表现 | 领奖/掉落/扣道具 | 全服进度/排行 |
 |---|---|---|---|
-| 原服活动 | 3xxxx (归属服执行) | 4xxxx (归属服执行, 加 `IsLocalActive` 守卫拒绝跨服角色) | 2xxxx |
-| 跨服活动 | 3xxxx (托管节点执行) | 4xxxx (托管节点执行, 快照 + 迁回) | 2xxxx |
-| 充值/邮件发货 | - | 4xxxx 领取时落地 (待领记录落库, 幂等由业务自己记) | 2xxxx 记订单 |
+| 原服活动 | 3xxxx (归属服执行) | 3xxxx (归属服执行, 加 `IsLocal` 守卫拒绝跨服角色) | 2xxxx |
+| 跨服活动 | 3xxxx (托管节点执行) | 3xxxx (托管节点执行, 脏数据回传归属服落库) | 2xxxx |
+| 充值/邮件发货 | - | 3xxxx 领取时落地 (待领记录落库, 幂等由业务自己记) | 2xxxx 记订单 |
 
 ### 托管节点故障回收
 
 托管节点每秒向有托管角色的归属服推一次节点级心跳(`CROSS_MSG_HOST_PING`), 归属服按 `logicserver.CrossHostLostSec` 判定死活:
 
-- 心跳超时: 归属服直接用最后一份快照恢复角色并标记为本服状态, 角色不会被卡在跨服流程里.
-- 网关迁移动失败: 网关回发 `MHT_SESSION_MIGRATE_FAIL_S` 给当前后端, 归属服立刻按快照收回角色并下发 `MHT_SCENE_KICK_SC` 让客户端退回本服场景.
-- 客户端兜底: 归属服收到失效场景进场请求(跨服场景或不存在)时同样下发 `MHT_SCENE_KICK_SC`, 客户端按回包里的场景重新进场, 不会再停在"正在进入场景".
+- 心跳超时: 归属服释放托管会话并断开客户端, 客户端重连后走本服场景, 由玩家重新进跨服; 跨服内存数据已随最后一次回传落到归属服库, 不会回退.
+- 网关迁移失败: 网关回发 `MHT_SESSION_MIGRATE_FAIL_S` 给当前后端, 归属服释放托管会话并断开客户端, 同样走重连重进.
+- 空闲回收: 托管角色断线超过 `CROSS_IDLE_ROLE_SEC`(300 秒) 仍未回来, 跨服节点按孤儿回收并通知归属服清理只读副本.
+- 客户端兜底: 归属服收到失效场景进场请求(跨服场景或不存在)时下发 `MHT_SCENE_KICK_SC`, 客户端按回包里的场景重新进场, 不会再停在"正在进入场景".
 - 停服顺序: 先停跨服, 跨服在停服流程里把所有托管角色结算遣返回归属服, 再停归属服.
 
 ### 会话迁移与数据权威
@@ -298,13 +301,30 @@ share/proto/*.proto
 |---|---|
 | 进场 | 归属服校验并 RPC 申请 -> 托管节点分场景回票据 -> 归属服把会话迁出(只留代理) -> 网关把后端 TCP 原子切到托管节点 -> 失败则回退原后端 |
 | 上下行 | 归属域上行由托管节点转发回归属服; 归属服下行经角色出口 `SendMsgToUid/SendMsgToRole` 自动转给托管节点 |
-| 数据 | 托管节点是唯一可写副本, 每 `CROSS_SNAPSHOT_INTERVAL_SEC` 秒推 `CROSS_MSG_SNAPSHOT` 回归属服内存, 同时落自己的库(`xy_c_N`) |
-| 迁回 | 结算 RPC 把整份数据带回 -> `ApplyMigrateData` 覆盖归属服数据(保留 mmo 存档) -> 立刻落库 |
+| 数据 | 跨服节点只在内存持有权威数据, 不落库; 脏数据每 `CROSS_ROLE_SYNC_INTERVAL_SEC`(5 秒)回传归属服落库(`xy_sN`), 归属服内存保留副本 |
+| 迁回 | 结算 RPC 把整份数据带回 -> `ApplyMigrateData` 整体覆盖归属服数据 -> 标记回归属服后立刻落库 |
+
+### 角色数据存储
+
+**角色数据只有一份持久化副本, 永远在归属服库.** 跨服库只存跨服共享数据(排行榜/竞技场/活动状态), 不存玩家角色数据.
+
+| 节点 | 内存 | 落库 |
+|---|---|---|
+| 归属服 (角色本服) | 权威 | `Save/ForceSave` -> `xy_sN` |
+| 归属服 (角色托管在外) | 只读副本 | 被 `IsHosted()` 拦截 |
+| 跨服节点 (承载角色) | 权威 | 被 `IsHosting()` 拦截, 改由定时回传 |
+
+回传链路:
+
+- `CrossSceneService::PushRoleSync` 每 5 秒扫一遍托管会话, 通过 `DirtyRoleDataProvider` 取脏数据; 没有变化的角色不占带宽.
+- 归属服收到 `CROSS_MSG_ROLE_SYNC` 后走 `RoleManager::ApplyHostSyncData` -> `RoleModule::ApplyHostSync`, 覆盖内存副本并直接落库.
+- 跨服崩溃最多丢一个回传周期(5 秒), 归属服库里的数据就是崩溃前最后一次回传的结果, 玩家重新进场据此恢复.
 
 数据一致性要点:
 
 - 迁回覆盖后必须清 Lua 缓存 (`OnRoleDataReload` -> `GLO.RoleData.ClearCache`).
 - 归属服托管期间 `RoleModule::Save/ForceSave` 直接跳过, 不要在归属服改托管角色的数据.
+- `RoleModule::MutableRoleData` 带断言, 托管期间拿到可写指针会直接断言失败.
 - 幂等由业务自己维护 (充值/邮件这类记自己的单号, 放自己的模块数据或独立表).
 
 ### 场景分线
@@ -324,12 +344,13 @@ share/proto/*.proto
 
 ### 注意事项
 
-- 归属域 (2xxxx) 里直接改 `RoleData`: 角色跨服时不落库也不迁回, 数据静默丢失. 改角色数据的协议放 4xxxx 角色域, 或先写待领记录让角色领取.
+- 归属域 (2xxxx) 里直接改 `RoleData`: 角色跨服时不落库也不迁回, 数据静默丢失. 改角色数据的协议放 3xxxx 角色域, 或先写待领记录让角色领取.
 - 归属域里用 `SendMsg(netid, ...)` 回包: 角色跨服时连接不在本节点, 回包必丢. 统一用 `SendMsgToUid / SendMsgToRole`.
 - 托管节点上创建本服场景: 已由场景归属校验拦住, 只会下发 `MHT_SCENE_KICK_SC` 纠正, 不要绕开.
 - 迁回后继续用旧 Lua 缓存: `ApplyMigrateData` 会触发 `OnRoleDataReload` 清缓存, 自己新建的缓存也要跟着失效.
 - 外部触发直接跨节点推送角色数据: 会引入跨节点事务和重复发放风险, 改成落库待领记录 + 承载节点领取落地.
-- 新协议号放错域: 落到 2xxxx 归属域会被路由回归属服, 表现是逻辑写了但不执行; 落到 3xxxx 承载域则跨服时在托管节点跑, 写了角色存档会丢.
+- 新协议号放错域: 落到 2xxxx 归属域会被路由回归属服, 跨服期间在归属服执行时角色只是只读代理, 改了不落库; 场景运行时或角色数据一律放 3xxxx 角色域.
+- 把协议域当成数据权限: 协议域只决定谁执行, 能否写数据只由 `IsDataAuthority()` 决定, 两者无关.
 
 ### 配置表 (Luban)
 
@@ -350,6 +371,8 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
   -> dbserver/db/mysqltabledef.hpp
 ```
 
+每个实例一个库: 普通服 `xy_sN`, 分区中心 `xy_h_N`, 跨服 `xy_c_N`. 表结构一致, 但 **`role_data` / `item_list` 这类玩家数据只有归属服库会写**; 跨服库只用排行榜/竞技场/活动状态这些跨服共享表.
+
 ### Lua
 
 - [share/lua](share/lua): 通用 Lua 框架与 sol2 封装.
@@ -361,19 +384,18 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 - [config/serverbaseconfig.json](config/serverbaseconfig.json) 是公共骨架, [config/serverlistconfig.json](config/serverlistconfig.json) 是分区清单 (分区结构/实例名称/端口/数据库).
 - 实例配置用 `extends` 继承骨架, 相对路径以配置文件所在目录为基准. 实例在 `<work_dir>/<名>/config/` 下, 骨架在工作目录.
 - 对象递归合并, 数组和标量整体覆盖, 支持 `"extends": ["a.json","b.json"]`.
-- `plugin.service` 声明进程身份后, 平铺的 `node/rpc/zone` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
+- `plugin.service` 声明进程身份后, 平铺的 `node/rpc` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
 - `ListenIP` 为本进程监听标识, `ConnectIP` 为其它进程连接本进程的地址, 单机部署两者一致.
 - `logicserver.LineMaxPlayers` 单条分线角色上限, 满员自动开新线; `logicserver.CrossHostLostSec` 托管节点心跳超时秒数, 超时即判定托管节点死亡并把角色收回归属服.
 - 一个实例目录共用一份 `serverconfig.json`: 网关/逻辑/数据服的三段配置由实例按实际启动的进程写入, 中心服只写 `plugin` 段. 各段按角色可选, 缺失段使用代码内建默认值.
 - 集群通信统一走 `plugin.rpc` 端口; 逻辑服不直连全局服.
-- `ports.rpc` 设为 `0` 即视为不加入集群: 该实例 `plugin.rpc.enabled=false`, 无 `peers`、无分区视图, 可单服本服运行; `h_N` 的 `rpc` 为 `0` 时其下分区服也连不上中心.
+- `ports.rpc` 设为 `0` 即视为不加入集群: 该实例 `plugin.rpc.enabled=false`, 无 `peers`, 可单服本服运行; `h_N` 的 `rpc` 为 `0` 时其下分区服也连不上中心.
 - 部署配置可在 GUI 或 `--module deploy_config` 中编辑, 保存前校验端口、`server_id`、库名与必填字段.
 
 ```json
 "plugin": {
   "node": { "zone_id": 1, "instance_id": 1 },
   "rpc": { "enabled": false, "listen_port": 0, "peers": [] },
-  "zone": { "enabled": false, "zones": [] },
   "merged_server_ids": [2, 3],
   "services": {
     "logicserver": { "node_type": 2, "server_id": 1, "instance_id": 1 }
@@ -392,15 +414,15 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 ## 框架分层
 
 ```text
-share/module          基础设施: 日志 / 配置 / 定时器 / 网络 / WebSocket / 线程池 / 排行榜 / 模块生命周期
-share/module/plugin   通用框架: 节点身份 / 集群 / 分区 / 跨服 / 场景AOI / 活动
+share/module          基础设施: 日志 / 配置 / 定时器 / 网络 / WebSocket / 线程池 / 排行榜 / 活动框架 / 模块生命周期
+share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 各服务器目录           业务实现: 网关 / 数据 / 全局 / 逻辑 / 战斗
 ```
 
 扩展新能力的约定:
 
-1. 在 `share/plugin` 下新增独立组件, 不反向依赖具体服务器.
-2. 由 `PluginHost` 按配置创建和启停, 未启用时不实例化、不占端口.
+1. 集群/跨服/场景类框架组件放 `share/module/plugin`, 通用业务框架 (活动/排行榜这类) 放 `share/module`, 都不反向依赖具体服务器.
+2. 集群能力由 `ClusterHost` 按配置创建和启停, 未启用时不实例化、不占端口; 其他组件由业务层自行初始化.
 3. 跨节点通信注册独立 `CLUSTER_CHANNEL_CUSTOM + n` 通道.
 4. 需要持久化时使用独立状态, 支持断点恢复.
 5. 纯计算能力放 `share/module`, 通过 `ModuleManager` 注册, 参考 `ComputeModule`.
@@ -408,34 +430,38 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 分区 / 跨服 / �
 ## 集群与跨服
 
 - 节点身份: `PluginNodeId{zone_id, server_id, node_type, instance_id}`.
-- `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; `ZoneManager` 负责分区拓扑与跨服节点选择.
-- 跨服组件: `CrossManager` (归属服打包快照、申请进场、下发票据、结算)、`CrossSceneService` (跨服分配场景、保存只读快照、回传结算)、`CrossDataQuery` (按 uid 中的归属服 RPC 查询).
+- `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; 跨服节点由 `CrossManager::SelectCrossSceneNode` 按负载选择.
+- 跨服组件: `CrossManager` (归属服申请进场、下发票据、结算、失联回收、脏数据落地)、`CrossSceneService` (跨服分配场景、内存持有角色、回传脏数据、空闲回收)、`CrossDataQuery` (按 uid 中的归属服 RPC 查询).
 
 权威边界:
 
 | 事项 | 执行方 | 数据权威 |
 |---|---|---|
 | 客户端连接与转发 | 网关 (单后端, 迁移时原子切换) | - |
-| 角色数据 (等级/背包/装备/货币) | **当前承载节点** | 本服场景时是归属服, 跨服时是托管节点 |
+| 角色数据 (等级/背包/装备/货币) | **当前承载节点** | 归属服库 (跨服只改内存, 脏数据回传归属服落库) |
 | 归属域业务 (聊天/排行/匹配/订单去重) | 归属服 | 归属服 |
 | 场景位置/移动/AOI/伤害/技能结算 | 当前承载节点 | 当前承载节点 |
 | 掉落入包/领奖落地 | 当前承载节点 | 当前承载节点 (跨服时随迁回带回) |
 
 进场流程: 归属服校验资格 -> RPC 向跨服申请名额 -> 跨服分配场景/分线并返回票据 -> 归属服标记角色迁出(只留只读代理) -> 网关把该会话的后端连接切到托管节点并做 `SESSION_AUTH` 认证 -> 客户端在跨服场景内继续收发, 不需要任何本地切换动作.
 
-迁回流程: 客户端申请离场 -> 托管节点打包整份角色数据 `CROSS_MSG_SETTLE` -> 归属服缓存待落地数据并回票据 -> 网关把后端切回归属服 -> `SESSION_AUTH` 认证时落地数据、清 Lua 缓存、落库.
+迁回流程: 客户端申请离场 -> 跨服节点打包整份角色数据 `CROSS_MSG_SETTLE` -> 归属服缓存待落地数据并回票据 -> 网关把后端切回归属服 -> `SESSION_AUTH` 认证时落地数据、清 Lua 缓存、落库.
+
+崩溃恢复: 跨服内存数据丢失, 但脏数据已按 5 秒周期回传归属服库. 玩家重新进场时归属服把库里最新的角色数据带过去, 跨服直接按它建角色, 最多丢一个回传周期.
+
+顶号: 角色托管在跨服时归属服 `netid` 为 0, 由跨服节点在 `BindHostRoleConnection` 里发现旧连接并下发 `P_KickOut_SC` 后关闭.
 
 合服:
 
 - 流程: 停服 -> 外部工具把源服数据导入目标库 -> 把旧服 id 写入 `plugin.merged_server_ids` -> 启动目标服.
-- `PluginHost::Init` 自动装载重定向, 路由与分区查询遇到旧服 id 自动指向主服.
+- `ClusterHost::Init` 自动装载重定向, 路由与分区查询遇到旧服 id 自动指向主服.
 - 本进程 `node.server_id` 就是主服 id, `merged_server_ids` 只写被合掉的旧服 id.
 - 保留源服 uid: `uid = server_id * 100000 + role_id`, 创角取最大值时按本服 uid 区间查询.
 - 登录查库与账号列落库统一按 `用户名_s服务器id` 拼接(如 `abc_s1`), `role_data.username` / `role_login.user_name` 存带后缀的名字, `base_info.user_name` 与业务逻辑仍用原始账号名.
 
 ## 活动
 
-`share/module/plugin/activity` 只负责活动开关, 具体玩法由继承 `IActivity` 实现.
+`share/module/activity` 只负责活动开关, 具体玩法由继承 `IActivity` 实现.
 
 - 状态机: `CLOSED -> PREPARE -> RUNNING -> SETTLE -> FINISHED`.
 - 时间模式: `MANUAL` / `ABSOLUTE` / `OPEN_DAY` / `DAILY` / `WEEKLY` / `MONTHLY` / `WEEKDAY_RANGE`, 跨服活动只允许 `ABSOLUTE` 或循环模式.
@@ -455,9 +481,9 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 分区 / 跨服 / �
 
 ```text
 启动: main -> ModuleManager 注册 (Log/Timer/Network/Compute/ServerModule) -> Init -> Start -> RunMainLoop
-初始化: ConfigManager -> PluginHost (装载合服重定向, 创建 Cluster/Zone/Scene) -> Lua 与数据库准备 -> Listen -> 连接 DB/Global
+初始化: ConfigManager -> ClusterHost (装载合服重定向, 创建 Cluster/Scene) -> Lua 与数据库准备 -> Listen -> 连接 DB/Global
 网络: IO 线程按 endpoint_id 分发 -> 客户端走 Server/MsgManager, 集群走 ClusterManager (握手/心跳/RPC)
-关闭: Server.Stop -> ServerDataManager 落库 -> PluginHost.Stop -> Cluster.Stop -> LuaRuntime 关闭 -> ModuleManager 停止工作线程
+关闭: Server.Stop -> ServerDataManager 落库 -> ClusterHost.Stop -> Cluster.Stop -> LuaRuntime 关闭 -> ModuleManager 停止工作线程
 ```
 
 ## 编码规范

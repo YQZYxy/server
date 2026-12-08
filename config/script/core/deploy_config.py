@@ -90,6 +90,10 @@ BASE_TABS = (
         ConfigField("logicserver.ServerId", "默认 server_id", "int", minimum=1, maximum=LARGE_CROSS_END),
         ConfigField("logicserver.ServerBeginTimestamp", "开服时间", "string"),
         ConfigField("logicserver.LuaScriptDir", "Lua 脚本目录", "string"),
+        ConfigField("logicserver.LineMaxPlayers", "单线最大玩家数", "int", minimum=1,
+                    help_text="单个场景分线的人数上限, 满了自动开新线"),
+        ConfigField("logicserver.CrossHostLostSec", "跨服托管丢失判定 (秒)", "int", minimum=1,
+                    help_text="托管节点心跳超时多久后回收托管角色"),
     )),
     ("dbserver", "数据库服务器", (
         ConfigField("dbserver.ListenIP", "监听 IP", "string"),
@@ -112,7 +116,6 @@ BASE_TABS = (
         ConfigField("plugin.rpc.connect_retry_interval", "重连间隔 (秒)", "int", minimum=1),
         ConfigField("plugin.rpc.request_timeout", "请求超时 (秒)", "int", minimum=1),
         ConfigField("plugin.rpc.max_frame_size", "最大帧大小", "int", minimum=1),
-        ConfigField("plugin.zone.enabled", "启用分区", "bool"),
         ConfigField("plugin.merged_server_ids", "合服旧 server_id 列表", "int_list",
                     help_text="逗号分隔, 输入 - 表示清空"),
     )),

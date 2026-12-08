@@ -189,15 +189,15 @@ function cpp_GetRoleState(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
-function cpp_RoleIsLocalActive(role_uid) end
+function cpp_RoleIsLocal(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
-function cpp_RoleIsDataOwner(role_uid) end
+function cpp_RoleIsDataAuthority(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
-function cpp_RoleIsHost(role_uid) end
+function cpp_RoleIsHosting(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
@@ -206,6 +206,11 @@ function cpp_RoleIsMigrating(role_uid) end
 ---@param role_uid integer
 ---@return any
 function cpp_CrossEnterInfo(role_uid) end
+
+---@param role_uid integer
+---@param err_code integer
+---@return boolean
+function cpp_SendError(role_uid, err_code) end
 
 ---@param lua_uid integer
 ---@param item_id integer

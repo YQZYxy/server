@@ -1225,6 +1225,9 @@ export class P_InitRoleData_S {
     /** P_InitRoleData_S ret. */
     ret?: (number|null);
 
+    /** P_InitRoleData_S uid. */
+    uid?: (number|null);
+
     /**
      * Creates a new P_InitRoleData_S instance using the specified properties.
      * @param [properties] Properties to set
@@ -1271,6 +1274,9 @@ export namespace P_InitRoleData_S {
 
         /** P_InitRoleData_S ret */
         ret?: (number|null);
+
+        /** P_InitRoleData_S uid */
+        uid?: (number|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
@@ -5793,6 +5799,142 @@ export namespace P_GM_SC {
 }
 
 /**
+ * Properties of a P_Error_SC.
+ * @deprecated Use P_Error_SC.$Properties instead.
+ */
+export interface IP_Error_SC extends P_Error_SC.$Properties {
+}
+
+/** Represents a P_Error_SC. */
+export class P_Error_SC {
+
+    /**
+     * Constructs a new P_Error_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_Error_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_Error_SC err_code. */
+    err_code?: (number|null);
+
+    /** P_Error_SC err_msg. */
+    err_msg?: (string|null);
+
+    /**
+     * Creates a new P_Error_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_Error_SC instance
+     */
+    static create(properties: P_Error_SC.$Shape): P_Error_SC & P_Error_SC.$Shape;
+    static create(properties?: P_Error_SC.$Properties): P_Error_SC;
+
+    /**
+     * Encodes the specified P_Error_SC message. Does not implicitly {@link P_Error_SC.verify|verify} messages.
+     * @param message P_Error_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_Error_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_Error_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_Error_SC & P_Error_SC.$Shape} P_Error_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_Error_SC & P_Error_SC.$Shape;
+}
+
+export namespace P_Error_SC {
+
+    /** Properties of a P_Error_SC. */
+    interface $Properties {
+
+        /** P_Error_SC err_code */
+        err_code?: (number|null);
+
+        /** P_Error_SC err_msg */
+        err_msg?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_Error_SC. */
+    type $Shape = P_Error_SC.$Properties;
+}
+
+/**
+ * Properties of a P_KickOut_SC.
+ * @deprecated Use P_KickOut_SC.$Properties instead.
+ */
+export interface IP_KickOut_SC extends P_KickOut_SC.$Properties {
+}
+
+/** Represents a P_KickOut_SC. */
+export class P_KickOut_SC {
+
+    /**
+     * Constructs a new P_KickOut_SC.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: P_KickOut_SC.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** P_KickOut_SC reason. */
+    reason?: (string|null);
+
+    /**
+     * Creates a new P_KickOut_SC instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns P_KickOut_SC instance
+     */
+    static create(properties: P_KickOut_SC.$Shape): P_KickOut_SC & P_KickOut_SC.$Shape;
+    static create(properties?: P_KickOut_SC.$Properties): P_KickOut_SC;
+
+    /**
+     * Encodes the specified P_KickOut_SC message. Does not implicitly {@link P_KickOut_SC.verify|verify} messages.
+     * @param message P_KickOut_SC message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: P_KickOut_SC.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a P_KickOut_SC message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {P_KickOut_SC & P_KickOut_SC.$Shape} P_KickOut_SC
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): P_KickOut_SC & P_KickOut_SC.$Shape;
+}
+
+export namespace P_KickOut_SC {
+
+    /** Properties of a P_KickOut_SC. */
+    interface $Properties {
+
+        /** P_KickOut_SC reason */
+        reason?: (string|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a P_KickOut_SC. */
+    type $Shape = P_KickOut_SC.$Properties;
+}
+
+/**
  * Properties of a PB_MessageHead.
  * @deprecated Use PB_MessageHead.$Properties instead.
  */
@@ -7826,6 +7968,142 @@ export namespace PB_RoleGrowthData {
 }
 
 /**
+ * Properties of a PB_MmoSceneExtra.
+ * @deprecated Use PB_MmoSceneExtra.$Properties instead.
+ */
+export interface IPB_MmoSceneExtra extends PB_MmoSceneExtra.$Properties {
+}
+
+/** Represents a PB_MmoSceneExtra. */
+export class PB_MmoSceneExtra {
+
+    /**
+     * Constructs a new PB_MmoSceneExtra.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoSceneExtra.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /**
+     * Creates a new PB_MmoSceneExtra instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoSceneExtra instance
+     */
+    static create(properties: PB_MmoSceneExtra.$Shape): PB_MmoSceneExtra & PB_MmoSceneExtra.$Shape;
+    static create(properties?: PB_MmoSceneExtra.$Properties): PB_MmoSceneExtra;
+
+    /**
+     * Encodes the specified PB_MmoSceneExtra message. Does not implicitly {@link PB_MmoSceneExtra.verify|verify} messages.
+     * @param message PB_MmoSceneExtra message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoSceneExtra.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoSceneExtra message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoSceneExtra & PB_MmoSceneExtra.$Shape} PB_MmoSceneExtra
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoSceneExtra & PB_MmoSceneExtra.$Shape;
+}
+
+export namespace PB_MmoSceneExtra {
+
+    /** Properties of a PB_MmoSceneExtra. */
+    interface $Properties {
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoSceneExtra. */
+    type $Shape = PB_MmoSceneExtra.$Properties;
+}
+
+/**
+ * Properties of a PB_MmoSceneSave.
+ * @deprecated Use PB_MmoSceneSave.$Properties instead.
+ */
+export interface IPB_MmoSceneSave extends PB_MmoSceneSave.$Properties {
+}
+
+/** Represents a PB_MmoSceneSave. */
+export class PB_MmoSceneSave {
+
+    /**
+     * Constructs a new PB_MmoSceneSave.
+     * @param [properties] Properties to set
+     */
+    constructor(properties?: PB_MmoSceneSave.$Properties);
+
+    /** Unknown fields preserved while decoding when enabled */
+    $unknowns?: Uint8Array[];
+
+    /** PB_MmoSceneSave place. */
+    place?: (PB_ScenePos.$Properties|null);
+
+    /** PB_MmoSceneSave last_time. */
+    last_time?: (number|null);
+
+    /** PB_MmoSceneSave extra. */
+    extra?: (PB_MmoSceneExtra.$Properties|null);
+
+    /**
+     * Creates a new PB_MmoSceneSave instance using the specified properties.
+     * @param [properties] Properties to set
+     * @returns PB_MmoSceneSave instance
+     */
+    static create(properties: PB_MmoSceneSave.$Shape): PB_MmoSceneSave & PB_MmoSceneSave.$Shape;
+    static create(properties?: PB_MmoSceneSave.$Properties): PB_MmoSceneSave;
+
+    /**
+     * Encodes the specified PB_MmoSceneSave message. Does not implicitly {@link PB_MmoSceneSave.verify|verify} messages.
+     * @param message PB_MmoSceneSave message or plain object to encode
+     * @param [writer] Writer to encode to
+     * @returns Writer
+     */
+    static encode(message: PB_MmoSceneSave.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+    /**
+     * Decodes a PB_MmoSceneSave message from the specified reader or buffer.
+     * @param reader Reader or buffer to decode from
+     * @param [length] Message length if known beforehand
+     * @returns {PB_MmoSceneSave & PB_MmoSceneSave.$Shape} PB_MmoSceneSave
+     * @throws {Error} If the payload is not a reader or valid buffer
+     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+     */
+    static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): PB_MmoSceneSave & PB_MmoSceneSave.$Shape;
+}
+
+export namespace PB_MmoSceneSave {
+
+    /** Properties of a PB_MmoSceneSave. */
+    interface $Properties {
+
+        /** PB_MmoSceneSave place */
+        place?: (PB_ScenePos.$Properties|null);
+
+        /** PB_MmoSceneSave last_time */
+        last_time?: (number|null);
+
+        /** PB_MmoSceneSave extra */
+        extra?: (PB_MmoSceneExtra.$Properties|null);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+    }
+
+    /** Shape of a PB_MmoSceneSave. */
+    type $Shape = PB_MmoSceneSave.$Properties;
+}
+
+/**
  * Properties of a PB_MmoSceneData.
  * @deprecated Use PB_MmoSceneData.$Properties instead.
  */
@@ -7844,11 +8122,8 @@ export class PB_MmoSceneData {
     /** Unknown fields preserved while decoding when enabled */
     $unknowns?: Uint8Array[];
 
-    /** PB_MmoSceneData current. */
-    current?: (PB_ScenePos.$Properties|null);
-
-    /** PB_MmoSceneData last. */
-    last?: (PB_ScenePos.$Properties|null);
+    /** PB_MmoSceneData scenes. */
+    scenes: PB_MmoSceneSave.$Properties[];
 
     /**
      * Creates a new PB_MmoSceneData instance using the specified properties.
@@ -7882,11 +8157,8 @@ export namespace PB_MmoSceneData {
     /** Properties of a PB_MmoSceneData. */
     interface $Properties {
 
-        /** PB_MmoSceneData current */
-        current?: (PB_ScenePos.$Properties|null);
-
-        /** PB_MmoSceneData last */
-        last?: (PB_ScenePos.$Properties|null);
+        /** PB_MmoSceneData scenes */
+        scenes?: (PB_MmoSceneSave.$Properties[]|null);
 
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];

@@ -24,6 +24,20 @@
   margin-bottom: 16px;
 }
 
+/* overlay 内的操作按钮 (如被顶号后的重新登录) */
+.overlay-action {
+  margin-top: 18px;
+  padding: 10px 32px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.overlay-action:hover { opacity: 0.85; }
+
 .toast {
   position: fixed;
   top: 20px;
