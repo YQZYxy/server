@@ -14,7 +14,7 @@ local HeroModule = GLO.HeroModule
 local Role = GLO.Class:Extend("Role")
 M.Role = Role
 
--- 获取角色在本节点的运行状态
+-- 获取角色在本节点的运行状态 角色不存在时返回 nil
 function Role:GetRuntimeState()
     return cpp_GetRoleState(self.uid)
 end
@@ -24,12 +24,12 @@ function Role:GetRoleBaseData()
     return GLO.RoleData.GetBaseInfo(self.uid)
 end
 
--- 角色是否处于归属服本服稳态(归属节点且不在迁移流程中) 归属域玩法据此判断能否处理
+-- 角色是否处于归属服稳态(归属节点且不在迁移流程中) 归属域玩法据此判断能否处理
 function Role:IsLocal()
     return cpp_RoleIsLocal(self.uid)
 end
 
--- 本节点是否持有该角色的权威数据(归属节点或承载节点)
+-- 本节点是否持有该角色的权威数据(归属节点或托管节点)
 -- 只有这里返回true才能改角色数据
 function Role:IsDataAuthority()
     return cpp_RoleIsDataAuthority(self.uid)

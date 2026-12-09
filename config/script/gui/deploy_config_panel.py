@@ -400,14 +400,14 @@ class DeployConfigPanel(ModulePanel):
         self.m_node_list.see(index)
 
     def RebuildNodeFields(self, role):
-        """按节点角色重建右侧表单, 避免中心服出现无关端口字段"""
+        """重建右侧表单; 字段已固定, 角色未变化时复用现有控件"""
         if role == self.m_node_role and self.m_node_bindings:
             return
         for child in self.m_node_form.winfo_children():
             child.destroy()
         self.m_node_bindings = []
         self.m_node_role = role
-        self.m_node_bindings.extend(self.BuildFields(self.m_node_form, NodeFields(role)))
+        self.m_node_bindings.extend(self.BuildFields(self.m_node_form, NodeFields()))
         # 重建字段后只给新控件绑定滚轮, 避免重复绑定时滚轮一次跳多行
         for child in self.m_node_form.winfo_children():
             self.m_node_scroll.BindWheelTree(child)

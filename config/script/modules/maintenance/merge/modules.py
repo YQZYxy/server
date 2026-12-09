@@ -24,7 +24,7 @@ from ....core.options import ConfirmOption, InstanceOption
 from ....core.runner import ModuleRunner
 from ....core.settings import SERVER_CONFIG_FILE_NAME, write_json
 from ...process import StartRunner, StopServices
-from .constants import IMPORT_APPEND, IMPORT_CHOICES, IMPORT_SEPARATE, IMPORT_SKIP
+from .constants import IMPORT_APPEND, IMPORT_CHOICES, IMPORT_SKIP
 
 
 class MergeServerModule(Module):

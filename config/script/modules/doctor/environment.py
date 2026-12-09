@@ -4,7 +4,6 @@
 
 import sys
 
-from ...core.errors import ModuleError
 from ...core.platform_utils import (
     IS_WINDOWS,
     FindCMake,

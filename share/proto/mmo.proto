@@ -23,7 +23,7 @@ enum PE_MAP_TILE_TYPE
 // 场景类型
 enum PE_SCENE_TYPE
 {
-	SCENE_TYPE_LOCAL = 0;	// 本服场景, 由归属服直接承载
+	SCENE_TYPE_LOCAL = 0;	// 归属服场景, 由归属节点直接承载
 	SCENE_TYPE_CROSS = 1;	// 跨服场景, 由跨服节点承载
 }
 

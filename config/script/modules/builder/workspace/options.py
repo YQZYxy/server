@@ -7,7 +7,6 @@ from ....core.instances import SERVER_GATEWAY, LoadTargets
 from ....core.menu import Option
 from .constants import (
     DEFAULT_AGENT_MEMORY_DIR,
-    DEFAULT_DB_INCLUDES,
     DEFAULT_FILES_EXCLUDE,
     DEFAULT_GLOBAL_INCLUDES,
     DEFAULT_SEARCH_EXCLUDE,

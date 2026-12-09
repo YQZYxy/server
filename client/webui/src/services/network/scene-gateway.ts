@@ -216,7 +216,7 @@ export function setCrossLeaveGuard(guard: CrossLeaveGuard | null): void
   crossLeaveGuard = guard
 }
 
-/** 等待服务端通知"已迁回本服" 收到即说明网关已经把连接切回归属服 */
+/** 等待服务端通知"已迁回归属服" 收到即说明网关已经把连接切回归属服 */
 function WaitForHomeScene(timeout_ms: number): Promise<SceneState>
 {
   return new Promise((resolve, reject) =>
@@ -265,7 +265,7 @@ function IsCrossLeaveRequired(error: unknown): boolean
 
 /**
  * 切换场景
- * 在跨服场景中会先静默迁回本服再进入目标场景, 不需要玩家手动点退出
+ * 在跨服场景中会先静默迁回归属服再进入目标场景, 不需要玩家手动点退出
  */
 export async function switchScene(targetSceneId: number, activityId = 0): Promise<SceneEnterResult>
 {
@@ -295,7 +295,7 @@ export async function switchScene(targetSceneId: number, activityId = 0): Promis
     throw new Error('当前状态无法离开跨服场景')
   }
 
-  // 托管节点先结算再让网关把连接切回归属服, 切完由服务端主动下发本服场景
+  // 托管节点先结算再让网关把连接切回归属服, 切完由服务端主动下发归属服场景
   const home_promise = WaitForHomeScene(CROSS_LEAVE_TIMEOUT_MS)
   await requestSceneLeave(currentSceneId)
   const home = await home_promise

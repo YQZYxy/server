@@ -198,7 +198,7 @@ local function IsValidPosition(x, y)
     return x ~= nil and y ~= nil and not (x == 0 and y == 0)
 end
 
--- 归属服场景: 最近去过的本服场景 没有则用默认场景
+-- 归属服场景: 最近去过的归属服场景 没有则用默认场景
 local function ResolveHomeScene(role_uid)
     local home_scene_id = GetLatestHomeSceneId(role_uid)
     if home_scene_id > 0 then
@@ -207,7 +207,7 @@ local function ResolveHomeScene(role_uid)
     return cpp_MmoGetDefaultSceneId()
 end
 
--- 角色应当所在的场景: 托管角色取托管会话场景 归属角色取本服场景
+-- 角色应当所在的场景: 托管角色取托管会话场景 归属角色取归属服场景
 local function ResolveOwnScene(role_uid)
     if cpp_RoleIsHosting(role_uid) then
         local enter_info = cpp_CrossEnterInfo(role_uid)
@@ -305,12 +305,12 @@ local function OnEnterScene(netid, role, msg_data)
         end
         scene_id = requested
 
-        -- 跨服场景只能由托管节点承载 本服场景只能由归属节点承载
+        -- 跨服场景只能由托管节点承载 归属服场景只能由归属节点承载
         local scene_config = cpp_MmoGetSceneConfig(scene_id)
         local host_side = cpp_RoleIsHosting(role.uid)
         local need_cross_scene = (scene_config ~= nil and scene_config.is_cross == true)
         if not scene_config or need_cross_scene ~= host_side then
-            -- 客户端场景状态与角色实际承载节点不一致 属可恢复的纠正路径
+            -- 客户端场景状态与角色实际托管节点不一致 属可恢复的纠正路径
             LOG_WARN("MMO进入场景纠正, 场景不属于当前节点 uid:" .. tostring(role.uid)
                 .. " scene:" .. tostring(scene_id) .. " host:" .. tostring(host_side))
             SendSceneKick(role.uid, "场景归属已变更")
@@ -341,7 +341,7 @@ local function OnEnterScene(netid, role, msg_data)
             x, y, z = safe_pos.x, safe_pos.y, safe_pos.z
         end
 
-        -- 本服场景按负载自动选线 已有的同场景同线直接复用
+        -- 归属服场景按负载自动选线 已有的同场景同线直接复用
         local current_scene = MmoWorld.GetRole(role.uid)
         if current_scene and current_scene.scene_id == scene_id then
             local role_scene = cpp_MmoGetRoleScene(role.uid)
@@ -527,7 +527,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
     local activity_id = msg_data.activity_id or 0
     local current = MmoWorld.GetRole(role.uid)
 
-    -- 承载节点不负责场景迁移 必须由归属节点发起
+    -- 托管节点不负责场景迁移 必须由归属节点发起
     if cpp_RoleIsHosting(role.uid) then
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC, {
             success = false,
@@ -546,7 +546,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
         local live_pos = cpp_MmoGetRolePosition(role.uid)
         if live_pos then
             SaveScenePosition(role.uid, current.scene_id, live_pos.x, live_pos.y, live_pos.z)
-            -- 立即回写, 保证跨服进场快照能带上场景坐标
+            -- 立即回写, 保证跨服进场时带上最新的场景坐标
             GLO.RoleData.Flush(role.uid, true)
         end
     end
@@ -555,7 +555,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
         role.uid, scene_id, scene_config.name, activity_id)
 
     if not scene_config.is_cross then
-        -- 本服场景: 沿用当前连接进场
+        -- 归属服场景: 沿用当前连接进场
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC, {
             success = true,
             error = "",
@@ -594,7 +594,7 @@ local function OnSceneLeaveRequest(netid, role, msg_data)
 
     local result = cpp_CrossApplyLeave(role.uid)
     if result == 1 then
-        -- 不在托管中 直接回最近去过的本服场景
+        -- 不在托管中 直接回最近去过的归属服场景
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_LEAVE_SC, {
             success = true,
             error = "",

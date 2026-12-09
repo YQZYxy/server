@@ -71,7 +71,7 @@ export default function MmoPage()
   const [sceneList, setSceneList] = useState<MapConfigItem[]>([])
   // 页面来回切换时用上次的场景 首次进入才用配置默认值
   const [sceneId, setSceneId] = useState(() => getCurrentSceneId())
-  // 服务端要求退回本服场景时自增 用来强制重新进场
+  // 服务端要求退回归属服场景时自增 用来强制重新进场
   const [kickSeq, setKickSeq] = useState(0)
 
   // 地图来自服务端配置
@@ -139,7 +139,7 @@ export default function MmoPage()
     return off
   }, [])
 
-  // 承载场景失效: 服务端把玩家送回本服场景 本地状态跟着切换并重新进场
+  // 承载场景失效: 服务端把玩家送回归属服场景 本地状态跟着切换并重新进场
   useEffect(() =>
   {
     const off = socket.onMessage<any>(MHT.MHT_SCENE_KICK_SC, (body) =>
@@ -157,7 +157,7 @@ export default function MmoPage()
         applySceneState(current_scene_id, 0, false)
         setKickSeq((seq) => seq + 1)
       }
-      gameStore.getState().showToast(reason ? `${reason}, 已退回本服场景` : '已退回本服场景', 'error')
+      gameStore.getState().showToast(reason ? `${reason}, 已退回归属服场景` : '已退回归属服场景', 'error')
     })
     return off
   }, [socket])
@@ -455,7 +455,7 @@ export default function MmoPage()
     {
       try
       {
-        // requestSceneLeave 成功后会把场景状态广播成本服场景
+        // requestSceneLeave 成功后会把场景状态广播成归属服场景
         await requestSceneLeave(sceneId)
       }
       catch (e: any)

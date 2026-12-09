@@ -425,7 +425,7 @@ MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
         return
     end
 
-    -- 竞技场是归属域玩法 只在归属服本服(LOCAL)执行 跨服期间归属服是只读代理
+    -- 竞技场是归属域玩法 只在归属服稳态(LOCAL)执行 跨服期间归属服是只读代理
     if not role:IsLocal() then
         cpp_SendError(role.uid, ErrorCode.ERROR_CODE_NOT_IN_HOME)
         return

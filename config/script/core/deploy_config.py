@@ -148,12 +148,7 @@ PORT_FIELD_TITLES = {
 }
 
 
-def NodePortKeys(_role=None):
-    """所有节点统一配置全部端口字段"""
-    return PORT_KEYS
-
-
-def NodePortFields(_role=None):
+def NodePortFields():
     """所有节点统一配置全部端口字段; 未使用的填 0"""
     return tuple(
         ConfigField("ports.%s" % key, PORT_FIELD_TITLES[key], "int",
@@ -162,13 +157,13 @@ def NodePortFields(_role=None):
     )
 
 
-def NodeFields(role):
-    """按角色返回完整节点字段"""
-    return NODE_COMMON_FIELDS + NodePortFields(role)
+def NodeFields():
+    """返回完整的节点字段"""
+    return NODE_COMMON_FIELDS + NodePortFields()
 
 
 # 普通服节点的默认字段, 新增/复制实例时使用
-NODE_FIELDS = NodeFields("server")
+NODE_FIELDS = NodeFields()
 
 
 def ReadJsonObject(path):
@@ -331,11 +326,10 @@ def ValidateBase(data):
 def ValidateCross(data, settings):
     """校验分区清单: 字段类型 + 拓扑结构 (端口冲突/角色分段/分区号)"""
     errors = ValidateFields(data, SERVER_LIST_FIELDS, "分区清单: ")
-    for index, (role, node, _owner) in enumerate(FlattenNodes(data), start=1):
+    for index, (_role, node, _owner) in enumerate(FlattenNodes(data), start=1):
         name = str(node.get("name") or "").strip()
         label = "节点[%d] %s: " % (index, name or "?")
-        # 中心服只需要 RPC 端口, 普通服/跨服需要网关/逻辑/UE/数据/RPC 端口
-        errors.extend(ValidateFields(node, NodeFields(role), label))
+        errors.extend(ValidateFields(node, NodeFields(), label))
 
     # 结构性问题 (端口冲突, server_id 分段, 分区号重复) 交给拓扑校验统一处理
     try:
@@ -392,13 +386,6 @@ class DeployConfigStore(object):
             raise ConfigError("部署配置校验失败:\n" + "\n".join(errors))
         WriteJsonAtomic(self.m_base_path, self.m_base)
         WriteJsonAtomic(self.m_cross_path, self.m_cross)
-
-    def GetNode(self, index):
-        """按展开顺序读取实例节点"""
-        nodes = GetNodes(self)
-        if index < 0 or index >= len(nodes):
-            raise ConfigError("实例节点索引无效: %s" % index)
-        return nodes[index]
 
     def GetNodeRole(self, index):
         """按展开顺序读取实例节点的角色: hub / cross / big_cross / server"""

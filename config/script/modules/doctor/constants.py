@@ -2,14 +2,10 @@
 # -*- coding: utf-8 -*-
 """环境自检的常量与匹配规则."""
 
-import os
 import re
 
 # Python 最低版本
 PYTHON_MIN_VERSION = (3, 8)
-
-# 脚本包目录, 扫描配置键引用时跳过第三方与产物目录
-SCRIPT_PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 代码里读取配置的调用形式
 READ_KEY_PATTERN = re.compile(

@@ -43,7 +43,7 @@ local m_last_encoded = {}
 --   roledata.proto 里加 PB_ 结构 并挂到 PB_RoleGrowthData
 --   这里加一行绑定
 --   重新生成协议
--- 本表数据随角色迁移 跨服时由承载节点写 迁回时整份覆盖归属服
+-- 本表数据随角色迁移 跨服时由托管节点写 迁回时整份覆盖归属服
 local m_binds = {
     BaseInfo  = { path = "base_info",     type = "PB_RoleBaseInfo" },
     Knapsack  = { path = "knapsack",     type = "PB_KnapsackData" },

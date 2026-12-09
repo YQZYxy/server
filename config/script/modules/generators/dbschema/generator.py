@@ -2,9 +2,6 @@
 # -*- coding: utf-8 -*-
 """表定义生成的入口."""
 
-import json
-import os
-
 from ....core.errors import ModuleError, ScriptError
 from ....core.instances import LoadTargets
 from .dbread import IsPymysqlReady, get_all_tables_and_fields, read_db_config

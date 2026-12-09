@@ -141,3 +141,4 @@ config/model/custom_weights.bin
 config/model/pytorch_model.bin
 lib/libmysql.dll
 lib/libmysql.lib
+client/agent/agent/session/memory/sessions.json

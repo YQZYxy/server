@@ -56,7 +56,7 @@ USED_PORT_KEYS = {
 }
 
 
-def RequiredPortKeys(_role=None):
+def RequiredPortKeys():
     """所有节点都要求配置全部端口字段 (未使用填 0)"""
     return PORT_KEYS
 
@@ -107,10 +107,6 @@ class TopologyNode(object):
     @property
     def executables(self):
         return self.m_executables
-
-    @property
-    def is_hub(self):
-        return self.m_role in HUB_ROLES
 
     @property
     def primary_service(self):
@@ -313,7 +309,7 @@ def ParseNode(raw_node, role, zone_id, label):
     if not isinstance(raw_ports, dict):
         raise ModuleError("%s: 缺少 ports 对象" % label)
     ports = {}
-    for key in RequiredPortKeys(role):
+    for key in RequiredPortKeys():
         port = raw_ports.get(key)
         if not isinstance(port, int) or port < 0 or port > 65535:
             raise ModuleError("%s: 端口 %s 非法 %s" % (label, key, port))
@@ -475,31 +471,3 @@ def LoadTopology(settings):
 def LoadTopologyFromPath(blueprint_path):
     """按文件路径构建拓扑, 不经过配置里的工作目录副本映射"""
     return BuildTopology(LoadBlueprintFile(blueprint_path))
-
-
-def LoadTargets(settings):
-    """兼容旧调用: 返回 (拓扑, 实例根目录)"""
-    topology = LoadTopology(settings)
-    return topology, ResolveNodeDir(settings)
-
-
-def SelectNodes(context, topology, names, role_hint="服务器"):
-    """按勾选的名字过滤节点, 未选择时报错"""
-    selected_names = [
-        str(name).strip() for name in (names or []) if str(name).strip()
-    ]
-    if not selected_names:
-        raise ModuleError("请至少选择一个%s" % role_hint)
-
-    known = set(topology.m_by_name)
-    unknown = [name for name in selected_names if name not in known]
-    if unknown:
-        context.console.Warn(
-            "  警告: 忽略分区清单中不存在的%s: %s" % (role_hint, ", ".join(unknown))
-        )
-
-    wanted = set(selected_names)
-    selected = [node for node in topology.nodes if node.name in wanted]
-    if not selected:
-        raise ModuleError("选择的%s都不可用: %s" % (role_hint, ", ".join(selected_names)))
-    return selected

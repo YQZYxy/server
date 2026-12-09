@@ -123,7 +123,7 @@ export default function SceneMapModal(props: SceneMapModalProps)
                   <span className="mmo-scene-card-meta">
                     {size.width}×{size.height}
                     <em className={is_cross ? 'is-cross' : 'is-local'}>
-                      {is_cross ? '跨服' : '本服'}
+                      {is_cross ? '跨服' : '归属服'}
                     </em>
                   </span>
                   <span className="mmo-scene-card-action">{action_text}</span>

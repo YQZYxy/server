@@ -94,7 +94,7 @@ MsgManager.RegisterMsg(MHT.MHT_GAS_BATTLE_CS, function(netid, role, msg_data)
         return
     end
 
-    -- 战斗奖励写入角色数据 归属域协议只在归属服本服(LOCAL)执行 跨服期间归属服是只读代理
+    -- 战斗奖励写入角色数据 归属域协议只在归属服稳态(LOCAL)执行 跨服期间归属服是只读代理
     if not role:IsLocal() then
         cpp_SendError(role.uid, ErrorCode.ERROR_CODE_NOT_IN_HOME)
         return

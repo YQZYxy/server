@@ -94,7 +94,7 @@ class DeployConfigWizard(object):
             elif action == "node":
                 index = self.PickNode("选择要编辑的实例")
                 if index is not None:
-                    fields = NodeFields(self.m_store.GetNodeRole(index))
+                    fields = NodeFields()
                     self.EditFieldList(self.GetNodes()[index], fields, "实例 %s" % self.GetNodes()[index].get("name", "?"))
             elif action == "add":
                 self.AddNode()

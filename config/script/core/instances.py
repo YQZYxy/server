@@ -19,11 +19,6 @@ from .errors import ModuleError, ScriptError
 from .platform_utils import RemovePath
 from .settings import SERVER_CONFIG_FILE_NAME
 from .topology import (
-    ROLE_BIG_CROSS,
-    ROLE_GLOBAL_HUB,
-    ROLE_SERVER,
-    ROLE_ZONE_CROSS,
-    ROLE_ZONE_HUB,
     SERVER_DB,
     SERVER_GATEWAY,
     SERVER_GLOBAL,
@@ -35,15 +30,6 @@ from .topology import (
 
 # 服务名
 SERVER_WEBUI = "webui"
-
-# 角色到旧版 kind 的映射, 供仍按 kind 分支的模块使用
-ROLE_KIND = {
-    ROLE_GLOBAL_HUB: "global_hub",
-    ROLE_ZONE_HUB: "zone_hub",
-    ROLE_ZONE_CROSS: "small_cross",
-    ROLE_BIG_CROSS: "big_cross",
-    ROLE_SERVER: "normal",
-}
 
 
 class InstanceTarget(object):
@@ -81,10 +67,6 @@ class InstanceTarget(object):
     def role(self):
         return self.m_node.role
 
-    @property
-    def kind(self):
-        return ROLE_KIND.get(self.m_node.role, "normal")
-
 
 def LoadTargets(settings, instance_root_raw=""):
     """读取分区清单并解析出实例目录
@@ -118,11 +100,6 @@ def LoadStopTargets(settings):
     instance_root = os.path.normpath(settings.work_dir)
     targets = [InstanceTarget(node, instance_root) for node in topology.nodes]
     return targets, instance_root, topology.blueprint
-
-
-def LoadBlueprint(settings):
-    """读取分区清单原始字典"""
-    return LoadTopology(settings).blueprint
 
 
 def SelectTargets(context, targets, instance_names, kind="服务器", unknown_hint=""):
@@ -325,12 +302,6 @@ def ReplaceDir(src_dir, dst_dir, exclude=None):
     finally:
         if backup_root and os.path.isdir(backup_root):
             shutil.rmtree(backup_root, ignore_errors=True)
-
-
-def InstanceNameItems(context):
-    """实例名下拉项: 每个实例一条 (名称, 名称)"""
-    targets, _root, _blueprint = LoadTargets(context.settings)
-    return [(target.name, target.name) for target in targets]
 
 
 def ServiceNameItems(context):

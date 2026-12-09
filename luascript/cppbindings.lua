@@ -184,7 +184,7 @@ function cpp_CrossApplyEnter(role_uid, cross_type, scene_id, activity_id, line_i
 function cpp_CrossApplyLeave(role_uid) end
 
 ---@param role_uid integer
----@return integer
+---@return integer|nil
 function cpp_GetRoleState(role_uid) end
 
 ---@param role_uid integer
