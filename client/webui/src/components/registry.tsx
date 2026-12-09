@@ -7,7 +7,6 @@ import type { PanelSlot } from '@/types'
 import RolePanel from './role/role-panel'
 import KnapsackPanel from './knapsack/knapsack-panel'
 import TaskPanel from './task/task-panel'
-import GMPanel from './gm/gm-panel'
 import { HeroPanel } from './hero'
 import { LineupPanel } from './lineup'
 import RankListPanel from './rank/rank-list-panel'
@@ -45,7 +44,6 @@ export const PANEL_REGISTRY: PanelDef[] = [
   { id: 'knapsack', label: '背包', icon: '📦', component: KnapsackPanel, slot: 'left', page: 'hall' },
   { id: 'task', label: '任务', icon: '📜', component: TaskPanel, slot: 'right', page: 'hall' },
   { id: 'rank', label: '排行榜', icon: '🏆', component: RankListPanel, slot: 'right', page: 'hall' },
-  { id: 'gm', label: 'GM', icon: '', component: GMPanel, slot: 'top', page: 'hall' },
 
   // 战斗页面
   { id: 'mode', label: '选关', icon: '📋', component: ModePanel, slot: 'top', page: 'battle' },

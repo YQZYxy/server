@@ -82,8 +82,8 @@ export const MHT = {
   MHT_USE_ITEM_SC: 30025,  // 使用道具结果
   MHT_GM_CS: 30026,  // GM指令请求
   MHT_GM_SC: 30027,  // GM指令返回
-  MHT_ERROR_SC: 30028,  // 通用错误提示 服务器统一错误出口下发 客户端按 err_msg 直接展示 不需要自己映射错误码 错误码定义见 share/errorcode.hpp
-  MHT_KICK_OUT_SC: 30029,  // 服务端踢出客户端(顶号等) 客户端收到后必须停止自动重连 只有玩家主动操作才能重新连接
+  MHT_ERROR_SC: 30028,  // 通用错误提示
+  MHT_KICK_OUT_SC: 30029,  // 服务端踢出客户端
 } as const
 
 // ==================== 消息类型映射 ====================

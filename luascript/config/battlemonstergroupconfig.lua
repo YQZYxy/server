@@ -18,7 +18,7 @@ local M = {
             {
                 monster_id = 1001,
                 count = 1,
-                level = 0,
+                level = 1,
                 attr_scale = 1.0,
             },
         },
@@ -31,7 +31,7 @@ local M = {
             {
                 monster_id = 1001,
                 count = 2,
-                level = 0,
+                level = 2,
                 attr_scale = 1.0,
             },
         },
@@ -44,7 +44,7 @@ local M = {
             {
                 monster_id = 1002,
                 count = 1,
-                level = 0,
+                level = 1,
                 attr_scale = 1.0,
             },
         },
@@ -57,7 +57,7 @@ local M = {
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 2,
                 attr_scale = 1.0,
             },
         },
@@ -70,7 +70,7 @@ local M = {
             {
                 monster_id = 1003,
                 count = 1,
-                level = 0,
+                level = 3,
                 attr_scale = 1.0,
             },
         },
@@ -89,7 +89,7 @@ local M = {
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 2,
                 attr_scale = 1.0,
             },
         },
@@ -102,7 +102,7 @@ local M = {
             {
                 monster_id = 1002,
                 count = 2,
-                level = 0,
+                level = 4,
                 attr_scale = 1.0,
             },
         },
@@ -115,13 +115,13 @@ local M = {
             {
                 monster_id = 1001,
                 count = 1,
-                level = 0,
+                level = 5,
                 attr_scale = 1.0,
             },
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 2,
                 attr_scale = 1.0,
             },
         },
@@ -134,7 +134,7 @@ local M = {
             {
                 monster_id = 1001,
                 count = 3,
-                level = 0,
+                level = 6,
                 attr_scale = 1.0,
             },
         },
@@ -147,13 +147,13 @@ local M = {
             {
                 monster_id = 1001,
                 count = 1,
-                level = 0,
+                level = 7,
                 attr_scale = 1.0,
             },
             {
                 monster_id = 1002,
                 count = 1,
-                level = 0,
+                level = 7,
                 attr_scale = 1.0,
             },
         },
@@ -166,13 +166,13 @@ local M = {
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 9,
                 attr_scale = 1.0,
             },
             {
                 monster_id = 1002,
                 count = 1,
-                level = 0,
+                level = 9,
                 attr_scale = 1.0,
             },
         },
@@ -185,7 +185,7 @@ local M = {
             {
                 monster_id = 1001,
                 count = 3,
-                level = 3,
+                level = 9,
                 attr_scale = 1.2,
             },
         },
@@ -198,13 +198,13 @@ local M = {
             {
                 monster_id = 1002,
                 count = 1,
-                level = 0,
+                level = 10,
                 attr_scale = 1.0,
             },
             {
                 monster_id = 1003,
                 count = 1,
-                level = 0,
+                level = 10,
                 attr_scale = 1.0,
             },
         },
@@ -217,7 +217,7 @@ local M = {
             {
                 monster_id = 1002,
                 count = 3,
-                level = 6,
+                level = 10,
                 attr_scale = 1.15,
             },
         },
@@ -230,13 +230,13 @@ local M = {
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 11,
                 attr_scale = 1.0,
             },
             {
                 monster_id = 1003,
                 count = 1,
-                level = 0,
+                level = 11,
                 attr_scale = 1.0,
             },
         },
@@ -249,19 +249,19 @@ local M = {
             {
                 monster_id = 1001,
                 count = 2,
-                level = 5,
+                level = 15,
                 attr_scale = 1.3,
             },
             {
                 monster_id = 1002,
                 count = 1,
-                level = 8,
+                level = 18,
                 attr_scale = 1.2,
             },
             {
                 monster_id = 1004,
                 count = 1,
-                level = 0,
+                level = 15,
                 attr_scale = 1.0,
             },
         },
@@ -274,7 +274,7 @@ local M = {
             {
                 monster_id = 1001,
                 count = 5,
-                level = 5,
+                level = 15,
                 attr_scale = 1.2,
             },
         },
@@ -287,7 +287,7 @@ local M = {
             {
                 monster_id = 1004,
                 count = 3,
-                level = 8,
+                level = 18,
                 attr_scale = 1.2,
             },
         },
@@ -300,13 +300,13 @@ local M = {
             {
                 monster_id = 1002,
                 count = 2,
-                level = 10,
+                level = 19,
                 attr_scale = 1.2,
             },
             {
                 monster_id = 1003,
                 count = 1,
-                level = 0,
+                level = 19,
                 attr_scale = 1.0,
             },
         },
@@ -319,19 +319,19 @@ local M = {
             {
                 monster_id = 1003,
                 count = 1,
-                level = 15,
+                level = 20,
                 attr_scale = 1.5,
             },
             {
                 monster_id = 1002,
                 count = 2,
-                level = 12,
+                level = 20,
                 attr_scale = 1.3,
             },
             {
                 monster_id = 1004,
                 count = 1,
-                level = 10,
+                level = 20,
                 attr_scale = 1.2,
             },
         },

@@ -12,6 +12,7 @@ import BattleFieldPage from '@/pages/battle-field-page'
 import MmoPage from '@/pages/mmo-page'
 import Toast from '@/components/common/toast'
 import LoadingOverlay from '@/components/common/loading-overlay'
+import GMOverlay from '@/components/gm/gm-overlay'
 import { DragProvider } from '@/hooks/use-drag-system'
 import { setBattleNavigate } from '@/services/battle'
 
@@ -26,6 +27,7 @@ function AppContent() {
     <>
       <Toast />
       <LoadingOverlay />
+      <GMOverlay />
       <Routes>
         <Route path="/servers" element={<ServerSelectPage />} />
         <Route path="/" element={<Navigate to="/servers" replace />} />
