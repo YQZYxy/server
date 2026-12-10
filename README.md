@@ -283,13 +283,13 @@ share/proto/*.proto
 
 ### 托管节点故障回收
 
-托管节点每秒向有托管角色的归属服推一次节点级心跳(`CROSS_MSG_HOST_PING`), 归属服按 `logicserver.CrossHostLostSec` 判定死活:
+托管节点每 2 秒向有托管角色的归属服推一次节点级心跳(`CROSS_MSG_HOST_PING`), 归属服按 `logicserver.CrossHostLostSec`(默认 8 秒, 至少覆盖两个心跳周期) 判定死活:
 
 - 心跳超时: 归属服释放托管会话并断开客户端, 客户端重连后走归属服场景, 由玩家重新进跨服; 跨服内存数据已随最后一次回传落到归属服库, 不会回退.
 - 网关迁移失败: 网关回发 `MHT_SESSION_MIGRATE_FAIL_S` 给当前后端, 归属服释放托管会话并断开客户端, 同样走重连重进.
 - 空闲回收: 托管角色断线超过 `CROSS_IDLE_ROLE_SEC`(300 秒) 仍未回来, 跨服节点按孤儿回收并通知归属服清理只读副本.
 - 客户端兜底: 归属服收到失效场景进场请求(跨服场景或不存在)时下发 `MHT_SCENE_KICK_SC`, 客户端按回包里的场景重新进场, 不会再停在"正在进入场景".
-- 停服顺序: 先停跨服, 跨服在停服流程里把所有托管角色结算遣返回归属服, 再停归属服.
+- 停服顺序: 先停入口(网关), 再停跨服节点(把托管角色结算回各自归属服), 然后停归属服与中心(结算数据落地 + 角色落库), 最后停数据服.
 
 ### 会话迁移与数据权威
 
@@ -329,10 +329,11 @@ share/proto/*.proto
 
 同一场景可以有多条分线, 每个分线是独立的运行时实例(独立实体表与 AOI), 共享同一份角色存档.
 
-- 运行时键: `场景id * 1000 + 线号`, 线号 0 为主线路, 见 [scenekey.hpp](share/module/plugin/scene/scenekey.hpp).
+- 运行时键: `场景id * 1000 + 线号`, 线号 0 为主线路, 见 [scenekey.hpp](share/module/plugin/scene/scenekey.hpp). 线号必须小于 `SCENE_LINE_MAX(1000)`, 越界请求按自动选线处理.
 - 单线人数上限取配置 `logicserver.LineMaxPlayers`, 满员后自动开新线.
 - 自动选线: 进场时 `MmoWorld::AllocateLine` 选第一条未满的线.
 - 指定选线: `P_SceneEnter_CS.line_id` 传非 0 时按指定线进入, 客户端结果在 `P_SceneEnter_SC.line_id` 返回.
+- 跨服类型: 地图配置 `scene_type` 为跨服时按跨服承载, `cross_type` 取 `1`(小跨服)/`2`(大跨服), 未配置按小跨服
 - 跨进程分线: 不同线可以落在不同节点上, 因为托管节点本身由 ClusterRouter 按负载选择;
   跨线/跨节点转移复用同一套会话迁移.
 - 分线只切运行时状态, 不切存档; 角色域协议与分线无关, 始终跟随角色当前托管节点.
@@ -428,8 +429,10 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 ## 集群与跨服
 
 - 节点身份: `PluginNodeId{zone_id, server_id, node_type, instance_id}`.
-- `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; 跨服节点由 `CrossManager::SelectCrossSceneNode` 按负载选择.
+- `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; 跨服节点由 `CrossManager::SelectCrossSceneNode` 按负载选择. 节点表握手时立即交换, 之后每 5 秒周期同步一次, 保证深层节点也能看到非直连节点的上下线.
 - 跨服组件: `CrossManager` (归属服申请进场、下发票据、结算、失联回收、脏数据落地)、`CrossSceneService` (跨服分配场景、内存持有角色、回传脏数据、空闲回收)、`CrossDataQuery` (按 uid 中的归属服 RPC 查询).
+- 跨服会话按完整节点标识 (`PluginNodeId`, 含分区/服务器/类型/实例) 寻址, 跨分区大跨服与多逻辑实例部署都能精确回发; 场景跨服类型取地图配置 `cross_type`, 未配置按小跨服.
+- 计时口径: 跨服/集群内部所有超时、心跳、空闲、对账、迁回等待一律用 `Time::Instance().GetSteadyMillisecond()`, 系统校时不会导致误判; 需要下发给客户端或跨进程比较的绝对过期时间(票据/令牌)仍用墙钟秒, 两端才能比较.
 
 权威边界:
 
@@ -473,7 +476,11 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 - `MmoWorld`: 场景内角色状态、移动推进、攻击与技能流程、死亡判定, 不写库; 数据以 `RoleModule` 为准.
 - `GasBattleBridge`: 伤害计算交给 GAS (`AbilityManager` + `abilityconfig.json`), MMO 只负责扣血、死亡与广播.
 - `ComputeModule`: 独立工作线程, 提供 A* 寻路、AOI 范围查询、AI 预算; 输入必须是只读快照, 结果通过 `PostMsg` 回主线程.
-- 回合制按 `lineup` 出战, MMO 按 `base_info.hero_id` 出战
+- 回合制按 `lineup` 出战, MMO 按 `base_info.hero_id` 出战.
+- 移动同步按角色限流 `MMO_MOVE_BROADCAST_INTERVAL`(10Hz), 客户端上报频率再高也只按这个节奏扇出视野包; 客户端按 10Hz 插值, 不会看到跳帧.
+- 同步 LOD: 视野内 `MMO_SYNC_NEAR_RANGE`(160, 约 5 格)内全速同步, 中距离按 `MMO_SYNC_MID_STRIDE`(1/3 个广播周期)抽样, 且每个移动者错开抽样相位; 单条移动事件最多带 `MMO_SYNC_MAX_VIEWERS`(64) 个最近接收者. 进入/离开视野与战斗事件不受抽样影响.
+- 连接级批量下发(逻辑服侧): 一次逻辑帧内同一个玩家要收的多条同步包(`MmoSyncSender`)按连接拼成一段连续字节流, 只做一次入队; `Network::SendFramed` 直接接收已带长度头的流, IO 线程把同一连接的待发数据合并成一次 `send`.
+- 连接级批量写出(网关侧): 每个 WS 会话只维护一段连续发送缓冲, 帧直接追加在后面; `SendWsData` **只入队不发送**, 由写事件与 `FlushPendingSessions` 在 IO 线程统一写出, 一次 `send` 覆盖整段缓冲. 主线程不再承担发送系统调用, `WsModule` 也不再每包构造一个临时字符串.
 
 ## 启动流程
 
@@ -481,7 +488,7 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 启动: main -> ModuleManager 注册 (Log/Timer/Network/Compute/ServerModule) -> Init -> Start -> RunMainLoop
 初始化: ConfigManager -> ClusterHost (装载合服重定向, 创建 Cluster/Scene) -> Lua 与数据库准备 -> Listen -> 连接 DB/Global
 网络: IO 线程按 endpoint_id 分发 -> 客户端走 Server/MsgManager, 集群走 ClusterManager (握手/心跳/RPC)
-关闭: Server.Stop -> ServerDataManager 落库 -> ClusterHost.Stop -> Cluster.Stop -> LuaRuntime 关闭 -> ModuleManager 停止工作线程
+关闭: Server.Stop -> 跨服结算遣返 -> 归属服结算落地 -> 角色/全局数据落库 -> ClusterHost.Stop -> LuaRuntime 关闭 -> ModuleManager 停止工作线程
 ```
 
 ## 编码规范

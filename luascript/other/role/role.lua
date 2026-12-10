@@ -14,11 +14,6 @@ local HeroModule = GLO.HeroModule
 local Role = GLO.Class:Extend("Role")
 M.Role = Role
 
--- 获取角色在本节点的运行状态 角色不存在时返回 nil
-function Role:GetRuntimeState()
-    return cpp_GetRoleState(self.uid)
-end
-
 -- 获取角色基础数据
 function Role:GetRoleBaseData()
     return GLO.RoleData.GetBaseInfo(self.uid)
@@ -38,6 +33,11 @@ end
 -- 本节点是否正在承载该角色(数据归属其他服)
 function Role:IsHosting()
     return cpp_RoleIsHosting(self.uid)
+end
+
+-- 角色是否正在申请迁出(场景归属尚未确定)
+function Role:IsApplying()
+    return cpp_RoleIsApplying(self.uid)
 end
 
 -- 角色是否正在迁移(申请迁出或已迁出)
@@ -165,7 +165,7 @@ function Role:CanEquip(item_config)
     end
 
     local base_info = self:GetRoleBaseData()
-    if not base_info or base_info.level then
+    if not base_info or not base_info.level then
         LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
         return false
     end

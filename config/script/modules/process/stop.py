@@ -8,6 +8,7 @@
 """
 
 import os
+import time
 
 from ...core.errors import ScriptError
 from ...core.instances import (
@@ -26,12 +27,45 @@ from ...core.procscan import (
     ScanProcesses,
     ServiceProcessState,
 )
-from ...core.process import IsPidAlive, ManagedProcess, ReadPidFile, RemovePidFile
+from ...core.process import (
+    IsPidAlive,
+    ManagedProcess,
+    ReadPidFile,
+    RemovePidFile,
+    RequestGracefulStop,
+)
+from ...core.topology import ROLE_BIG_CROSS, ROLE_ZONE_CROSS
 from .constants import STOP_WAIT_TIMEOUT, WaitPidExit
 from .targets import FilterTargets, WebuiRunlogDir
 
 # 停止时依次处理的实例内服务
 SERVICE_STOP_ORDER = (SERVER_GATEWAY, SERVER_LOGIC, SERVER_GLOBAL, SERVER_DB)
+
+
+def StopPhase(service, role):
+    """停服批次, 数字小的先停
+
+    顺序有依赖关系, 不能随便调:
+        0 入口(网关/前端): 先切断新连接
+        1 跨服节点: 停机时会把托管角色结算回各自的归属服, 归属服必须还活着
+        2 归属服与中心: 最后把本节点角色落库; 此时已经收到的结算数据一并落地
+        3 数据服: 必须等所有逻辑服写完库再退出
+    """
+    if service in (SERVER_WEBUI, SERVER_GATEWAY):
+        return 0
+    if service == SERVER_DB:
+        return 3
+    if role in (ROLE_ZONE_CROSS, ROLE_BIG_CROSS):
+        return 1
+    return 2
+
+
+def GroupByStopPhase(entries):
+    """按停服批次分组, 组内保持收集顺序"""
+    phases = {}
+    for entry in entries:
+        phases.setdefault(StopPhase(entry[4], entry[5]), []).append(entry)
+    return [phases[key] for key in sorted(phases)]
 
 
 def IsStaleServicePid(process_index, pid, instance_path, service_name):
@@ -58,7 +92,7 @@ def CollectStopEntries(targets, stop_webui, root_dir, process_index):
         webui_runlog = WebuiRunlogDir(targets)
         webui_pid = ReadPidFile(webui_runlog, SERVER_WEBUI) if webui_runlog else None
         if webui_pid is not None:
-            entries.append((SERVER_WEBUI, webui_pid, root_dir, webui_runlog, SERVER_WEBUI))
+            entries.append((SERVER_WEBUI, webui_pid, root_dir, webui_runlog, SERVER_WEBUI, ""))
 
     for target in targets:
         runlog_dir = os.path.join(target.path, "runlog")
@@ -70,7 +104,8 @@ def CollectStopEntries(targets, stop_webui, root_dir, process_index):
                 # 进程号已被系统复用, 清掉记录避免误杀无关进程
                 RemovePidFile(runlog_dir, service)
                 continue
-            entries.append(("%s/%s" % (target.name, service), pid, target.path, runlog_dir, service))
+            entries.append(("%s/%s" % (target.name, service), pid, target.path, runlog_dir,
+                            service, target.role))
     return entries
 
 
@@ -96,22 +131,34 @@ def CollectScannedEntries(targets, processes, known_pids):
                         target.path,
                         runlog_dir,
                         service,
+                        target.role,
                     )
                 )
     return entries
 
 
-def StopPid(context, name, pid, working_dir):
-    """停止单个 pid, 返回进程是否已退出"""
+def StopPid(context, name, pid, working_dir, graceful=True):
+    """停止单个 pid, 返回进程是否已退出
+
+    Windows 先发优雅停止请求(命名事件), 进程完成结算与落库后自行退出;
+    超时或进程不支持(旧版本/前端 Vite)才强制结束.
+    """
     console = context.console
     if not IsPidAlive(pid):
         return True
 
     console.Line("停止 %s (PID: %d)" % (name, pid))
     if IS_WINDOWS:
-        # Windows 直接结束进程树, 避免服务端不响应控制台事件时长时间等待
+        timeout = float(context.settings.Require("service.stop_timeout"))
+        if graceful and RequestGracefulStop(pid):
+            console.Line("  已发送优雅停止请求, 等待进程完成结算与落库(最多 %.0f 秒) ..." % timeout)
+            if WaitPidExit(pid, timeout):
+                return True
+            console.Warn("  警告: %s 未在 %.0f 秒内完成优雅停服, 强制结束" % (name, timeout))
+        elif graceful:
+            console.Warn("  警告: %s 未响应优雅停止(进程可能还没就绪), 直接结束" % name)
+        # 强制结束: RunHidden 保证 GUI 无控制台时不会为每个 taskkill 闪一个窗口
         try:
-            # RunHidden 保证 GUI 无控制台时不会为每个 taskkill 闪一个窗口
             RunHidden(["taskkill", "/F", "/T", "/PID", str(pid)])
         except OSError:
             pass
@@ -123,6 +170,77 @@ def StopPid(context, name, pid, working_dir):
         name, None, working_dir, "", reuse_pid=pid, console=console
     )
     return managed.Stop(timeout)
+
+
+def StopWindowsEntries(context, entries):
+    """Windows 优雅停服: 按批次先发请求再统一等待
+
+    批次顺序见 StopPhase: 入口 -> 跨服 -> 归属服/中心 -> 数据服.
+    同一批内先并行发请求再逐个等待, 避免串行等待把停服时间拖长.
+    """
+    console = context.console
+    timeout = float(context.settings.Require("service.stop_timeout"))
+    failed = []
+
+    for phase_entries in GroupByStopPhase(entries):
+        for display_name, pid, working_dir, _runlog_dir, pid_name, _role in phase_entries:
+            if not IsPidAlive(pid):
+                continue
+            if pid_name == SERVER_WEBUI:
+                # 前端 Vite 是 node 进程 没有停服通道 直接结束
+                StopPid(context, display_name, pid, working_dir, graceful=False)
+                continue
+            console.Line("停止 %s (PID: %d)" % (display_name, pid))
+            if RequestGracefulStop(pid):
+                console.Line("  已发送优雅停止请求, 等待结算与落库(最多 %.0f 秒) ..." % timeout)
+            else:
+                console.Warn("  警告: %s 未响应优雅停止(旧版本或未就绪), 直接结束" % display_name)
+                StopPid(context, display_name, pid, working_dir, graceful=False)
+
+        # 同一批共用一次等待预算 避免逐个进程叠加超时
+        deadline = time.time() + timeout
+        for display_name, pid, _working_dir, _runlog_dir, _pid_name, _role in phase_entries:
+            if not IsPidAlive(pid):
+                continue
+            remain = max(0.0, deadline - time.time())
+            if WaitPidExit(pid, remain):
+                continue
+            console.Warn("  警告: %s 未在 %.0f 秒内完成优雅停服, 强制结束" % (display_name, timeout))
+            try:
+                RunHidden(["taskkill", "/F", "/T", "/PID", str(pid)])
+            except OSError:
+                pass
+            if not WaitPidExit(pid, STOP_WAIT_TIMEOUT) and IsPidAlive(pid):
+                failed.append(display_name)
+
+    return failed
+
+
+def StopPosixEntries(context, entries):
+    """POSIX 优雅停服: 同样按批次发 SIGTERM, 超时再 SIGKILL"""
+    console = context.console
+    timeout = float(context.settings.Require("service.stop_timeout"))
+    failed = []
+
+    for phase_entries in GroupByStopPhase(entries):
+        pending = []
+        for display_name, pid, working_dir, _runlog_dir, pid_name, _role in phase_entries:
+            if not IsPidAlive(pid):
+                continue
+            managed = ManagedProcess(
+                display_name, None, working_dir, "", reuse_pid=pid, console=console
+            )
+            if not managed.BeginStop():
+                continue
+            pending.append((managed, display_name))
+
+        # 同一批并行走退出流程, 再逐个等待结果(超时由 Stop 内部强杀)
+        for managed, display_name in pending:
+            if not managed.Stop(timeout, send_signal=False):
+                console.Warn("  警告: %s 未能停止" % display_name)
+                failed.append(display_name)
+
+    return failed
 
 
 def StopServices(context, instance_names=None, stop_webui=None):
@@ -160,36 +278,20 @@ def StopServices(context, instance_names=None, stop_webui=None):
         console.Success("[service] 没有需要停止的服务进程")
         return 0
 
-    stopped = 0
-    failed = []
-
     if IS_WINDOWS:
-        for display_name, pid, working_dir, runlog_dir, pid_name in entries:
-            if StopPid(context, display_name, pid, working_dir):
-                stopped += 1
-                RemovePidFile(runlog_dir, pid_name)
-            elif IsPidAlive(pid):
-                failed.append(display_name)
+        failed = StopWindowsEntries(context, entries)
     else:
-        # POSIX: 先给全部进程发 SIGTERM, 再逐个等待, 避免串行等待叠加
-        timeout = float(settings.Require("service.stop_timeout"))
-        pending = []
-        for display_name, pid, working_dir, runlog_dir, pid_name in entries:
-            if not IsPidAlive(pid):
-                RemovePidFile(runlog_dir, pid_name)
-                continue
-            managed = ManagedProcess(
-                display_name, None, working_dir, "", reuse_pid=pid, console=console
-            )
-            managed.BeginStop()
-            pending.append((managed, display_name, pid, runlog_dir, pid_name))
+        failed = StopPosixEntries(context, entries)
 
-        for managed, display_name, pid, runlog_dir, pid_name in pending:
-            if managed.Stop(timeout, send_signal=False):
-                stopped += 1
-                RemovePidFile(runlog_dir, pid_name)
-            else:
+    # 统一回收 pid 文件并统计真正停下的进程
+    stopped = 0
+    for display_name, pid, _working_dir, runlog_dir, pid_name, _role in entries:
+        if IsPidAlive(pid):
+            if display_name not in failed:
                 failed.append(display_name)
+            continue
+        RemovePidFile(runlog_dir, pid_name)
+        stopped += 1
 
     if failed:
         console.Warn(

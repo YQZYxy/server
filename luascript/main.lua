@@ -22,6 +22,7 @@ local _allowed_globals = {
     LoadGlobalForMysql = true,
     OnMsgCallLogic = true,
     OnRoleDataReload = true,
+    OnHostRoleDestroyed = true,
 }
 
 -- 全局环境保护
@@ -191,4 +192,11 @@ end
 function OnRoleDataReload(role_uid)
     LOG_INFO("角色数据已切换 清理Lua缓存 uid:" .. tostring(role_uid))
     GLO.RoleData.ClearCache(role_uid)
+end
+
+-- 托管角色在本节点被销毁(结算回归属服/空闲回收) 直接丢弃业务缓存
+-- 托管角色的数据由归属服落库 本节点既不回写也不保留
+function OnHostRoleDestroyed(role_uid)
+    GLO.RoleData.ClearCache(role_uid)
+    GLO.RoleManager.ForgetRole(role_uid)
 end

@@ -8,29 +8,7 @@ local M = {}
 
 local EventManager = GLO.EventManager
 
--- 与 C++ ACTIVITY_STATE 保持一致
-local STATE_CLOSED = 0
-local STATE_PREPARE = 1
-local STATE_RUNNING = 2
-local STATE_SETTLE = 3
-local STATE_FINISHED = 4
-
-M.STATE_CLOSED = STATE_CLOSED
-M.STATE_PREPARE = STATE_PREPARE
-M.STATE_RUNNING = STATE_RUNNING
-M.STATE_SETTLE = STATE_SETTLE
-M.STATE_FINISHED = STATE_FINISHED
-
--- 与 C++ ACTIVITY_JOIN_RESULT 保持一致
-M.JOIN_OK = 0
-M.JOIN_NOT_OPEN = 1
-M.JOIN_PLAYER_FULL = 2
-M.JOIN_LEVEL_LOW = 3
-M.JOIN_LEVEL_HIGH = 4
-M.JOIN_ROLE_DAYS_LOW = 5
-M.JOIN_ROLE_DAYS_HIGH = 6
-
--- [activity_id] = { on_prepare, on_start, on_settle, on_finish }
+-- [activity_id] = { on_prepare, on_start, on_settle, on_finish, on_closed }
 local m_handlers = {}
 
 -- 注册活动业务回调
@@ -51,15 +29,15 @@ local function OnStateChange(event_data)
     end
 
     local state = event_data.state
-    if state == STATE_PREPARE and handler.on_prepare then
+    if state == ActivityState.PREPARE and handler.on_prepare then
         handler.on_prepare(event_data)
-    elseif state == STATE_RUNNING and handler.on_start then
+    elseif state == ActivityState.RUNNING and handler.on_start then
         handler.on_start(event_data)
-    elseif state == STATE_SETTLE and handler.on_settle then
+    elseif state == ActivityState.SETTLE and handler.on_settle then
         handler.on_settle(event_data)
-    elseif state == STATE_FINISHED and handler.on_finish then
+    elseif state == ActivityState.FINISHED and handler.on_finish then
         handler.on_finish(event_data)
-    elseif state == STATE_CLOSED and handler.on_closed then
+    elseif state == ActivityState.CLOSED and handler.on_closed then
         handler.on_closed(event_data)
     end
 end
@@ -71,7 +49,7 @@ end
 
 -- 活动是否正在进行
 function M.IsOpen(activity_id)
-    return cpp_ActivityGetState(activity_id) == STATE_RUNNING
+    return cpp_ActivityIsRunning(activity_id)
 end
 
 -- 查询活动完整信息

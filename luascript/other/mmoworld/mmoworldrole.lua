@@ -263,6 +263,13 @@ local function OnEnterScene(netid, role, msg_data)
         return
     end
 
+    -- 正在申请迁出: 场景归属还没确定 忽略客户端基于旧状态发起的进场
+    -- 迁移完成后服务端会补场景同步 这里直接放行会把角色错误地拉回归属服场景
+    if role:IsApplying() then
+        LOG_WARN("MMO进场忽略, 角色正在申请迁出 uid:" .. tostring(role.uid))
+        return
+    end
+
     -- 目标场景: 客户端请求的场景 > 最近去过的场景 > 配置的默认场景
     local scene_id = 0
     local line_id = 0
@@ -307,7 +314,7 @@ local function OnEnterScene(netid, role, msg_data)
 
         -- 跨服场景只能由托管节点承载 归属服场景只能由归属节点承载
         local scene_config = cpp_MmoGetSceneConfig(scene_id)
-        local host_side = cpp_RoleIsHosting(role.uid)
+        local host_side = role:IsHosting()
         local need_cross_scene = (scene_config ~= nil and scene_config.is_cross == true)
         if not scene_config or need_cross_scene ~= host_side then
             -- 客户端场景状态与角色实际托管节点不一致 属可恢复的纠正路径
@@ -528,7 +535,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
     local current = MmoWorld.GetRole(role.uid)
 
     -- 托管节点不负责场景迁移 必须由归属节点发起
-    if cpp_RoleIsHosting(role.uid) then
+    if role:IsHosting() then
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC, {
             success = false,
             error = "跨服场景中无法切换场景 请先退出",
@@ -536,7 +543,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
         return
     end
     -- 申请中或已迁出 会话不在本节点 重复请求直接忽略 结果由首次申请回包
-    if cpp_RoleIsMigrating(role.uid) then
+    if role:IsMigrating() then
         return
     end
 

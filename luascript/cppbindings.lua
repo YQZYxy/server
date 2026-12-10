@@ -114,6 +114,10 @@ function cpp_TimerRemove(timer_id) end
 function cpp_ActivityGetState(activity_id) end
 
 ---@param activity_id integer
+---@return boolean
+function cpp_ActivityIsRunning(activity_id) end
+
+---@param activity_id integer
 ---@return any
 function cpp_ActivityGetInfo(activity_id) end
 
@@ -184,12 +188,12 @@ function cpp_CrossApplyEnter(role_uid, cross_type, scene_id, activity_id, line_i
 function cpp_CrossApplyLeave(role_uid) end
 
 ---@param role_uid integer
----@return integer|nil
-function cpp_GetRoleState(role_uid) end
+---@return boolean
+function cpp_RoleIsLocal(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean
-function cpp_RoleIsLocal(role_uid) end
+function cpp_RoleIsApplying(role_uid) end
 
 ---@param role_uid integer
 ---@return boolean

@@ -31,6 +31,11 @@ WINDOWS_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 FORCE_KILL_WAIT = 5.0
 EXIT_WAIT_INTERVAL = 0.1
 
+# Windows 优雅停止通道: 服务进程启动时按 pid 创建同名事件, SetEvent 即触发正常停服流程
+# 名称必须与 C++ 侧 ModuleManager 的 STOP_EVENT_NAME_PREFIX 完全一致
+WINDOWS_STOP_EVENT_PREFIX = "Local\\ueserver_stop_"
+WINDOWS_EVENT_MODIFY_STATE = 0x0002
+
 
 def PidFilePath(runlog_dir, name):
     return os.path.join(runlog_dir, name + ".pid")
@@ -192,6 +197,47 @@ def SendConsoleCtrlC():
                 signal.signal(signal.SIGINT, previous_handler)
             except (ValueError, OSError):
                 pass
+
+
+def RequestGracefulStop(pid):
+    """请求进程优雅停止, 返回是否成功发出请求
+
+    Windows: 服务进程启动时登记了命名事件, SetEvent 后主循环在下一次 tick 退出,
+             走正常停服流程(跨服托管角色结算遣返 -> 角色落库 -> 关闭 Lua).
+             进程是 DETACHED_PROCESS 启动的, 没有控制台, 控制台事件送不进去.
+    POSIX: 直接发 SIGTERM, 与 ModuleManager 的信号处理对应.
+    """
+    if not pid or pid <= 0:
+        return False
+
+    if IS_WINDOWS:
+        try:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        except (AttributeError, OSError):
+            return False
+        try:
+            # HANDLE 是 64 位指针, 必须显式声明返回类型, 否则高位被截断
+            kernel32.OpenEventW.restype = ctypes.c_void_p
+            kernel32.OpenEventW.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_wchar_p]
+            kernel32.SetEvent.argtypes = [ctypes.c_void_p]
+            kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+            handle = kernel32.OpenEventW(
+                WINDOWS_EVENT_MODIFY_STATE, False, "%s%d" % (WINDOWS_STOP_EVENT_PREFIX, pid)
+            )
+        except (AttributeError, OSError):
+            return False
+        if not handle:
+            return False
+        try:
+            return bool(kernel32.SetEvent(handle))
+        finally:
+            kernel32.CloseHandle(handle)
+
+    try:
+        os.kill(pid, signal.SIGTERM)
+        return True
+    except OSError:
+        return False
 
 
 def PopenArgv(argv, argv0):

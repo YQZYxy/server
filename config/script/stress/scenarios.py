@@ -17,6 +17,7 @@
     on_logout(bot) 断开前调用
 """
 
+import math
 import random
 
 # 场景注册表: name -> class
@@ -62,6 +63,13 @@ class Scenario:
         self.interval = self.default_interval
 
     async def on_login(self, bot):
+        pass
+
+    def on_message(self, bot, msg_type, message):
+        """业务推送回调(同步执行), 默认忽略
+
+        在机器人读线程里调用, 只能做轻量状态维护, 不要在这里 await 或阻塞.
+        """
         pass
 
     async def on_step(self, bot):
@@ -230,3 +238,86 @@ class MixedScenario(Scenario):
     async def on_logout(self, bot):
         if self._inner is not None:
             await self._inner.on_logout(bot)
+
+
+@register_scenario
+class MmoScenario(Scenario):
+    """MMO 同屏压力: 进场景后持续跑动, 顺便打视野里遇到的玩家
+
+    移动是客户端上报制, 服务端做落点与位移校验后推进 AOI 并做视野广播,
+    这是同屏人数最吃 CPU 的一条链路(每个移动者每帧都要重算视野差集).
+    """
+
+    name = "mmo"
+    description = "MMO 场景跑动+攻击(同屏压力)"
+    default_interval = 0.2
+    # radius: 环绕出生点的半径(世界单位), step: 每步位移上限
+    default_params = {"radius": 90.0, "step": 60.0, "attack": 1}
+
+    def __init__(self, params=None):
+        super().__init__(params)
+        self._msg_enter = 0
+        self._msg_move = 0
+        self._msg_attack = 0
+        self._msg_entity = 0
+        self._msg_leave = 0
+        self._angle = 0.0
+        self._base_x = 0.0
+        self._base_y = 0.0
+        self._pos_x = 0.0
+        self._pos_y = 0.0
+        self._targets = []
+
+    async def on_login(self, bot):
+        codec = bot.codec
+        self._msg_enter = codec.msg_type("MHT_MMO_ENTER_SCENE_CS")
+        self._msg_move = codec.msg_type("MHT_MMO_MOVE_CS")
+        self._msg_attack = codec.msg_type("MHT_MMO_ATTACK_CS")
+        self._msg_entity = codec.msg_type("MHT_MMO_SYNC_ENTITY_SC")
+        self._msg_leave = codec.msg_type("MHT_MMO_SYNC_LEAVE_ENTITY_SC")
+
+        resp = await bot.request(self._msg_enter, codec.new("P_MmoEnterScene_CS"),
+                                 codec.msg_type("MHT_MMO_ROLE_STATE_SC"), timeout=10.0)
+        if resp is None or getattr(resp, "obj_id", 0) <= 0:
+            bot.fail("MMO 进场失败")
+            return
+
+        # 落点由服务端按地图出生点决定, 所有机器人初始同点, 天然同屏
+        self._base_x = 480.0
+        self._base_y = 480.0
+        self._pos_x = self._base_x
+        self._pos_y = self._base_y
+        self._angle = random.uniform(0.0, 6.28)
+
+    def on_message(self, bot, msg_type, message):
+        if message is None:
+            return
+        if msg_type == self._msg_entity:
+            obj_id = getattr(message, "obj_id", 0)
+            if obj_id:
+                self._targets.append(obj_id)
+                if len(self._targets) > 64:
+                    del self._targets[0]
+        elif msg_type == self._msg_leave:
+            obj_id = getattr(message, "obj_id", 0)
+            if obj_id in self._targets:
+                self._targets.remove(obj_id)
+
+    async def on_step(self, bot):
+        codec = bot.codec
+        radius = float(self.params["radius"])
+        step = float(self.params["step"])
+
+        # 沿圆周小步推进, 保证所有人始终挤在同一片 AOI 区域
+        self._angle += step / max(radius, 1.0)
+        target_x = self._base_x + radius * math.cos(self._angle)
+        target_y = self._base_y + radius * math.sin(self._angle)
+        self._pos_x = target_x
+        self._pos_y = target_y
+
+        body = codec.new("P_MmoMove_CS", pos={"x": target_x, "y": target_y, "z": 0.0}, speed=160.0)
+        await bot.send(self._msg_move, body)
+
+        if int(self.params["attack"]) and self._targets:
+            target_id = self._targets[0]
+            await bot.send(self._msg_attack, codec.new("P_MmoAttack_CS", target_obj_id=target_id))

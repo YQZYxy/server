@@ -13,7 +13,7 @@
         "ServerBeginTimestamp": "2025-1-1 0:0:0",
         "LuaScriptDir": "luascript",
         "LineMaxPlayers": 80,
-        "CrossHostLostSec": 4
+        "CrossHostLostSec": 8
     },
     "dbserver": {
         "ListenIP": "0.0.0.0",

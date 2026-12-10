@@ -292,6 +292,13 @@ class BotClient:
                     future = queue.popleft()
                     if not future.done():
                         future.set_result(message)
+                # 业务推送交给场景自己维护(视野同步/移动同步等), 队列为空时也能收到
+                on_message = getattr(self.scenario, "on_message", None)
+                if on_message is not None:
+                    try:
+                        on_message(self, msg_type, message)
+                    except Exception as error:
+                        self.fail("场景 on_message 异常: %r" % (error,))
         except asyncio.CancelledError:
             pass
         except Exception:

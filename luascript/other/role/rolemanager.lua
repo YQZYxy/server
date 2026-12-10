@@ -24,6 +24,17 @@ function LOC.GetOrSetData()
     return M.m_data
 end
 
+-- 丢弃角色对象, 不做数据回写
+-- 托管角色(数据归属其他服)在本节点被销毁时用 数据由归属服落库
+function M.ForgetRole(uid)
+    local data = LOC.GetOrSetData()
+    if not data.m_roles[uid] then
+        return false
+    end
+    data.m_roles[uid] = nil
+    return true
+end
+
 -- ==================初始化和清理==================
 
 -- 清理角色管理器
