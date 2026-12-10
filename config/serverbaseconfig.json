@@ -11,7 +11,9 @@
         "ConnectIP": "127.0.0.1",
         "ServerId": 1,
         "ServerBeginTimestamp": "2025-1-1 0:0:0",
-        "LuaScriptDir": "luascript"
+        "LuaScriptDir": "luascript",
+        "LineMaxPlayers": 80,
+        "CrossHostLostSec": 4
     },
     "dbserver": {
         "ListenIP": "0.0.0.0",
@@ -40,10 +42,6 @@
             "request_timeout": 10,
             "max_frame_size": 4194304,
             "peers": []
-        },
-        "zone": {
-            "enabled": false,
-            "zones": []
         },
         "merged_server_ids": []
     }

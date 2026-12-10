@@ -14,7 +14,8 @@ from .tsgen import generate_protobuf_index_ts
 
 
 # pbts 在存在 64 位 map key 时会补一行 Long 导入, 但生成参数已用 --force-number,
-# 运行时不会出现 Long, 这里的类型声明是死代码, 统一删掉
+# 类型声明里不会有 Long, 这行导入是死代码, 统一删掉
+# 注意 --force-number 只管类型声明, 运行时仍会解码成 Long, 需前端在 codec 里关闭 long 支持
 LONG_IMPORT_LINE = 'import Long = require("long");'
 
 

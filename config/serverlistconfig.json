@@ -1,4 +1,4 @@
-{
+﻿{
     "deploy": {
         "link": false,
         "skip_existing": true,
@@ -20,11 +20,12 @@
             },
             "db_name": "xy_ha"
         },
-        "big_cross": {
+        "big_cross": { 
+            "executables": [ "logicserver", "dbserver" ],
             "name": "bc_42001",
             "server_id": 42001,
             "ports": {
-                "gateway": 38015,
+                "gateway": 0,
                 "logic": 38016,
                 "ue": 0,
                 "db": 38017,
@@ -50,10 +51,11 @@
                 "db_name": "xy_h_1"
             },
             "cross": {
+                "executables": [ "logicserver", "dbserver" ],
                 "name": "c_40001",
                 "server_id": 40001,
                 "ports": {
-                    "gateway": 38011,
+                    "gateway": 0,
                     "logic": 38012,
                     "ue": 0,
                     "db": 38013,

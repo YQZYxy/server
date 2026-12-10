@@ -34,15 +34,6 @@
             "cwd": "${workspaceFolder}/bin/ha_0"
         },
         {
-            "name": "bc_42001: gatewayserver",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/gatewayserver.exe",
-            "args": [],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}/bin/bc_42001"
-        },
-        {
             "name": "bc_42001: logicserver",
             "type": "cppvsdbg",
             "request": "launch",
@@ -68,15 +59,6 @@
             "args": [],
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}/bin/h_1"
-        },
-        {
-            "name": "c_40001: gatewayserver",
-            "type": "cppvsdbg",
-            "request": "launch",
-            "program": "${workspaceFolder}/bin/gatewayserver.exe",
-            "args": [],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}/bin/c_40001"
         },
         {
             "name": "c_40001: logicserver",
@@ -161,7 +143,6 @@
         {
             "name": "bc_42001: 全部进程",
             "configurations": [
-                "bc_42001: gatewayserver",
                 "bc_42001: logicserver",
                 "bc_42001: dbserver"
             ]
@@ -175,7 +156,6 @@
         {
             "name": "c_40001: 全部进程",
             "configurations": [
-                "c_40001: gatewayserver",
                 "c_40001: logicserver",
                 "c_40001: dbserver"
             ]
@@ -199,7 +179,7 @@
         {
             "name": "前端调试",
             "configurations": [
-                "bc_42001: gatewayserver",
+                "s1: gatewayserver",
                 "webui"
             ]
         },
@@ -207,7 +187,7 @@
             "name": "前端+agent调试",
             "configurations": [
                 "agent",
-                "bc_42001: gatewayserver",
+                "s1: gatewayserver",
                 "webui"
             ]
         }
