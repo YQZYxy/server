@@ -43,7 +43,7 @@ GLO.EventManager.RegisterListener(EventManager.cpp_OnRoleLogin, function(event_d
         return
     end
 
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         LOG_ERROR("获取任务数据失败 uid:" .. tostring(role.uid))
         return
@@ -80,31 +80,48 @@ end)
 
 -- ===============任务配置===================
 
--- 获取全局任务配置（只读）
+-- 获取全局任务配置(只读)
 function M.GetTaskGlobalConfig()
     return ConfigManager.taskglobalconfig
 end
 
--- 获取主任务配置（只读）
+-- 获取主任务配置(只读)
 function M.GetTaskConfig(task_id)
     local configs = ConfigManager.taskconfig
     return configs[task_id]
 end
 
--- 获取目标任务配置（只读）
+-- 获取目标任务配置(只读)
 function M.GetTaskObjConfig(task_obj_id)
     local configs = ConfigManager.taskobjconfig
     return configs[task_obj_id]
 end
 
 -- ==================== 获取角色数据 ==============================
-function LOC.GetOrSetTaskData(role)
+-- 取只读任务数据
+function LOC.GetTaskData(role)
     if not role then
         LOG_ERROR("角色实例为空")
         return nil
     end
 
     local task_data = GLO.RoleData.GetTask(role.uid)
+    if not task_data then
+        LOG_ERROR("角色数据为空")
+        return nil
+    end
+
+    return task_data
+end
+
+-- 取可写任务数据
+function LOC.MutableTaskData(role)
+    if not role then
+        LOG_ERROR("角色实例为空")
+        return nil
+    end
+
+    local task_data = GLO.RoleData.MutableTask(role.uid)
     if not task_data then
         LOG_ERROR("角色数据为空")
         return nil
@@ -131,9 +148,9 @@ end
 
 -- ==================== 公共接口 ==============================
 
--- 初始化任务系统（在角色创建或加载时调用）
+-- 初始化任务系统(在角色创建或加载时调用)
 function M.InitTask(role)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.MutableTaskData(role)
     if not task_data then
         return false
     end
@@ -155,7 +172,7 @@ end
 
 -- 接受任务
 function M.AcceptTask(role, task_id)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.MutableTaskData(role)
     if not task_data then
         return false
     end
@@ -244,7 +261,7 @@ function M.UpdateTaskByEvent(role, event_data)
         return
     end
 
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.MutableTaskData(role)
     if not task_data then
         return
     end
@@ -322,7 +339,7 @@ end
 
 -- 提交任务
 function M.TurnInTask(role, task_id)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.MutableTaskData(role)
     if not task_data then
         return false
     end
@@ -376,7 +393,7 @@ end
 
 -- 放弃任务
 function M.AbandonTask(role, task_id)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.MutableTaskData(role)
     if not task_data then
         return false
     end
@@ -403,34 +420,36 @@ end
 
 -- 检查是否有任务
 function M.HasTask(role, task_id)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         return false
     end
     
-    return task_data.active_tasks[task_id] ~= nil
+    local active_tasks = task_data.active_tasks or {}
+    return active_tasks[task_id] ~= nil
 end
 
 -- 获取任务保存数据
 function M.GetTaskSaveData(role, task_id)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         return nil
     end
     
-    return task_data.active_tasks[task_id]
+    local active_tasks = task_data.active_tasks or {}
+    return active_tasks[task_id]
 end
 
 -- 获取所有激活任务
 function M.GetActiveTasks(role)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         return {}
     end
     
     local tasks = {}
     
-    for task_id, save_data in pairs(task_data.active_tasks) do
+    for task_id, save_data in pairs(task_data.active_tasks or {}) do
         local task_config = M.GetTaskConfig(task_id)
         if task_config then
             table.insert(tasks, {
@@ -446,12 +465,12 @@ end
 
 -- 获取已完成任务数量
 function M.GetCompletedTasksCount(role)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         return 0
     end
     
-    return #task_data.completed_tasks
+    return #(task_data.completed_tasks or {})
 end
 
 -- 获取任务进度
@@ -464,7 +483,7 @@ function M.GetTaskProgress(role, task_id)
     local completed = 0
     local total = 0
     
-    for _, obj_data in pairs(save_data.objectives) do
+    for _, obj_data in pairs(save_data.objectives or {}) do
         total = total + 1
         if obj_data.completed then
             completed = completed + 1
@@ -476,20 +495,21 @@ end
 
 -- 打印任务日志
 function M.PrintTaskLog(role)
-    local task_data = LOC.GetOrSetTaskData(role)
+    local task_data = LOC.GetTaskData(role)
     if not task_data then
         return
     end
     
+    local active_tasks = task_data.active_tasks or {}
     local active_count = 0
-    for _ in pairs(task_data.active_tasks) do
+    for _ in pairs(active_tasks) do
         active_count = active_count + 1
     end
     
     LOG_INFO("进行中: " .. tostring(active_count) .. "/" .. tostring(task_data.max_active))
     
     if active_count > 0 then
-        for task_id, save_data in pairs(task_data.active_tasks) do
+        for task_id, save_data in pairs(active_tasks) do
             local task_config = M.GetTaskConfig(task_id)
             if task_config then
                 local completed, total = M.GetTaskProgress(role, task_id)
@@ -500,7 +520,7 @@ function M.PrintTaskLog(role)
         end
     end
     
-    LOG_INFO("已完成: " .. tostring(#task_data.completed_tasks))
+    LOG_INFO("已完成: " .. tostring(#(task_data.completed_tasks or {})))
 end
 
 -- 打印任务详情

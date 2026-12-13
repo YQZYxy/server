@@ -79,14 +79,14 @@ class BaseSkill:
         return []
 
     def activate(self) -> None:
-        """激活技能（外部调用）"""
+        """激活技能(外部调用)"""
         if self.m_active:
             return
         self.on_activate()
         self.m_active = True
 
     def deactivate(self) -> None:
-        """停用技能（外部调用）"""
+        """停用技能(外部调用)"""
         if not self.m_active:
             return
         self.on_deactivate()

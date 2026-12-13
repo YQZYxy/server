@@ -29,7 +29,7 @@ class AppConfig:
     """技能目录在 system prompt 中的最大字符数, 超出自动切紧凑模式"""
 
     # 会话管理
-    m_session_ttl: int = 3600  # 会话过期时间（秒）
+    m_session_ttl: int = 3600  # 会话过期时间(秒)
     m_max_sessions: int = 1000
     m_memory_dir : str = field(default_factory=lambda: os.path.join(
         os.path.dirname(os.path.dirname(__file__)), "agent", "session" , "memory"

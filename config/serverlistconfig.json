@@ -1,68 +1,81 @@
-﻿{
+{
     "deploy": {
         "link": false,
         "skip_existing": true,
         "copy_pdb": true
     },
     "peers_ip": "127.0.0.1",
-    "global": {
-        "zone_id": 99,
-        "name": "全局服",
-        "hub": {
-            "name": "ha_0",
-            "server_id": 1,
-            "ports": {
-                "gateway": 0,
-                "logic": 0,
-                "ue": 0,
-                "db": 0,
-                "rpc": 38020
-            },
-            "db_name": "xy_ha"
-        },
-        "big_cross": { 
-            "executables": [ "logicserver", "dbserver" ],
-            "name": "bc_42001",
-            "server_id": 42001,
-            "ports": {
-                "gateway": 0,
-                "logic": 38016,
-                "ue": 0,
-                "db": 38017,
-                "rpc": 38018
-            },
-            "db_name": "xy_bc_42001"
-        }
-    },
-    "zones": [
+    "globals": [
         {
-            "zone_id": 1,
-            "name": "分区1",
+            "name": "全局服1",
             "hub": {
-                "name": "h_1",
+                "name": "ha1",
                 "server_id": 1,
                 "ports": {
                     "gateway": 0,
                     "logic": 0,
-                    "ue": 0,
                     "db": 0,
-                    "rpc": 38019
+                    "rpc": 38029,
+                    "ue": 0
                 },
-                "db_name": "xy_h_1"
+                "db_name": "xy_ha1"
             },
-            "cross": {
-                "executables": [ "logicserver", "dbserver" ],
-                "name": "c_40001",
-                "server_id": 40001,
+            "big_crosses": [
+                {
+                    "executables": [
+                        "logicserver",
+                        "dbserver"
+                    ],
+                    "name": "bc42001",
+                    "server_id": 42001,
+                    "ports": {
+                        "gateway": 0,
+                        "logic": 38022,
+                        "db": 38023,
+                        "rpc": 38024,
+                        "ue": 0
+                    },
+                    "db_name": "xy_bc42001"
+                }
+            ]
+        }
+    ],
+    "zones": [
+        {
+            "zone_id": 1,
+            "name": "分区1",
+            "global": "ha1",
+            "hub": {
+                "name": "h1",
+                "server_id": 1,
                 "ports": {
                     "gateway": 0,
-                    "logic": 38012,
-                    "ue": 0,
-                    "db": 38013,
-                    "rpc": 38014
+                    "logic": 0,
+                    "db": 0,
+                    "rpc": 38019,
+                    "ue": 0
                 },
-                "db_name": "xy_c_40001"
+                "db_name": "xy_h1",
+                "uplink": false
             },
+            "crosses": [
+                {
+                    "executables": [
+                        "logicserver",
+                        "dbserver"
+                    ],
+                    "name": "c40001",
+                    "server_id": 40001,
+                    "ports": {
+                        "gateway": 0,
+                        "logic": 38012,
+                        "db": 38013,
+                        "rpc": 38014,
+                        "ue": 0
+                    },
+                    "db_name": "xy_c40001"
+                }
+            ],
             "servers": [
                 {
                     "name": "s1",
@@ -70,9 +83,9 @@
                     "ports": {
                         "gateway": 38001,
                         "logic": 38002,
-                        "ue": 38003,
-                        "db": 38004,
-                        "rpc": 38005
+                        "db": 38003,
+                        "rpc": 38004,
+                        "ue": 38005
                     },
                     "db_name": "xy_s1"
                 },
@@ -82,9 +95,9 @@
                     "ports": {
                         "gateway": 38006,
                         "logic": 38007,
-                        "ue": 38008,
-                        "db": 38009,
-                        "rpc": 38010
+                        "db": 38008,
+                        "rpc": 38009,
+                        "ue": 38010
                     },
                     "db_name": "xy_s2"
                 }

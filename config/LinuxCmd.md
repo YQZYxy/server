@@ -5,9 +5,9 @@ which svnserve  //查命令绝对路径
 sudo sensors
 
 // 删除软件包
-sudo apt-get purge [package]         //删除已安装包（不保留配置文件)，删除软件包，同时删除相应依赖软件包`。
-sudo apt-get autoremove [package]    // 删除已安装的软件包（保留配置文件），不会删除依赖软件包，且保留配置文件。（这个命令容易导致系统无法进入系统桌面）高能警告：慎用本命令！！！它会在你不知情的情况下，一股脑删除很多“它认为”你不再使用的软件；
-sudo apt-get remove [package]           //删除已安装的软件包（保留配置文件），不会删除依赖软件包，保留配置文件`；
+sudo apt-get purge [package]         //删除已安装包(不保留配置文件)，删除软件包，同时删除相应依赖软件包`。
+sudo apt-get autoremove [package]    // 删除已安装的软件包(保留配置文件)，不会删除依赖软件包，且保留配置文件。(这个命令容易导致系统无法进入系统桌面)高能警告：慎用本命令！！！它会在你不知情的情况下，一股脑删除很多“它认为”你不再使用的软件；
+sudo apt-get remove [package]           //删除已安装的软件包(保留配置文件)，不会删除依赖软件包，保留配置文件`；
 sudo apt clean                       //相当于清理下载的软件安装包。
 
 ////////////////////////////////磁盘//////////////////////////////////////////////////
@@ -67,7 +67,7 @@ sudo firewall-cmd --list-all        //列出所有防火墙规则：
 sudo systemctl status firewalld          //查状态
 sudo firewall-cmd --get-services    //查看所有活动服务
 
-//这个命令会临时添加一个端口，<port> 是要开放的端口号，<protocol> 是要开放的协议（tcp 或 udp）。如果想要永久性地添加端口，可以加上 --permanent 参数，并且记得执行 firewall-cmd --reload 命令使配置生效。
+//这个命令会临时添加一个端口，<port> 是要开放的端口号，<protocol> 是要开放的协议(tcp 或 udp)。如果想要永久性地添加端口，可以加上 --permanent 参数，并且记得执行 firewall-cmd --reload 命令使配置生效。
 firewall-cmd --add-port=<port>/<protocol> [--permanent]     
 //这个命令会移除一个已开放的端口，参数和使用方式与添加端口相同。
 firewall-cmd --remove-port=<port>/<protocol> [--permanent]

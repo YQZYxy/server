@@ -14,7 +14,7 @@ import { ModePanel } from './battle/mode-panel'
 import { ResultPanel } from './battle/result-panel'
 import { ReportPanel } from './battle/report-panel'
 
-// 面板组件的基础props（可被子集扩展）
+// 面板组件的基础props(可被子集扩展)
 export interface PanelProps {
   onClose?: () => void
   /** 面板需要的业务数据 */

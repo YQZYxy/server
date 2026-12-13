@@ -222,7 +222,7 @@ export default function SidebarPanel({ config, onConfigChange, onClose, onSyncSu
         </div>
 
         <div className="agent-sidebar-section">
-          <label>🔑 API Key（可选）</label>
+          <label>🔑 API Key(可选)</label>
           <input
             type="text"
             value={localConfig.apiKey}

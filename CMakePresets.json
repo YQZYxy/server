@@ -28,7 +28,8 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "SERVER_OUTPUT_DIR": "${sourceDir}/debug",
         "SERVER_WORK_DIR": "${sourceDir}/debug",
-        "SERVER_DEBUG_INSTANCE": "s1"
+        "SERVER_DEBUG_INSTANCE": "s1",
+        "SERVER_DEBUG_GLOBAL_INSTANCE": "h1"
       }
     },
     {
@@ -40,7 +41,8 @@
         "CMAKE_BUILD_TYPE": "Release",
         "SERVER_OUTPUT_DIR": "${sourceDir}/debug",
         "SERVER_WORK_DIR": "${sourceDir}/debug",
-        "SERVER_DEBUG_INSTANCE": "s2"
+        "SERVER_DEBUG_INSTANCE": "s2",
+        "SERVER_DEBUG_GLOBAL_INSTANCE": "h1"
       }
     }
   ],

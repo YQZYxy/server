@@ -10,7 +10,7 @@ M.Simple = {}
 -- 简单序列化: 表转字符串
 -- 支持: nil, number, boolean, string, table (含嵌套)
 -- @param data: 待序列化的数据
--- @return string: 序列化后的字符串（兼容 load() 解析格式）
+-- @return string: 序列化后的字符串(兼容 load() 解析格式)
 function M.Simple.Serialize(data)
 	return cpp_FastSerialize(data)
 end

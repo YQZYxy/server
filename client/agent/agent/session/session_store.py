@@ -107,7 +107,7 @@ class SessionStore:
 
     def set_messages(self, session_id: str, messages: List) -> None:
         """
-        直接设置会话的消息历史（替换旧历史）
+        直接设置会话的消息历史(替换旧历史)
 
         包含了 HumanMessage / AIMessage(含 tool_calls) / ToolMessage 等
         所有中间消息, 确保会话历史完整.
@@ -177,7 +177,7 @@ class SessionStore:
 
     def get_history(self, session_id: str) -> List[dict]:
         """
-        获取会话的对话历史（字典格式，供前端 API 使用）
+        获取会话的对话历史(字典格式，供前端 API 使用)
         """
         with self.m_lock:
             if session_id not in self.m_sessions:

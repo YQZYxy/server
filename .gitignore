@@ -57,6 +57,7 @@ __pycache__
 
 #*.vscode
 *.sln
+*.slnx
 *.xcodeproj
 *.VC.db
 *.opensdf
@@ -142,3 +143,4 @@ config/model/pytorch_model.bin
 lib/libmysql.dll
 lib/libmysql.lib
 client/agent/agent/session/memory/sessions.json
+Server.debug.slnLaunch.user

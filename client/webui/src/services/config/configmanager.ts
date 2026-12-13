@@ -26,7 +26,7 @@ export async function loadConfig<T>(name: string): Promise<T> {
   }
 }
 
-// 获取已缓存的配置（同步） 
+// 获取已缓存的配置(同步) 
 export function getCachedConfig<T>(name: string): T | undefined {
   return cache.get(name) as T | undefined
 }

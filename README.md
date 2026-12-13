@@ -27,18 +27,20 @@ C++17 多进程游戏服务器框架: CMake 构建, Python 统一脚本入口, L
 ```
 客户端 --HTTP/WS--> gatewayserver --内部协议--> logicserver --SQL--> dbserver --> MySQL
                                                   |
-                                集群(星型上行) --+--> h_N (分区中心) --+
-                                                  +--> c_N (分区跨服) +--> ha_0 (全局中心)
-                                                  +--> bc_N (大跨服) ---+
+                                集群(星型上行) --+--> hN (分区中心) --+
+                                                  +--> cN (分区跨服) +--> haN (所属全局中心)
+                                                  +--> bcN (大跨服) ---+
 ```
 
 - 客户端只连接归属服网关, 整个游戏过程只有一条 WebSocket.
 - 进入跨服场景时客户端连接不变, 由网关把后端 TCP 原子迁移到托管节点.
 - `server_id` 分段: `1~40000` 普通服, `40001~42000` 小跨服, `42001~42800` 大跨服, `42801~42949` 保留.
-- 集群为单向上行链: `sN` / `c_N` 只连本分区中心 `h_N`, `h_N` 与 `bc_N` 只连全局中心 `ha_0`.
-  中心服只接受连接, 所以 `h_N` 只会收到本分区的服务器, `ha_0` 只收到各分区中心与大跨服.
-- 跨分区访问经 `ha_0` 两跳转发 (`CLUSTER_FRAME_DEFAULT_TTL` 默认 8 跳足够).
+- 集群为单向上行链: `sN` / `cN` 只连本分区中心 `hN`, `hN` 与 `bcN` 只连所属全局中心 `haN`.
+  中心服只接受连接, 所以 `hN` 只会收到本分区的服务器, 每个 `haN` 只收到挂在自己名下的分区中心与大跨服.
+- 支持多个全局服: 每个全局服有自己的中心 `haN` 和若干大跨服, 名下可以挂多个分区.
+- 跨分区访问经所属全局中心转发 (`CLUSTER_FRAME_DEFAULT_TTL` 默认 8 跳足够).
 - 一个实例目录可运行多个进程, 共用同一份配置.
+- 实例目录名统一不带下划线: `s1` / `h1` / `c40001` / `ha0` / `bc42001`.
 
 ## 目录结构
 
@@ -54,7 +56,9 @@ dbserver/                 数据服
 
 share/
   module/                 基础设施
-  module/plugin/          通用框架
+  module/cluster/         集群
+  module/scene/           场景与 AOI
+  module/cross/           跨服
   proto/                  .proto 定义与 protoc
   protocol/               生成的 C++ 协议代码
   lua/                    Lua 运行时与 sol2 封装
@@ -66,7 +70,7 @@ client/webui/             Web 管理面板 (React + TS + Vite)
 client/agent/             Python AI Agent + 独立前端
 
 config/                   公共配置, 实例清单, 逻辑配置, 配置表源文件
-config/script/            自动化脚本 (见「自动化脚本」)
+config/auto/               自动化脚本 (见「自动化脚本」)
 sql/                      建表 SQL
 lib/ include/             预编译库与第三方头文件
 build/<类型>/              编译中间产物 (CMake 构建目录)
@@ -92,7 +96,7 @@ python auto.py --cli --module backup_db --option instances=s1 --option schema_on
 ### 目录结构
 
 ```text
-config/script/
+config/auto/
   autoconfig.json       脚本配置模板 (不入库的工作目录副本由它复制)
   core/                 通用层: 参数定义, 配置读写, 分区拓扑, 实例与数据库解析, 进程管理
   modules/              业务模块: 每个模块声明 OPTIONS 并实现 Run(context, options)
@@ -128,7 +132,7 @@ config/script/
 
 ### 配置
 
-[config/script/autoconfig.json](config/script/autoconfig.json) 只是模板, 首次运行复制到工作目录, 之后读写工作目录副本.
+[config/auto/autoconfig.json](config/auto/autoconfig.json) 只是模板, 首次运行复制到工作目录, 之后读写工作目录副本.
 
 | 节点 | 说明 |
 |---|---|
@@ -147,10 +151,10 @@ config/script/
 
 ### 扩展模块
 
-1. 在 [modules/](config/script/modules) 对应子包新建模块类, 继承 `core.menu.Module`, 用 `Option` 声明参数.
-2. 普通参数界面直接用 `Option` 生成; 需要自定义界面时覆盖 `CreatePanel` 返回 [gui/panel.py](config/script/gui/panel.py) 的 `ModulePanel` 子类.
+1. 在 [modules/](config/auto/modules) 对应子包新建模块类, 继承 `core.menu.Module`, 用 `Option` 声明参数.
+2. 普通参数界面直接用 `Option` 生成; 需要自定义界面时覆盖 `CreatePanel` 返回 [gui/panel.py](config/auto/gui/panel.py) 的 `ModulePanel` 子类.
 3. 复杂流程放进 `ModuleRunner` 子类, 避免 `Run` 过长.
-4. 注册到 [modules/__init__.py](config/script/modules/__init__.py) 的 `create_modules()`.
+4. 注册到 [modules/__init__.py](config/auto/modules/__init__.py) 的 `create_modules()`.
 
 命令行菜单编号和 GUI 列表会自动更新. 实例多选用 `InstanceOption`, 确认开关用 `ConfirmOption`, 目标筛选用 `SelectTargets`, 不要各模块重复实现.
 
@@ -202,31 +206,55 @@ python auto.py --cli --module reset_db --option instances=s2 --option assume_yes
     log/                          # 日志
 ```
 
-- 分区清单按分区组织实例: `global` 放全局中心 `ha_0` 与大跨服 `bc_N`, `zones[]` 每项放本分区中心 `h_N`, 跨服 `c_N` 与普通服 `sN`.
-- 加一个分区只需在 `zones` 里追加一项, 注意端口与 `server_id` 不能和已有分区分重复:
+- 分区清单用 `globals[]` 描述全局服: 每项有一个全局中心 `haN` 与若干大跨服 `bcN`; `zones[]` 描述分区, 每项用 `"global": "haN"` 指定所属全局中心, `crosses[]` 可以有多个跨服.
+- 一个全局服可以挂多个分区, 一个分区只属于一个全局服; 分区号池 `1~65534`, 全局中心固定占用 `65535`; 部署配置界面可以直接新增全局服/分区/跨服/大跨服, 也可以手工编辑, 注意端口与节点身份不能重复:
+
+```json
+"globals": [
+  {
+    "name": "全局服1",
+    "hub": { "name": "ha0", "server_id": 1, "db_name": "xy_ha", "ports": { "rpc": 38029 } },
+    "big_crosses": [
+      {
+        "name": "bc42001", "server_id": 42001, "db_name": "xy_bc42001",
+        "executables": ["logicserver", "dbserver"],
+        "ports": { "logic": 38022, "db": 38023, "rpc": 38024 }
+      }
+    ]
+  },
+  {
+    "name": "全局服2",
+    "hub": { "name": "ha2", "server_id": 2, "db_name": "xy_ha2", "ports": { "rpc": 38030 } },
+    "big_crosses": []
+  }
+]
+```
 
 ```json
 {
   "zone_id": 2,
   "name": "分区2",
+  "global": "ha0",
   "hub": {
-    "name": "h_2", "server_id": 1, "db_name": "xy_h_2",
+    "name": "h2", "server_id": 1, "db_name": "xy_h_2",
     "ports": { "rpc": 38023 }
   },
-  "cross": {
-    "name": "c_40002", "server_id": 40002, "db_name": "xy_c_40002",
-    "ports": { "gateway": 38022, "logic": 38023, "db": 38024, "rpc": 38025 }
-  },
+  "crosses": [
+    {
+      "name": "c40002", "server_id": 40002, "db_name": "xy_c_40002",
+      "ports": { "gateway": 38022, "logic": 38023, "db": 38024, "rpc": 38025 }
+    }
+  ],
   "servers": [
     {
       "name": "s3", "server_id": 3, "db_name": "xy_s3",
-      "ports": { "gateway": 38026, "logic": 38027, "ue": 38028, "db": 38029, "rpc": 38030 }
+      "ports": { "gateway": 38026, "logic": 38027, "db": 38028, "rpc": 38029,"ue": 38030  }
     }
   ]
 }
 ```
 
-  生成后 `h_2` 只接受本分区的 `s3` 与 `c_40002`, 大跨服 `bc_*` 经全局中心 `ha_0` 对所有分区可见.
+  生成后 `h2` 只接受本分区的 `s3` 与 `c40002`, 大跨服 `bc*` 经所属全局中心对所有分区可见.
 - 已存在目录默认跳过; 数据库初始化只创建不存在的库, 清库使用 `reset_db`.
 - 启动前同步 `config/logicconfig`、`luascript`、`client/webui/dist`, 源有变化才覆盖.
 - `stop` 默认同时关闭 Vite, 可用 `--option webui=false` 保留.
@@ -329,7 +357,7 @@ share/proto/*.proto
 
 同一场景可以有多条分线, 每个分线是独立的运行时实例(独立实体表与 AOI), 共享同一份角色存档.
 
-- 运行时键: `场景id * 1000 + 线号`, 线号 0 为主线路, 见 [scenekey.hpp](share/module/plugin/scene/scenekey.hpp). 线号必须小于 `SCENE_LINE_MAX(1000)`, 越界请求按自动选线处理.
+- 运行时键: `场景id * 1000 + 线号`, 线号 0 为主线路, 见 [scenekey.hpp](share/module/scene/scenekey.hpp). 线号必须小于 `SCENE_LINE_MAX(1000)`, 越界请求按自动选线处理.
 - 单线人数上限取配置 `logicserver.LineMaxPlayers`, 满员后自动开新线.
 - 自动选线: 进场时 `MmoWorld::AllocateLine` 选第一条未满的线.
 - 指定选线: `P_SceneEnter_CS.line_id` 传非 0 时按指定线进入, 客户端结果在 `P_SceneEnter_SC.line_id` 返回.
@@ -383,16 +411,17 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 - [config/serverbaseconfig.json](config/serverbaseconfig.json) 是公共骨架, [config/serverlistconfig.json](config/serverlistconfig.json) 是分区清单 (分区结构/实例名称/端口/数据库).
 - 实例配置用 `extends` 继承骨架, 相对路径以配置文件所在目录为基准. 实例在 `<work_dir>/<名>/config/` 下, 骨架在工作目录.
 - 对象递归合并, 数组和标量整体覆盖, 支持 `"extends": ["a.json","b.json"]`.
-- `plugin.service` 声明进程身份后, 平铺的 `node/rpc` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
+- `cluster.service` 声明进程身份后, 平铺的 `node/rpc` 即该服务配置; 与 `services` 同时存在时 `services` 优先.
 - `ListenIP` 为本进程监听标识, `ConnectIP` 为其它进程连接本进程的地址, 单机部署两者一致.
 - `logicserver.LineMaxPlayers` 单条分线角色上限, 满员自动开新线; `logicserver.CrossHostLostSec` 托管节点心跳超时秒数, 超时即判定托管节点死亡并把角色收回归属服.
-- 一个实例目录共用一份 `serverconfig.json`: 网关/逻辑/数据服的三段配置由实例按实际启动的进程写入, 中心服只写 `plugin` 段. 各段按角色可选, 缺失段使用代码内建默认值.
-- 集群通信统一走 `plugin.rpc` 端口; 逻辑服不直连全局服.
-- `ports.rpc` 设为 `0` 即视为不加入集群: 该实例 `plugin.rpc.enabled=false`, 无 `peers`, 可单服归属服运行; `h_N` 的 `rpc` 为 `0` 时其下分区服也连不上中心.
+- 一个实例目录共用一份 `serverconfig.json`: 网关/逻辑/数据服的三段配置由实例按实际启动的进程写入, 中心服只写 `cluster` 段. 各段按角色可选, 缺失段使用代码内建默认值.
+- 集群通信统一走 `cluster.rpc` 端口; 逻辑服不直连全局服.
+- 全局中心固定使用分区号 `65535`, 多个全局中心靠不同的 `server_id` 区分; 分区中心与大跨服只连 `zones[].global` 指定的全局中心.
+- `ports.rpc` 设为 `0` 即视为不加入集群: 该实例 `cluster.rpc.enabled=false`, 无 `peers`, 可单服归属服运行; `hN` 的 `rpc` 为 `0` 时其下分区服也连不上中心.
 - 部署配置可在 GUI 或 `--module deploy_config` 中编辑, 保存前校验端口、`server_id`、库名与必填字段.
 
 ```json
-"plugin": {
+"cluster": {
   "node": { "zone_id": 1, "instance_id": 1 },
   "rpc": { "enabled": false, "listen_port": 0, "peers": [] },
   "merged_server_ids": [2, 3],
@@ -414,13 +443,15 @@ sql/sql_change.sql   表结构变更 (新增/修改表写这里)
 
 ```text
 share/module          基础设施: 日志 / 配置 / 定时器 / 网络 / WebSocket / 线程池 / 排行榜 / 活动框架 / 模块生命周期
-share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
+share/module/cluster   集群: 节点身份 / RPC 帧 / 路由 / 集群管理
+share/module/scene     场景: 场景实例 / AOI / 场景管理器
+share/module/cross     跨服: 托管 / 结算 / 跨服角色查询
 各服务器目录           业务实现: 网关 / 数据 / 全局 / 逻辑 / 战斗
 ```
 
 扩展新能力的约定:
 
-1. 集群/跨服/场景类框架组件放 `share/module/plugin`, 通用业务框架 (活动/排行榜这类) 放 `share/module`, 都不反向依赖具体服务器.
+1. 集群/跨服/场景类框架组件分别放 `share/module/cluster`、`share/module/cross`、`share/module/scene`, 通用业务框架 (活动/排行榜这类) 放 `share/module`, 都不反向依赖具体服务器.
 2. 集群能力由 `ClusterHost` 按配置创建和启停, 未启用时不实例化、不占端口; 其他组件由业务层自行初始化.
 3. 跨节点通信注册独立 `CLUSTER_CHANNEL_CUSTOM + n` 通道.
 4. 需要持久化时使用独立状态, 支持断点恢复.
@@ -428,10 +459,10 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 
 ## 集群与跨服
 
-- 节点身份: `PluginNodeId{zone_id, server_id, node_type, instance_id}`.
+- 节点身份: `ClusterNodeId{zone_id, server_id, node_type, instance_id}`.
 - `ClusterManager` 负责连接、握手、心跳、路由转发与 RPC; `ClusterRouter` 负责直连/中心转发/按分区选节点; 跨服节点由 `CrossManager::SelectCrossSceneNode` 按负载选择. 节点表握手时立即交换, 之后每 5 秒周期同步一次, 保证深层节点也能看到非直连节点的上下线.
 - 跨服组件: `CrossManager` (归属服申请进场、下发票据、结算、失联回收、脏数据落地)、`CrossSceneService` (跨服分配场景、内存持有角色、回传脏数据、空闲回收)、`CrossDataQuery` (按 uid 中的归属服 RPC 查询).
-- 跨服会话按完整节点标识 (`PluginNodeId`, 含分区/服务器/类型/实例) 寻址, 跨分区大跨服与多逻辑实例部署都能精确回发; 场景跨服类型取地图配置 `cross_type`, 未配置按小跨服.
+- 跨服会话按完整节点标识 (`ClusterNodeId`, 含分区/服务器/类型/实例) 寻址, 跨分区大跨服与多逻辑实例部署都能精确回发; 场景跨服类型取地图配置 `cross_type`, 未配置按小跨服.
 - 计时口径: 跨服/集群内部所有超时、心跳、空闲、对账、迁回等待一律用 `Time::Instance().GetSteadyMillisecond()`, 系统校时不会导致误判; 需要下发给客户端或跨进程比较的绝对过期时间(票据/令牌)仍用墙钟秒, 两端才能比较.
 
 权威边界:
@@ -454,7 +485,7 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 
 合服:
 
-- 流程: 停服 -> 外部工具把源服数据导入目标库 -> 把旧服 id 写入 `plugin.merged_server_ids` -> 启动目标服.
+- 流程: 停服 -> 外部工具把源服数据导入目标库 -> 把旧服 id 写入 `cluster.merged_server_ids` -> 启动目标服.
 - `ClusterHost::Init` 自动装载重定向, 路由与分区查询遇到旧服 id 自动指向主服.
 - 本进程 `node.server_id` 就是主服 id, `merged_server_ids` 只写被合掉的旧服 id.
 - 保留源服 uid: `uid = server_id * 100000 + role_id`, 创角取最大值时按归属服 uid 区间查询.
@@ -486,7 +517,7 @@ share/module/plugin   通用框架: 节点身份 / 集群 / 跨服 / 场景AOI
 
 ```text
 启动: main -> ModuleManager 注册 (Log/Timer/Network/Compute/ServerModule) -> Init -> Start -> RunMainLoop
-初始化: ConfigManager -> ClusterHost (装载合服重定向, 创建 Cluster/Scene) -> Lua 与数据库准备 -> Listen -> 连接 DB/Global
+初始化: ConfigManager -> ClusterHost (装载合服重定向, 创建 Cluster) -> MmoWorld (创建 SceneManager) -> Lua 与数据库准备 -> Listen -> 连接 DB/Global
 网络: IO 线程按 endpoint_id 分发 -> 客户端走 Server/MsgManager, 集群走 ClusterManager (握手/心跳/RPC)
 关闭: Server.Stop -> 跨服结算遣返 -> 归属服结算落地 -> 角色/全局数据落库 -> ClusterHost.Stop -> LuaRuntime 关闭 -> ModuleManager 停止工作线程
 ```

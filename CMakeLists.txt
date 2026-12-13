@@ -119,6 +119,8 @@ set(SERVER_OUTPUT_DIR "" CACHE PATH "可执行文件输出目录, 留空使用 <
 set(SERVER_WORK_DIR "" CACHE PATH "服务器运行目录(VS 调试工作目录), 留空按配置使用 debug/release")
 # 所以调试必须进入实例目录
 set(SERVER_DEBUG_INSTANCE "" CACHE STRING "调试工作目录的实例子目录名(如 s1), 留空直接使用服务器运行目录")
+# globalserver 属于中心服实例, 与普通服不在同一个目录, 单独指定
+set(SERVER_DEBUG_GLOBAL_INSTANCE "" CACHE STRING "globalserver 调试工作目录的实例子目录名(如 h1), 留空沿用 SERVER_DEBUG_INSTANCE")
 
 # 随程序分发的运行库
 file(GLOB SERVER_RUNTIME_LIBS CONFIGURE_DEPENDS
@@ -153,9 +155,13 @@ function(set_output_directory target_name)
         else()
             set(debugger_dir "$<IF:$<CONFIG:Debug>,${CMAKE_SOURCE_DIR}/debug,${CMAKE_SOURCE_DIR}/release>")
         endif()
-        # 调试工作目录必须落到具体实例
-        if(SERVER_DEBUG_INSTANCE)
-            set(debugger_dir "${debugger_dir}/${SERVER_DEBUG_INSTANCE}")
+        # 调试工作目录必须落到具体实例; globalserver 属于中心服实例单独指定
+        set(debug_instance "${SERVER_DEBUG_INSTANCE}")
+        if("${target_name}" STREQUAL "globalserver" AND SERVER_DEBUG_GLOBAL_INSTANCE)
+            set(debug_instance "${SERVER_DEBUG_GLOBAL_INSTANCE}")
+        endif()
+        if(debug_instance)
+            set(debugger_dir "${debugger_dir}/${debug_instance}")
         endif()
         set_target_properties(${target_name} PROPERTIES
             VS_DEBUGGER_WORKING_DIRECTORY "${debugger_dir}"

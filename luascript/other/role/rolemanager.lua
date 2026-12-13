@@ -85,7 +85,7 @@ function LOC.CreateRole(uid)
         return nil
     end
 
-    LOG_INFO("创建角色 uid:" .. tostring(uid) .. " name:" .. role:GetName())
+    -- LOG_INFO("创建角色 uid:" .. tostring(uid) .. " name:" .. role:GetName())
     return role
 end
 

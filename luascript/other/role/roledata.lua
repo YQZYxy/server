@@ -1,8 +1,9 @@
 -- ====================================================================
 -- RoleData - 角色数据访问层
 --   数据权威在 C++
---   Get<Name>(uid) 取该子结构的 table (首次访问从 C++ 拉取)
---   定时只回写"被访问过且版本变化"的模块, 由 C++ 判断内容是否变化并落库
+--   Get<Name>(uid)      只读取该子结构的 table (首次访问从 C++ 拉取) 不参与回写
+--   Mutable<Name>(uid)  取同一份 table 并标记待回写 有修改时用这个
+--   定时只回写被 Mutable 标记且内容变化过的模块, 内容没变化不落库
 --   停服/登出时把未回写的模块统一推回 C++
 -- ====================================================================
 
@@ -29,9 +30,9 @@ local FAIL_LOG_INTERVAL = 60
 
 -- 已解码数据缓存 [uid][name] = table
 local m_cache = {}
--- 访问版本 [uid][name] = 自增序号, Get 时递增
-local m_touch = {}
--- 已回写版本 [uid][name] = 回写成功时的访问版本
+-- 可写版本 [uid][name] = 自增序号, 只有 Mutable 会递增
+local m_mutable = {}
+-- 已回写版本 [uid][name] = 回写成功时的可写版本
 local m_saved = {}
 -- 失败退避 [uid][name] = { count = 连续失败次数, retry_at = 下次重试时间, log_at = 上次日志时间 }
 local m_fail = {}
@@ -50,6 +51,7 @@ local m_binds = {
     Hero      = { path = "growth.hero",   type = "PB_HeroListData" },
     Lineup    = { path = "growth.lineup", type = "PB_LineupListData" },
     Task     = { path = "growth.task",  type = "PB_TaskData" },
+    Activity = { path = "growth.activity", type = "PB_ActivityRoleData" },
     Mmo      = { path = "mmo",          type = "PB_MmoSceneData" },
 }
 
@@ -60,6 +62,8 @@ for name, bind in pairs(m_binds) do
 end
 -- [uid] = 点号访问代理
 local m_proxy_cache = {}
+-- [uid] = 可写点号访问代理
+local m_mutable_proxy_cache = {}
 
 -- 分批轮转用的角色列表(删除时留 nil 洞, 定期压缩)
 local m_uids = {}
@@ -117,6 +121,7 @@ function LOC.Load(uid, name)
 end
 
 -- 取某个子结构, 首次访问时从 C++ 拉取
+-- 只读入口 不记录可写版本 不参与回写
 function M.Get(uid, name)
     uid = tonumber(uid)
     if not uid or uid <= 0 then
@@ -125,34 +130,38 @@ function M.Get(uid, name)
     end
 
     local uid_cache = m_cache[uid]
-    local data = nil
     if uid_cache and uid_cache[name] ~= nil then
-        data = uid_cache[name]
-    else
-        data = LOC.Load(uid, name)
-        if not data then
-            return nil
-        end
+        return uid_cache[name]
+    end
+    return LOC.Load(uid, name)
+end
+
+-- 取某个子结构用于修改 标记该模块待回写
+-- 内容真的变了才会回写 C++ 并落库
+function M.Mutable(uid, name)
+    local data = M.Get(uid, name)
+    if not data then
+        return nil
     end
 
-    -- 记录访问版本, Update 时只回写版本变化过的模块
-    m_touch[uid] = m_touch[uid] or {}
-    m_touch[uid][name] = (m_touch[uid][name] or 0) + 1
+    uid = tonumber(uid)
+    m_mutable[uid] = m_mutable[uid] or {}
+    m_mutable[uid][name] = (m_mutable[uid][name] or 0) + 1
     return data
 end
 
--- 该模块自上次回写后是否又被访问过
+-- 该模块自上次回写后是否又被以可写方式访问过
 -- force: 忽略失败退避
 function LOC.IsChanged(uid, name, now, force)
-    local uid_touch = m_touch[uid]
-    local touch = (uid_touch and uid_touch[name]) or 0
-    if touch <= 0 then
-        -- 从未访问过, 跳过
+    local uid_mutable = m_mutable[uid]
+    local mutable = (uid_mutable and uid_mutable[name]) or 0
+    if mutable <= 0 then
+        -- 从未以可写方式访问过, 跳过
         return false
     end
     local uid_saved = m_saved[uid]
     local saved = (uid_saved and uid_saved[name]) or 0
-    if touch <= saved then
+    if mutable <= saved then
         return false
     end
     if not force then
@@ -207,7 +216,7 @@ function LOC.OnSuccess(uid, name)
     end
 end
 
--- 把单个角色访问过的模块写回 C++
+-- 把单个角色被 Mutable 标记过的模块写回 C++
 -- force: true 时忽略失败退避(停服/登出用)
 -- 编码结果和上次回写的一致就直接跳过, 省掉一次 C++ 调用
 -- C++ 侧也会比较内容, 没变化就不置脏, 也不会落库
@@ -218,16 +227,18 @@ function M.Flush(uid, force, now)
     end
 
     local uid_cache = m_cache[uid]
-    if not uid_cache then
+    local uid_mutable = m_mutable[uid]
+    if not uid_cache or not uid_mutable then
         return true
     end
 
     now = now or GLO.Utils.GetServerTime()
     local is_all_ok = true
-    for name, data in pairs(uid_cache) do
-        if LOC.IsChanged(uid, name, now, force) then
+    for name in pairs(uid_mutable) do
+        local data = uid_cache[name]
+        if data ~= nil and LOC.IsChanged(uid, name, now, force) then
             local bind = m_binds[name]
-            local touch = m_touch[uid][name]
+            local mutable = uid_mutable[name]
             local encoded = LOC.Encode(name, data)
             if not bind or encoded == nil then
                 is_all_ok = false
@@ -237,11 +248,11 @@ function M.Flush(uid, force, now)
                 if encoded == last_encoded then
                     -- 内容没变, 不必再调 C++, 只更新已保存版本
                     m_saved[uid] = m_saved[uid] or {}
-                    m_saved[uid][name] = touch
+                    m_saved[uid][name] = mutable
                     LOC.OnSuccess(uid, name)
                 elseif cpp_RoleSetField(uid, bind.path, encoded) then
                     m_saved[uid] = m_saved[uid] or {}
-                    m_saved[uid][name] = touch
+                    m_saved[uid][name] = mutable
                     m_last_encoded[uid] = m_last_encoded[uid] or {}
                     m_last_encoded[uid][name] = encoded
                     LOC.OnSuccess(uid, name)
@@ -284,7 +295,7 @@ function LOC.CompactUidList()
     m_uid_cursor = 1
 end
 
--- 定时调用: 分批轮转处理角色, 只回写访问版本变化过的模块
+-- 定时调用: 分批轮转处理角色, 只回写被 Mutable 标记且内容变化过的模块
 -- force: true 时忽略退避并一次处理完(停服用)
 function M.Update(force)
     if force then
@@ -336,11 +347,12 @@ function M.ClearCache(uid)
         return
     end
     m_cache[uid] = nil
-    m_touch[uid] = nil
+    m_mutable[uid] = nil
     m_saved[uid] = nil
     m_fail[uid] = nil
     m_last_encoded[uid] = nil
     m_proxy_cache[uid] = nil
+    m_mutable_proxy_cache[uid] = nil
 
     local pos = m_uid_pos[uid]
     if pos then
@@ -356,31 +368,38 @@ function M.Remove(uid)
     M.ClearCache(uid)
 end
 
--- 按路径表生成 Get<Name>
+-- 按路径表生成 Get<Name> 只读 与 Mutable<Name> 可写
 function LOC.InitBinds()
     for name in pairs(m_binds) do
         M["Get" .. name] = function(uid)
             return M.Get(uid, name)
         end
+        M["Mutable" .. name] = function(uid)
+            return M.Mutable(uid, name)
+        end
     end
 end
 
 -- 生成点号访问节点 逐层下钻到路径表里的叶子
-local function MakeNode(uid, prefix)
+-- is_mutable: true 时叶子走 Mutable 标记回写
+local function MakeNode(uid, prefix, is_mutable)
     return setmetatable({}, {
         __index = function(_, key)
             local path = (not prefix) and key or (prefix .. "." .. key)
             local name = m_path_index[path]
             if name then
+                if is_mutable then
+                    return M.Mutable(uid, name)
+                end
                 return M.Get(uid, name)
             end
-            return MakeNode(uid, path)
+            return MakeNode(uid, path, is_mutable)
         end,
     })
 end
 
--- 取角色的数据访问代理 支持点号路径
--- 用法: GLO.RoleData.Of(uid).base_info  GLO.RoleData.Of(uid).growth.hero 
+-- 取角色的只读数据访问代理 支持点号路径
+-- 用法: GLO.RoleData.Of(uid).base_info  GLO.RoleData.Of(uid).growth.hero
 function M.Of(uid)
     uid = tonumber(uid)
     if not uid or uid <= 0 then
@@ -390,8 +409,25 @@ function M.Of(uid)
 
     local proxy = m_proxy_cache[uid]
     if not proxy then
-        proxy = MakeNode(uid, nil)
+        proxy = MakeNode(uid, nil, false)
         m_proxy_cache[uid] = proxy
+    end
+    return proxy
+end
+
+-- 取角色的可写数据访问代理 支持点号路径
+-- 叶子模块会被标记回写, 只在确实要改数据时用
+function M.MutableOf(uid)
+    uid = tonumber(uid)
+    if not uid or uid <= 0 then
+        LOG_ERROR("RoleData.MutableOf: uid 无效 " .. tostring(uid))
+        return nil
+    end
+
+    local proxy = m_mutable_proxy_cache[uid]
+    if not proxy then
+        proxy = MakeNode(uid, nil, true)
+        m_mutable_proxy_cache[uid] = proxy
     end
     return proxy
 end

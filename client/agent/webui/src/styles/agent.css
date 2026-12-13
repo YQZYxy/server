@@ -129,7 +129,7 @@
   overflow: hidden;
 }
 
-/* ===== 面板折叠（桌面端隐藏） ===== */
+/* ===== 面板折叠(桌面端隐藏) ===== */
 .agent-sidebar.collapsed,
 .agent-session-panel.collapsed {
   width: 0 !important;

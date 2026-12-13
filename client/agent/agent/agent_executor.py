@@ -248,7 +248,7 @@ class AgentExecutor:
         opts: ChatOptions,
     ) -> str:
         """
-        同步执行 Agent（非流式）
+        同步执行 Agent(非流式)
 
         Args:
             session_id: 会话 ID
@@ -281,7 +281,7 @@ class AgentExecutor:
         return output_text
 
     def reset_session(self, session_id: str) -> None:
-        """重置会话（清空记忆）"""
+        """重置会话(清空记忆)"""
         self.m_session_store.delete(session_id)
 
 

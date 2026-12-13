@@ -19,6 +19,11 @@ function Role:GetRoleBaseData()
     return GLO.RoleData.GetBaseInfo(self.uid)
 end
 
+-- 获取可写的角色基础数据
+function Role:MutableRoleBaseData()
+    return GLO.RoleData.MutableBaseInfo(self.uid)
+end
+
 -- 角色是否处于归属服稳态(归属节点且不在迁移流程中) 归属域玩法据此判断能否处理
 function Role:IsLocal()
     return cpp_RoleIsLocal(self.uid)
@@ -106,7 +111,7 @@ function Role:AddExp(amount)
         return
     end
 
-    local base_info = self:GetRoleBaseData()
+    local base_info = self:MutableRoleBaseData()
     if not base_info then
         LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
         return
@@ -129,7 +134,7 @@ end
 
 -- 升级
 function Role:LevelUp()
-    local base_info = self:GetRoleBaseData()
+    local base_info = self:MutableRoleBaseData()
     if not base_info then
         LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
         return
@@ -219,7 +224,7 @@ function Role:PrintStatus()
             LOG_ERROR("任务数据缺失 uid:" .. tostring(self.uid))
             return
         end
-        local completed_count = #task_data.completed_tasks
+        local completed_count = #(task_data.completed_tasks or {})
         LOG_INFO("任务: %d/%d (已完成: %d)",
             active_count,
             task_data.max_active,
@@ -274,7 +279,7 @@ function Role:SyncRoleBaseInfo()
 end
 
 function Role:SendRoleDataInfo()
-    local base_info = self:GetRoleBaseData()
+    local base_info = self:MutableRoleBaseData()
     if not base_info then
         LOG_ERROR("获取角色数据失败 uid:" .. tostring(self:GetUID()))
         return
@@ -285,13 +290,6 @@ function Role:SendRoleDataInfo()
 
     -- 发送登录返回(基础信息)
     self:SyncRoleBaseInfo()
-
-    LOG_INFO("玩家 %s 登录游戏"
-        .. " last_login_time: %d"
-        .. " uid: %d",
-        base_info.name,
-        base_info.last_login_time,
-        self.uid)
 end
 
 -- ================= 注册事件监听器 ================

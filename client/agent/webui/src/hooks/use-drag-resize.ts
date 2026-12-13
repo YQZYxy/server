@@ -2,11 +2,11 @@ import { useRef, useCallback, useEffect } from 'react'
 
 /**
  * 拖拽缩放面板宽度
- * @param handleId resize-handle 元素的 id（用于查找）
+ * @param handleId resize-handle 元素的 id(用于查找)
  * @param panelRef 要缩放的 panel 元素 ref
- * @param minWidth 最小宽度（px）
- * @param maxWidth 最大宽度（px）
- * @param onWidthChange 宽度变化回调（可选，用于保存）
+ * @param minWidth 最小宽度(px)
+ * @param maxWidth 最大宽度(px)
+ * @param onWidthChange 宽度变化回调(可选，用于保存)
  */
 export function useDragResize(
   handleId: string,

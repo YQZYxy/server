@@ -42,7 +42,11 @@ local function BuildMmoHero(role)
             return nil
         end
         hero_id = hero_ids[1]
-        base_info.hero_id = hero_id
+        -- 首次绑定要存库
+        local writable_base_info = GLO.RoleData.MutableBaseInfo(role.uid)
+        if writable_base_info then
+            writable_base_info.hero_id = hero_id
+        end
         LOG_INFO("角色 %d 首次绑定MMO出战英雄 hero_id:%d", role.uid, hero_id)
     end
 
@@ -85,9 +89,14 @@ local function BuildMmoHero(role)
     }
 end
 
--- 角色场景存档: { scenes = { { place = {场景id,坐标,分线}, last_time, extra }, ... } }
+-- 角色场景存档(只读): { scenes = { { place = {场景id,坐标,分线}, last_time, extra }, ... } }
 local function GetMmoArchive(role_uid)
     return GLO.RoleData.GetMmo(role_uid)
+end
+
+-- 角色场景存档(可写)
+local function MutableMmoArchive(role_uid)
+    return GLO.RoleData.MutableMmo(role_uid)
 end
 
 -- MMO场景存档跟随权威数据 归属节点与托管节点都能写
@@ -120,7 +129,7 @@ local function SaveScenePosition(role_uid, scene_id, x, y, z)
     if not scene_id or scene_id <= 0 then
         return
     end
-    local mmo_data = GetMmoArchive(role_uid)
+    local mmo_data = MutableMmoArchive(role_uid)
     if not mmo_data then
         LOG_ERROR("MMO保存场景失败, 取不到角色MMO数据 uid:" .. tostring(role_uid))
         return

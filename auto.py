@@ -15,7 +15,7 @@
     python auto.py --module hot_update --option instances=s1,s2 --option content=lua,config
     python auto.py --config path/to/scriptconfig.json
 
-新增模块只需要修改 config/script/modules/__init__.py, 入口菜单会自动出现.
+新增模块只需要修改 config/auto/modules/__init__.py, 入口菜单会自动出现.
 
 仓库里的脚本配置、服务器公共配置与实例清单只作为默认模板:
 启动时先确定工作目录(未设置时交互选择), 再复制到该目录, 之后读写都针对副本.
@@ -26,22 +26,22 @@ import os
 import sys
 import traceback
 
-# 仓库根目录, 保证从任意工作目录启动都能导入 config.script
+# 仓库根目录, 保证从任意工作目录启动都能导入 config.auto
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from config.script.core.console import ConfigureStdio, Console  # noqa: E402
-from config.script.core.context import Context  # noqa: E402
-from config.script.core.errors import ConfigError, ScriptError  # noqa: E402
-from config.script.core.menu import MenuRunner  # noqa: E402
-from config.script.core.platform_utils import (  # noqa: E402
+from config.auto.core.console import ConfigureStdio, Console  # noqa: E402
+from config.auto.core.context import Context  # noqa: E402
+from config.auto.core.errors import ConfigError, ScriptError  # noqa: E402
+from config.auto.core.menu import MenuRunner  # noqa: E402
+from config.auto.core.platform_utils import (  # noqa: E402
     ConfigureLogWindow,
     EnableDpiAwareness,
     IS_WINDOWS,
     IsGuiAvailable,
 )
-from config.script.core.settings import (  # noqa: E402
+from config.auto.core.settings import (  # noqa: E402
     AUTO_CONFIG_FILE_NAME,
     ApplyWorkDir,
     PromptWorkDir,
@@ -49,7 +49,7 @@ from config.script.core.settings import (  # noqa: E402
     default_config_path,
     open_settings,
 )
-from config.script.modules import create_modules  # noqa: E402
+from config.auto.modules import create_modules  # noqa: E402
 
 
 def ParseArgs(argv=None):
@@ -59,7 +59,7 @@ def ParseArgs(argv=None):
     )
     parser.add_argument(
         "--config", default="",
-        help="脚本配置文件路径, 默认 config/script/%s" % AUTO_CONFIG_FILE_NAME,
+        help="脚本配置文件路径, 默认 config/auto/%s" % AUTO_CONFIG_FILE_NAME,
     )
     parser.add_argument("--work-dir", default="", help="工作目录, 例如 debug / release / bin")
     parser.add_argument("--cli", action="store_true", help="强制命令行模式")
@@ -122,7 +122,7 @@ def PrepareSettings(args, console, gui_ready=False):
         if IsInteractiveInput():
             value = PromptWorkDir(base_settings, console)
         elif gui_ready:
-            from config.script.core.dialogs import PromptWorkDirDialog
+            from config.auto.core.dialogs import PromptWorkDirDialog
             value = PromptWorkDirDialog(base_settings.GetWorkDirRaw())
         else:
             raise ConfigError(
@@ -151,7 +151,7 @@ def ReportStartupError(args, message):
         return
     if not IsGuiAvailable():
         return
-    from config.script.core.dialogs import ShowErrorDialog
+    from config.auto.core.dialogs import ShowErrorDialog
     ShowErrorDialog("服务器脚本工具启动失败", str(message))
 
 
@@ -186,7 +186,7 @@ def RunMain(args):
         elif not gui_ready:
             console.Warn("未检测到可用 GUI 环境, 已回退命令行模式")
         else:
-            from config.script.gui.app import LaunchGui
+            from config.auto.gui.app import LaunchGui
             return LaunchGui(context, modules)
 
     return runner.RunInteractive()

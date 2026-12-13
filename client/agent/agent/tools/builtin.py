@@ -108,7 +108,7 @@ def _get_period_cn(hour: int) -> str:
     return "子时"  # 23-0点
 
 
-# ===== 文件搜索工具（只读、安全） =====
+# ===== 文件搜索工具(只读、安全) =====
 @tool
 def search_files(
     keyword: str,
@@ -121,7 +121,7 @@ def search_files(
     参数:
       - keyword: 搜索关键字
       - directory: 搜索目录路径，默认为当前目录
-      - file_extension: 文件扩展名过滤（如 '.py', '.txt'），可选
+      - file_extension: 文件扩展名过滤(如 '.py', '.txt')，可选
       - max_results: 最大返回结果数，默认 10
     """
     import glob

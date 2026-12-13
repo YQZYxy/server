@@ -12,16 +12,11 @@ local DEFAULT_LINEUP_MAX = 5
 -- 每个战斗类型最大阵容槽位数(多阵容nvn用)
 local DEFAULT_LINEUP_SLOT_MAX = 3
 
--- 取角色英雄与阵容数据
-local function GetOrSetHeroData(role)
-    return HeroModule.GetOrSetHeroData(role)
-end
-
 -- ==================== 阵容管理 ====================
 
 -- 初始化默认主线阵容
 function M.InitDefaultLineup(role)
-    local data = GetOrSetHeroData(role)
+    local data = HeroModule.MutableHeroData(role)
     if not data then
         return
     end
@@ -39,7 +34,7 @@ end
 
 -- 按战斗类型+槽位查找阵容(slot默认0)
 function M.GetLineup(role, battle_type, slot)
-    local data = GetOrSetHeroData(role)
+    local data = HeroModule.GetHeroData(role)
     if not data or not data.lineup then
         return nil
     end
@@ -54,7 +49,7 @@ end
 
 -- 获取某战斗类型的所有阵容(按slot升序)
 function M.GetLineups(role, battle_type)
-    local data = GetOrSetHeroData(role)
+    local data = HeroModule.GetHeroData(role)
     if not data or not data.lineup then
         return {}
     end
@@ -89,7 +84,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
         LOG_ERROR("设置阵容参数无效")
         return false
     end
-    local data = GetOrSetHeroData(role)
+    local data = HeroModule.MutableHeroData(role)
     if not data then
         return false
     end
@@ -116,7 +111,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
             return false
         end
         seen[hid] = true
-        -- 直接用已取的 data 查英雄, 不再每次都走 GetOrSetHeroData
+        -- 直接用已取的 data 查英雄, 不再每次都重新取数据
         if not HeroModule.FindHeroInList(heroes, hid) then
             LOG_WARN("阵容中的英雄未拥有 hero_id:%d", hid)
             return false
@@ -162,7 +157,7 @@ end
 
 -- 获取角色已使用的所有战斗类型
 function M.GetAllLineupTypes(role)
-    local data = GetOrSetHeroData(role)
+    local data = HeroModule.GetHeroData(role)
     if not data or not data.lineup then
         return {}
     end

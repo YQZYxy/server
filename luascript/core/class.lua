@@ -204,7 +204,7 @@ function M:GetBases()
     return self.__bases or {}
 end
 
--- 获取MRO（方法解析顺序）
+-- 获取MRO(方法解析顺序)
 function M:GetMRO()
     return self.__mro or {self}
 end
@@ -221,7 +221,7 @@ function M:CallSuper(method_name, ...)
         return
     end
     
-    -- 在MRO中查找方法（跳过当前类）
+    -- 在MRO中查找方法(跳过当前类)
     for i = 2, #current_class.__mro do
         local base = current_class.__mro[i]
         local method = rawget(base, method_name)
@@ -271,7 +271,7 @@ function M:IsInstance()
     return self.__is_instance == true
 end
 
--- 打印MRO（调试用）
+-- 打印MRO(调试用)
 function M:PrintMRO()
     local current = self
     if self.__is_instance then

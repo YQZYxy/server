@@ -10,15 +10,15 @@
 删除：  sc.exe delete YQZYSvn
 
 //////////////////////////////////  SVN //////////////////////////////////////////////////////
-//简单的修改几处配置：（去掉前面的#，并且顶格，不然可能会报错）
+//简单的修改几处配置：(去掉前面的#，并且顶格，不然可能会报错)
 //创建一个目录做为svn的根目录，比如/data/svnadmin
 sudo mkdir /data/svnadmin
 sudo svnadmin create /data/svnadmin/ProjectXX
 
 //sudo vim svnserve.conf 将下面几行的注释 # 去
-#anon-access = none             （设置为 none 才可以用小乌龟看 svn 日志）
-#auth-access = write            （权限用户可写）
-#password-db = password         （密码文件为 password）
+#anon-access = none             (设置为 none 才可以用小乌龟看 svn 日志)
+#auth-access = write            (权限用户可写)
+#password-db = password         (密码文件为 password)
 #authz-db = authz
 
 sudo chmod 777 文件名  //权限
@@ -26,9 +26,9 @@ sudo chmod 777 文件名  //权限
 //配置用户权限，打开 /home/svn/repository/conf/authz 文件
 vim /home/svn/repository/conf/authz
 //在 [groups] 下添加组的成员的信息
-admin = user1,user2            （将 user1,user2 添加到 admin 组）
-[/]                           （针对版本库所有实例）
-@admin = rw                    （admin 组用户的权限为可读可写）
+admin = user1,user2            (将 user1,user2 添加到 admin 组)
+[/]                           (针对版本库所有实例)
+@admin = rw                    (admin 组用户的权限为可读可写)
 
 //配置/Hdata/svn/ProjectXX/conf/passwd文件
 //在[users]节下面，加入用户和密码

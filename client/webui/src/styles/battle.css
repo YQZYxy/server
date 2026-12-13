@@ -88,7 +88,7 @@
   inset: 0;
 }
 
-/* ---- 战斗选择页面（中心布局） ---- */
+/* ---- 战斗选择页面(中心布局) ---- */
 .battle-select-page {
   display: flex;
   flex-direction: column;
@@ -113,7 +113,7 @@
   min-width: 64px;
 }
 
-/* 中间主选区（完全居中） */
+/* 中间主选区(完全居中) */
 .battle-center-area {
   flex: 1;
   display: flex;
@@ -123,7 +123,7 @@
   gap: 16px;
 }
 
-/* 模式切换区（上下箭头 + 大图标） */
+/* 模式切换区(上下箭头 + 大图标) */
 .battle-mode-switcher {
   display: flex;
   flex-direction: column;
@@ -176,7 +176,7 @@
   color: var(--primary-light);
 }
 
-/* 关卡切换区（左右箭头 + 中间大两边小卡片） */
+/* 关卡切换区(左右箭头 + 中间大两边小卡片) */
 .battle-level-switcher {
   display: flex;
   align-items: center;

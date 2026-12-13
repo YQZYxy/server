@@ -2,7 +2,7 @@
 -- 主入口 加载所有模块
 -- ====================================================================
 
--- 先初始化全局表（在设置保护之前）
+-- 先初始化全局表(在设置保护之前)
 GLO = {}
 math.randomseed(os.time())
 
@@ -12,7 +12,7 @@ function IsDebug()
 end
 
 
--- 声明允许的全局函数名（其他全局变量必须通过 GLO 表访问）
+-- 声明允许的全局函数名(其他全局变量必须通过 GLO 表访问)
 local _allowed_globals = {
     OnBeforeScriptReload = true,
     OnAfterScriptReload = true,

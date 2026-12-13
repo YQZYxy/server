@@ -19,13 +19,32 @@ M.DEFAULT_HERO_ID = DEFAULT_HERO_ID
 
 -- ==================== 数据访问 ====================
 
-function M.GetOrSetHeroData(role)
+-- 取只读的英雄与阵容数据
+function M.GetHeroData(role)
     if not role then
         return nil
     end
 
     local hero_data = GLO.RoleData.GetHero(role.uid)
     local lineup_data = GLO.RoleData.GetLineup(role.uid)
+    if not hero_data or not lineup_data then
+        return nil
+    end
+
+    return {
+        hero = hero_data,
+        lineup = lineup_data,
+    }
+end
+
+-- 取可写的英雄与阵容数据
+function M.MutableHeroData(role)
+    if not role then
+        return nil
+    end
+
+    local hero_data = GLO.RoleData.MutableHero(role.uid)
+    local lineup_data = GLO.RoleData.MutableLineup(role.uid)
     if not hero_data or not lineup_data then
         return nil
     end
@@ -44,7 +63,7 @@ end
 
 -- 获取已拥有英雄列表
 function M.GetOwnedHeroes(role)
-    local data = M.GetOrSetHeroData(role)
+    local data = M.GetHeroData(role)
     return (data and data.hero and data.hero.heroes) or {}
 end
 
@@ -67,7 +86,7 @@ end
 -- ==================== 初始化 ====================
 
 function M.Init(role)
-    local data = M.GetOrSetHeroData(role)
+    local data = M.MutableHeroData(role)
     if not data then
         LOG_ERROR("获取英雄数据失败 uid:%d", role.uid)
         return false
@@ -87,11 +106,11 @@ end
 -- ==================== 英雄管理 ====================
 
 function M.CreateDefaultHero(role)
-    local data = M.GetOrSetHeroData(role)
+    local data = M.MutableHeroData(role)
     if not data then
         return nil
     end
-    local exist = M.GetOwnedHero(role, DEFAULT_HERO_ID)
+    local exist = M.FindHeroInList(data.hero.heroes, DEFAULT_HERO_ID)
     if exist then
         return exist
     end
@@ -117,11 +136,11 @@ function M.CreateDefaultHero(role)
 end
 
 function M.CreateHero(role, hero_id)
-    local data = M.GetOrSetHeroData(role)
+    local data = M.MutableHeroData(role)
     if not data then
         return nil
     end
-    if M.GetOwnedHero(role, hero_id) then
+    if M.FindHeroInList(data.hero.heroes, hero_id) then
         LOG_WARN("英雄已存在 uid:%d, hero_id:%d", role.uid, hero_id)
         return nil
     end
@@ -150,7 +169,12 @@ function M.AddHeroExp(role, hero_id, add_exp)
     if 0 >= hero_id then
         return
     end
-    local hero_data = M.GetOwnedHero(role, hero_id)
+    local data = M.MutableHeroData(role)
+    if not data then
+        LOG_ERROR("获取英雄数据失败 uid:%d", role.uid)
+        return
+    end
+    local hero_data = M.FindHeroInList(data.hero.heroes, hero_id)
     if not hero_data then
         LOG_ERROR("英雄不存在 uid:%d, hero_id:%d", role.uid, hero_id)
         return
@@ -205,11 +229,11 @@ function M.DecomposeHero(role, hero_id)
     if 0 >= hero_id then
         return false
     end
-    local data = M.GetOrSetHeroData(role)
+    local data = M.MutableHeroData(role)
     if not data then
         return false
     end
-    if not M.GetOwnedHero(role, hero_id) then
+    if not M.FindHeroInList(data.hero.heroes, hero_id) then
         LOG_WARN("英雄不存在 uid:%d, hero_id:%d", role.uid, hero_id)
         return false
     end
@@ -256,7 +280,7 @@ function M.SetMmoHero(role, hero_id)
         return false
     end
 
-    local base_info = GLO.RoleData.GetBaseInfo(role.uid)
+    local base_info = GLO.RoleData.MutableBaseInfo(role.uid)
     if not base_info then
         LOG_ERROR("设置MMO出战英雄失败, 取不到角色数据 uid:%d", role.uid)
         return false
@@ -370,7 +394,7 @@ end
 
 -- 构建阵容列表协议数据
 function M.BuildLineupListProto(role)
-    local data = M.GetOrSetHeroData(role)
+    local data = M.GetHeroData(role)
     if not data or not data.lineup then
         return { lineup_data = { lineups = {} } }
     end

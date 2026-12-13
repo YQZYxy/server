@@ -7,7 +7,7 @@
     },
     "logicserver": {
         "ListenIP": "0.0.0.0",
-        "ListenPort": 38011,
+        "ListenPort": 38002,
         "ConnectIP": "127.0.0.1",
         "ServerId": 1,
         "ServerBeginTimestamp": "2025-1-1 0:0:0",
@@ -17,7 +17,7 @@
     },
     "dbserver": {
         "ListenIP": "0.0.0.0",
-        "ListenPort": 38021,
+        "ListenPort": 38003,
         "ConnectIP": "127.0.0.1",
         "Counter": {
             "DBName": "xy_s1",
@@ -26,7 +26,7 @@
             "AddrIP": "127.0.0.1"
         }
     },
-    "plugin": {
+    "cluster": {
         "node": {
             "zone_id": 1,
             "instance_id": 1

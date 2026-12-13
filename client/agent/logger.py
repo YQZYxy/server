@@ -47,7 +47,7 @@ _handler.setFormatter(_ColoredFormatter(LOG_FORMAT, LOG_DATEFMT))
 logging.getLogger().setLevel(LOG_LEVEL)
 logging.getLogger().addHandler(_handler)
 
-# 模块级默认日志器（直接 from logger import logger 用）
+# 模块级默认日志器(直接 from logger import logger 用)
 logger = logging.getLogger("webui")
 
 
