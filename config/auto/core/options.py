@@ -5,11 +5,11 @@
 多数模块的实例多选和确认开关结构完全一样, 集中在这里定义,
 """
 
-from .instances import (
+from .instance_choices import (
     DatabaseChoiceGroups,
     InstanceChoiceGroups,
-    InstanceChoiceTips,
 )
+from .instances import InstanceChoiceTips
 from .menu import Option
 
 

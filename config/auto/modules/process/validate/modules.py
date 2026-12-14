@@ -8,6 +8,7 @@ import shutil
 import time
 
 from ....core.errors import ModuleError
+from ....core.instance_choices import LogicChoiceGroups
 from ....core.instances import InstanceChoiceTips, SERVER_LOGIC, LoadTargets
 from ....core.menu import Module, Option
 from ....core.platform_utils import IS_WINDOWS, LinkDir
@@ -15,7 +16,6 @@ from ....core.runner import ModuleRunner
 from ....core.settings import SERVER_CONFIG_FILE_NAME, write_json
 from ....core.topology import LoadTopology
 from .constants import FAILURE_MARKERS
-from .items import ValidateChoiceGroups
 from .process import ValidateProcess
 from .tools import (
     FindFreePorts,
@@ -36,7 +36,7 @@ class ValidateConfigModule(Module):
     OPTIONS = (
         Option("instances", "验证服务器", "multi_choice",
                default_from="validate_config.instances",
-               groups=ValidateChoiceGroups,
+               groups=LogicChoiceGroups,
                item_tips=InstanceChoiceTips,
                required=True,
                layout="list",

@@ -33,6 +33,34 @@ def SplitListText(text):
     return items
 
 
+class ChoiceGroup(object):
+    """多选列表分组节点: 标题, 直属条目与子分组"""
+
+    def __init__(self, title, items=None, children=None):
+        self.m_title = str(title or "")
+        self.m_items = list(items or [])
+        self.m_children = list(children or [])
+
+    @property
+    def title(self):
+        return self.m_title
+
+    @property
+    def items(self):
+        return self.m_items
+
+    @property
+    def children(self):
+        return self.m_children
+
+    def AllItems(self):
+        """整棵分组树的条目, 顺序为直属条目在前再展开子分组"""
+        result = list(self.m_items)
+        for child in self.m_children:
+            result.extend(child.AllItems())
+        return result
+
+
 class Option(object):
     """模块参数定义, 同时服务于命令行提示与 GUI 表单"""
 
@@ -81,8 +109,8 @@ class Option(object):
         """解析选项列表, items 可以是列表或 context -> 列表 的函数"""
         if self.m_groups is not None:
             items = []
-            for _title, group_items in self.ResolveGroups(context):
-                items.extend(group_items)
+            for group in self.ResolveGroups(context):
+                items.extend(group.AllItems())
             return items
         return self.ResolveRawItems(context)
 
@@ -93,16 +121,13 @@ class Option(object):
         return list(items)
 
     def ResolveGroups(self, context):
-        """解析选项分组, 未配置分组时返回一个无标题分组"""
+        """解析选项分组, 未配置分组时返回一个无标题根分组"""
         groups = self.m_groups
         if groups is None:
-            return [("", self.ResolveRawItems(context))]
+            return [ChoiceGroup("", self.ResolveRawItems(context))]
         if callable(groups):
             groups = groups(context)
-        result = []
-        for title, items in groups:
-            result.append((str(title or ""), list(items)))
-        return result
+        return list(groups)
 
     def ResolveTips(self, context):
         """解析选项提示, item_tips 可以是字典或 context -> 字典 的函数"""
@@ -263,15 +288,8 @@ class Option(object):
         if self.m_kind == "multi_choice":
             selected = set(default or [])
             groups = self.ResolveGroups(context)
-            items = [item for _title, group_items in groups for item in group_items]
-            index = 0
-            for title, group_items in groups:
-                if title:
-                    console.Line("  [%s]" % title)
-                for label, value in group_items:
-                    index += 1
-                    mark = "*" if value in selected else " "
-                    console.Line("  %s %d. %s" % (mark, index, label))
+            items = [item for group in groups for item in group.AllItems()]
+            self.PrintChoiceGroups(console, groups, selected, 0, 1)
             default_text = ",".join(
                 str(index) for index, (_label, value) in enumerate(items, start=1)
                 if value in selected
@@ -295,6 +313,25 @@ class Option(object):
 
         raw = console.Ask(self.m_title, "" if default is None else str(default))
         return self.Coerce(raw)
+
+    def PrintChoiceGroups(self, console, groups, selected, indent, start_index):
+        """命令行按层级缩进展示分组树, 返回下一个可用的条目编号"""
+        index = start_index
+        for group in groups:
+            level = indent
+            if group.title:
+                console.Line("%s[%s]" % ("  " * (indent + 1), group.title))
+                level = indent + 1
+            for label, value in group.items:
+                mark = "*" if value in selected else " "
+                console.Line(
+                    "%s%s %d. %s" % ("  " * (level + 1), mark, index, label)
+                )
+                index += 1
+            index = self.PrintChoiceGroups(
+                console, group.children, selected, level, index
+            )
+        return index
 
     def PromptEditableChoice(self, context, items, default):
         """可编辑下拉: 输入编号选择, 也可直接输入候选外的值"""

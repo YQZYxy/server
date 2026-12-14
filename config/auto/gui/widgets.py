@@ -169,6 +169,8 @@ class ToolTip(object):
 class MultiChoiceBox(tk.Frame):
     """可滚动的分组复选框列表.
 
+    分组按 ChoiceGroup 树渲染: 顶层分组默认展开, 子分组默认折叠;
+    父级勾选框与计数汇总整棵子树, 折叠父级会隐藏所有下级.
     expand=True 时跟随容器拉伸, 用满父级剩余空间;
     compact=True 时压缩行高与字体, 适合服务器清单这类条目较多的列表.
     内容超出高度或宽度时自动出现对应的滚动条.
@@ -181,16 +183,21 @@ class MultiChoiceBox(tk.Frame):
     # 非拉伸模式下的尺寸上限
     MAX_WIDTH = 560
     MAX_HEIGHT = 420
+    # 子分组相对父级的水平缩进
+    GROUP_INDENT = 14
+    # 达到该深度的分组默认折叠, None 表示全部展开
+    DEFAULT_COLLAPSE_DEPTH = 1
 
     def __init__(self, parent, groups, selected, theme, command=None,
                  tips=None, visible_rows=3, width=300, expand=False,
-                 compact=False, option_tip="", exclusive=False, **kwargs):
+                 compact=False, option_tip="", exclusive=False,
+                 collapse_depth=DEFAULT_COLLAPSE_DEPTH, **kwargs):
         super().__init__(parent, background=theme["window_bg"], **kwargs)
-        self.m_groups = self.NormalizeGroups(groups)
+        self.m_groups = list(groups or [])
         self.m_items = [
             item
-            for _title, group_items in self.m_groups
-            for item in group_items
+            for group in self.m_groups
+            for item in group.AllItems()
         ]
         self.m_theme = theme
         self.m_command = command
@@ -199,7 +206,8 @@ class MultiChoiceBox(tk.Frame):
         self.m_exclusive = bool(exclusive)
         self.m_variables = {}
         self.m_tooltips = []
-        self.m_grid_groups = []
+        self.m_group_records = []
+        self.m_collapse_depth = collapse_depth
         self.m_expand = bool(expand)
         self.m_compact = bool(compact)
         self.m_layout_job = None
@@ -214,11 +222,7 @@ class MultiChoiceBox(tk.Frame):
         self.m_checkbox_size = 15 if self.m_compact else 18
         self.m_row_height = self.MeasureRowHeight()
 
-        total_rows = sum(
-            (1 if title else 0)
-            + max(1, (len(items) + self.MAX_GROUP_COLUMNS - 1) // self.MAX_GROUP_COLUMNS)
-            for title, items in self.m_groups
-        )
+        total_rows = sum(self.CountGroupRows(group) for group in self.m_groups)
         rows = max(1, min(total_rows or 1, visible_rows))
         canvas_options = {
             "background": theme["window_bg"],
@@ -257,107 +261,150 @@ class MultiChoiceBox(tk.Frame):
             self.m_empty_label.pack(anchor="w", padx=4)
             self.BindWheel(self.m_empty_label)
 
-        for title, group_items in self.m_groups:
-            header = None
-            group_state = None
-            if title:
-                header = ttk.Frame(self.m_body)
-                header.pack(fill="x", anchor="w", padx=2, pady=0)
-
-                # 箭头点击折叠, 组勾选框整组全选/全不选
-                arrow = ttk.Label(
-                    header,
-                    text="▾",
-                    foreground=theme["accent"],
-                    font=self.m_header_font,
-                    cursor="hand2",
-                )
-                arrow.pack(side="left")
-
-                group_variable = tk.BooleanVar(value=False)
-                group_check = Checkbox(
-                    header,
-                    group_variable,
-                    theme,
-                    command=lambda text=title: self.ToggleGroup(text),
-                    size=self.m_checkbox_size,
-                    manual=True,
-                )
-                group_check.pack(side="left", padx=(2, 3), pady=0)
-
-                title_label = ttk.Label(
-                    header,
-                    text=title,
-                    foreground=theme["accent"],
-                    font=self.m_header_font,
-                    cursor="hand2",
-                )
-                title_label.pack(side="left")
-
-                count_label = ttk.Label(
-                    header,
-                    text="0/%d" % len(group_items),
-                    foreground=theme["muted"],
-                    font=self.m_item_font,
-                )
-                count_label.pack(side="left", padx=(6, 0))
-
-                for widget in (arrow, title_label):
-                    widget.bind(
-                        "<Button-1>",
-                        lambda _event, text=title: self.ToggleCollapse(text),
-                        add="+",
-                    )
-                for widget in (header, arrow, group_check, title_label, count_label):
-                    self.BindWheel(widget)
-
-                group_state = {
-                    "header": header,
-                    "arrow": arrow,
-                    "variable": group_variable,
-                    "check": group_check,
-                    "count": count_label,
-                }
-
-            grid_frame = ttk.Frame(self.m_body)
-            grid_frame.pack(fill="x", anchor="w", padx=0, pady=0)
-            self.BindWheel(grid_frame)
-            cells = []
-            for label_text, value in group_items:
-                cell = ttk.Frame(grid_frame)
-                variable = tk.BooleanVar(value=value in selected_values)
-                self.m_variables[value] = variable
-                checkbox = Checkbox(
-                    cell,
-                    variable,
-                    theme,
-                    command=lambda v=value: self.OnItemToggle(v),
-                    size=self.m_checkbox_size,
-                )
-                checkbox.pack(side="left", padx=(0, 3), pady=0)
-                label = ttk.Label(cell, text=label_text, font=self.m_item_font)
-                label.pack(side="left", anchor="w", pady=0)
-                tip_text = self.m_tips.get(value, "") or self.m_option_tip
-                if tip_text:
-                    self.m_tooltips.append(ToolTip(checkbox, tip_text, theme))
-                    self.m_tooltips.append(ToolTip(label, tip_text, theme))
-                for widget in (cell, checkbox, label):
-                    self.BindWheel(widget)
-                cells.append(cell)
-            self.m_grid_groups.append(
-                {
-                    "title": title,
-                    "frame": grid_frame,
-                    "cells": cells,
-                    "columns": 0,
-                    "collapsed": False,
-                    "items": [value for _text, value in group_items],
-                    "state": group_state,
-                }
-            )
+        for group in self.m_groups:
+            self.BuildGroup(self.m_body, group, 0, selected_values)
 
         self.RefreshGroupStates()
         self.after_idle(self.Relayout)
+
+    def DefaultCollapsed(self, depth):
+        """达到折叠深度的分组默认收起"""
+        if self.m_collapse_depth is None:
+            return False
+        return depth >= self.m_collapse_depth
+
+    def CountGroupRows(self, group, depth=0):
+        """估算分组占用的行数, 默认折叠的子分组只计标题行"""
+        rows = 1 if group.title else 0
+        if self.DefaultCollapsed(depth):
+            return rows
+        if group.items:
+            rows += max(
+                1,
+                (len(group.items) + self.MAX_GROUP_COLUMNS - 1)
+                // self.MAX_GROUP_COLUMNS,
+            )
+        for child in group.children:
+            rows += self.CountGroupRows(child, depth + 1)
+        return rows
+
+    def BuildGroup(self, parent, group, depth, selected_values):
+        """递归构建分组: 标题行, 直属条目网格与子分组容器"""
+        container = ttk.Frame(parent)
+        container.pack(fill="x", anchor="w", pady=0)
+        self.BindWheel(container)
+        indent = depth * self.GROUP_INDENT
+        record = {
+            "title": group.title,
+            "items": [value for _text, value in group.AllItems()],
+            "frame": None,
+            "cells": [],
+            "columns": 0,
+            "collapsed": False,
+            "state": None,
+            "content": None,
+        }
+        self.m_group_records.append(record)
+
+        if group.title:
+            header = ttk.Frame(container)
+            header.pack(fill="x", anchor="w", padx=(indent + 2, 2), pady=0)
+
+            # 箭头点击折叠, 组勾选框整组全选/全不选
+            arrow = ttk.Label(
+                header,
+                text="▾",
+                foreground=self.m_theme["accent"],
+                font=self.m_header_font,
+                cursor="hand2",
+            )
+            arrow.pack(side="left")
+
+            group_variable = tk.BooleanVar(value=False)
+            group_check = Checkbox(
+                header,
+                group_variable,
+                self.m_theme,
+                command=lambda target=record: self.ToggleGroup(target),
+                size=self.m_checkbox_size,
+                manual=True,
+            )
+            group_check.pack(side="left", padx=(2, 3), pady=0)
+
+            title_label = ttk.Label(
+                header,
+                text=group.title,
+                foreground=self.m_theme["accent"],
+                font=self.m_header_font,
+                cursor="hand2",
+            )
+            title_label.pack(side="left")
+
+            count_label = ttk.Label(
+                header,
+                text="0/%d" % len(record["items"]),
+                foreground=self.m_theme["muted"],
+                font=self.m_item_font,
+            )
+            count_label.pack(side="left", padx=(6, 0))
+
+            for widget in (arrow, title_label):
+                widget.bind(
+                    "<Button-1>",
+                    lambda _event, target=record: self.ToggleCollapse(target),
+                    add="+",
+                )
+            for widget in (header, arrow, group_check, title_label, count_label):
+                self.BindWheel(widget)
+
+            record["state"] = {
+                "header": header,
+                "arrow": arrow,
+                "variable": group_variable,
+                "check": group_check,
+                "count": count_label,
+            }
+
+        content = ttk.Frame(container)
+        content.pack(fill="x", anchor="w", pady=0)
+        self.BindWheel(content)
+        record["content"] = content
+
+        grid_frame = ttk.Frame(content)
+        grid_frame.pack(fill="x", anchor="w", padx=(indent, 0), pady=0)
+        self.BindWheel(grid_frame)
+        record["frame"] = grid_frame
+        cells = []
+        for label_text, value in group.items:
+            cell = ttk.Frame(grid_frame)
+            variable = tk.BooleanVar(value=value in selected_values)
+            self.m_variables[value] = variable
+            checkbox = Checkbox(
+                cell,
+                variable,
+                self.m_theme,
+                command=lambda v=value: self.OnItemToggle(v),
+                size=self.m_checkbox_size,
+            )
+            checkbox.pack(side="left", padx=(0, 3), pady=0)
+            label = ttk.Label(cell, text=label_text, font=self.m_item_font)
+            label.pack(side="left", anchor="w", pady=0)
+            tip_text = self.m_tips.get(value, "") or self.m_option_tip
+            if tip_text:
+                self.m_tooltips.append(ToolTip(checkbox, tip_text, self.m_theme))
+                self.m_tooltips.append(ToolTip(label, tip_text, self.m_theme))
+            for widget in (cell, checkbox, label):
+                self.BindWheel(widget)
+            cells.append(cell)
+        record["cells"] = cells
+
+        for child in group.children:
+            self.BuildGroup(content, child, depth + 1, selected_values)
+
+        if group.title and self.DefaultCollapsed(depth):
+            record["collapsed"] = True
+            content.pack_forget()
+            record["state"]["arrow"].configure(text="▸")
 
     def MeasureRowHeight(self):
         """按字体行高计算单元格高度, 紧凑模式收紧留白"""
@@ -374,14 +421,6 @@ class MultiChoiceBox(tk.Frame):
         widget.bind("<MouseWheel>", self.OnWheel, add="+")
         widget.bind("<Shift-MouseWheel>", self.OnShiftWheel, add="+")
 
-    @staticmethod
-    def NormalizeGroups(groups):
-        """统一分组结构, 调用方必须传入 (标题, 条目) 列表"""
-        result = []
-        for title, items in groups or []:
-            result.append((str(title or ""), list(items)))
-        return result
-
     def OnBodyConfigure(self, _event=None):
         self.m_canvas.configure(scrollregion=self.m_canvas.bbox("all"))
         self.UpdateLayout()
@@ -395,7 +434,7 @@ class MultiChoiceBox(tk.Frame):
         if not self.winfo_exists():
             return
         available_width = self.LayoutWidth()
-        for group in self.m_grid_groups:
+        for group in self.m_group_records:
             columns = self.CalcColumns(group["cells"], available_width)
             if columns == group["columns"]:
                 continue
@@ -541,35 +580,24 @@ class MultiChoiceBox(tk.Frame):
         if self.m_command is not None:
             self.m_command()
 
-    def FindGroup(self, title):
-        """按分区标题找组记录"""
-        for group in self.m_grid_groups:
-            if group["title"] == title:
-                return group
-        return None
-
-    def ToggleCollapse(self, title):
-        """折叠或展开一个分区"""
-        group = self.FindGroup(title)
+    def ToggleCollapse(self, group):
+        """折叠或展开一个分组, 父级折叠会隐藏全部子分组"""
         if group is None or group["state"] is None:
             return
         collapsed = not group["collapsed"]
         group["collapsed"] = collapsed
-        state = group["state"]
+        content = group["content"]
         if collapsed:
-            group["frame"].pack_forget()
-            state["arrow"].configure(text="▸")
+            content.pack_forget()
+            group["state"]["arrow"].configure(text="▸")
         else:
-            group["frame"].pack(
-                fill="x", anchor="w", padx=0, pady=0, after=state["header"]
-            )
-            state["arrow"].configure(text="▾")
+            content.pack(fill="x", anchor="w", pady=0)
+            group["state"]["arrow"].configure(text="▾")
         self.m_canvas.configure(scrollregion=self.m_canvas.bbox("all"))
         self.UpdateLayout()
 
-    def ToggleGroup(self, title):
-        """整组全选或全不选: 已全选时取消, 否则全选"""
-        group = self.FindGroup(title)
+    def ToggleGroup(self, group):
+        """整组全选或全不选: 已全选时取消, 否则全选整棵子树"""
         if group is None:
             return
         items = group["items"]
@@ -584,8 +612,8 @@ class MultiChoiceBox(tk.Frame):
             self.m_command()
 
     def RefreshGroupStates(self):
-        """按组内选中数量刷新分区勾选框与计数"""
-        for group in self.m_grid_groups:
+        """按组内选中数量刷新分组勾选框与计数, 父级统计整棵子树"""
+        for group in self.m_group_records:
             state = group["state"]
             if state is None:
                 continue

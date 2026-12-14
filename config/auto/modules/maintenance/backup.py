@@ -18,7 +18,8 @@ from ...core.db_targets import (
     FilterDbTargets,
 )
 from ...core.errors import ModuleError
-from ...core.instances import DatabaseChoiceGroups, InstanceChoiceTips
+from ...core.instance_choices import DatabaseChoiceGroups
+from ...core.instances import InstanceChoiceTips
 from ...core.menu import Module, Option
 from ...core.mysql_tools import (
     DumpDatabase,

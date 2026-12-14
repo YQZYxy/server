@@ -4,7 +4,6 @@
 
 分区结构由 core/topology.py 解析, 这里提供面向模块的便捷封装:
     读取拓扑并装饰成实例目标
-    按分区生成多选分组
     读取实例生效配置
     启动前同步资源目录
 """
@@ -127,47 +126,6 @@ def SelectTargets(context, targets, instance_names, kind="服务器", unknown_hi
     if not selected:
         raise ModuleError("选择的%s都不可用: %s" % (kind, ", ".join(names)))
     return selected
-
-
-def BuildChoiceGroups(context, database_only=False):
-    """按全局服与分区分组
-
-    先列全局服自己的节点, 再列挂在它下面的分区; 组名带全局服前缀,
-    例如 "全局服1" 与 "全局服1 / 分区1".
-    """
-    topology = LoadTopology(context.settings)
-    groups = []
-    for global_group in topology.globals:
-        items = ChoiceItems(global_group.nodes, database_only)
-        if items:
-            groups.append((global_group.name, items))
-        for zone in topology.ZonesOf(global_group.hub.name):
-            items = ChoiceItems(zone.nodes, database_only)
-            if items:
-                groups.append(
-                    ("%s / %s" % (global_group.name, zone.name), items)
-                )
-    return groups
-
-
-def ChoiceItems(nodes, database_only):
-    """分组里的 (显示名, 实例名), 可只保留带数据服的节点"""
-    items = []
-    for node in nodes:
-        if database_only and SERVER_DB not in node.executables:
-            continue
-        items.append((node.name, node.name))
-    return items
-
-
-def InstanceChoiceGroups(context):
-    """服务器多选列表: 按分区分组"""
-    return BuildChoiceGroups(context, database_only=False)
-
-
-def DatabaseChoiceGroups(context):
-    """带数据服的服务器多选列表: 按分区分组"""
-    return BuildChoiceGroups(context, database_only=True)
 
 
 def InstanceChoiceTips(context):

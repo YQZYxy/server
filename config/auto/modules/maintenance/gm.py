@@ -9,6 +9,7 @@
 
 from ...core.errors import ModuleError
 from ...core.gm_client import GmClient
+from ...core.instance_choices import GatewayChoiceGroups
 from ...core.instances import (
     InstanceChoiceTips,
     LoadTargets,
@@ -20,22 +21,6 @@ from ...core.runner import ModuleRunner
 
 # 连接网关使用本机回环地址, 实例监听 0.0.0.0 时也能连上
 GATEWAY_HOST = "127.0.0.1"
-
-
-def GatewayChoiceGroups(context):
-    """带网关的服务器多选分组, GM 指令必须经过网关"""
-    targets, _root, _blueprint = LoadTargets(context.settings)
-    groups = {}
-    order = []
-    for target in targets:
-        if SERVER_GATEWAY not in target.services:
-            continue
-        title = "分区%d" % target.node.zone_id
-        if title not in groups:
-            groups[title] = []
-            order.append(title)
-        groups[title].append((target.name, target.name))
-    return [(title, groups[title]) for title in order]
 
 
 class GmModule(Module):
