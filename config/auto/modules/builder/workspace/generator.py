@@ -2,10 +2,9 @@
 # -*- coding: utf-8 -*-
 """.vscode 三份配置文件的生成入口."""
 
-import json
 import os
 
-from ....core.settings import write_json
+from ....core.file_utils import WriteJsonIfChanged
 from .constants import (
     CPP_PROPERTIES_FILE_NAME,
     LAUNCH_FILE_NAME,
@@ -16,19 +15,6 @@ from .cppgen import BuildCppProperties
 from .launch import BuildLaunchConfig
 from .local import CheckIncludePaths, ResolveLocal
 from .settingsgen import BuildSettings
-
-
-def WriteJsonIfChanged(path, data):
-    """内容有变化才写文件, 避免每次构建都刷新时间戳"""
-    text = json.dumps(data, ensure_ascii=False, indent=4) + "\n"
-    old = ""
-    if os.path.isfile(path):
-        with open(path, "r", encoding="utf-8") as handle:
-            old = handle.read()
-    if old == text:
-        return False
-    write_json(path, data)
-    return True
 
 
 def GenerateWorkspace(settings, console=None, options=None):

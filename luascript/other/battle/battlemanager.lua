@@ -20,12 +20,12 @@ local s_module_inst_map = {}
 -- @param module_class: 继承自BattleModule的类
 function M.RegisterBattleModule(battle_type, module_class)
     if not battle_type or not module_class then
-        LOG_ERROR("注册战斗模块失败 参数无效")
+        LOG_ERROR("register battle module failed, invalid parameter")
         return false
     end
 
     if s_module_class_map[battle_type] then
-        LOG_WARN("战斗类型 %d 已被注册", battle_type)
+        LOG_WARN("battle type %d already registered", battle_type)
         return false
     end
 
@@ -41,7 +41,7 @@ function M.UnregisterBattleModule(battle_type)
     if s_module_class_map[battle_type] then
         s_module_class_map[battle_type] = nil
         s_module_inst_map[battle_type] = nil
-        LOG_INFO("注销战斗模块: battle_type=%d", battle_type)
+        LOG_INFO("unregister battle module: battle_type=%d", battle_type)
         return true
     end
     return false
@@ -60,7 +60,7 @@ function M.GetModuleInstance(battle_type)
     if not module_inst then
         local module_class = s_module_class_map[battle_type]
         if not module_class then
-            LOG_ERROR("未注册的战斗类型: %d", battle_type)
+            LOG_ERROR("unregistered battle type: %d", battle_type)
             return nil
         end
         module_inst = module_class:New()
@@ -86,11 +86,11 @@ L.REQ_TYPE_REPLAY = 1  -- 战报
 -- 处理战斗请求
 MsgManager.RegisterMsg(MHT.MHT_GAS_BATTLE_CS, function(netid, role, msg_data)
     if not role then
-        LOG_ERROR("处理战斗请求失败: 无角色")
+        LOG_ERROR("handle battle request failed: no role")
         return
     end
     if not msg_data then
-        LOG_ERROR("战斗请求数据为空")
+        LOG_ERROR("battle request data is empty")
         return
     end
 
@@ -116,7 +116,7 @@ end)
 function M.HandleReplayQuery(role, msg_data)
     local report_key = msg_data.report_key or ""
     if report_key == "" then
-        LOG_ERROR("历史战报查询缺少 report_key")
+        LOG_ERROR("history battle report query missing report_key")
         return
     end
 
@@ -137,7 +137,7 @@ function M.HandleBattleStart(role, msg_data)
     local battle_type = msg_data.battle_type or 0
     local module_inst = M.GetModuleInstance(battle_type)
     if not module_inst then
-        LOG_ERROR("战斗模块实例不存在或未注册: battle_type=%d", battle_type)
+        LOG_ERROR("battle module instance not exists or not registered: battle_type=%d", battle_type)
         return
     end
 
@@ -146,22 +146,22 @@ function M.HandleBattleStart(role, msg_data)
     if start_time then
         local now = Utils.GetServerTime()
         if now - start_time < L.BATTLE_TIMEOUT then
-            LOG_WARN("角色已在战斗中,无法开始新战斗: uid=%d, name=%s", role:GetUid(), role:GetName())
+            LOG_WARN("role already in battle, cannot start new battle: uid=%d, name=%s", role:GetUid(), role:GetName())
             return
         end
         -- 旧战斗超时未回结果 解除占用
-        LOG_WARN("战斗状态超时解除: uid=%d, name=%s", role:GetUid(), role:GetName())
+        LOG_WARN("battle state timeout released: uid=%d, name=%s", role:GetUid(), role:GetName())
         role.in_battle_start_time = nil
     end
 
-    LOG_INFO("战斗请求: uid=%s, name=%s, battle_type=%d, module=%s",
-        role:GetUid(),role:GetName(), battle_type, module_inst.module_name or "未知战斗类型")
+    LOG_INFO("battle request: uid=%s, name=%s, battle_type=%d, module=%s",
+        role:GetUid(),role:GetName(), battle_type, module_inst.module_name or "unknown battle type")
 
     -- 标记进入战斗(同步执行: 战斗结果会在 OnBattleReq 内同步回调并清理此标记。
     -- 若在结果回调之后设置, 会残留一个永不清除的标记, 导致下次进入时误判超时)
     role.in_battle_start_time = Utils.GetServerTime()
     if not module_inst:OnBattleReq(role, msg_data) then
-        LOG_WARN("战斗请求发送失败,解除占用: uid=%d", role:GetUid())
+        LOG_WARN("battle request send failed, release lock: uid=%d", role:GetUid())
         role.in_battle_start_time = nil
     end
 end
@@ -174,13 +174,13 @@ EventManager.RegisterListener(EventManager.cpp_OnBattleResult, function(event)
 
     local role = GLO.RoleManager.GetRole(uid)
     if not role then
-        LOG_WARN("角色不在线 uid=%d", uid)
+        LOG_WARN("role not online uid=%d", uid)
         return
     end
 
     local module_inst = M.GetModuleInstance(battle_type)
     if not module_inst then
-        LOG_ERROR("模块实例不存在或未注册 type=%d", battle_type)
+        LOG_ERROR("module instance not exists or not registered type=%d", battle_type)
         return
     end
 
@@ -200,7 +200,7 @@ EventManager.RegisterListener(EventManager.cpp_OnBattleResult, function(event)
         report_keys = { [1] = event.report_key or "" },
     }
 
-    LOG_INFO("战斗结果: uid=%s, name=%s, battle_type=%d, result=%d",
+    LOG_INFO("battle result: uid=%s, name=%s, battle_type=%d, result=%d",
         role:GetUid(),role:GetName(), battle_type, event.result_type or 0)
 
     module_inst:OnBattleResult(role, series, event.result_type or 0)

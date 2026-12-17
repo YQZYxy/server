@@ -7,17 +7,12 @@ import os
 from ...core.instances import SERVER_GATEWAY, LoadTargets, SelectTargets
 
 
-def FilterTargets(context, targets, instance_names):
-    """按选中的实例名过滤实例清单, 未选择时直接报错"""
-    return SelectTargets(context, targets, instance_names)
-
-
 def SelectedTargets(context, instance_names, all_instances=False):
     """读取实例清单并按勾选结果返回目标, 实例根目录统一使用工作目录"""
     targets, root_dir, _blueprint = LoadTargets(context.settings)
     if all_instances:
         return targets, root_dir
-    return FilterTargets(context, targets, instance_names), root_dir
+    return SelectTargets(context, targets, instance_names), root_dir
 
 
 def WebuiRunlogDir(targets):

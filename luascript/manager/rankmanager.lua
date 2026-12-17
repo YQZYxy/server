@@ -104,7 +104,7 @@ end
 -- 排行榜数据库加载回调(由C++调用)
 function M.LoadRet(msg_data)
     if not msg_data then
-        LOG_ERROR("RankManager.LoadRet: 数据为空")
+        LOG_ERROR("RankManager.LoadRet: data is empty")
         return
     end
 
@@ -125,7 +125,7 @@ function M.LoadRet(msg_data)
             node.value or 0, node.param1 or 0, node.param2 or 0, node.param3 or 0,
             node.update_time or 0, Serializer.Simple.Serialize(extra_data))
         if not rank or rank <= 0 then
-            LOG_ERROR("RankManager: 加载排行榜节点失败 rank_type=%d uid=%s",
+            LOG_ERROR("RankManager: load rank node failed rank_type=%d uid=%s",
                 rank_type, tostring(node.uid))
         else
             load_count = load_count + 1
@@ -134,7 +134,7 @@ function M.LoadRet(msg_data)
 
     m_data.m_is_loaded[rank_type] = true
 
-    LOG_INFO("RankManager: 加载排行榜类型 %d, 共 %d 条数据", rank_type, load_count)
+    LOG_INFO("RankManager: load rank type %d, %d entries", rank_type, load_count)
 end
 
 -- ==================== 节点数据解析 ====================
@@ -182,7 +182,7 @@ function LOC.DecodeExtraData(rank_type, entry)
 
     local ok, decoded = pcall(Serializer.Simple.Deserialize, entry.data)
     if not ok or type(decoded) ~= "table" then
-        LOG_ERROR("RankManager: 排行榜数据解析失败 rank_type=%d uid=%s",
+        LOG_ERROR("RankManager: rank data parse failed rank_type=%d uid=%s",
             rank_type, tostring(entry.uid))
         return {}
     end
@@ -222,7 +222,7 @@ function M.AddNode(rank_type, uid, name, value, params, extra_data)
 
     uid = uid or 0
     if uid <= 0 then
-        LOG_ERROR("RankManager.AddNode: uid 无效 rank_type=%d", rank_type)
+        LOG_ERROR("RankManager.AddNode: invalid uid rank_type=%d", rank_type)
         return nil
     end
 
@@ -235,7 +235,7 @@ function M.AddNode(rank_type, uid, name, value, params, extra_data)
     local rank, update_time = cpp_RankUpsert(rank_type, uid, name or "", value or 0,
         param1, param2, param3, data_bytes)
     if not rank or rank <= 0 then
-        LOG_ERROR("RankManager.AddNode: 写入排行榜失败 rank_type=%d uid=%d", rank_type, uid)
+        LOG_ERROR("RankManager.AddNode: write rank failed rank_type=%d uid=%d", rank_type, uid)
         return nil
     end
 
@@ -300,7 +300,7 @@ end
 function M.GetRankPage(rank_type, offset, limit)
     local rank_config = s_rank_type_config[rank_type]
     if not rank_config then
-        LOG_ERROR("GetRankPage: 排行榜类型未注册 rank_type=" .. tostring(rank_type))
+        LOG_ERROR("GetRankPage: rank type not registered rank_type=" .. tostring(rank_type))
         return {}, false, 0
     end
     offset = offset or 0
@@ -311,7 +311,7 @@ function M.GetRankPage(rank_type, offset, limit)
 
     local result = cpp_RankGetPage(rank_type, offset, limit)
     if not result then
-        LOG_ERROR("GetRankPage: 排行榜数据获取失败 rank_type=" .. tostring(rank_type))
+        LOG_ERROR("GetRankPage: get rank data failed rank_type=" .. tostring(rank_type))
         return {}, false, 0
     end
     -- 榜单为空时协议不下发对应字段, 这里按空集处理
@@ -378,7 +378,7 @@ function M.SaveRank(rank_type)
 
     -- 还没从数据库加载完成时不能回写,否则会把库里已有的数据覆盖成空
     if not m_data.m_is_loaded[rank_type] then
-        LOG_WARN("RankManager: 排行榜类型 %d 未加载完成, 跳过本次保存", rank_type)
+        LOG_WARN("RankManager: rank type %d not loaded yet, skip this save", rank_type)
         return
     end
 
@@ -392,7 +392,7 @@ function M.SaveRank(rank_type)
         rank_type = rank_type,
         datas = datas,
     })
-    LOG_INFO("RankManager: 保存排行榜类型 %d, %d 条数据", rank_type, #datas)
+    LOG_INFO("RankManager: save rank type %d, %d entries", rank_type, #datas)
 
     m_data.m_dirty[rank_type] = false
 end
@@ -455,7 +455,7 @@ function M.ClearRank(rank_type)
     m_data.m_dirty[rank_type] = true
     LOC.ClearNodeCache(rank_type)
 
-    LOG_INFO("RankManager: 清空排行榜类型 %d", rank_type)
+    LOG_INFO("RankManager: clear rank type %d", rank_type)
 end
 
 -- ==================== 定时保存 ====================
@@ -506,7 +506,7 @@ end
 -- 处理通用排行榜请求
 MsgManager.RegisterMsg(MHT.MHT_RANK_CS,function(netid, role, msg_data)
     if not msg_data then
-        LOG_ERROR("参数无效")
+        LOG_ERROR("invalid parameter")
         return
     end
 
@@ -514,7 +514,7 @@ MsgManager.RegisterMsg(MHT.MHT_RANK_CS,function(netid, role, msg_data)
     local rank_offset = msg_data.rank_offset or 0
 
     if RankDef.RankType.NONE == rank_type then
-        LOG_ERROR("参数无效 rank_type" .. rank_type)
+        LOG_ERROR("invalid parameter rank_type" .. rank_type)
         return
     end
 

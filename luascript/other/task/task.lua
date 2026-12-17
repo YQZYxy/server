@@ -18,7 +18,7 @@ local s_obj_handlers = {}
 -- 注册子任务匹配处理器
 function M.RegisterObjHandler(obj_type, handler)
     if not obj_type or type(handler) ~= "function" then
-        LOG_ERROR("Task.RegisterObjHandler: 参数无效 " .. tostring(obj_type))
+        LOG_ERROR("Task.RegisterObjHandler: invalid parameter " .. tostring(obj_type))
         return false
     end
 
@@ -45,7 +45,7 @@ GLO.EventManager.RegisterListener(EventManager.cpp_OnRoleLogin, function(event_d
 
     local task_data = LOC.GetTaskData(role)
     if not task_data then
-        LOG_ERROR("获取任务数据失败 uid:" .. tostring(role.uid))
+        LOG_ERROR("failed to get task data uid:" .. tostring(role.uid))
         return
     end
 
@@ -101,13 +101,13 @@ end
 -- 取只读任务数据
 function LOC.GetTaskData(role)
     if not role then
-        LOG_ERROR("角色实例为空")
+        LOG_ERROR("role instance is empty")
         return nil
     end
 
     local task_data = GLO.RoleData.GetTask(role.uid)
     if not task_data then
-        LOG_ERROR("角色数据为空")
+        LOG_ERROR("role data is empty")
         return nil
     end
 
@@ -117,13 +117,13 @@ end
 -- 取可写任务数据
 function LOC.MutableTaskData(role)
     if not role then
-        LOG_ERROR("角色实例为空")
+        LOG_ERROR("role instance is empty")
         return nil
     end
 
     local task_data = GLO.RoleData.MutableTask(role.uid)
     if not task_data then
-        LOG_ERROR("角色数据为空")
+        LOG_ERROR("role data is empty")
         return nil
     end
 
@@ -131,7 +131,7 @@ function LOC.MutableTaskData(role)
     if not task_data.max_active then
         local global_config = M.GetTaskGlobalConfig()
         if not global_config or not global_config.max_active_tasks then
-            LOG_ERROR("任务全局配置缺少 max_active_tasks")
+            LOG_ERROR("task global config missing max_active_tasks")
             return nil
         end
         task_data.max_active = global_config.max_active_tasks
@@ -162,7 +162,7 @@ function M.InitTask(role)
         if task_config then
             valid_count = valid_count + 1
         else
-            LOG_WARN("无法找到任务配置 ID: " .. tostring(task_id))
+            LOG_WARN("task config not found ID: " .. tostring(task_id))
             task_data.active_tasks[task_id] = nil
         end
     end
@@ -195,7 +195,7 @@ function M.AcceptTask(role, task_id)
     -- 获取任务配置
     local task_config = M.GetTaskConfig(task_id)
     if not task_config then
-        LOG_ERROR("未找到任务配置 ID:" .. tostring(task_id))
+        LOG_ERROR("task config not found ID:" .. tostring(task_id))
         return false
     end
     
@@ -215,7 +215,7 @@ function M.AcceptTask(role, task_id)
                     completed = false
                 }
             else
-                LOG_WARN("未找到子任务配置 ID:" .. tostring(obj_id))
+                LOG_WARN("sub task config not found ID:" .. tostring(obj_id))
             end
         end
     end
@@ -228,9 +228,9 @@ function M.AcceptTask(role, task_id)
         objectives = objectives_data
     }
     
-    LOG_INFO("接受任务: " .. task_config.name)
+    LOG_INFO("accept task: " .. task_config.name)
     LOG_INFO(task_config.description)
-    LOG_INFO("任务目标:")
+    LOG_INFO("task objectives:")
     
     if task_config.objectives then
         for i, obj_id in ipairs(task_config.objectives) do
@@ -273,7 +273,7 @@ function M.UpdateTaskByEvent(role, event_data)
         if save_data.status == TaskDef.TaskStatus.IN_PROGRESS then
             local task_config = M.GetTaskConfig(task_id)
             if not task_config then
-                LOG_WARN("未找到任务配置 ID: " .. tostring(task_id))
+                LOG_WARN("task config not found ID: " .. tostring(task_id))
                 goto continue
             end
             
@@ -346,18 +346,18 @@ function M.TurnInTask(role, task_id)
     
     local save_data = task_data.active_tasks[task_id]
     if not save_data then
-        LOG_ERROR("未找到该任务")
+        LOG_ERROR("task not found")
         return false
     end
     
     if save_data.status ~= TaskDef.TaskStatus.COMPLETED then
-        LOG_ERROR("任务尚未完成")
+        LOG_ERROR("task not completed yet")
         return false
     end
     
     local task_config = M.GetTaskConfig(task_id)
     if not task_config then
-        LOG_ERROR("未找到任务配置 ID:" .. tostring(task_id))
+        LOG_ERROR("task config not found ID:" .. tostring(task_id))
         return false
     end
     
@@ -400,12 +400,12 @@ function M.AbandonTask(role, task_id)
     
     local save_data = task_data.active_tasks[task_id]
     if not save_data then
-        LOG_ERROR("未找到该任务")
+        LOG_ERROR("task not found")
         return false
     end
     
     if save_data.status ~= TaskDef.TaskStatus.IN_PROGRESS then
-        LOG_ERROR("任务无法放弃")
+        LOG_ERROR("task cannot be abandoned")
         return false
     end
     
@@ -506,7 +506,7 @@ function M.PrintTaskLog(role)
         active_count = active_count + 1
     end
     
-    LOG_INFO("进行中: " .. tostring(active_count) .. "/" .. tostring(task_data.max_active))
+    LOG_INFO("in progress: " .. tostring(active_count) .. "/" .. tostring(task_data.max_active))
     
     if active_count > 0 then
         for task_id, save_data in pairs(active_tasks) do
@@ -520,28 +520,28 @@ function M.PrintTaskLog(role)
         end
     end
     
-    LOG_INFO("已完成: " .. tostring(#(task_data.completed_tasks or {})))
+    LOG_INFO("completed: " .. tostring(#(task_data.completed_tasks or {})))
 end
 
 -- 打印任务详情
 function M.PrintTaskStatus(role, task_id)
     local save_data = M.GetTaskSaveData(role, task_id)
     if not save_data then
-        LOG_ERROR("未找到该任务")
+        LOG_ERROR("task not found")
         return
     end
     
     local task_config = M.GetTaskConfig(task_id)
     if not task_config then
-        LOG_ERROR("未找到任务配置 ID:" .. tostring(task_id))
+        LOG_ERROR("task config not found ID:" .. tostring(task_id))
         return
     end
     
-    LOG_INFO("任务: " .. task_config.name)
-    LOG_INFO("状态: " .. LOC.GetTaskStatusName(save_data.status))
-    LOG_INFO("等级: " .. tostring(task_config.level))
-    LOG_INFO("描述: " .. task_config.description)
-    LOG_INFO("任务目标:")
+    LOG_INFO("task: " .. task_config.name)
+    LOG_INFO("status: " .. LOC.GetTaskStatusName(save_data.status))
+    LOG_INFO("level: " .. tostring(task_config.level))
+    LOG_INFO("description: " .. task_config.description)
+    LOG_INFO("task objectives:")
     
     if task_config.objectives then
         for i, obj_id in ipairs(task_config.objectives) do

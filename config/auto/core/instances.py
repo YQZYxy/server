@@ -8,13 +8,13 @@
     启动前同步资源目录
 """
 
-import json
 import os
 import shutil
 import sys
 import tempfile
 
-from .errors import ModuleError, ScriptError
+from .errors import ConfigError, ModuleError, ScriptError
+from .file_utils import LoadJson
 from .platform_utils import RemovePath
 from .settings import SERVER_CONFIG_FILE_NAME
 from .topology import (
@@ -101,28 +101,46 @@ def LoadStopTargets(settings):
     return targets, instance_root, topology.blueprint
 
 
-def SelectTargets(context, targets, instance_names, kind="服务器", unknown_hint=""):
-    """按勾选的名字过滤目标, 未选择时报错
+def ParseInstanceNames(instance_names):
+    """把实例参数统一成名字列表, 兼容列表与逗号/分号分隔字符串"""
+    if isinstance(instance_names, (list, tuple)):
+        raw_items = instance_names
+    else:
+        raw_items = str(instance_names or "").replace(";", ",").split(",")
+    return [str(item).strip() for item in raw_items if str(item).strip()]
 
-    kind 用于拼提示语; unknown_hint 可覆盖 "名字不在清单里" 的说明,
-    例如带数据服的场景下有些实例只是没有 dbserver.
+
+def FilterTargetsByService(targets, service=""):
+    """按进程名过滤实例目标, service 为空返回全部"""
+    if not service:
+        return list(targets)
+    return [target for target in targets if service in target.services]
+
+
+def SelectTargets(context, targets, instance_names, kind="服务器",
+                  service="", allow_all_when_empty=False, strict=False):
+    """按勾选名字选择实例目标
+
+    service 非空时只考虑带该进程的实例; 未知或缺少该进程的名称默认告警忽略,
+    strict=True 时直接报错; allow_all_when_empty=True 时空选择返回全部候选.
     """
-    names = [
-        str(name).strip()
-        for name in (instance_names or [])
-        if str(name).strip()
-    ]
+    candidates = FilterTargetsByService(targets, service)
+    names = ParseInstanceNames(instance_names)
     if not names:
+        if allow_all_when_empty:
+            return candidates
         raise ModuleError("请至少选择一个%s" % kind)
 
-    selected_names = set(names)
-    known_names = {target.name for target in targets}
-    unknown = [name for name in names if name not in known_names]
-    if unknown:
-        hint = unknown_hint or ("忽略分区清单中不存在的%s" % kind)
-        context.console.Warn("  警告: %s: %s" % (hint, ", ".join(unknown)))
-
-    selected = [target for target in targets if target.name in selected_names]
+    candidate_names = {target.name for target in candidates}
+    selected_names = {name for name in names if name in candidate_names}
+    unknown = [name for name in names if name not in candidate_names]
+    if strict and unknown:
+        raise ModuleError("以下%s不可用: %s" % (kind, ", ".join(unknown)))
+    if unknown and not strict:
+        context.console.Warn(
+            "  警告: 忽略不可用的%s: %s" % (kind, ", ".join(unknown))
+        )
+    selected = [target for target in candidates if target.name in selected_names]
     if not selected:
         raise ModuleError("选择的%s都不可用: %s" % (kind, ", ".join(names)))
     return selected
@@ -165,9 +183,10 @@ def ReadInstanceValue(settings, instance_path, section, key):
         if not os.path.isfile(path):
             continue
         try:
-            with open(path, "r", encoding="utf-8-sig") as handle:
-                data = json.load(handle)
-        except (OSError, ValueError):
+            data = LoadJson(path)
+        except ConfigError:
+            continue
+        if not isinstance(data, dict):
             continue
         section_data = data.get(section)
         if isinstance(section_data, dict) and key in section_data:

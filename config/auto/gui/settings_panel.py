@@ -6,12 +6,12 @@
 """
 
 import json
-import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import ttk
 
 from ..core.errors import ScriptError
-from ..core.theme import ThemeText
+from ..core.file_utils import JsonText
 from .panel import ModulePanel
+from .widgets import ScrolledText
 
 
 class SettingsPanel(ModulePanel):
@@ -46,23 +46,16 @@ class SettingsPanel(ModulePanel):
 
         body = ttk.Frame(outer)
         body.pack(fill="both", expand=True)
-        self.m_text = tk.Text(
-            body, wrap="none", undo=True,
-            font=(self.m_theme["log_font_family"], self.m_theme["log_font_size"]),
+        self.m_text_panel = ScrolledText(
+            body, self.m_theme, wrap="none", undo=True,
         )
-        vbar = ttk.Scrollbar(body, orient="vertical", command=self.m_text.yview)
-        self.m_text.configure(yscrollcommand=vbar.set)
-        ThemeText(self.m_text, self.m_theme)
-        self.m_text.pack(side="left", fill="both", expand=True)
-        vbar.pack(side="right", fill="y")
+        self.m_text_panel.pack(fill="both", expand=True)
+        self.m_text = self.m_text_panel.m_text
 
     def RefreshTheme(self, theme):
         """ui.* 变化后重新应用配色与字号, 保留当前编辑内容"""
         super().RefreshTheme(theme)
-        self.m_text.configure(
-            font=(theme["log_font_family"], theme["log_font_size"])
-        )
-        ThemeText(self.m_text, theme)
+        self.m_text_panel.SetTheme(theme)
         self.m_status.configure(foreground=theme["muted"])
 
     def RefreshData(self):
@@ -79,18 +72,16 @@ class SettingsPanel(ModulePanel):
     def CanClose(self):
         if not self.IsDirty():
             return True
-        return messagebox.askyesno(
-            "关闭", "有未保存修改, 确定关闭吗?", parent=self.DialogParent()
-        )
+        return self.ConfirmDialog("关闭", "有未保存修改, 确定关闭吗?")
 
     def SetStatus(self, text):
         self.m_status.configure(text=text)
 
     def LoadAll(self):
         """把当前内存里的配置以 JSON 形式铺到文本框"""
-        content = json.dumps(self.m_context.settings.data, ensure_ascii=False, indent=4)
+        content = JsonText(self.m_context.settings.data)
         self.m_text.delete("1.0", "end")
-        self.m_text.insert("1.0", content + "\n")
+        self.m_text.insert("1.0", content)
         self.m_snapshot = self.m_text.get("1.0", "end-1c")
         self.SetStatus("已加载: %s" % self.m_context.settings.config_file)
 
@@ -99,9 +90,7 @@ class SettingsPanel(ModulePanel):
         try:
             self.m_context.settings.Reload()
         except ScriptError as error:
-            messagebox.showerror(
-                "重新加载失败", str(error), parent=self.DialogParent()
-            )
+            self.ErrorDialog("重新加载失败", str(error))
             return
         self.LoadAll()
         self.m_console.Success("配置已重新加载")
@@ -113,12 +102,12 @@ class SettingsPanel(ModulePanel):
         try:
             data = json.loads(raw)
         except json.JSONDecodeError as error:
-            messagebox.showerror("JSON 错误", str(error), parent=self.DialogParent())
+            self.ErrorDialog("JSON 错误", str(error))
             return False
         try:
             self.m_context.settings.SaveData(data)
         except ScriptError as error:
-            messagebox.showerror("保存失败", str(error), parent=self.DialogParent())
+            self.ErrorDialog("保存失败", str(error))
             return False
         self.m_snapshot = raw
         self.SetStatus("已保存: %s" % self.m_context.settings.config_file)

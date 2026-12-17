@@ -15,6 +15,7 @@ from ...core.instances import (
     LoadTargets,
     ReadInstanceValue,
     SERVER_GATEWAY,
+    SelectTargets,
 )
 from ...core.menu import Module, Option
 from ...core.runner import ModuleRunner
@@ -55,7 +56,11 @@ class GmRunner(ModuleRunner):
         if not command:
             raise ModuleError("GM 指令不能为空")
 
-        targets = self.PickTargets()
+        targets, _root, _blueprint = LoadTargets(self.m_settings)
+        targets = SelectTargets(
+            self.m_context, targets, self.m_options["instances"],
+            kind="带网关的实例", service=SERVER_GATEWAY, strict=True,
+        )
         proto_dir = self.m_settings.Path("protobuf.lua_output_dir", must_exist=True)
         client = GmClient(proto_dir)
         failures = []
@@ -110,32 +115,3 @@ class GmRunner(ModuleRunner):
             )
         return 0
 
-    def PickTargets(self):
-        """按勾选挑选带网关的实例"""
-        names = [
-            str(name).strip()
-            for name in (self.m_options["instances"] or [])
-            if str(name).strip()
-        ]
-        if not names:
-            raise ModuleError("请选择目标服务器")
-
-        targets, _root, _blueprint = LoadTargets(self.m_settings)
-        candidates = [item for item in targets if SERVER_GATEWAY in item.services]
-        if not candidates:
-            raise ModuleError("实例清单里没有带网关进程的实例")
-
-        by_name = {item.name: item for item in candidates}
-        selected = []
-        unknown = []
-        for name in names:
-            target = by_name.get(name)
-            if target is None:
-                unknown.append(name)
-            else:
-                selected.append(target)
-        if unknown:
-            raise ModuleError(
-                "以下实例没有网关进程, 无法发送 GM 指令: %s" % ", ".join(unknown)
-            )
-        return selected

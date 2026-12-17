@@ -10,6 +10,7 @@ import { ClearProtoTypeCache, DecodePacket, EncodePacket } from '@/protocol/code
 import {
   DEFAULT_REQUEST_TIMEOUT_MS,
   HEARTBEAT_INTERVAL_MS,
+  HEARTBEAT_THROTTLE_TICK_FACTOR,
   HEARTBEAT_WATCHDOG_TIMEOUT_MS,
   MAX_RECONNECT_ATTEMPTS,
   RECONNECT_BASE_DELAY_MS,
@@ -61,6 +62,8 @@ export class GameSocket
   private m_intentionalDisconnect = false
   /** 最近一次收到任意下行数据的时间, 心跳自检用 */
   private m_lastRecvTime = 0
+  /** 上一次心跳定时回调时间, 用于识别后台节流导致的跨周期跳变 */
+  private m_lastHeartbeatTick = 0
   /** 页面可见性回调(随心跳生命周期注册/注销) */
   private m_visibilityHandler: (() => void) | null = null
 
@@ -332,29 +335,54 @@ export class GameSocket
   {
     this.stopHeartbeat()
     this.m_lastRecvTime = Date.now()
+    this.m_lastHeartbeatTick = this.m_lastRecvTime
 
-    // 后台标签页的定时器可能被长时间节流/冻结, 回到前台时重置基线并立刻探活
-    if (typeof document !== 'undefined' && !this.m_visibilityHandler)
+    // 页面可见性变化时 暂停/恢复链路自检
+    if (typeof document !== 'undefined')
     {
-      this.m_visibilityHandler = () =>
-      {
-        if (document.visibilityState !== 'visible') return
-        this.m_lastRecvTime = Date.now()
-        this.sendHeartbeat()
-      }
+      this.m_visibilityHandler = () => this.handleVisibilityChange()
       document.addEventListener('visibilitychange', this.m_visibilityHandler)
     }
 
-    this.m_heartbeatTimer = setInterval(() =>
+    this.m_heartbeatTimer = setInterval(() => this.onHeartbeatTick(), HEARTBEAT_INTERVAL_MS)
+    this.sendHeartbeat()
+  }
+
+  // 页面可见性变化: 后台定时器会被节流/冻结 回到前台时重置基线并立刻探活
+  private handleVisibilityChange(): void
+  {
+    if (document.visibilityState !== 'visible') return
+    const now = Date.now()
+    this.m_lastRecvTime = now
+    this.m_lastHeartbeatTick = now
+    this.sendHeartbeat()
+  }
+
+  // 心跳定时回调: 后台以及跨节流跳变时不做链路判死
+  // 后台存活由服务端 WS Ping 与浏览器协议层自动 Pong 保证(不依赖页面 JS 定时器)
+  // 否则节流后的长间隔会被误判为链路超时 引发反复重连
+  private onHeartbeatTick(): void
+  {
+    const now = Date.now()
+    const tick_gap = now - this.m_lastHeartbeatTick
+    this.m_lastHeartbeatTick = now
+
+    const is_hidden = typeof document !== 'undefined' && document.visibilityState !== 'visible'
+    const is_throttled_resume = tick_gap > HEARTBEAT_INTERVAL_MS * HEARTBEAT_THROTTLE_TICK_FACTOR
+    if (is_hidden || is_throttled_resume)
     {
-      if (Date.now() - this.m_lastRecvTime > HEARTBEAT_WATCHDOG_TIMEOUT_MS)
-      {
-        console.warn('[WS] 心跳自检超时, 主动重连')
-        this.closeAndReconnect()
-        return
-      }
+      this.m_lastRecvTime = now
       this.sendHeartbeat()
-    }, HEARTBEAT_INTERVAL_MS)
+      return
+    }
+
+    if (now - this.m_lastRecvTime > HEARTBEAT_WATCHDOG_TIMEOUT_MS)
+    {
+      console.warn('[WS] 心跳自检超时, 主动重连')
+      this.closeAndReconnect()
+      return
+    }
+    this.sendHeartbeat()
   }
 
   private sendHeartbeat(): void

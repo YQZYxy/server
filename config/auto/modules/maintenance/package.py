@@ -18,11 +18,11 @@ import os
 import shutil
 import time
 
-from ...core import runtime_libs
 from ...core.errors import ModuleError
 from ...core.menu import Module, Option
-from ...core.platform_utils import EXE_SUFFIX
+from ...core.platform_utils import EXE_SUFFIX, FormatSize
 from ...core.runner import ModuleRunner
+from ...core.runtime_libs import SyncRuntimeLibsFromSettings
 
 # 可选打入包内的资源目录: (显示名, 目录名)
 CONTENT_CHOICES = (
@@ -96,7 +96,8 @@ class PackageRunner(ModuleRunner):
         self.m_console.Line("  输出目录: %s" % output_dir)
 
         try:
-            self.SyncRuntimeLibs(work_dir)
+            for name, _action in SyncRuntimeLibsFromSettings(self.m_settings, work_dir):
+                self.m_console.Line("  补齐运行库: %s" % name)
             self.StageFiles(work_dir, stage_dir)
             self.StageContents(work_dir, stage_dir)
             archive_base = os.path.join(
@@ -113,18 +114,9 @@ class PackageRunner(ModuleRunner):
 
         size = os.path.getsize(archive_path)
         self.m_console.Success(
-            "  打包完成: %s (%.1f MB)" % (archive_path, size / (1024.0 * 1024.0))
+            "  打包完成: %s (%s)" % (archive_path, FormatSize(size))
         )
         return 0
-
-    def SyncRuntimeLibs(self, work_dir):
-        """打包前补齐工作目录的运行库
-
-        正常情况下切换工作目录时已经复制过, 这里只兜底
-        """
-        lib_dir = self.m_settings.Path("paths.runtime_lib_dir")
-        for name, _action in runtime_libs.SyncRuntimeLibs(lib_dir, work_dir):
-            self.m_console.Line("  补齐运行库: %s" % name)
 
     def ResolveOutputDir(self):
         """输出目录, 相对路径按仓库根解析"""

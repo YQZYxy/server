@@ -77,7 +77,7 @@ function Role:Init(uid)
     local base_info = self:GetRoleBaseData()
 
     if not base_info then
-        LOG_ERROR("无法获取角色数据 uid:" .. tostring(uid))
+        LOG_ERROR("cannot get role data uid:" .. tostring(uid))
         return false
     end
 
@@ -113,13 +113,13 @@ function Role:AddExp(amount)
 
     local base_info = self:MutableRoleBaseData()
     if not base_info then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self.uid))
         return
     end
 
     base_info.exp = (base_info.exp or 0) + amount
 
-    LOG_INFO("%s 获得 %d 经验(角色等级)", base_info.name, amount)
+    LOG_INFO("%s gained %d exp (role level)", base_info.name, amount)
 
     -- 检查升级
     local exp_to_next_level = self:GetExpToNextLevel()
@@ -136,7 +136,7 @@ end
 function Role:LevelUp()
     local base_info = self:MutableRoleBaseData()
     if not base_info then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self.uid))
         return
     end
 
@@ -144,7 +144,7 @@ function Role:LevelUp()
     base_info.exp = (base_info.exp or 0) - exp_to_next_level
     base_info.level =(base_info.level or 0) + 1
 
-    LOG_INFO("%s 角色等级提升到 Lv.%d!",base_info.name, base_info.level)
+    LOG_INFO("%s role level up to Lv.%d!",base_info.name, base_info.level)
 
     -- 检查等级奖励
     local reward_config = M.GetLevelReward(base_info.level)
@@ -171,7 +171,7 @@ function Role:CanEquip(item_config)
 
     local base_info = self:GetRoleBaseData()
     if not base_info or not base_info.level then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self.uid))
         return false
     end
 
@@ -189,43 +189,43 @@ end
 function Role:PrintStatus()
     local base_info = self:GetRoleBaseData()
     if not base_info then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self.uid))
         return
     end
 
     local exp_to_next_level = self:GetExpToNextLevel()
 
     LOG_INFO("=== %s (Lv.%d) ===", base_info.name, base_info.level)
-    LOG_INFO("经验: %d/%d | 金币: %d",
+    LOG_INFO("exp: %d/%d | gold: %d",
         base_info.exp, exp_to_next_level, self:GetGold())
 
     -- 显示英雄信息
     local hero_count = HeroModule.GetHeroCount(self)
-    LOG_INFO("拥有英雄数: %d", hero_count)
+    LOG_INFO("hero count: %d", hero_count)
 
     -- 显示阵容信息
     local lineup_types = HeroModule.GetAllLineupTypes(self)
     for _, bt in ipairs(lineup_types) do
         local hero_ids = HeroModule.GetLineupHeroIds(self, bt)
         if hero_ids then
-            LOG_INFO("阵容[%s]: %s", bt, table.concat(hero_ids, ","))
+            LOG_INFO("lineup[%s]: %s", bt, table.concat(hero_ids, ","))
         end
     end
 
     -- 显示背包信息
     local used, max_slots = GLO.Knapsack.GetCapacityInfo(self)
-    LOG_INFO("背包: %d/%d", used, max_slots)
+    LOG_INFO("knapsack: %d/%d", used, max_slots)
 
     -- 显示任务信息
     if GLO.Task then
         local active_count = #GLO.Task.GetActiveTasks(self)
         local task_data = GLO.RoleData.GetTask(self.uid)
         if not task_data then
-            LOG_ERROR("任务数据缺失 uid:" .. tostring(self.uid))
+            LOG_ERROR("task data missing uid:" .. tostring(self.uid))
             return
         end
         local completed_count = #(task_data.completed_tasks or {})
-        LOG_INFO("任务: %d/%d (已完成: %d)",
+        LOG_INFO("tasks: %d/%d (completed: %d)",
             active_count,
             task_data.max_active,
             completed_count)
@@ -267,7 +267,7 @@ end
 function Role:SyncRoleBaseInfo()
     local base_info = self:GetRoleBaseData()
     if not base_info then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self.uid))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self.uid))
         return
     end
 
@@ -281,7 +281,7 @@ end
 function Role:SendRoleDataInfo()
     local base_info = self:MutableRoleBaseData()
     if not base_info then
-        LOG_ERROR("获取角色数据失败 uid:" .. tostring(self:GetUID()))
+        LOG_ERROR("failed to get role data uid:" .. tostring(self:GetUID()))
         return
     end
 

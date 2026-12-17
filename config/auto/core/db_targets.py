@@ -39,10 +39,7 @@ def DbTargets(settings):
 def FilterDbTargets(context, instance_names):
     """按勾选过滤带数据服的实例, 未选择时直接报错"""
     targets, nodes = DbTargets(context.settings)
-    selected = SelectTargets(
-        context, targets, instance_names,
-        kind="实例", unknown_hint="忽略没有数据服的实例",
-    )
+    selected = SelectTargets(context, targets, instance_names, kind="实例")
     return selected, nodes
 
 

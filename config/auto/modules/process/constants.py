@@ -104,12 +104,3 @@ def WaitPidExit(pid, timeout):
             return True
         time.sleep(STOP_POLL_INTERVAL)
     return not IsPidAlive(pid)
-
-
-def ParseInstanceNames(value):
-    """把实例参数统一成名字列表: 兼容列表与逗号分隔字符串"""
-    if isinstance(value, (list, tuple)):
-        raw_items = value
-    else:
-        raw_items = str(value or "").replace(";", ",").split(",")
-    return [str(item).strip() for item in raw_items if str(item).strip()]

@@ -11,11 +11,10 @@ GUI 编辑器和命令行向导共用这里的字段定义与校验规则, 避�
 """
 
 import copy
-import json
 import os
 
 from .errors import ConfigError
-from .settings import write_json
+from .file_utils import LoadJson, WriteJson
 from .topology import (
     GLOBAL_ZONE_ID,
     LARGE_CROSS_BEGIN,
@@ -178,13 +177,7 @@ NODE_FIELDS = NodeFields()
 
 def ReadJsonObject(path):
     """读取 JSON 对象, 配置缺失或格式错误时直接报错"""
-    try:
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            data = json.load(handle)
-    except json.JSONDecodeError as error:
-        raise ConfigError("JSON 格式错误: %s (%s)" % (path, error)) from error
-    except OSError as error:
-        raise ConfigError("读取配置失败: %s (%s)" % (path, error)) from error
+    data = LoadJson(path, ConfigError, "配置")
     if not isinstance(data, dict):
         raise ConfigError("配置根节点必须是对象: %s" % path)
     return data
@@ -837,7 +830,7 @@ def WriteJsonAtomic(path, data):
     """先写临时文件再替换, 避免写到一半损坏配置"""
     temp_path = path + ".tmp"
     try:
-        write_json(temp_path, data)
+        WriteJson(temp_path, data)
         os.replace(temp_path, path)
     except OSError as error:
         try:

@@ -2,12 +2,14 @@
 # -*- coding: utf-8 -*-
 """合服的 Module 定义与流程."""
 
-import json
 import os
 
 from ....core.db_targets import BackupDir, DbInstanceItems, DbNameOf, DbTargets
 from ....core.errors import ModuleError
+from ....core.file_utils import LoadJson, WriteJson
+from ....core.instances import ParseInstanceNames, SelectTargets
 from ....core.menu import Module, Option
+from ....core.platform_utils import FormatSize
 from ....core.mysql_tools import (
     DatabaseExists,
     DropDatabase,
@@ -22,7 +24,7 @@ from ....core.mysql_tools import (
 )
 from ....core.options import ConfirmOption, InstanceOption
 from ....core.runner import ModuleRunner
-from ....core.settings import SERVER_CONFIG_FILE_NAME, write_json
+from ....core.settings import SERVER_CONFIG_FILE_NAME
 from ...process import StartRunner, StopServices
 from .constants import IMPORT_APPEND, IMPORT_CHOICES, IMPORT_SKIP
 
@@ -111,13 +113,7 @@ class MergeRunner(ModuleRunner):
     def ResolveTargets(self):
         """校验并返回 (目标实例, 源实例列表, 节点映射)"""
         targets, nodes = DbTargets(self.m_settings)
-        by_name = {target.name: target for target in targets}
-
-        servers = [
-            str(name).strip()
-            for name in (self.m_options["servers"] or [])
-            if str(name).strip()
-        ]
+        servers = ParseInstanceNames(self.m_options["servers"])
         if not servers:
             raise ModuleError("请至少选择一个合服服务器")
 
@@ -127,23 +123,17 @@ class MergeRunner(ModuleRunner):
         if target_name not in servers:
             raise ModuleError("目标服必须包含在勾选的合服服务器里: %s" % target_name)
 
+        selected = SelectTargets(
+            self.m_context, targets, servers, kind="合服服务器"
+        )
+        by_name = {target.name: target for target in selected}
         target = by_name.get(target_name)
         if target is None:
             raise ModuleError("目标服必须是带数据服的实例: %s" % target_name)
 
-        names = [name for name in servers if name != target_name]
-        if not names:
-            raise ModuleError("请至少选择一个源服")
-
-        sources = []
-        for name in names:
-            item = by_name.get(name)
-            if item is None:
-                self.m_console.Warn("  警告: 忽略没有数据服的实例: %s" % name)
-                continue
-            sources.append(item)
+        sources = [target for target in selected if target.name != target_name]
         if not sources:
-            raise ModuleError("选择的源服都不可用")
+            raise ModuleError("请至少选择一个源服")
 
         target_db = DbNameOf(nodes.get(target.name))
         for item in sources:
@@ -164,7 +154,7 @@ class MergeRunner(ModuleRunner):
         self.m_console.Step("备份目标库")
         DumpDatabase(dump_exe, counter, db_name, out_path)
         self.m_console.Line(
-            "  %s (%.1f KB)" % (out_path, os.path.getsize(out_path) / 1024.0)
+            "  %s (%s)" % (out_path, FormatSize(os.path.getsize(out_path)))
         )
 
     def MergeSource(self, mysql_exe, dump_exe, counter, target, source, nodes):
@@ -181,7 +171,7 @@ class MergeRunner(ModuleRunner):
             # 完整导出, 交给外部工具处理
             DumpTablelessData(dump_exe, counter, source_db, dump_path)
             self.m_console.Line(
-                "  %s (%.1f KB)" % (dump_path, os.path.getsize(dump_path) / 1024.0)
+                "  %s (%s)" % (dump_path, FormatSize(os.path.getsize(dump_path)))
             )
             self.m_console.Line("  [跳过导入] 数据已保存, 可自行合并")
             return
@@ -189,7 +179,7 @@ class MergeRunner(ModuleRunner):
         # 合并到已有表的库: 只导数据, 冲突行保留目标数据
         DumpDataOnly(dump_exe, counter, source_db, dump_path, insert_ignore=True)
         self.m_console.Line(
-            "  %s (%.1f KB)" % (dump_path, os.path.getsize(dump_path) / 1024.0)
+            "  %s (%s)" % (dump_path, FormatSize(os.path.getsize(dump_path)))
         )
 
         if mode == IMPORT_APPEND:
@@ -236,8 +226,7 @@ class MergeRunner(ModuleRunner):
             raise ModuleError(
                 "目标实例配置不存在: %s\n  请先运行创建服务器模块生成实例" % path
             )
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            data = json.load(handle)
+        data = LoadJson(path, ModuleError, "目标实例配置")
         # 部署生成的实例配置一定带 extends, 缺了说明配置残缺, 写进去会让服务起不来
         if not isinstance(data.get("extends"), str):
             raise ModuleError(
@@ -256,7 +245,7 @@ class MergeRunner(ModuleRunner):
                 merged.append(server_id)
         cluster["merged_server_ids"] = sorted(merged)
 
-        write_json(path, data)
+        WriteJson(path, data)
         self.m_console.Line(
             "  %s: merged_server_ids = %s" % (target.name, cluster["merged_server_ids"])
         )

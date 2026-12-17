@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """前端 protobuf 静态模块生成 (pbjs + pbts)."""
 
-import json
 import os
 import subprocess
 
 from ....core.errors import ModuleError
+from ....core.file_utils import LoadJson
 from ....core.platform_utils import HIDDEN_PROCESS_FLAGS, IS_WINDOWS
 from .constants import FRONTEND_OMIT_MODES
 from .state import Log
@@ -35,10 +35,12 @@ def _strip_long_import(dts_path):
 def _read_package_version(package_json_path):
     """读取 package.json 的 version 字段, 读取失败返回空字符串"""
     try:
-        with open(package_json_path, "r", encoding="utf-8") as f:
-            return json.load(f).get("version", "")
+        data = LoadJson(package_json_path)
     except Exception:
         return ""
+    if not isinstance(data, dict):
+        return ""
+    return str(data.get("version", ""))
 
 
 def _check_frontend_toolchain(config):

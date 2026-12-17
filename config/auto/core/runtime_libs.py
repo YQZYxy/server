@@ -65,3 +65,9 @@ def SyncRuntimeLibs(source_dir, target_dir, force=False):
         shutil.copy2(source, target)
         actions.append((name, ACTION_COPY))
     return actions
+
+
+def SyncRuntimeLibsFromSettings(settings, target_dir, force=False, must_exist=False):
+    """按配置里的运行库目录同步到目标目录"""
+    source_dir = settings.Path("paths.runtime_lib_dir", must_exist=must_exist)
+    return SyncRuntimeLibs(source_dir, target_dir, force=force)

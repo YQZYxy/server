@@ -81,7 +81,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
     slot = slot or 0
 
     if not battle_type or not hero_ids then
-        LOG_ERROR("设置阵容参数无效")
+        LOG_ERROR("invalid lineup parameter")
         return false
     end
     local data = HeroModule.MutableHeroData(role)
@@ -89,11 +89,11 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
         return false
     end
     if slot >= DEFAULT_LINEUP_SLOT_MAX then
-        LOG_WARN("阵容槽位超过上限 %d, 当前:%d", DEFAULT_LINEUP_SLOT_MAX, slot)
+        LOG_WARN("lineup slot exceeds limit %d, current:%d", DEFAULT_LINEUP_SLOT_MAX, slot)
         return false
     end
     if #hero_ids > DEFAULT_LINEUP_MAX then
-        LOG_WARN("阵容英雄数量超过上限 %d, 当前:%d", DEFAULT_LINEUP_MAX, #hero_ids)
+        LOG_WARN("lineup hero count exceeds limit %d, current:%d", DEFAULT_LINEUP_MAX, #hero_ids)
         return false
     end
     -- 过滤掉0(空位),验证非空英雄
@@ -107,13 +107,13 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
     local heroes = data.hero and data.hero.heroes
     for _, hid in ipairs(filtered) do
         if seen[hid] then
-            LOG_WARN("阵容中存在重复英雄 hero_id:%d", hid)
+            LOG_WARN("duplicate hero in lineup hero_id:%d", hid)
             return false
         end
         seen[hid] = true
         -- 直接用已取的 data 查英雄, 不再每次都重新取数据
         if not HeroModule.FindHeroInList(heroes, hid) then
-            LOG_WARN("阵容中的英雄未拥有 hero_id:%d", hid)
+            LOG_WARN("hero in lineup not owned hero_id:%d", hid)
             return false
         end
     end
@@ -122,7 +122,7 @@ function M.SetLineup(role, battle_type, slot, hero_ids)
         if other.battle_type == battle_type and other.slot ~= slot then
             for _, hid in ipairs(other.hero_ids or {}) do
                 if seen[hid] then
-                    LOG_WARN("英雄已在其它阵容上阵 hero_id:%d", hid)
+                    LOG_WARN("hero already deployed in another lineup hero_id:%d", hid)
                     return false
                 end
             end

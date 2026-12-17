@@ -13,13 +13,13 @@ local BattleDef = GLO.BattleDef
 -- @return snapshot: 形状同 PB_RoleData 的子集 {base_info, hero={heroes=...}, lineup={lineups=...}}
 function M.Snapshot(role)
     if not role then
-        LOG_ERROR("RoleBattleSnapshot: role为空")
+        LOG_ERROR("RoleBattleSnapshot: role is empty")
         return nil
     end
 
     local base_info = GLO.RoleData.GetBaseInfo(role.uid)
     if not base_info then
-        LOG_ERROR("RoleBattleSnapshot: 角色 %d 无数据", role.uid)
+        LOG_ERROR("RoleBattleSnapshot: role %d has no data", role.uid)
         return nil
     end
     return {
@@ -34,13 +34,13 @@ end
 -- 调用方绝对不能修改返回的表(只用于算战力/构造协议等只读场景)
 function M.SnapshotRef(role)
     if not role then
-        LOG_ERROR("RoleBattleSnapshot: role为空")
+        LOG_ERROR("RoleBattleSnapshot: role is empty")
         return nil
     end
 
     local base_info = GLO.RoleData.GetBaseInfo(role.uid)
     if not base_info then
-        LOG_ERROR("RoleBattleSnapshot: 角色 %d 无数据", role.uid)
+        LOG_ERROR("RoleBattleSnapshot: role %d has no data", role.uid)
         return nil
     end
     return {
@@ -125,7 +125,7 @@ end
 function M.GetHeroLevel(snapshot, hero_id)
     local hd = M.FindHero(snapshot, hero_id)
     if not hd or not hd.level or hd.level <= 0 then
-        LOG_ERROR("RoleBattleSnapshot.GetHeroLevel: 英雄等级缺失 hero_id=%s", tostring(hero_id))
+        LOG_ERROR("RoleBattleSnapshot.GetHeroLevel: hero level missing hero_id=%s", tostring(hero_id))
         return nil
     end
     return hd.level
@@ -144,7 +144,7 @@ function M.CreateBattleHeroes(snapshot, battle_type, slot)
     battle_type = battle_type or BattleDef.BattleType.MAIN_BATTLE
     local hero_ids = M.GetLineupHeroIds(snapshot, battle_type, slot)
     if #hero_ids == 0 then
-        LOG_WARN("RoleBattleSnapshot.CreateBattleHeroes: 阵容为空 slot=%s", tostring(slot))
+        LOG_WARN("RoleBattleSnapshot.CreateBattleHeroes: lineup is empty slot=%s", tostring(slot))
         return {}
     end
 
@@ -153,7 +153,7 @@ function M.CreateBattleHeroes(snapshot, battle_type, slot)
         local hd = M.FindHero(snapshot, hid)
         if hd then
             if not hd.level or hd.level <= 0 then
-                LOG_ERROR("RoleBattleSnapshot.CreateBattleHeroes: 英雄等级缺失 hero_id=%s", tostring(hid))
+                LOG_ERROR("RoleBattleSnapshot.CreateBattleHeroes: hero level missing hero_id=%s", tostring(hid))
                 return {}
             end
             local hero = GLO.Hero.CreateHeroForBattle(
@@ -166,11 +166,11 @@ function M.CreateBattleHeroes(snapshot, battle_type, slot)
             if hero then
                 table.insert(heroes, hero)
             else
-                LOG_ERROR("RoleBattleSnapshot.CreateBattleHeroes: 创建英雄失败 hero_id=%d", hid)
+                LOG_ERROR("RoleBattleSnapshot.CreateBattleHeroes: create hero failed hero_id=%d", hid)
             end
         else
             if 0 ~= hid then
-                LOG_WARN("RoleBattleSnapshot.CreateBattleHeroes: 英雄数据不存在 hero_id=%d", hid)
+                LOG_WARN("RoleBattleSnapshot.CreateBattleHeroes: hero data not exists hero_id=%d", hid)
             end
         end
     end
@@ -195,7 +195,7 @@ function M.BuildSingleHeroProtoData(snapshot, hero_id)
         exp = hd.exp,
     }
     if not hd.level or hd.level <= 0 or hd.exp == nil then
-        LOG_ERROR("RoleBattleSnapshot.BuildSingleHeroProtoData: 英雄等级/经验缺失 hero_id=%s", tostring(hero_id))
+        LOG_ERROR("RoleBattleSnapshot.BuildSingleHeroProtoData: hero level/exp missing hero_id=%s", tostring(hero_id))
         return nil
     end
     -- abilities
@@ -259,7 +259,7 @@ function M.CalcTeamPower(snapshot, battle_type)
         if M.FindHero(snapshot, hid) then
             local _, combat_power = Hero.GetAttrsAndPower(snapshot, hid)
             if combat_power == nil then
-                LOG_ERROR("RoleBattleSnapshot 战力计算失败 hero_id=%s", tostring(hid))
+                LOG_ERROR("RoleBattleSnapshot combat power calc failed hero_id=%s", tostring(hid))
                 return 0
             end
             total = total + combat_power

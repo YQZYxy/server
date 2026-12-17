@@ -18,7 +18,12 @@
 """
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
+
+from ..core.theme import TitleFont
+
+# 错误页说明文字的换行宽度
+ERROR_PAGE_WRAP = 720
 
 
 class ModulePanel(object):
@@ -46,6 +51,40 @@ class ModulePanel(object):
     def DialogParent(self):
         """对话框统一挂在主窗口上, 面板隐藏时也能在前台弹出"""
         return self.m_frame.winfo_toplevel()
+
+    def InfoDialog(self, title, message):
+        """在面板对应主窗口上显示提示弹窗"""
+        messagebox.showinfo(title, message, parent=self.DialogParent())
+
+    def WarningDialog(self, title, message):
+        """在面板对应主窗口上显示警告弹窗"""
+        messagebox.showwarning(title, message, parent=self.DialogParent())
+
+    def ErrorDialog(self, title, message):
+        """在面板对应主窗口上显示错误弹窗"""
+        messagebox.showerror(title, message, parent=self.DialogParent())
+
+    def ConfirmDialog(self, title, message):
+        """在面板对应主窗口上询问是/否"""
+        return bool(
+            messagebox.askyesno(title, message, parent=self.DialogParent())
+        )
+
+    def ShowErrorPage(self, title, message, hint=""):
+        """在面板内显示统一样式的启动失败页"""
+        outer = ttk.Frame(self.m_frame, padding=12)
+        outer.pack(fill="both", expand=True)
+        ttk.Label(
+            outer, text=title, font=TitleFont(self.m_theme, 1),
+            foreground=self.m_theme["error"],
+        ).pack(anchor="w")
+        ttk.Label(
+            outer, text=message, wraplength=ERROR_PAGE_WRAP, justify="left",
+        ).pack(anchor="w", pady=(6, 0))
+        if hint:
+            ttk.Label(
+                outer, text=hint, foreground=self.m_theme["muted"],
+            ).pack(anchor="w", pady=(6, 0))
 
     # ---------------- 子类扩展点 ----------------
 

@@ -14,10 +14,10 @@ cluster 拓扑为单向上行链, 每个节点只被自己下一级连接:
 全局中心只收到挂在自己名下的分区中心与大跨服.
 """
 
-import json
 import os
 
 from .errors import ModuleError
+from .file_utils import LoadJson
 
 # 节点角色
 ROLE_SERVER = "server"                # 普通服
@@ -342,16 +342,9 @@ def ResolveNodeDir(settings, raw_value=""):
 
 def LoadBlueprintFile(blueprint_path):
     """读取并校验分区清单文件"""
-    try:
-        with open(blueprint_path, "r", encoding="utf-8-sig") as handle:
-            blueprint = json.load(handle)
-    except json.JSONDecodeError as error:
-        raise ModuleError(
-            "分区清单 JSON 格式错误: %s (%s)" % (blueprint_path, error)
-        ) from error
-    except OSError as error:
-        raise ModuleError("读取分区清单失败: %s (%s)" % (blueprint_path, error)) from error
-
+    blueprint = LoadJson(blueprint_path, ModuleError, "分区清单")
+    if not isinstance(blueprint, dict):
+        raise ModuleError("分区清单根节点必须是对象: %s" % blueprint_path)
     if not isinstance(blueprint.get("globals"), list) or not blueprint["globals"]:
         raise ModuleError("分区清单缺少非空 globals 数组: %s" % blueprint_path)
     if not isinstance(blueprint.get("zones"), list) or not blueprint["zones"]:

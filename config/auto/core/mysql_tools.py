@@ -7,11 +7,11 @@
     密码通过 MYSQL_PWD 环境变量传递, 不出现在命令行里
 """
 
-import json
 import os
 import subprocess
 
 from .errors import ModuleError
+from .file_utils import LoadJson
 from .platform_utils import HIDDEN_PROCESS_FLAGS, IS_WINDOWS, ResolveTool
 
 # Windows 下查找 mysqldump 时补查的安装目录版本
@@ -21,11 +21,9 @@ WINDOWS_MYSQL_VERSIONS = ("8.0", "8.4", "9.0")
 def LoadCounter(settings):
     """读取公共配置里的 dbserver.Counter, 返回连接参数"""
     path = settings.Path("paths.baseconfig", must_exist=True)
-    try:
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            data = json.load(handle)
-    except (OSError, json.JSONDecodeError) as error:
-        raise ModuleError("读取公共配置失败: %s (%s)" % (path, error)) from error
+    data = LoadJson(path, ModuleError, "公共配置")
+    if not isinstance(data, dict):
+        raise ModuleError("公共配置根节点必须是对象: %s" % path)
 
     counter = data.get("dbserver", {}).get("Counter")
     if not isinstance(counter, dict):

@@ -6,7 +6,7 @@ import os
 
 from ....core.errors import ConfigError
 from ....core.platform_utils import IS_WINDOWS
-from ....core.settings import write_json
+from ....core.file_utils import WriteJson
 from .constants import LOCAL_SVN_AUTH_KEY
 
 
@@ -59,7 +59,7 @@ def SaveLocalSvnAuth(settings, key, username, password):
         node[key] = entry
         state[LOCAL_SVN_AUTH_KEY] = node
         path = LocalAuthPath(settings)
-        write_json(path, state)
+        WriteJson(path, state)
         RestrictFileMode(path)
         return True
     except (ConfigError, OSError):
@@ -85,6 +85,6 @@ def RemoveLocalSvnAuth(settings, key):
     else:
         state.pop(LOCAL_SVN_AUTH_KEY, None)
     try:
-        write_json(LocalAuthPath(settings), state)
+        WriteJson(LocalAuthPath(settings), state)
     except OSError:
         pass

@@ -5,9 +5,9 @@
 import os
 import shutil
 
-from ....core import runtime_libs
 from ....core.errors import ModuleError
 from ....core.platform_utils import EXE_SUFFIX
+from ....core.runtime_libs import SyncRuntimeLibsFromSettings
 
 
 def FindExecutable(build_dir, build_type, project):
@@ -39,8 +39,9 @@ def CopyRuntimeLibs(settings, console, output_dir):
 
     切换工作目录时已复制过一次.
     """
-    lib_dir = settings.Path("paths.runtime_lib_dir", must_exist=True)
-    for name, action in runtime_libs.SyncRuntimeLibs(lib_dir, output_dir):
+    for name, action in SyncRuntimeLibsFromSettings(
+        settings, output_dir, must_exist=True
+    ):
         console.Line("  %-24s %s" % (name, action))
 
 

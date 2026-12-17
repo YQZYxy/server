@@ -96,7 +96,7 @@ function M:New(...)
         if type(instance.Ctor) == "function" then
             instance:Ctor(...)
         else
-            LOG_WARN("类没有实现Ctor函数" .. (self.__class_name or "AnonymousClass"))
+            LOG_WARN("class has no Ctor function" .. (self.__class_name or "AnonymousClass"))
         end
     end
     return instance

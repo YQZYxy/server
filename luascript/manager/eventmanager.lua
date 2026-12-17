@@ -112,7 +112,7 @@ function M.ClearAllListeners()
 	end
 	
 	M.m_listener_ids = {}
-	LOG_INFO("已清除所有事件监听器")
+	LOG_INFO("cleared all event listeners")
 end
 
 return M

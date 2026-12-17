@@ -18,6 +18,7 @@ from ...core.instances import (
     SERVER_LOGIC,
     SERVER_WEBUI,
     LoadStopTargets,
+    SelectTargets,
 )
 from ...core.platform_utils import IS_WINDOWS, RunHidden
 from ...core.procscan import (
@@ -36,7 +37,7 @@ from ...core.process import (
 )
 from ...core.topology import ROLE_BIG_CROSS, ROLE_ZONE_CROSS
 from .constants import STOP_WAIT_TIMEOUT, WaitPidExit
-from .targets import FilterTargets, WebuiRunlogDir
+from .targets import WebuiRunlogDir
 
 # 停止时依次处理的实例内服务
 SERVICE_STOP_ORDER = (SERVER_GATEWAY, SERVER_LOGIC, SERVER_GLOBAL, SERVER_DB)
@@ -261,7 +262,7 @@ def StopServices(context, instance_names=None, stop_webui=None):
     if instance_names is None:
         selected = targets
     else:
-        selected = FilterTargets(context, targets, instance_names)
+        selected = SelectTargets(context, targets, instance_names)
 
     if stop_webui is None:
         stop_webui = instance_names is None

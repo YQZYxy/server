@@ -19,8 +19,9 @@ from ...core.db_targets import (
 )
 from ...core.errors import ModuleError
 from ...core.instance_choices import DatabaseChoiceGroups
-from ...core.instances import InstanceChoiceTips
+from ...core.instances import InstanceChoiceTips, SelectTargets
 from ...core.menu import Module, Option
+from ...core.platform_utils import FormatSize
 from ...core.mysql_tools import (
     DumpDatabase,
     FindClient,
@@ -113,7 +114,9 @@ class BackupDbRunner(ModuleRunner):
                 schema_only=bool(self.m_options["schema_only"]),
             )
             size = os.path.getsize(out_path)
-            self.m_console.Line("         %s (%.1f KB)" % (os.path.basename(out_path), size / 1024.0))
+            self.m_console.Line(
+                "         %s (%s)" % (os.path.basename(out_path), FormatSize(size))
+            )
             created.append(out_path)
 
         self.m_console.Success("  已备份 %d 个数据库" % len(created))
@@ -151,7 +154,11 @@ class RestoreDbRunner(ModuleRunner):
     """恢复流程"""
 
     def Run(self):
-        targets, nodes = self.PickTargets()
+        targets, nodes = DbTargets(self.m_settings)
+        targets = SelectTargets(
+            self.m_context, targets, self.m_options["instances"],
+            kind="带数据服的实例", strict=True,
+        )
         db_names = [DbNameOf(nodes.get(item.name)) for item in targets]
 
         backup_path = self.ResolveBackupPath()
@@ -160,7 +167,7 @@ class RestoreDbRunner(ModuleRunner):
         mysql_exe = FindClient(self.m_settings)
         size = os.path.getsize(backup_path)
 
-        self.m_console.Line("  备份文件: %s (%.1f KB)" % (backup_path, size / 1024.0))
+        self.m_console.Line("  备份文件: %s (%s)" % (backup_path, FormatSize(size)))
         self.m_console.Line("  目标库: %s @ %s:%d" % (", ".join(db_names), counter["host"], counter["port"]))
         if file_db:
             self.m_console.Line("  备份库名: %s" % file_db)
@@ -200,30 +207,6 @@ class RestoreDbRunner(ModuleRunner):
                 )
             )
         return 0
-
-    def PickTargets(self):
-        """按勾选挑选带数据服的实例"""
-        names = [
-            str(name).strip()
-            for name in (self.m_options["instances"] or [])
-            if str(name).strip()
-        ]
-        if not names:
-            raise ModuleError("请选择恢复服务器")
-
-        targets, nodes = DbTargets(self.m_settings)
-        by_name = {item.name: item for item in targets}
-        selected = []
-        unknown = []
-        for name in names:
-            target = by_name.get(name)
-            if target is None:
-                unknown.append(name)
-            else:
-                selected.append(target)
-        if unknown:
-            raise ModuleError("找不到带数据服的实例: %s" % ", ".join(unknown))
-        return selected, nodes
 
     def ResolveBackupPath(self):
         """备份文件路径, 相对路径按备份目录解析"""

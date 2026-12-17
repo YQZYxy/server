@@ -10,7 +10,7 @@
 """
 
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import ttk
 
 from ..core.deploy_config import (
     BASE_TABS,
@@ -25,7 +25,15 @@ from ..core.deploy_config import (
 from ..core.errors import ConfigError
 from ..core.topology import PORT_KEYS
 from .panel import ModulePanel
+from .splitter import CreateSplitStateStore, DraggableSplit
 from .widgets import Checkbox, HoverTip, ScrollFrame
+
+# 实例列表与右侧表单的默认分栏比例
+DEPLOY_NODES_DEFAULT_RATIO = 0.45
+# 左侧实例列表最小宽度
+DEPLOY_NODES_MIN_WIDTH = 200
+# 右侧节点表单最小宽度
+DEPLOY_FORM_MIN_WIDTH = 180
 
 # 悬浮提示里的角色名称
 ROLE_TITLES = {
@@ -147,7 +155,8 @@ class DeployConfigPanel(ModulePanel):
         self.m_node_scroll = None
         self.m_suppress_changes = False
         self.m_dirty = False
-        self.m_split_ready = False
+        self.m_node_split = None
+        self.m_split_store = CreateSplitStateStore(self.m_context.settings)
         self.Build()
 
     @property
@@ -176,20 +185,10 @@ class DeployConfigPanel(ModulePanel):
 
     def ShowLoadError(self, message):
         """配置副本缺失或非法时的错误页"""
-        outer = self.m_ttk.Frame(self.m_frame, padding=12)
-        outer.pack(fill="both", expand=True)
-        self.m_ttk.Label(
-            outer, text="部署配置无法加载",
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold"),
-            foreground=self.m_theme["error"],
-        ).pack(anchor="w")
-        self.m_ttk.Label(
-            outer, text=message, wraplength=720, justify="left",
-        ).pack(anchor="w", pady=(6, 0))
-        self.m_ttk.Label(
-            outer, text="修复配置后使用“配置 → 重新加载配置”刷新",
-            foreground=self.m_theme["muted"],
-        ).pack(anchor="w", pady=(6, 0))
+        self.ShowErrorPage(
+            "部署配置无法加载", message,
+            "修复配置后使用“配置 → 重新加载配置”刷新",
+        )
 
     def BuildUi(self):
         outer = self.m_ttk.Frame(self.m_frame, padding=8)
@@ -227,13 +226,17 @@ class DeployConfigPanel(ModulePanel):
         self.m_node_index = None
         self.m_node_scroll = None
         self.m_node_role = None
+        self.m_node_split = None
 
     def Rebuild(self):
-        """按当前主题重建整个面板, 保留内存中的编辑内容"""
+        """按当前主题重建整个面板, 保留内存中的编辑内容与显示状态"""
+        was_visible = bool(self.m_frame.winfo_manager())
         if self.m_store is None:
             # 处于错误页: 重新尝试加载配置
             self.ClearContent()
             self.Build()
+            if not was_visible:
+                self.m_frame.pack_forget()
             return
         try:
             # 先提交到内存, 重建控件后再从内存恢复, 不覆盖磁盘上的配置
@@ -251,6 +254,8 @@ class DeployConfigPanel(ModulePanel):
             self.LoadNode(node_index)
         finally:
             self.m_suppress_changes = False
+            if not was_visible:
+                self.m_frame.pack_forget()
         self.m_dirty = was_dirty
         self.SetStatus(status_text)
 
@@ -316,15 +321,20 @@ class DeployConfigPanel(ModulePanel):
 
         nodes_tab = self.m_ttk.Frame(inner, padding=8)
         inner.add(nodes_tab, text="实例节点")
-        splitter = self.m_ttk.PanedWindow(nodes_tab, orient="horizontal")
+        splitter = DraggableSplit(
+            nodes_tab, orient="horizontal", theme=self.m_theme,
+            layout=self.m_theme["layout"], state_store=self.m_split_store,
+            state_key="deploy.nodes",
+        )
         splitter.pack(fill="both", expand=True)
         self.m_node_split = splitter
 
-        # 左列表与右表单之间可以拖动分隔条, 左栏给一个较宽的初始宽度
-        left = self.m_ttk.Frame(splitter, width=470)
+        # 左列表与右表单之间可以拖动分隔条, 位置由分栏组件统一记忆
+        left = self.m_ttk.Frame(splitter)
         right = self.m_ttk.Frame(splitter, padding=(10, 0, 0, 0))
-        splitter.add(left, weight=0)
-        splitter.add(right, weight=1)
+        splitter.AddPane(left, minsize=DEPLOY_NODES_MIN_WIDTH, stretch=False)
+        splitter.AddPane(right, minsize=DEPLOY_FORM_MIN_WIDTH, stretch=True)
+        splitter.SetDefaultRatios((DEPLOY_NODES_DEFAULT_RATIO,))
 
         list_body = self.m_ttk.Frame(left)
         list_body.pack(fill="both", expand=True)
@@ -383,18 +393,6 @@ class DeployConfigPanel(ModulePanel):
         # 表单空白处也要能驱动滚动
         self.m_node_scroll.BindWheel(self.m_node_form)
         self.m_node_role = None
-        self.m_node_split.bind("<Map>", self.InitNodeSplit, add="+")
-
-    def InitNodeSplit(self, _event=None):
-        """分区列表首次显示时给一个较宽宽度, 之后保留用户拖动结果"""
-        if self.m_split_ready:
-            return
-        self.m_split_ready = True
-        try:
-            if self.m_node_split.winfo_exists():
-                self.m_node_split.sashpos(0, 470)
-        except tk.TclError:
-            pass
 
     def BuildFields(self, parent, fields):
         """按字段定义生成一行行表单"""
@@ -765,8 +763,8 @@ class DeployConfigPanel(ModulePanel):
 
     def Reload(self):
         """丢弃内存修改, 从磁盘重新读取"""
-        if self.m_dirty and not messagebox.askyesno(
-            "重新加载", "有未保存修改, 确定重新加载吗?", parent=self.DialogParent()
+        if self.m_dirty and not self.ConfirmDialog(
+            "重新加载", "有未保存修改, 确定重新加载吗?"
         ):
             return
         try:
@@ -880,19 +878,15 @@ class DeployConfigPanel(ModulePanel):
                 self.RemoveZone(self.m_store.NodeZoneIndex(index))
                 return
             if role == "big_cross":
-                if not messagebox.askyesno(
-                    "删除大跨服", "确定删除大跨服吗?", parent=self.DialogParent()
-                ):
+                if not self.ConfirmDialog("删除大跨服", "确定删除大跨服吗?"):
                     return
                 self.m_store.RemoveBigCross(index)
                 self.AfterRemove(0, "已删除大跨服, 记得保存")
                 return
 
             node = self.GetNodes()[index]
-            if not messagebox.askyesno(
-                "删除实例",
-                "确定删除实例 %s 吗?" % node.get("name", "?"),
-                parent=self.DialogParent(),
+            if not self.ConfirmDialog(
+                "删除实例", "确定删除实例 %s 吗?" % node.get("name", "?")
             ):
                 return
             new_index = self.m_store.RemoveNode(index)
@@ -912,11 +906,10 @@ class DeployConfigPanel(ModulePanel):
             1 for zone in self.m_store.Zones()
             if isinstance(zone, dict) and zone.get("global") == hub_name
         )
-        if not messagebox.askyesno(
+        if not self.ConfirmDialog(
             "删除全局服",
             "确定删除 %s 吗?\n挂在该全局中心下的 %d 个分区会一起删除."
             % (self.m_store.GlobalLabel(group), zone_count),
-            parent=self.DialogParent(),
         ):
             return
         self.m_store.RemoveGlobal(global_index)
@@ -926,11 +919,10 @@ class DeployConfigPanel(ModulePanel):
         """删除整个分区: 中心服、跨服与普通服一起移除"""
         zone = self.m_store.Zones()[zone_index]
         server_count = len(zone.get("servers") or [])
-        if not messagebox.askyesno(
+        if not self.ConfirmDialog(
             "删除分区",
             "确定删除 %s 吗?\n中心服、跨服与 %d 个普通服会一起删除."
             % (self.m_store.ZoneLabel(zone), server_count),
-            parent=self.DialogParent(),
         ):
             return
         self.m_store.RemoveZone(zone_index)
@@ -957,7 +949,7 @@ class DeployConfigPanel(ModulePanel):
 
     def ShowError(self, message):
         self.m_console.Error("[部署配置] %s" % message)
-        messagebox.showerror("部署配置", message, parent=self.DialogParent())
+        self.ErrorDialog("部署配置", message)
 
     def ShowErrors(self, errors):
         text = "\n".join(errors[:20])
@@ -966,11 +958,9 @@ class DeployConfigPanel(ModulePanel):
         self.m_console.Error("[部署配置] 校验失败 %d 项:" % len(errors))
         for error in errors:
             self.m_console.Error("  - %s" % error)
-        messagebox.showerror("配置校验失败", text, parent=self.DialogParent())
+        self.ErrorDialog("配置校验失败", text)
 
     def CanClose(self):
         if not self.m_dirty:
             return True
-        return messagebox.askyesno(
-            "关闭", "有未保存修改, 确定关闭吗?", parent=self.DialogParent()
-        )
+        return self.ConfirmDialog("关闭", "有未保存修改, 确定关闭吗?")

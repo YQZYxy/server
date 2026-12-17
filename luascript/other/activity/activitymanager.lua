@@ -7,6 +7,7 @@ local GLO = GLO
 local M = {}
 
 local EventManager = GLO.EventManager
+local ActivityState = GLO.ActivityDef.ActivityState
 
 -- [activity_id] = { on_prepare, on_start, on_settle, on_finish, on_closed }
 local m_handlers = {}
@@ -14,7 +15,7 @@ local m_handlers = {}
 -- 注册活动业务回调
 function M.Register(activity_id, handler)
     if not activity_id or type(handler) ~= "table" then
-        LOG_ERROR("活动回调注册失败 activity_id:" .. tostring(activity_id))
+        LOG_ERROR("activity callback register failed activity_id:" .. tostring(activity_id))
         return false
     end
     m_handlers[activity_id] = handler

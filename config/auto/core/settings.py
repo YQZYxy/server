@@ -12,11 +12,11 @@
 """
 
 import copy
-import json
 import os
 import shutil
 
 from .errors import ConfigError
+from .file_utils import LoadJson, WriteJson
 from .runtime_libs import SyncRuntimeLibs
 
 # 支持的配置文件版本, 结构变化时同步修改
@@ -54,29 +54,6 @@ WORK_COPY_PATH_KEYS = {
     "paths.server_list": WORK_SERVER_LIST_CONFIG_NAME,
     "mysql_def.source_config": WORK_SERVER_BASE_CONFIG_NAME,
 }
-
-
-def load_json(path):
-    """读取 JSON 文件, 失败时抛出带路径的 ConfigError"""
-    try:
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            return json.load(handle)
-    except FileNotFoundError as error:
-        raise ConfigError("配置文件不存在: %s" % path) from error
-    except json.JSONDecodeError as error:
-        raise ConfigError("配置文件 JSON 格式错误: %s (%s)" % (path, error)) from error
-    except OSError as error:
-        raise ConfigError("读取配置文件失败: %s (%s)" % (path, error)) from error
-
-
-def write_json(path, data):
-    """按项目统一格式写 JSON, 保持 UTF-8 与 4 空格缩进"""
-    folder = os.path.dirname(path)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    text = json.dumps(data, ensure_ascii=False, indent=4) + "\n"
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
 
 
 def describe_type(value):
@@ -145,7 +122,7 @@ class Settings(object):
         if not os.path.isfile(self.m_config_file):
             raise ConfigError("找不到脚本配置文件: %s" % self.m_config_file)
 
-        data = load_json(self.m_config_file)
+        data = LoadJson(self.m_config_file)
         if not isinstance(data, dict):
             raise ConfigError("配置文件顶层必须是 JSON 对象: %s" % self.m_config_file)
 
@@ -243,7 +220,7 @@ class Settings(object):
         """读取工作目录: AUTO_LOCAL_STATE_FILE_NAME 记录优先, 其次模板里的 paths.work_dir"""
         local_path = self.local_state_path()
         if os.path.isfile(local_path):
-            state = load_json(local_path)
+            state = LoadJson(local_path)
             if isinstance(state, dict):
                 value = state.get("work_dir")
                 if isinstance(value, str) and value.strip():
@@ -306,11 +283,11 @@ class Settings(object):
     def Save(self):
         """写回配置文件并重新加载校验, 校验失败时恢复上一次有效配置"""
         previous = copy.deepcopy(self.m_last_saved_data)
-        write_json(self.m_config_file, self.m_data)
+        WriteJson(self.m_config_file, self.m_data)
         try:
             self.Reload()
         except ConfigError:
-            write_json(self.m_config_file, previous)
+            WriteJson(self.m_config_file, previous)
             self.m_data = copy.deepcopy(previous)
             raise
 
@@ -319,11 +296,11 @@ class Settings(object):
         if not isinstance(data, dict):
             raise ConfigError("配置顶层必须是 JSON 对象")
         previous = copy.deepcopy(self.m_last_saved_data)
-        write_json(self.m_config_file, data)
+        WriteJson(self.m_config_file, data)
         try:
             self.Reload()
         except ConfigError:
-            write_json(self.m_config_file, previous)
+            WriteJson(self.m_config_file, previous)
             self.m_data = copy.deepcopy(previous)
             raise
 
@@ -375,7 +352,7 @@ def LoadLocalState(base_config_file, project_root=""):
     path = LocalStatePath(base_config_file, project_root)
     if not os.path.isfile(path):
         return {}
-    data = load_json(path)
+    data = LoadJson(path)
     if not isinstance(data, dict):
         raise ConfigError("本地记录文件顶层必须是 JSON 对象: %s" % path)
     return data
@@ -399,7 +376,7 @@ def _ApplyWorkSelection(base_settings, settings, configured):
 
     if pending:
         state.pop("build_type", None)
-        write_json(base_settings.local_state_path(), state)
+        WriteJson(base_settings.local_state_path(), state)
 
 
 def ApplyWorkDir(base_settings, raw_value):
@@ -418,7 +395,7 @@ def ApplyWorkDir(base_settings, raw_value):
         state["build_type"] = build_type
     else:
         state.pop("build_type", None)
-    write_json(base_settings.local_state_path(), state)
+    WriteJson(base_settings.local_state_path(), state)
     return value
 
 

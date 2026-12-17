@@ -304,10 +304,12 @@ def DetectDefaultGenerator(cmake):
 def FormatSize(value):
     """把字节数转成便于阅读的单位"""
     if value < 1024:
-        return "%dB" % value
+        return "%d B" % value
     if value < 1024 * 1024:
-        return "%.1fKB" % (value / 1024.0)
-    return "%.1fMB" % (value / (1024.0 * 1024.0))
+        return "%.1f KB" % (value / 1024.0)
+    if value < 1024 * 1024 * 1024:
+        return "%.1f MB" % (value / (1024.0 * 1024.0))
+    return "%.2f GB" % (value / (1024.0 * 1024.0 * 1024.0))
 
 
 def RemovePath(path):

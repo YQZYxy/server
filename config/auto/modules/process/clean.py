@@ -5,20 +5,10 @@
 import os
 
 from ...core.errors import ModuleError
-from ...core.instances import LoadTargets
+from ...core.instances import LoadTargets, SelectTargets
+from ...core.platform_utils import FormatSize
 from ...core.runner import ModuleRunner
 from .targets import WebuiRunlogDir
-
-
-def FormatSize(size):
-    """把字节数格式化成易读单位"""
-    if size < 1024:
-        return "%d B" % size
-    if size < 1024 * 1024:
-        return "%.1f KB" % (size / 1024.0)
-    if size < 1024 * 1024 * 1024:
-        return "%.1f MB" % (size / (1024.0 * 1024.0))
-    return "%.2f GB" % (size / (1024.0 * 1024.0 * 1024.0))
 
 
 def CollectLogFiles(root_dir, only_log_suffix=False):
@@ -43,10 +33,10 @@ class ClearLogsRunner(ModuleRunner):
         targets, _root_dir, _blueprint = LoadTargets(self.m_settings)
         scope = self.m_options["scope"]
         # 未勾选实例时清理全部, 勾选后只处理这些实例
-        selected = [str(name).strip() for name in (self.m_options.get("instances") or [])]
-        if selected:
-            selected_names = set(selected)
-            targets = [target for target in targets if target.name in selected_names]
+        targets = SelectTargets(
+            self.m_context, targets, self.m_options.get("instances"),
+            kind="实例", allow_all_when_empty=True,
+        )
         files = []
 
         if scope in ("log", "all"):

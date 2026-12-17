@@ -34,7 +34,7 @@ local s_use_handlers = {}
 -- 注册道具使用处理器
 function M.RegisterUseHandler(use_type, handler)
     if not use_type or type(handler) ~= "function" then
-        LOG_ERROR("Knapsack.RegisterUseHandler: 参数无效 " .. tostring(use_type))
+        LOG_ERROR("Knapsack.RegisterUseHandler: invalid parameter " .. tostring(use_type))
         return false
     end
 
@@ -128,13 +128,13 @@ function LOC.ValidateItemInfo(item_info)
     local num = item_info.num or 1
 
     if not item_id or num <= 0 then
-        LOG_ERROR("物品参数无效 item_id:" .. tostring(item_id) .. " num:" .. tostring(num))
+        LOG_ERROR("invalid item parameter item_id:" .. tostring(item_id) .. " num:" .. tostring(num))
         return nil
     end
 
     local item_config = Item.GetItemConfig(item_id)
     if not item_config then
-        LOG_ERROR("无法找到物品配置 ID: " .. tostring(item_id))
+        LOG_ERROR("item config not found ID: " .. tostring(item_id))
         return nil
     end
 
@@ -165,14 +165,14 @@ end
 -- 初始化背包(角色创建或加载时调用)
 function M.Init(role)
     if not role or not role.uid or role.uid <= 0 then
-        LOG_ERROR("背包初始化失败: 角色无效")
+        LOG_ERROR("knapsack init failed: invalid role")
         return false
     end
 
     for _, slot in ipairs(M.GetSlots(role)) do
         local item_id = slot.item_id
         if not Item.GetItemConfig(item_id) then
-            LOG_WARN("清理无效物品 ID: " .. tostring(item_id))
+            LOG_WARN("clear invalid item ID: " .. tostring(item_id))
             cpp_KnapsackClearSlot(role.uid, slot.slot_index)
         end
     end
@@ -197,7 +197,7 @@ EventManager.RegisterListener(EventManager.cpp_OnKnapsackAutoUse, function(event
     local uid = event_data.uid
     local role = GLO.RoleManager.GetRole(uid)
     if not role then
-        LOG_WARN("自动使用道具失败: 角色不在线 uid:" .. tostring(uid))
+        LOG_WARN("auto use item failed: role not online uid:" .. tostring(uid))
         return
     end
 
@@ -209,7 +209,7 @@ EventManager.RegisterListener(EventManager.cpp_OnKnapsackAutoUse, function(event
 
     local item_config = Item.GetItemConfig(item_id)
     if not item_config then
-        LOG_ERROR("自动使用道具失败: 配置不存在 ID:" .. tostring(item_id))
+        LOG_ERROR("auto use item failed: config not exists ID:" .. tostring(item_id))
         cpp_KnapsackAddForce(role.uid, item_id, num, M.ITEM_REASON.UNKNOWN, "AutoUseNoConfig")
         M.SendAllMsg(role)
         return
@@ -217,7 +217,7 @@ EventManager.RegisterListener(EventManager.cpp_OnKnapsackAutoUse, function(event
 
     local handler = LOC.GetUseHandler(item_config.use_type)
     if not handler then
-        LOG_WARN(string.format("自动使用道具缺少处理器, 退回背包 (ID:%d use_type:%s)",
+        LOG_WARN(string.format("auto use item missing handler, return to knapsack (ID:%d use_type:%s)",
             item_id, tostring(item_config.use_type)))
         cpp_KnapsackAddForce(role.uid, item_id, num, M.ITEM_REASON.UNKNOWN, "AutoUseNoHandler")
         M.SendAllMsg(role)
@@ -226,14 +226,14 @@ EventManager.RegisterListener(EventManager.cpp_OnKnapsackAutoUse, function(event
 
     local ok, result = pcall(handler, role, item_config, num)
     if not ok or not result then
-        LOG_ERROR(string.format("%s 自动使用道具失败, 已退回背包 (ID:%d x%d) %s",
+        LOG_ERROR(string.format("%s auto use item failed, returned to knapsack (ID:%d x%d) %s",
             tostring(role.name), item_id, num, tostring(result)))
         cpp_KnapsackAddForce(role.uid, item_id, num, M.ITEM_REASON.UNKNOWN, "AutoUseRollback")
         M.SendAllMsg(role)
         return
     end
 
-    LOG_INFO(string.format("%s 自动使用道具 (ID:%d %s x%d)",
+    LOG_INFO(string.format("%s auto use item (ID:%d %s x%d)",
         tostring(role.name), item_id, tostring(item_config.name), num))
     LOC.FireItemEvent(EventManager.lua_OnUseItem, role, item_id, num)
 end)
@@ -254,14 +254,14 @@ function M.AddItem(role, item_id, num, reason, reason_text)
     local added_num = cpp_KnapsackAdd(role.uid, item_id, num,
         reason or M.ITEM_REASON.UNKNOWN, reason_text or "AddItem")
     if not added_num or added_num <= 0 then
-        LOG_ERROR(string.format("%s 添加道具失败 (ID:%d %s x%d) 背包已满",
+        LOG_ERROR(string.format("%s add item failed (ID:%d %s x%d) knapsack full",
             tostring(role.name), item_id, tostring(item_config.name), num))
         return false
     end
 
     -- 自动使用的道具没有入包, 日志与事件由事件回调负责
     if not item_config.auto_use then
-        LOG_INFO(string.format("%s 添加道具 (ID:%d %s x%d)",
+        LOG_INFO(string.format("%s add item (ID:%d %s x%d)",
             tostring(role.name), item_id, tostring(item_config.name), added_num))
         LOC.TriggerItemEvent(EventManager.lua_OnAddItem, role, item_id, added_num)
     end
@@ -280,7 +280,7 @@ function M.AddItems(role, items, reason, reason_text)
     local added_num, result = cpp_KnapsackAddBatch(role.uid, items,
         reason or M.ITEM_REASON.TASK_REWARD, reason_text or "AddItems")
     if not result then
-        LOG_WARN(string.format("%s 批量添加失败: 背包空间不足", tostring(role.name)))
+        LOG_WARN(string.format("%s batch add failed: knapsack space insufficient", tostring(role.name)))
         return false
     end
 
@@ -294,7 +294,7 @@ function M.AddItems(role, items, reason, reason_text)
                 return
             end
 
-            LOG_INFO(string.format("%s 添加道具 (ID:%d %s x%d)",
+            LOG_INFO(string.format("%s add item (ID:%d %s x%d)",
                 tostring(role.name), item_id, Item.GetItemName(item_id), num))
             LOC.FireItemEvent(EventManager.lua_OnAddItem, role, item_id, num)
         end)
@@ -318,7 +318,7 @@ end
 function M.RemoveItem(role, item_id, num, reason, reason_text)
     num = num or 1
     if num <= 0 then
-        LOG_ERROR("移除物品数量必须大于0")
+        LOG_ERROR("remove item count must be greater than 0")
         return 0
     end
 
@@ -328,7 +328,7 @@ function M.RemoveItem(role, item_id, num, reason, reason_text)
         return 0
     end
 
-    LOG_INFO(string.format("%s 删除道具 (ID:%d %s x%d) 剩余:%d",
+    LOG_INFO(string.format("%s remove item (ID:%d %s x%d) remaining:%d",
         tostring(role.name), item_id, Item.GetItemName(item_id), removed, M.GetItemCount(role, item_id)))
     LOC.TriggerItemEvent(EventManager.lua_OnRemoveItem, role, item_id, removed)
 
@@ -345,7 +345,7 @@ function M.RemoveItems(role, items, reason, reason_text)
     local result = cpp_KnapsackRemoveBatch(role.uid, items,
         reason or M.ITEM_REASON.UNKNOWN, reason_text or "RemoveItems")
     if not result then
-        LOG_WARN(string.format("%s 批量消耗失败: 道具数量不足", tostring(role.name)))
+        LOG_WARN(string.format("%s batch consume failed: item count insufficient", tostring(role.name)))
         return false
     end
 
@@ -407,7 +407,7 @@ end
 function M.UseItemBySlot(role, slot_index, num)
     num = num or 1
     if num <= 0 then
-        LOG_ERROR("使用物品数量必须大于0")
+        LOG_ERROR("use item count must be greater than 0")
         return false
     end
 
@@ -419,19 +419,19 @@ function M.UseItemBySlot(role, slot_index, num)
     local item_id = slot.item_id
     local item_config = Item.GetItemConfig(item_id)
     if not item_config then
-        LOG_ERROR("无法找到物品配置 ID: " .. tostring(item_id))
+        LOG_ERROR("item config not found ID: " .. tostring(item_id))
         return false
     end
 
     if slot.num < num then
-        LOG_WARN(string.format("%s 使用道具数量不足 (ID:%d 需要:%d 拥有:%d)",
+        LOG_WARN(string.format("%s use item count insufficient (ID:%d need:%d owned:%d)",
             tostring(role.name), item_id, num, slot.num))
         return false
     end
 
     local handler = LOC.GetUseHandler(item_config.use_type)
     if not handler then
-        LOG_WARN(string.format("道具不可使用 (ID:%d use_type:%s)",
+        LOG_WARN(string.format("item cannot be used (ID:%d use_type:%s)",
             item_id, tostring(item_config.use_type)))
         return false
     end
@@ -446,12 +446,12 @@ function M.UseItemBySlot(role, slot_index, num)
     if not ok or not result then
         cpp_KnapsackAddForce(role.uid, item_id, num,
             M.ITEM_REASON.USE, "UseItemRollback")
-        LOG_ERROR(string.format("%s 使用道具失败, 已回滚 (ID:%d x%d) %s",
+        LOG_ERROR(string.format("%s use item failed, rolled back (ID:%d x%d) %s",
             tostring(role.name), item_id, num, tostring(result)))
         return false
     end
 
-    LOG_INFO(string.format("%s 使用道具 (ID:%d %s x%d)",
+    LOG_INFO(string.format("%s use item (ID:%d %s x%d)",
         tostring(role.name), item_id, tostring(item_config.name), num))
     LOC.TriggerItemEvent(EventManager.lua_OnUseItem, role, item_id, num, { slot_index = slot_index })
 
@@ -485,7 +485,7 @@ function M.Clear(role)
         return false
     end
 
-    LOG_INFO("清理背包 " .. tostring(role.name))
+    LOG_INFO("clear knapsack " .. tostring(role.name))
     return true
 end
 
@@ -533,8 +533,8 @@ end
 -- 打印背包
 function M.PrintKnapsack(role)
     local used, max_slots = M.GetCapacityInfo(role)
-    LOG_INFO("========== " .. tostring(role.name) .. " 背包 ==========")
-    LOG_INFO("插槽: " .. tostring(used) .. "/" .. tostring(max_slots))
+    LOG_INFO("========== " .. tostring(role.name) .. " knapsack ==========")
+    LOG_INFO("slots: " .. tostring(used) .. "/" .. tostring(max_slots))
 
     for _, slot in ipairs(M.GetSlots(role)) do
         local item_id = slot.item_id

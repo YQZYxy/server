@@ -10,6 +10,7 @@ import re
 import time
 
 from ...core.errors import ModuleError
+from ...core.instances import ParseInstanceNames
 from ...core.log_follower import CurrentLogFile, LogFollower
 from ...core.platform_utils import SetProcessTitle
 from ...core.process import IsPidAlive, ReadPidFile, RemovePidFile, WritePidFile
@@ -22,7 +23,6 @@ from .constants import (
     LOG_WINDOW_READY_SUFFIX,
     LOG_WINDOW_START_TIMEOUT,
     POLL_INTERVAL,
-    ParseInstanceNames,
 )
 from .logwindow import ResolveLogTarget
 

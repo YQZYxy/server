@@ -9,14 +9,14 @@ Luban 会先清空输出目录再写入, 而输出目录里还有 mapconfig 这�
 """
 
 import glob
-import json
 import os
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
-from .errors import ModuleError
+from .errors import ConfigError, ModuleError
+from .file_utils import LoadJson, WriteJson
 from .platform_utils import HIDDEN_PROCESS_FLAGS, ResolveTool
 
 # 表定义文件, 只描述 schema, 不是游戏数据表
@@ -275,19 +275,16 @@ def ReadManifest(settings, cfg):
     if not os.path.isfile(path):
         return []
     try:
-        with open(path, "r", encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError):
+        data = LoadJson(path, ConfigError, "清单")
+    except ConfigError:
         return []
-    files = data.get("files")
+    files = data.get("files") if isinstance(data, dict) else None
     return [str(name) for name in files] if isinstance(files, list) else []
 
 
 def SaveManifest(settings, cfg, produced):
     try:
-        with open(ManifestPath(settings, cfg), "w", encoding="utf-8") as handle:
-            json.dump({"files": produced}, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+        WriteJson(ManifestPath(settings, cfg), {"files": produced}, indent=2)
     except OSError:
         pass
 

@@ -4,27 +4,9 @@
 
 import os
 
-from ....core.instances import ReplaceDir
 from ....core.errors import ModuleError
+from ....core.instances import ReplaceDir
 from .constants import CONTENT_CHOICES, LUA_EXCLUDE_DIRS
-
-
-def FilterTargets(console, targets, instance_names):
-    """按勾选的实例名过滤实例清单, 未选择时直接报错"""
-    names = [str(name).strip() for name in (instance_names or []) if str(name).strip()]
-    if not names:
-        raise ModuleError("请至少选择一个服务器")
-
-    selected_names = set(names)
-    known_names = {target.name for target in targets}
-    unknown = [name for name in names if name not in known_names]
-    if unknown:
-        console.Warn("  警告: 忽略实例清单中不存在的服务器: %s" % ", ".join(unknown))
-
-    selected = [target for target in targets if target.name in selected_names]
-    if not selected:
-        raise ModuleError("选择的服务器都不在实例清单中: %s" % ", ".join(names))
-    return selected
 
 
 def NormalizeContents(raw_contents):

@@ -153,12 +153,12 @@ function M.PrintTable(tbl, max_depth, indent)
         funcname = info.name or "anonymous"
         line = info.currentline or 0
         
-        LOG_I("=============[%s:%s:%d:表打印开始]=============", filename, funcname, line)
+        LOG_I("=============[%s:%s:%d:table print start]=============", filename, funcname, line)
     end
 
 	if type(tbl) ~= "table" then
 		LOG_I(tostring(tbl))
-		LOG_I("=============[%s:%s:%d:表打印结束]=============", filename, funcname, line)
+		LOG_I("=============[%s:%s:%d:table print end]=============", filename, funcname, line)
 		return
 	end
     
@@ -180,7 +180,7 @@ function M.PrintTable(tbl, max_depth, indent)
     end
 
 	if indent == 0 then
-        LOG_I("=============[%s:%s:%d:表打印结束]=============", filename, funcname, line)
+        LOG_I("=============[%s:%s:%d:table print end]=============", filename, funcname, line)
     end
 end
 

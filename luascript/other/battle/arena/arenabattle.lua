@@ -22,18 +22,18 @@ function ArenaBattleModule:BuildMatchParticipants(role, msg_data, match_index, t
     local def_uid = msg_data.target_id or 0
 
     if atk_uid == def_uid then
-        LOG_ERROR("竞技场: 不能挑战自己 uid=%d", atk_uid)
+        LOG_ERROR("arena: cannot challenge yourself uid=%d", atk_uid)
         return nil
     end
 
     local attacker = GLO.ArenaManager.GetArenaUser(atk_uid)
     local defender = GLO.ArenaManager.GetArenaUser(def_uid)
     if not attacker or not defender then
-        LOG_ERROR("竞技场: 用户未注册 atk=%d def=%d", atk_uid, def_uid)
+        LOG_ERROR("arena: user not registered atk=%d def=%d", atk_uid, def_uid)
         return nil
     end
     if not attacker:CanChallenge() then
-        LOG_WARN("竞技场: 挑战次数已用完 uid=%d", atk_uid)
+        LOG_WARN("arena: challenge count used up uid=%d", atk_uid)
         return nil
     end
     attacker:ConsumeChallenge()
@@ -42,7 +42,7 @@ function ArenaBattleModule:BuildMatchParticipants(role, msg_data, match_index, t
     local atk_heroes = GLO.RoleBattleSnapshot.CreateBattleHeroes(attacker.role_snapshot, BattleDef.BattleType.ARENA)
     local def_heroes = GLO.RoleBattleSnapshot.CreateBattleHeroes(defender.role_snapshot, BattleDef.BattleType.ARENA)
     if not atk_heroes or #atk_heroes == 0 or not def_heroes or #def_heroes == 0 then
-        LOG_ERROR("竞技场: 英雄为空")
+        LOG_ERROR("arena: heroes are empty")
         return nil
     end
 
@@ -59,7 +59,7 @@ function ArenaBattleModule:BuildMatchParticipants(role, msg_data, match_index, t
         table.insert(def_members, BattleModule.BuildProtoParticipant(h))
     end
 
-    LOG_INFO("竞技场PVP: %s(%d) vs %s(%d), 英雄=%d vs %d",
+    LOG_INFO("arena pvp: %s(%d) vs %s(%d), heroes=%d vs %d",
         atk_name, atk_uid, def_name, def_uid, #atk_members, #def_members)
 
     return { attacker_members = atk_members, defender_members = def_members }

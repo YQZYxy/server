@@ -23,7 +23,7 @@ end
 function M.Update(uid, activity_id, updater)
     local data = GLO.RoleData.MutableActivity(uid)
     if not data then
-        LOG_ERROR("获取活动数据失败 uid:" .. tostring(uid))
+        LOG_ERROR("failed to get activity data uid:" .. tostring(uid))
         return false
     end
     if not data.nodes then
@@ -61,7 +61,7 @@ end
 function M.Reset(uid, activity_id)
     local data = GLO.RoleData.MutableActivity(uid)
     if not data then
-        LOG_ERROR("获取活动数据失败 uid:" .. tostring(uid))
+        LOG_ERROR("failed to get activity data uid:" .. tostring(uid))
         return false
     end
     if not data.nodes then

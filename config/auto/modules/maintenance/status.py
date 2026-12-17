@@ -11,7 +11,7 @@
 import os
 import socket
 
-from ...core.instances import LoadTargets
+from ...core.instances import LoadTargets, SelectTargets
 from ...core.menu import Module, Option
 from ...core.options import InstanceOption
 from ...core.platform_utils import FormatSize
@@ -75,7 +75,10 @@ class StatusRunner(ModuleRunner):
 
     def Run(self):
         targets, _root, _blueprint = LoadTargets(self.m_settings)
-        selected = self.SelectTargets(targets)
+        selected = SelectTargets(
+            self.m_context, targets, self.m_options.get("instances"),
+            kind="实例", allow_all_when_empty=True,
+        )
 
         self.m_console.Line(
             "  %-10s %-14s %-8s %-8s %-8s %-10s %s"
@@ -97,23 +100,6 @@ class StatusRunner(ModuleRunner):
             % (len(selected), running, stopped)
         )
         return 0
-
-    def SelectTargets(self, targets):
-        """按勾选过滤实例, 未勾选时返回全部"""
-        names = [
-            str(name).strip()
-            for name in (self.m_options.get("instances") or [])
-            if str(name).strip()
-        ]
-        if not names:
-            return targets
-        selected_names = set(names)
-        selected = [target for target in targets if target.name in selected_names]
-        known = {target.name for target in targets}
-        unknown = [name for name in names if name not in known]
-        if unknown:
-            self.m_console.Warn("  警告: 忽略不存在的实例: %s" % ", ".join(unknown))
-        return selected
 
     def PrintService(self, target, service):
         """打印一个进程的状态行, 返回是否在运行"""

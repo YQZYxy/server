@@ -2,9 +2,6 @@
 # -*- coding: utf-8 -*-
 """实例差异配置的生成、合并与校验."""
 
-import copy
-import json
-
 from ....core.topology import (
     ROLE_GLOBAL_HUB,
     ROLE_SERVER,
@@ -14,11 +11,6 @@ from ....core.topology import (
 )
 from . import runtime
 from .consts import RPC_DISABLED_SERVICES, SERVICE_NODE_TYPE
-
-
-def load_json(path):
-    with open(path, "r", encoding="utf-8-sig") as handle:
-        return json.load(handle)
 
 
 def build_instance_config(node, topology, base):
@@ -81,18 +73,6 @@ def build_instance_config(node, topology, base):
         "services": services,
     }
     return config
-
-
-def merge_json(base, overlay):
-    """与 ConfigInheritance::MergeJson 保持一致: 对象递归合并, 其它类型整体覆盖"""
-    if isinstance(base, dict) and isinstance(overlay, dict):
-        for key, value in overlay.items():
-            if key in base:
-                base[key] = merge_json(base[key], value)
-            else:
-                base[key] = copy.deepcopy(value)
-        return base
-    return copy.deepcopy(overlay)
 
 
 def validate_merged(merged, node, topology=None):

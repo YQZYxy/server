@@ -5,7 +5,6 @@
 import shutil
 from pathlib import Path
 
-from ....core.errors import ModuleError
 from ....core.platform_utils import LinkDir, RemovePath
 from . import runtime
 from .consts import EXE_EXT
@@ -56,21 +55,3 @@ def deploy_resources(instance_dir, node, use_link):
                 shutil.copytree(src, dst)
                 results.append((dst_rel, "copy"))
     return results
-
-
-def filter_nodes(context, nodes, instance_names):
-    """按勾选的实例名过滤节点, 未选择时直接报错"""
-    names = [str(name).strip() for name in (instance_names or []) if str(name).strip()]
-    if not names:
-        raise ModuleError("请至少选择一个服务器")
-    selected_names = set(names)
-    known_names = {node.name for node in nodes}
-    unknown = [name for name in names if name not in known_names]
-    if unknown:
-        context.console.Warn(
-            "  警告: 忽略不可用的服务器: %s" % ", ".join(unknown)
-        )
-    selected = [node for node in nodes if node.name in selected_names]
-    if not selected:
-        raise ModuleError("选择的服务器都不可用: %s" % ", ".join(names))
-    return selected

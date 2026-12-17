@@ -23,19 +23,19 @@ function BattleModule:OnBattleReq(role, msg_data)
     -- 单场与多场统一: 单场 = 总场次1的系列, 按场次逐场构建并发送
     local total_matches = self:GetMatchCount(role, msg_data)
     if not total_matches or total_matches <= 0 then
-        LOG_ERROR('战斗场次无效: uid=%d total=%s', role.uid, tostring(total_matches))
+        LOG_ERROR('invalid battle match count: uid=%d total=%s', role.uid, tostring(total_matches))
         return false
     end
     for match_index = 1, total_matches do
         local participants = self:BuildMatchParticipants(role, msg_data, match_index, total_matches)
         if not participants then
-            LOG_ERROR('第%d场参与者构建失败: uid=%d', match_index, role.uid)
+            LOG_ERROR('match %d participants build failed: uid=%d', match_index, role.uid)
             return false
         end
 
         local exec_req = self:BuildProtoReq(role, msg_data, participants, match_index, total_matches)
         if not exec_req then
-            LOG_ERROR('第%d场请求构建失败: uid=%d', match_index, role.uid)
+            LOG_ERROR('match %d request build failed: uid=%d', match_index, role.uid)
             return false
         end
 
@@ -45,12 +45,12 @@ function BattleModule:OnBattleReq(role, msg_data)
 
         local encoded = Protobuf.Encode(exec_req, "PB_BattleExecuteReq")
         if not encoded or not cpp_ExecuteBattle(role.uid, encoded) then
-            LOG_ERROR('第%d场发送失败: uid=%d', match_index, role.uid)
+            LOG_ERROR('match %d send failed: uid=%d', match_index, role.uid)
             return false
         end
     end
 
-    LOG_INFO('战斗请求: %s, uid=%d, total=%d', self.module_name, role.uid, total_matches)
+    LOG_INFO('battle request: %s, uid=%d, total=%d', self.module_name, role.uid, total_matches)
     return true
 end
 
@@ -63,7 +63,7 @@ end
 
 -- 构建第match_index场参战双方(多场战斗每场独立构建, 子类必须重写)
 function BattleModule:BuildMatchParticipants(role, msg_data, match_index, total_matches)
-    LOG_ERROR('BuildMatchParticipants 需要被子类重写: %s', self.module_name)
+    LOG_ERROR('BuildMatchParticipants must be overridden by subclass: %s', self.module_name)
     return nil
 end
 
@@ -78,7 +78,7 @@ function BattleModule:BuildProtoReq(role, msg_data, participants, match_index, t
     local am = participants.attacker_members
     local dm = participants.defender_members
     if not am or not dm then
-        LOG_ERROR('战斗参与者缺失: uid=%d', role.uid)
+        LOG_ERROR('battle participant missing: uid=%d', role.uid)
         return nil
     end
     local target_id = msg_data.target_id
@@ -129,14 +129,14 @@ function M.BuildProtoParticipant(entity)
     if entity_abs then
         for _, ab in pairs(entity_abs) do
             if not ab.level or ab.level <= 0 then
-                LOG_ERROR('战斗能力等级无效 ability_id=%s', tostring(ab.ability_id))
+                LOG_ERROR('battle ability level invalid ability_id=%s', tostring(ab.ability_id))
                 return nil
             end
             table.insert(abilities, { ability_id = ab.ability_id, level = ab.level })
         end
     end
     if not entity.level or entity.level <= 0 then
-        LOG_ERROR('战斗参与者等级无效 name=%s', tostring(entity.name))
+        LOG_ERROR('battle participant level invalid name=%s', tostring(entity.name))
         return nil
     end
     return {

@@ -28,7 +28,7 @@ function MainBattleModule:BuildMatchParticipants(role, msg_data, match_index, to
 
     local heroes = HeroModule.CreateBattleHeroes(role, BattleDef.BattleType.MAIN_BATTLE)
     if not heroes or #heroes == 0 then
-        LOG_ERROR("创建战斗英雄失败 role=%s", role:GetName())
+        LOG_ERROR("create battle hero failed role=%s", role:GetName())
         return nil
     end
 

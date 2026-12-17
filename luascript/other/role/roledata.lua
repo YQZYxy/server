@@ -85,7 +85,7 @@ end
 function LOC.Load(uid, name)
     local bind = m_binds[name]
     if not bind then
-        LOG_ERROR("RoleData: 未注册的数据绑定 " .. tostring(name))
+        LOG_ERROR("RoleData: unregistered data binding " .. tostring(name))
         return nil
     end
 
@@ -99,7 +99,7 @@ function LOC.Load(uid, name)
     if raw ~= "" then
         data = GLO.Protobuf.Decode(raw, bind.type)
         if not data then
-            LOG_ERROR(string.format("RoleData: 解码失败 uid=%d name=%s", uid, name))
+            LOG_ERROR(string.format("RoleData: decode failed uid=%d name=%s", uid, name))
             return nil
         end
     end
@@ -125,7 +125,7 @@ end
 function M.Get(uid, name)
     uid = tonumber(uid)
     if not uid or uid <= 0 then
-        LOG_ERROR("RoleData: uid 无效 " .. tostring(uid))
+        LOG_ERROR("RoleData: invalid uid " .. tostring(uid))
         return nil
     end
 
@@ -199,7 +199,7 @@ function LOC.OnFail(uid, name, now)
 
     if not fail.log_at or now - fail.log_at >= FAIL_LOG_INTERVAL then
         fail.log_at = now
-        LOG_ERROR(string.format("RoleData: 回写失败 uid=%d name=%s 连续失败=%d 次, %d 秒后重试",
+        LOG_ERROR(string.format("RoleData: writeback failed uid=%d name=%s consecutive failures=%d, retry in %d sec",
             uid, tostring(name), fail.count, delay))
     end
 end
@@ -403,7 +403,7 @@ end
 function M.Of(uid)
     uid = tonumber(uid)
     if not uid or uid <= 0 then
-        LOG_ERROR("RoleData.Of: uid 无效 " .. tostring(uid))
+        LOG_ERROR("RoleData.Of: invalid uid " .. tostring(uid))
         return nil
     end
 
@@ -420,7 +420,7 @@ end
 function M.MutableOf(uid)
     uid = tonumber(uid)
     if not uid or uid <= 0 then
-        LOG_ERROR("RoleData.MutableOf: uid 无效 " .. tostring(uid))
+        LOG_ERROR("RoleData.MutableOf: invalid uid " .. tostring(uid))
         return nil
     end
 

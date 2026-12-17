@@ -12,6 +12,7 @@ from ....core.instances import (
     ReadInstanceValue,
     SERVER_GATEWAY,
     SERVER_LOGIC,
+    SelectTargets,
 )
 from ....core.menu import Module, Option
 from ....core.options import InstanceOption
@@ -27,7 +28,6 @@ from .constants import (
     GM_RELOAD_LUA,
 )
 from .sync import (
-    FilterTargets,
     NormalizeContents,
     SyncConfig,
     SyncLua,
@@ -76,7 +76,9 @@ class HotUpdateRunner(ModuleRunner):
         contents = NormalizeContents(self.m_options.get("content"))
         self.ValidateSources(contents)
         targets, _instance_root, _blueprint = LoadTargets(self.m_settings)
-        targets = FilterTargets(self.m_console, targets, self.m_options.get("instances"))
+        targets = SelectTargets(
+            self.m_context, targets, self.m_options.get("instances")
+        )
 
         self.m_console.Step("热更服务器")
         self.m_console.Line("  热更内容: %s" % ", ".join(contents))

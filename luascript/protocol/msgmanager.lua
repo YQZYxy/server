@@ -24,7 +24,7 @@ local m_msg_func_list = {}
 --   改完角色数据关键节点显式 GLO.RoleData.Flush(uid, true) 保证快照与迁回带上
 function M.RegisterMsg(msg_type, func)
     if not msg_type or type(func) ~= "function" then
-        LOG_ERROR("错误参数 .. msg_type: " .. tostring(msg_type) .. ", func: " .. tostring(func))
+        LOG_ERROR("invalid parameter .. msg_type: " .. tostring(msg_type) .. ", func: " .. tostring(func))
         return false
     end
     
@@ -45,14 +45,14 @@ function M.OnRecv(netid, msg_type, msg_str, uid)
     local handler_func = m_msg_func_list[msg_type]
     
     if not handler_func then
-        LOG_WARN("未找到消息处理函数: msg_type=%d", msg_type)
+        LOG_WARN("message handler not found: msg_type=%d", msg_type)
         return
     end
     
     -- 直接解码包体 (C++已经解析过消息头, 只传了包体数据)
     local msg_data = GLO.Protobuf.DecodeBody(msg_type, msg_str)
     if not msg_data then
-        LOG_ERROR("解码包体失败: msg_type=%d", msg_type)
+        LOG_ERROR("decode packet body failed: msg_type=%d", msg_type)
         return
     end
     local t_decode = NowUs()
@@ -61,20 +61,20 @@ function M.OnRecv(netid, msg_type, msg_str, uid)
 
         local role = GLO.RoleManager.GetRole(uid)
         if not role then
-            LOG_ERROR("未找到角色处理消息: msg_type=%d, uid=%d", msg_type, uid)
+            LOG_ERROR("role not found for message: msg_type=%d, uid=%d", msg_type, uid)
             return
         end
 
         -- 调用处理函数
         local success, err = pcall(handler_func, netid, role, msg_data)
         if not success then
-            LOG_ERROR("消息处理函数执行失败: msg_type=%d, error=%s", msg_type, tostring(err))
+            LOG_ERROR("message handler execution failed: msg_type=%d, error=%s", msg_type, tostring(err))
         end
     else
         -- 调用处理函数
         local success, err = pcall(handler_func, netid, nil, msg_data)
         if not success then
-            LOG_ERROR("消息处理函数执行失败: msg_type=%d, error=%s", msg_type, tostring(err))
+            LOG_ERROR("message handler execution failed: msg_type=%d, error=%s", msg_type, tostring(err))
         end
     end
 
@@ -86,7 +86,7 @@ function M.OnRecv(netid, msg_type, msg_str, uid)
         local info = debug.getinfo(handler_func, "S")
         local src = info and info.source or "?"
         local linedef = info and info.linedefined or "?"
-        LOG_INFO("msg_type=%d, 耗时: %.2f ms (解码: %.3f ms + 处理: %.2f ms),  handler=%s:%s",
+        LOG_INFO("msg_type=%d, cost: %.2f ms (decode: %.3f ms + handle: %.2f ms),  handler=%s:%s",
             msg_type, cost, decode_ms, handler_ms, src, linedef)
     end
 end

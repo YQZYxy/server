@@ -12,22 +12,24 @@
 压测业务在 stress 包里, 面板只负责交互与展示.
 """
 
-import json
 import os
 import time
 import tkinter as tk
 from collections import deque
-from tkinter import messagebox, ttk
+from tkinter import ttk
 
+from ..core.errors import ConfigError
+from ..core.file_utils import LoadJson, WriteJson
 from ..core.platform_utils import FormatSize, RaiseNoFileLimit
-from ..core.theme import ThemeCanvas, ThemeText
+from ..core.theme import HeaderFont, LogFont, ThemeCanvas
 from ..stress.paths import StressStartupError, load_config
 from ..stress.protocol import load_codec
 from ..stress.runner import GroupSpec, Runner, RunSpec
 from ..stress.scenarios import all_scenarios
 from ..stress.sysmon import ProcessMonitor
 from .panel import ModulePanel
-from .widgets import Checkbox, ScrollFrame
+from .splitter import CreateSplitStateStore, DraggableSplit
+from .widgets import Checkbox, ScrolledText, ScrollFrame
 
 # 指标刷新间隔(毫秒); 曲线和日志各占一半频率, 避免每帧都做重活
 REFRESH_MS = 500
@@ -39,6 +41,25 @@ MAX_LOG_LINES_PER_REFRESH = 300
 MAX_LOG_WIDGET_LINES = 3000
 # 历史目标保留条数
 MAX_TARGET_HISTORY = 20
+# 分栏位置在 ui_state.json 中的状态键
+STRESS_MIDDLE_STATE_KEY = "stress.middle"
+STRESS_VERTICAL_STATE_KEY = "stress.vertical"
+# 场景区与指标区默认分栏比例
+STRESS_MIDDLE_DEFAULT_RATIO = 0.6
+# 场景区最小宽度
+STRESS_SCENARIO_MIN_WIDTH = 260
+# 指标区最小宽度
+STRESS_METRIC_MIN_WIDTH = 180
+# 纵向分栏默认比例: 顶部区域结束位置与曲线区结束位置
+STRESS_VERTICAL_DEFAULT_RATIOS = (0.45, 0.72)
+# 顶部区域最小高度
+STRESS_TOP_MIN_HEIGHT = 140
+# 曲线区最小高度
+STRESS_CHART_MIN_HEIGHT = 60
+# 底部日志区最小高度
+STRESS_BOTTOM_MIN_HEIGHT = 80
+# 曲线画布默认高度
+CHART_DEFAULT_HEIGHT = 180
 
 
 def ParseParams(text):
@@ -159,6 +180,10 @@ class StressPanel(ModulePanel):
         self.m_last_sample_time = 0.0
         self.m_history = deque(maxlen=MAX_CHART_POINTS)
         self.m_tick = 0
+        self.m_split_store = CreateSplitStateStore(self.m_context.settings)
+        self.m_split_v = None
+        self.m_split_middle = None
+        self.m_log_panel = None
         # 界面是否处于"运行中", 不用读控件状态判断(ttk 的 ["state"] 返回 Tcl_Obj,
         # 和 "normal" 比较恒为 False, 会导致按钮永远恢复不了)
         self.m_ui_running = False
@@ -182,9 +207,12 @@ class StressPanel(ModulePanel):
         self.m_monitor.start()
 
     def Rebuild(self):
-        """按当前主题或配置重建面板"""
+        """按当前主题或配置重建面板, 保持原有显示状态"""
+        was_visible = bool(self.m_frame.winfo_manager())
         self.DestroyContent()
         self.Build()
+        if not was_visible:
+            self.m_frame.pack_forget()
 
     def DestroyContent(self):
         """清空面板控件与控件引用"""
@@ -198,37 +226,52 @@ class StressPanel(ModulePanel):
         self.m_codec = None
         self.m_runner = None
         self.m_startup_error = ""
+        self.m_split_v = None
+        self.m_split_middle = None
+        self.m_log_panel = None
 
     def ShowStartupError(self, message):
         """配置/协议不可用时的错误页"""
         self.m_startup_error = message
-        outer = ttk.Frame(self.m_frame, padding=12)
-        outer.pack(fill="both", expand=True)
-        ttk.Label(
-            outer, text="压测面板无法启动",
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold"),
-            foreground=self.m_theme["error"],
-        ).pack(anchor="w")
-        ttk.Label(
-            outer, text=message, wraplength=720, justify="left",
-        ).pack(anchor="w", pady=(6, 0))
-        ttk.Label(
-            outer, text="修复配置后使用“配置 → 重新加载配置”刷新",
-            foreground=self.m_theme["muted"],
-        ).pack(anchor="w", pady=(6, 0))
+        self.ShowErrorPage(
+            "压测面板无法启动", message,
+            "修复配置后使用“配置 → 重新加载配置”刷新",
+        )
 
     def BuildUi(self):
         """构建服务器参数, 场景, 指标, 曲线与日志"""
         outer = ttk.Frame(self.m_frame, padding=8)
         outer.pack(fill="both", expand=True)
-        outer.rowconfigure(2, weight=3)
-        outer.rowconfigure(4, weight=2)
+        outer.rowconfigure(0, weight=1)
         outer.columnconfigure(0, weight=1)
 
-        self.BuildServerFrame(outer, row=0)
-        self.BuildMiddle(outer, row=2)
-        self.BuildChart(outer, row=3)
-        self.BuildBottom(outer, row=4)
+        splitter = DraggableSplit(
+            outer, orient="vertical", theme=self.m_theme,
+            layout=self.m_theme["layout"], state_store=self.m_split_store,
+            state_key=STRESS_VERTICAL_STATE_KEY,
+        )
+        splitter.grid(row=0, column=0, sticky="nsew")
+        self.m_split_v = splitter
+
+        top = ttk.Frame(splitter)
+        top.rowconfigure(1, weight=1)
+        top.columnconfigure(0, weight=1)
+        self.BuildServerFrame(top, row=0)
+        self.BuildMiddle(top, row=1)
+        splitter.AddPane(
+            top, minsize=STRESS_TOP_MIN_HEIGHT, stretch=True
+        )
+
+        chart = self.BuildChart(splitter)
+        splitter.AddPane(
+            chart, minsize=STRESS_CHART_MIN_HEIGHT, stretch=False
+        )
+
+        bottom = self.BuildBottom(splitter)
+        splitter.AddPane(
+            bottom, minsize=STRESS_BOTTOM_MIN_HEIGHT, stretch=True
+        )
+        splitter.SetDefaultRatios(STRESS_VERTICAL_DEFAULT_RATIOS)
 
     def BuildServerFrame(self, parent, row):
         frame = ttk.LabelFrame(parent, text="服务器与运行参数", padding=8)
@@ -299,18 +342,26 @@ class StressPanel(ModulePanel):
         self.m_unique_check.Toggle()
 
     def BuildMiddle(self, parent, row):
-        container = ttk.Frame(parent)
-        container.grid(row=row, column=0, sticky="nsew", pady=(8, 0))
-        container.columnconfigure(0, weight=3)
-        container.columnconfigure(1, weight=2)
-        container.rowconfigure(0, weight=1)
+        splitter = DraggableSplit(
+            parent, orient="horizontal", theme=self.m_theme,
+            layout=self.m_theme["layout"], state_store=self.m_split_store,
+            state_key=STRESS_MIDDLE_STATE_KEY,
+        )
+        splitter.grid(row=row, column=0, sticky="nsew", pady=(8, 0))
+        self.m_split_middle = splitter
 
-        self.BuildScenarioFrame(container)
-        self.BuildMetricFrame(container)
+        scenario_frame = self.BuildScenarioFrame(splitter)
+        metric_frame = self.BuildMetricFrame(splitter)
+        splitter.AddPane(
+            scenario_frame, minsize=STRESS_SCENARIO_MIN_WIDTH, stretch=True
+        )
+        splitter.AddPane(
+            metric_frame, minsize=STRESS_METRIC_MIN_WIDTH, stretch=True
+        )
+        splitter.SetDefaultRatios((STRESS_MIDDLE_DEFAULT_RATIO,))
 
     def BuildScenarioFrame(self, container):
         scenario_frame = ttk.LabelFrame(container, text="场景(勾选并填人数)", padding=6)
-        scenario_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         scenario_frame.rowconfigure(0, weight=1)
         scenario_frame.columnconfigure(0, weight=1)
 
@@ -323,11 +374,7 @@ class StressPanel(ModulePanel):
         headers = ["启用", "场景", "说明", "人数", "间隔(s)", "参数(k=v,...)"]
         widths = {"count": 7, "interval": 8, "params": 34}
         # 表头字号与 GUI 表格保持一致: 比正文小两号加粗
-        header_font = (
-            self.m_theme["font_family"],
-            max(8, self.m_theme["font_size"] - 2),
-            "bold",
-        )
+        header_font = HeaderFont(self.m_theme)
         for index, title in enumerate(headers):
             label = ttk.Label(body, text=title, font=header_font)
             label.grid(row=0, column=index, sticky="w", padx=4, pady=(0, 4))
@@ -349,10 +396,10 @@ class StressPanel(ModulePanel):
         )
         # 场景行创建完再绑定滚轮, 鼠标停在任意一行都能滚动
         scenario_scroll.BindWheelTree()
+        return scenario_frame
 
     def BuildMetricFrame(self, container):
         metric_frame = ttk.LabelFrame(container, text="实时指标", padding=6)
-        metric_frame.grid(row=0, column=1, sticky="nsew")
         metric_frame.rowconfigure(0, weight=1)
         metric_frame.columnconfigure(0, weight=1)
 
@@ -363,9 +410,7 @@ class StressPanel(ModulePanel):
         metric_body.columnconfigure(1, weight=1)
 
         self.m_metric_vars = {}
-        metric_font = (
-            self.m_theme["log_font_family"], self.m_theme["log_font_size"]
-        )
+        metric_font = LogFont(self.m_theme)
         metric_rows = [
             ("online", "在线 / 目标"),
             ("login", "登录 成功 / 失败"),
@@ -401,16 +446,18 @@ class StressPanel(ModulePanel):
             sticky="w", pady=(8, 0),
         )
         metric_scroll.BindWheelTree()
+        return metric_frame
 
-    def BuildChart(self, parent, row):
+    def BuildChart(self, parent):
         frame = ttk.LabelFrame(parent, text="曲线(在线数 / 发送 QPS)", padding=4)
-        frame.grid(row=row, column=0, sticky="nsew", pady=(8, 0))
-        self.m_canvas = ThemeCanvas(tk.Canvas(frame, height=180), self.m_theme)
+        self.m_canvas = ThemeCanvas(
+            tk.Canvas(frame, height=CHART_DEFAULT_HEIGHT), self.m_theme
+        )
         self.m_canvas.pack(fill="both", expand=True)
+        return frame
 
-    def BuildBottom(self, parent, row):
+    def BuildBottom(self, parent):
         frame = ttk.Frame(parent)
-        frame.grid(row=row, column=0, sticky="nsew", pady=(8, 0))
         frame.rowconfigure(1, weight=1)
         frame.columnconfigure(0, weight=1)
 
@@ -435,18 +482,13 @@ class StressPanel(ModulePanel):
         log_frame.rowconfigure(0, weight=1)
         log_frame.columnconfigure(0, weight=1)
 
-        self.m_log_text = tk.Text(
-            log_frame, height=10, wrap="none",
-            font=(self.m_theme["log_font_family"], self.m_theme["log_font_size"]),
+        self.m_log_panel = ScrolledText(
+            log_frame, self.m_theme, height=10, wrap="none",
         )
-        ThemeText(self.m_log_text, self.m_theme)
-        self.m_log_text.grid(row=0, column=0, sticky="nsew")
-        scroll = ttk.Scrollbar(
-            log_frame, orient="vertical", command=self.m_log_text.yview
-        )
-        scroll.grid(row=0, column=1, sticky="ns")
-        self.m_log_text.configure(yscrollcommand=scroll.set)
+        self.m_log_panel.grid(row=0, column=0, sticky="nsew")
+        self.m_log_text = self.m_log_panel.m_text
         self.ApplyLogTags()
+        return frame
 
     def ApplyLogTags(self):
         self.m_log_text.tag_configure("WARN", foreground=self.m_theme["warning"])
@@ -471,18 +513,18 @@ class StressPanel(ModulePanel):
         if self.m_startup_error:
             self.Rebuild()
             return
-        ThemeText(self.m_log_text, theme)
-        self.m_log_text.configure(
-            font=(theme["log_font_family"], theme["log_font_size"])
-        )
+        if self.m_log_panel is not None:
+            self.m_log_panel.SetTheme(theme)
+        if self.m_split_v is not None:
+            self.m_split_v.ApplyTheme(theme)
+        if self.m_split_middle is not None:
+            self.m_split_middle.ApplyTheme(theme)
         ThemeCanvas(self.m_canvas, theme)
         self.ApplyLogTags()
-        header_font = (
-            theme["font_family"], max(8, theme["font_size"] - 2), "bold"
-        )
+        header_font = HeaderFont(theme)
         for label in self.m_header_labels:
             label.configure(font=header_font)
-        metric_font = (theme["log_font_family"], theme["log_font_size"])
+        metric_font = LogFont(theme)
         for label in self.m_metric_labels:
             label.configure(font=metric_font)
         for check in self.m_checks:
@@ -532,8 +574,8 @@ class StressPanel(ModulePanel):
     def CanClose(self):
         if self.m_runner is None or not self.m_runner.is_running:
             return True
-        return messagebox.askyesno(
-            "退出", "压测仍在运行, 确定退出并停止压测吗?", parent=self.DialogParent()
+        return self.ConfirmDialog(
+            "退出", "压测仍在运行, 确定退出并停止压测吗?"
         )
 
     def OnClose(self):
@@ -550,9 +592,8 @@ class StressPanel(ModulePanel):
         """读回上次的地址/端口与历史目标, 读不到就用默认值"""
         state = {"host": "127.0.0.1", "port": "3723", "targets": []}
         try:
-            with open(self.m_config["state_file"], "r", encoding="utf-8") as handler:
-                saved = json.load(handler)
-        except (OSError, ValueError):
+            saved = LoadJson(self.m_config["state_file"], ConfigError, "压测界面状态")
+        except ConfigError:
             return state
         if not isinstance(saved, dict):
             return state
@@ -583,9 +624,7 @@ class StressPanel(ModulePanel):
             "targets": [list(target) for target in self.m_targets],
         }
         try:
-            os.makedirs(os.path.dirname(self.m_config["state_file"]), exist_ok=True)
-            with open(self.m_config["state_file"], "w", encoding="utf-8") as handler:
-                json.dump(data, handler, ensure_ascii=False, indent=2)
+            WriteJson(self.m_config["state_file"], data, indent=2)
         except OSError as error:
             self.m_runner.log("WARN", "保存界面状态失败: %r" % (error,))
 
@@ -625,9 +664,7 @@ class StressPanel(ModulePanel):
         port = self.m_port_var.get().strip()
         target = (host, port)
         if target not in self.m_targets:
-            messagebox.showinfo(
-                "提示", "%s:%s 不在历史记录里" % (host, port), parent=self.DialogParent()
-            )
+            self.InfoDialog("提示", "%s:%s 不在历史记录里" % (host, port))
             return
         self.m_targets.remove(target)
         self.RefreshTargetChoices()
@@ -638,9 +675,7 @@ class StressPanel(ModulePanel):
     def CollectSpec(self):
         groups = [group for group in (row.ToGroupSpec() for row in self.m_rows) if group]
         if not groups:
-            messagebox.showwarning(
-                "提示", "请至少勾选一个场景并填写人数", parent=self.DialogParent()
-            )
+            self.WarningDialog("提示", "请至少勾选一个场景并填写人数")
             return None
 
         try:
@@ -658,9 +693,7 @@ class StressPanel(ModulePanel):
                 groups=groups,
             )
         except ValueError as error:
-            messagebox.showerror(
-                "参数错误", "请输入合法数字: %s" % error, parent=self.DialogParent()
-            )
+            self.ErrorDialog("参数错误", "请输入合法数字: %s" % error)
             return None
         return spec
 
@@ -676,7 +709,7 @@ class StressPanel(ModulePanel):
         # 压测要同时开上千个连接, 先把 fd 上限抬高
         RaiseNoFileLimit(self.m_console)
         if not self.m_runner.start(spec):
-            messagebox.showerror("启动失败", "压测已在运行", parent=self.DialogParent())
+            self.ErrorDialog("启动失败", "压测已在运行")
             return
         self.RememberTarget(spec.host, str(spec.port))
         self.m_ui_running = True
@@ -698,11 +731,10 @@ class StressPanel(ModulePanel):
         snapshot = self.m_runner.snapshot()
         spec = self.m_runner.spec
         if spec is None:
-            messagebox.showwarning("提示", "还没有压测数据", parent=self.DialogParent())
+            self.WarningDialog("提示", "还没有压测数据")
             return
 
         report_dir = self.m_config["report_dir"]
-        os.makedirs(report_dir, exist_ok=True)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         path = os.path.join(report_dir, "report_%s.json" % stamp)
         report = {
@@ -719,15 +751,12 @@ class StressPanel(ModulePanel):
             "series": self.m_runner.series_snapshot(),
             "logs": self.m_runner.log_lines(0)[0],
         }
-        with open(path, "w", encoding="utf-8") as handler:
-            json.dump(report, handler, ensure_ascii=False, indent=2)
+        WriteJson(path, report, indent=2)
 
         summary_path = path.replace(".json", ".txt")
-        with open(summary_path, "w", encoding="utf-8") as handler:
+        with open(summary_path, "w", encoding="utf-8", newline="\n") as handler:
             handler.write(self.BuildTextSummary(spec, snapshot))
-        messagebox.showinfo(
-            "导出完成", "已保存:\n%s\n%s" % (path, summary_path), parent=self.DialogParent()
-        )
+        self.InfoDialog("导出完成", "已保存:\n%s\n%s" % (path, summary_path))
 
     def BuildTextSummary(self, spec, snapshot):
         counters = snapshot.get("counters", {})

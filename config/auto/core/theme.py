@@ -86,6 +86,46 @@ THEMES = {
     "vscode-light": VSCODE_LIGHT,
 }
 
+# 最小字号, 防止配置字号较小加减后变成不可读字号
+MIN_FONT_SIZE = 8
+
+
+def ThemeFont(theme, size_key="font_size", delta=0, bold=False, family_key="font_family"):
+    """按主题构造 Tk 字体元组, 统一处理字号下限与加粗标记"""
+    family = theme[family_key]
+    size = max(MIN_FONT_SIZE, int(theme[size_key]) + delta)
+    if bold:
+        return (family, size, "bold")
+    return (family, size)
+
+
+def BodyFont(theme, delta=0, bold=False):
+    """正文字体, 可按相对字号偏移与加粗标记微调"""
+    return ThemeFont(theme, delta=delta, bold=bold)
+
+
+def TitleFont(theme, delta=0):
+    """标题字体, 默认加粗"""
+    return ThemeFont(theme, delta=delta, bold=True)
+
+
+def HeaderFont(theme):
+    """表头字体, 比正文小两号并加粗"""
+    return ThemeFont(theme, delta=-2, bold=True)
+
+
+def LogFont(theme, bold=False):
+    """日志与指标等宽字体"""
+    return ThemeFont(
+        theme, size_key="log_font_size",
+        family_key="log_font_family", bold=bold,
+    )
+
+
+def ModuleListFont(theme):
+    """左侧模块列表字体"""
+    return ThemeFont(theme, size_key="module_list_font_size")
+
 
 def ReadLayout(settings):
     """读取窗口尺寸与布局参数, 字段必须存在于配置副本"""
@@ -179,7 +219,7 @@ def ApplyTkTheme(root, theme):
         darkcolor=theme["border"],
         troughcolor=theme["panel_bg"],
         focuscolor=theme["accent"],
-        font=(theme["font_family"], theme["font_size"]),
+        font=BodyFont(theme),
     )
     style.configure("TFrame", background=theme["window_bg"])
     style.configure("TLabelframe", background=theme["window_bg"],

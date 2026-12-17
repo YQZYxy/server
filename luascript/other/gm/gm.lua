@@ -25,9 +25,9 @@ EventManager.RegisterListener(EventManager.cpp_OnGmCommand, function(event_data)
 	local duration = (Utils.NowUs() - start_us) / 1000 -- 转换为毫秒
 
 	if success then
-		LOG_INFO("耗时:%.2fms 命令执行: %s - %s ", duration, command, result or "完成")
+		LOG_INFO("cost:%.2fms command exec: %s - %s ", duration, command, result or "done")
 	else
-		LOG_WARN("耗时:%.2fms 指令失败: %s - %s ", duration, command, result or "未知错误")
+		LOG_WARN("cost:%.2fms command failed: %s - %s ", duration, command, result or "unknown error")
 	end
 
 	M.SendMsg(uid, netid, command, success, result)
@@ -38,7 +38,7 @@ function M.RegisterCommand(command_name, description, handler_func)
 	local command_name_lower = string.lower(command_name)
 	
 	if M.m_commands[command_name_lower] then
-		LOG_WARN("命令已存在，覆盖: " .. command_name)
+		LOG_WARN("command already exists, override: " .. command_name)
 	end
 	
 	M.m_commands[command_name_lower] = {

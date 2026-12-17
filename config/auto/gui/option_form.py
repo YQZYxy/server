@@ -12,6 +12,7 @@ from tkinter import filedialog
 
 from ..core.errors import ScriptError
 from ..core.menu import PersistOptionValues
+from ..core.theme import BodyFont
 from .widgets import (
     Checkbox,
     FileListBox,
@@ -46,7 +47,7 @@ class OptionFormMixin(object):
                 parent,
                 text=summary,
                 foreground=self.m_theme["muted"],
-                font=(self.m_theme["font_family"], max(8, self.m_theme["font_size"] - 1)),
+                font=BodyFont(self.m_theme, delta=-1),
             )
             summary_label.pack(side="left", anchor="w", padx=(6, 0))
             labels.append(summary_label)
@@ -454,8 +455,8 @@ class OptionFormMixin(object):
         if self.m_list_frame is None or not self.m_list_frame.winfo_exists():
             return
         try:
-            total_height = self.m_split_v.winfo_height()
-            sash_x, sash_y = self.m_split_v.sash_coord(0)
+            total_height = self.m_split_v.TrackLength()
+            sash_position = self.m_split_v.SashPosition(0)
             list_height = self.m_list_frame.winfo_height()
         except self.m_tk.TclError:
             return
@@ -465,12 +466,12 @@ class OptionFormMixin(object):
         if list_height >= self.m_layout["list_min_height"]:
             return
 
-        log_height = total_height - sash_y - self.m_layout["splitter_width"]
+        log_height = total_height - sash_position - self.m_split_v.SashWidth()
         movable = max(0, log_height - self.m_layout["splitter_min_log"])
         move = min(self.m_layout["list_min_height"] - list_height, movable)
         if move <= 0:
             return
-        self.m_split_v.sash_place(0, sash_x, sash_y + move)
+        self.m_split_v.MoveSash(0, move)
 
     def ScheduleListSettle(self):
         """等布局稳定后再检查列表可见高度"""

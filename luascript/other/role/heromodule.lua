@@ -88,7 +88,7 @@ end
 function M.Init(role)
     local data = M.MutableHeroData(role)
     if not data then
-        LOG_ERROR("获取英雄数据失败 uid:%d", role.uid)
+        LOG_ERROR("failed to get hero data uid:%d", role.uid)
         return false
     end
     if not M.GetOwnedHero(role, DEFAULT_HERO_ID) then
@@ -116,7 +116,7 @@ function M.CreateDefaultHero(role)
     end
     local config = Hero.GetHeroConfig(DEFAULT_HERO_ID)
     if not config then
-        LOG_ERROR("默认英雄配置不存在 hero_id:%d", DEFAULT_HERO_ID)
+        LOG_ERROR("default hero config not exists hero_id:%d", DEFAULT_HERO_ID)
         return nil
     end
     local hero_data = {
@@ -141,12 +141,12 @@ function M.CreateHero(role, hero_id)
         return nil
     end
     if M.FindHeroInList(data.hero.heroes, hero_id) then
-        LOG_WARN("英雄已存在 uid:%d, hero_id:%d", role.uid, hero_id)
+        LOG_WARN("hero already exists uid:%d, hero_id:%d", role.uid, hero_id)
         return nil
     end
     local config = Hero.GetHeroConfig(hero_id)
     if not config then
-        LOG_ERROR("英雄配置不存在 hero_id:%d", hero_id)
+        LOG_ERROR("hero config not exists hero_id:%d", hero_id)
         return nil
     end
     local hero_data = {
@@ -171,12 +171,12 @@ function M.AddHeroExp(role, hero_id, add_exp)
     end
     local data = M.MutableHeroData(role)
     if not data then
-        LOG_ERROR("获取英雄数据失败 uid:%d", role.uid)
+        LOG_ERROR("failed to get hero data uid:%d", role.uid)
         return
     end
     local hero_data = M.FindHeroInList(data.hero.heroes, hero_id)
     if not hero_data then
-        LOG_ERROR("英雄不存在 uid:%d, hero_id:%d", role.uid, hero_id)
+        LOG_ERROR("hero not exists uid:%d, hero_id:%d", role.uid, hero_id)
         return
     end
     hero_data.exp = (hero_data.exp or 0) + add_exp
@@ -195,10 +195,10 @@ function M.HeroLevelUp(role, hero_data)
     local exp_to_next = M.CalcHeroExpToNextLevel(hero_data.hero_id, hero_data.level)
     hero_data.exp = hero_data.exp - exp_to_next
     hero_data.level = hero_data.level + 1
-    LOG_INFO("英雄升级 uid:%d, hero_id:%d, Lv.%d -> Lv.%d, name:%s",
+    LOG_INFO("hero level up uid:%d, hero_id:%d, Lv.%d -> Lv.%d, name:%s",
         role.uid, hero_data.hero_id,
         hero_data.level - 1, hero_data.level,
-        config.name or "未知")
+        config.name or "unknown")
     if EventManager then
         EventManager.TriggerEvent(EventManager.lua_OnHeroLevelUp, {
             role = role,
@@ -234,14 +234,14 @@ function M.DecomposeHero(role, hero_id)
         return false
     end
     if not M.FindHeroInList(data.hero.heroes, hero_id) then
-        LOG_WARN("英雄不存在 uid:%d, hero_id:%d", role.uid, hero_id)
+        LOG_WARN("hero not exists uid:%d, hero_id:%d", role.uid, hero_id)
         return false
     end
     -- 检查是否上阵
     for _, lineup in ipairs(data.lineup.lineups or {}) do
         for _, hid in ipairs(lineup.hero_ids or {}) do
             if hid == hero_id then
-                LOG_WARN("英雄正在上阵中,不可分解 uid:%d, hero_id:%d, lineup:%s",
+                LOG_WARN("hero is deployed, cannot decompose uid:%d, hero_id:%d, lineup:%s",
                     role.uid, hero_id, tostring(lineup.battle_type))
                 return false
             end
@@ -256,8 +256,8 @@ function M.DecomposeHero(role, hero_id)
             break
         end
     end
-    LOG_INFO("英雄分解 uid:%d, hero_id:%d, name:%s",
-        role.uid, hero_id, config and config.name or "未知")
+    LOG_INFO("hero decompose uid:%d, hero_id:%d, name:%s",
+        role.uid, hero_id, config and config.name or "unknown")
     return true
 end
 
@@ -271,23 +271,23 @@ end
 -- 设置 MMO 出战英雄 只影响下次进入场景
 function M.SetMmoHero(role, hero_id)
     if not role then
-        LOG_ERROR("设置MMO出战英雄失败, 角色为空")
+        LOG_ERROR("set mmo battle hero failed, role is empty")
         return false
     end
     local hero_data = M.GetOwnedHero(role, hero_id)
     if not hero_data then
-        LOG_ERROR("设置MMO出战英雄失败, 未拥有该英雄 uid:%d hero_id:%d", role.uid, hero_id)
+        LOG_ERROR("set mmo battle hero failed, hero not owned uid:%d hero_id:%d", role.uid, hero_id)
         return false
     end
 
     local base_info = GLO.RoleData.MutableBaseInfo(role.uid)
     if not base_info then
-        LOG_ERROR("设置MMO出战英雄失败, 取不到角色数据 uid:%d", role.uid)
+        LOG_ERROR("set mmo battle hero failed, cannot get role data uid:%d", role.uid)
         return false
     end
 
     base_info.hero_id = hero_id
-    LOG_INFO("角色 %d 切换MMO出战英雄 hero_id:%d", role.uid, hero_id)
+    LOG_INFO("role %d switch mmo battle hero hero_id:%d", role.uid, hero_id)
     return true
 end
 
@@ -346,7 +346,7 @@ end
 function M.CreateBattleHeroes(role, battle_type)
     local hero_ids = M.GetLineupHeroIds(role, battle_type)
     if not hero_ids or #hero_ids == 0 then
-        LOG_WARN("阵容为空,使用默认英雄 uid:%d, battle_type:%s",
+        LOG_WARN("lineup is empty, use default hero uid:%d, battle_type:%s",
             role.uid, battle_type or "unknown")
         hero_ids = {DEFAULT_HERO_ID}
     end
@@ -366,10 +366,10 @@ function M.CreateBattleHeroes(role, battle_type)
             if hero then
                 table.insert(heroes, hero)
             else
-                LOG_ERROR("创建英雄战斗实例失败 hero_id:%d", hero_id)
+                LOG_ERROR("create hero battle instance failed hero_id:%d", hero_id)
             end
         elseif 0 ~= hero_id then
-            LOG_ERROR("英雄数据不存在,跳过 hero_id:%d", hero_id)
+            LOG_ERROR("hero data not exists, skip hero_id:%d", hero_id)
         end
     end
 
@@ -461,11 +461,11 @@ end)
 -- 阵容变更请求
 GLO.MsgManager.RegisterMsg(GLO.MHT.MHT_SYNC_LINEUP_UPDATE_CS, function(netid, role, msg_data)
     if not role then
-        LOG_ERROR("处理阵容变更消息失败: 无角色")
+        LOG_ERROR("handle lineup update message failed: no role")
         return
     end
     if not msg_data then
-        LOG_ERROR("阵容变更消息数据为空")
+        LOG_ERROR("lineup update message data is empty")
         return
     end
 
@@ -476,7 +476,7 @@ GLO.MsgManager.RegisterMsg(GLO.MHT.MHT_SYNC_LINEUP_UPDATE_CS, function(netid, ro
     -- 应用阵容变更
     local success = M.SetLineup(role, battle_type, slot, hero_ids)
     if not success then
-        LOG_WARN("阵容变更失败 uid=%d, battle_type=%s, slot=%d", role.uid, tostring(battle_type), slot)
+        LOG_WARN("lineup update failed uid=%d, battle_type=%s, slot=%d", role.uid, tostring(battle_type), slot)
     end
 
     -- 构建阵容同步数据

@@ -1,53 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""端口申请、JSON 读取/合并/继承展开、链接安全删除."""
+"""JSON 读取/合并/继承展开与链接安全删除."""
 
-import copy
-import json
 import os
-import socket
 
 from ....core.errors import ModuleError
-
-
-def FindFreePort():
-    """向系统申请一个空闲端口, 用于隔离验证"""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind(("127.0.0.1", 0))
-        return int(sock.getsockname()[1])
-
-
-def FindFreePorts(count):
-    """申请多个互不重复的空闲端口"""
-    ports = []
-    while len(ports) < count:
-        port = FindFreePort()
-        if port not in ports:
-            ports.append(port)
-    return ports
-
-
-def ReadJson(path):
-    """读取 JSON, 失败时带路径报错"""
-    try:
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            return json.load(handle)
-    except json.JSONDecodeError as error:
-        raise ModuleError("JSON 格式错误: %s (%s)" % (path, error)) from error
-    except OSError as error:
-        raise ModuleError("读取 JSON 失败: %s (%s)" % (path, error)) from error
-
-
-def MergeJson(base, overlay):
-    """与 ConfigInheritance::MergeJson 保持一致: 对象递归合并, 其它类型整体覆盖"""
-    if isinstance(base, dict) and isinstance(overlay, dict):
-        for key, value in overlay.items():
-            if key in base:
-                base[key] = MergeJson(base[key], value)
-            else:
-                base[key] = copy.deepcopy(value)
-        return base
-    return copy.deepcopy(overlay)
+from ....core.file_utils import LoadJson, MergeJson
 
 
 def LoadConfigTree(path, depth=0):
@@ -55,7 +13,7 @@ def LoadConfigTree(path, depth=0):
     if depth > 8:
         raise ModuleError("配置 extends 继承层级过深: %s" % path)
 
-    data = ReadJson(path)
+    data = LoadJson(path, ModuleError, "配置")
     if not isinstance(data, dict):
         raise ModuleError("配置根节点必须是对象: %s" % path)
 

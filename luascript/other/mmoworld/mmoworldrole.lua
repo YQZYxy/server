@@ -23,13 +23,13 @@ end
 local function BuildMmoHero(role)
     local base_info = GLO.RoleData.GetBaseInfo(role.uid)
     if not base_info then
-        LOG_ERROR("MMO取角色基础数据失败 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO get role base data failed uid:" .. tostring(role.uid))
         return nil
     end
 
     local snapshot = GLO.RoleBattleSnapshot.SnapshotRef(role)
     if not snapshot then
-        LOG_ERROR("MMO取角色战斗快照失败 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO get role battle snapshot failed uid:" .. tostring(role.uid))
         return nil
     end
 
@@ -38,7 +38,7 @@ local function BuildMmoHero(role)
         local hero_ids = GLO.RoleBattleSnapshot.GetLineupHeroIds(snapshot,
             GLO.BattleDef.BattleType.MAIN_BATTLE, 0)
         if not hero_ids or #hero_ids == 0 then
-            LOG_ERROR("MMO绑定出战英雄失败, 主战阵容为空 uid:" .. tostring(role.uid))
+            LOG_ERROR("MMO bind battle hero failed, main battle lineup is empty uid:" .. tostring(role.uid))
             return nil
         end
         hero_id = hero_ids[1]
@@ -47,17 +47,17 @@ local function BuildMmoHero(role)
         if writable_base_info then
             writable_base_info.hero_id = hero_id
         end
-        LOG_INFO("角色 %d 首次绑定MMO出战英雄 hero_id:%d", role.uid, hero_id)
+        LOG_INFO("role %d bind mmo battle hero for the first time hero_id:%d", role.uid, hero_id)
     end
 
     local hero_data = GLO.RoleBattleSnapshot.FindHero(snapshot, hero_id)
     if not hero_data then
-        LOG_ERROR("MMO出战英雄不在角色数据中 uid:" .. tostring(role.uid)
+        LOG_ERROR("MMO battle hero not in role data uid:" .. tostring(role.uid)
             .. " hero_id:" .. tostring(hero_id))
         return nil
     end
     if not hero_data.level or hero_data.level <= 0 then
-        LOG_ERROR("MMO出战英雄等级无效 uid:" .. tostring(role.uid)
+        LOG_ERROR("MMO battle hero level invalid uid:" .. tostring(role.uid)
             .. " hero_id:" .. tostring(hero_id))
         return nil
     end
@@ -68,7 +68,7 @@ local function BuildMmoHero(role)
         attr_pairs[#attr_pairs + 1] = { attr_id = attr_id, value = value }
     end
     if #attr_pairs == 0 then
-        LOG_ERROR("MMO出战英雄属性为空 uid:" .. tostring(role.uid)
+        LOG_ERROR("MMO battle hero attributes are empty uid:" .. tostring(role.uid)
             .. " hero_id:" .. tostring(hero_id))
         return nil
     end
@@ -131,7 +131,7 @@ local function SaveScenePosition(role_uid, scene_id, x, y, z)
     end
     local mmo_data = MutableMmoArchive(role_uid)
     if not mmo_data then
-        LOG_ERROR("MMO保存场景失败, 取不到角色MMO数据 uid:" .. tostring(role_uid))
+        LOG_ERROR("MMO save scene failed, cannot get role mmo data uid:" .. tostring(role_uid))
         return
     end
     if not mmo_data.scenes then
@@ -231,7 +231,7 @@ end
 -- 场景不可用时把客户端送回角色应当所在的场景
 local function SendSceneKick(role_uid, reason)
     local scene_id, line_id = ResolveOwnScene(role_uid)
-    LOG_WARN("通知客户端切换场景 uid:" .. tostring(role_uid)
+    LOG_WARN("notify client to switch scene uid:" .. tostring(role_uid)
         .. " scene:" .. tostring(scene_id) .. " reason:" .. tostring(reason))
     Protobuf.SendMsgToUid(role_uid, MHT.MHT_SCENE_KICK_SC, {
         scene_id = scene_id,
@@ -259,7 +259,7 @@ local function OnRoleMmoEvent(event_data)
     elseif event_type == MmoDef.EVENT_SETTLE then
         local role = GLO.RoleManager.GetRole(event_data.role_uid)
         if not role then
-            LOG_ERROR("MMO结算失败, 角色不在线 uid:" .. tostring(event_data.role_uid))
+            LOG_ERROR("MMO settle failed, role not online uid:" .. tostring(event_data.role_uid))
             return
         end
         GLO.HeroModule.AddHeroExp(role, event_data.hero_id, event_data.value)
@@ -268,14 +268,14 @@ end
 
 local function OnEnterScene(netid, role, msg_data)
     if not role then
-        LOG_WARN("MMO进入场景失败, 角色未绑定连接 netid:" .. tostring(netid))
+        LOG_WARN("MMO enter scene failed, role has no bound connection netid:" .. tostring(netid))
         return
     end
 
     -- 正在申请迁出: 场景归属还没确定 忽略客户端基于旧状态发起的进场
     -- 迁移完成后服务端会补场景同步 这里直接放行会把角色错误地拉回归属服场景
     if role:IsApplying() then
-        LOG_WARN("MMO进场忽略, 角色正在申请迁出 uid:" .. tostring(role.uid))
+        LOG_WARN("MMO enter ignored, role is applying for migration out uid:" .. tostring(role.uid))
         return
     end
 
@@ -287,7 +287,7 @@ local function OnEnterScene(netid, role, msg_data)
     local enter_info = cpp_CrossEnterInfo(role.uid)
     if enter_info then
         if enter_info.scene_id <= 0 then
-            LOG_ERROR("托管角色进入场景失败, 托管会话场景无效 uid:" .. tostring(role.uid))
+            LOG_ERROR("hosting role enter scene failed, hosting session scene invalid uid:" .. tostring(role.uid))
             return
         end
         scene_id = enter_info.scene_id
@@ -302,7 +302,7 @@ local function OnEnterScene(netid, role, msg_data)
             -- 都没有才落到地图的安全区
             local safe_pos = cpp_MmoGetSafePosition(scene_id)
             if not safe_pos then
-                LOG_ERROR("托管角色进入场景失败, 地图安全区不存在 uid:" .. tostring(role.uid)
+                LOG_ERROR("hosting role enter scene failed, map safe area not exists uid:" .. tostring(role.uid)
                     .. " scene:" .. tostring(scene_id))
                 return
             end
@@ -327,7 +327,7 @@ local function OnEnterScene(netid, role, msg_data)
         local need_cross_scene = (scene_config ~= nil and scene_config.is_cross == true)
         if not scene_config or need_cross_scene ~= host_side then
             -- 客户端场景状态与角色实际托管节点不一致 属可恢复的纠正路径
-            LOG_WARN("MMO进入场景纠正, 场景不属于当前节点 uid:" .. tostring(role.uid)
+            LOG_WARN("MMO enter scene correction, scene does not belong to current node uid:" .. tostring(role.uid)
                 .. " scene:" .. tostring(scene_id) .. " host:" .. tostring(host_side))
             SendSceneKick(role.uid, "场景归属已变更")
             return
@@ -350,7 +350,7 @@ local function OnEnterScene(netid, role, msg_data)
             -- 只有异常情况拿不到坐标时才落到地图配置的安全区
             local safe_pos = cpp_MmoGetSafePosition(scene_id)
             if not safe_pos then
-                LOG_ERROR("MMO进入场景失败, 地图安全区不存在 uid:" .. tostring(role.uid)
+                LOG_ERROR("MMO enter scene failed, map safe area not exists uid:" .. tostring(role.uid)
                     .. " scene:" .. tostring(scene_id))
                 return
             end
@@ -367,15 +367,15 @@ local function OnEnterScene(netid, role, msg_data)
         end
     end
     if scene_id == 0 then
-        LOG_ERROR("MMO进入场景失败, 场景id无效 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO enter scene failed, invalid scene id uid:" .. tostring(role.uid))
         return
     end
-    LOG_INFO("MMO落点 uid:%d scene:%d line:%d pos:(%.2f,%.2f)",
+    LOG_INFO("MMO landing point uid:%d scene:%d line:%d pos:(%.2f,%.2f)",
         role.uid, scene_id, line_id, x, y)
 
     local hero = BuildMmoHero(role)
     if not hero then
-        LOG_ERROR("MMO进入场景失败, 出战英雄数据无效 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO enter scene failed, battle hero data invalid uid:" .. tostring(role.uid))
         return
     end
 
@@ -391,20 +391,20 @@ local function OnEnterScene(netid, role, msg_data)
     })
 
     if not ok then
-        LOG_ERROR("进入场景失败 uid:" .. tostring(role.uid))
+        LOG_ERROR("enter scene failed uid:" .. tostring(role.uid))
         return
     end
 
     -- 回一份自己的真实状态
     local self_info = MmoWorld.GetRole(role.uid)
     if not self_info then
-        LOG_ERROR("MMO进入场景后取不到角色状态 uid:" .. tostring(role.uid))
+        LOG_ERROR("cannot get role state after MMO enter scene uid:" .. tostring(role.uid))
         return
     end
     -- 落点以场景内的实际坐标为准: 地图配置改动后 EnterWorld 会把不可走的落点重定位到可走格
     local live_pos = cpp_MmoGetRolePosition(role.uid)
     if not live_pos then
-        LOG_ERROR("MMO进入场景后取不到角色坐标 uid:" .. tostring(role.uid))
+        LOG_ERROR("cannot get role coordinate after MMO enter scene uid:" .. tostring(role.uid))
         return
     end
 
@@ -470,11 +470,11 @@ local function OnMove(netid, role, msg_data)
     end
     local pos = msg_data.pos
     if not pos or pos.x == nil or pos.y == nil or pos.z == nil then
-        LOG_ERROR("MMO移动失败, 坐标缺失 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO move failed, coordinate missing uid:" .. tostring(role.uid))
         return
     end
     if not msg_data.speed or msg_data.speed <= 0 then
-        LOG_ERROR("MMO移动失败, 速度无效 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO move failed, invalid speed uid:" .. tostring(role.uid))
         return
     end
     MmoWorld.Move(role.uid, pos.x, pos.y, pos.z, msg_data.speed)
@@ -487,7 +487,7 @@ local function OnStopMove(netid, role, msg_data)
     end
     local pos = msg_data.pos
     if not pos or pos.x == nil or pos.y == nil or pos.z == nil then
-        LOG_ERROR("MMO停止移动失败, 坐标缺失 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO stop move failed, coordinate missing uid:" .. tostring(role.uid))
         return
     end
     MmoWorld.Move(role.uid, pos.x, pos.y, pos.z, 0)
@@ -502,7 +502,7 @@ local function OnAttack(netid, role, msg_data)
     end
     local target_uid = GetOwnerUid(msg_data.target_obj_id)
     if not target_uid or target_uid <= 0 then
-        LOG_ERROR("MMO攻击失败, 目标不存在 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO attack failed, target not exists uid:" .. tostring(role.uid))
         return
     end
     MmoWorld.Attack(role.uid, target_uid)
@@ -514,7 +514,7 @@ local function OnCastSkill(netid, role, msg_data)
     end
     local target_uid = GetOwnerUid(msg_data.target_obj_id)
     if not target_uid or target_uid <= 0 then
-        LOG_ERROR("MMO技能失败, 目标不存在 uid:" .. tostring(role.uid))
+        LOG_ERROR("MMO skill failed, target not exists uid:" .. tostring(role.uid))
         return
     end
     MmoWorld.CastSkill(role.uid, msg_data.skill_id, target_uid)
@@ -523,7 +523,7 @@ end
 -- 归属服: 客户端申请进入场景
 local function OnSceneEnterRequest(netid, role, msg_data)
     if not role then
-        LOG_WARN("进入场景失败, 角色未绑定连接 netid:" .. tostring(netid))
+        LOG_WARN("enter scene failed, role has no bound connection netid:" .. tostring(netid))
         return
     end
 
@@ -533,7 +533,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
     end
     local scene_config = scene_id > 0 and cpp_MmoGetSceneConfig(scene_id) or nil
     if not scene_config then
-        LOG_ERROR("进入场景失败, 场景不存在 uid:" .. tostring(role.uid)
+        LOG_ERROR("enter scene failed, scene not exists uid:" .. tostring(role.uid)
             .. " scene:" .. tostring(scene_id))
         Protobuf.SendMsgToUid(role.uid, MHT.MHT_SCENE_ENTER_SC,
             { success = false, error = "场景不存在" })
@@ -567,7 +567,7 @@ local function OnSceneEnterRequest(netid, role, msg_data)
         end
     end
 
-    LOG_INFO("申请进入场景 uid:%d scene:%d(%s) activity:%d",
+    LOG_INFO("apply enter scene uid:%d scene:%d(%s) activity:%d",
         role.uid, scene_id, scene_config.name, activity_id)
 
     if not scene_config.is_cross then
@@ -593,7 +593,7 @@ end
 -- 当前节点: 客户端申请退出跨服场景 结算与迁回由 C++ 完成
 local function OnSceneLeaveRequest(netid, role, msg_data)
     if not role then
-        LOG_WARN("退出场景失败, 角色未绑定连接 netid:" .. tostring(netid))
+        LOG_WARN("leave scene failed, role has no bound connection netid:" .. tostring(netid))
         return
     end
 

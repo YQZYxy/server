@@ -8,42 +8,44 @@ import shutil
 import time
 
 from ....core.errors import ModuleError
-from ....core.instance_choices import LogicChoiceGroups
-from ....core.instances import InstanceChoiceTips, SERVER_LOGIC, LoadTargets
+from ....core.file_utils import LoadJson, MergeJson, WriteJson
+from ....core.instance_choices import InstanceChoiceGroups
+from ....core.instances import (
+    InstanceChoiceTips,
+    LoadTargets,
+    SelectTargets,
+)
 from ....core.menu import Module, Option
-from ....core.platform_utils import IS_WINDOWS, LinkDir
+from ....core.platform_utils import LinkDir
+from ....core.process import ExecutablePath
 from ....core.runner import ModuleRunner
-from ....core.settings import SERVER_CONFIG_FILE_NAME, write_json
+from ....core.settings import SERVER_CONFIG_FILE_NAME
 from ....core.topology import LoadTopology
-from .constants import FAILURE_MARKERS
-from .process import ValidateProcess
+from .process import RunValidateConfig
 from .tools import (
-    FindFreePorts,
     LoadConfigTree,
-    MergeJson,
-    ReadJson,
     RemoveLinkAware,
 )
 
 
 class ValidateConfigModule(Module):
-    """隔离启动 logicserver, 验证策划配置"""
+    """隔离校验实例配置"""
 
     ID = "validate_config"
     TITLE = "验证配置"
-    DESCRIPTION = "隔离拉起 logicserver 启动验证, 失败输出错误日志"
+    DESCRIPTION = "隔离执行各服务 --validate-config 校验配置, 失败输出诊断信息"
 
     OPTIONS = (
         Option("instances", "验证服务器", "multi_choice",
                default_from="validate_config.instances",
-               groups=LogicChoiceGroups,
+               groups=InstanceChoiceGroups,
                item_tips=InstanceChoiceTips,
                required=True,
                layout="list",
-               help_text="勾选要验证的服务器, 逐个隔离拉起 logicserver"),
-        Option("timeout", "启动超时 (秒)", "int",
+               help_text="勾选要验证的服务器, 逐个服务执行 --validate-config"),
+        Option("timeout", "校验超时 (秒)", "int",
                default_from="service.validate_timeout"),
-        Option("show_lines", "失败时显示日志行数", "int",
+        Option("show_lines", "失败时显示输出行数", "int",
                default_from="service.validate_show_lines"),
         Option("keep_workdir", "保留验证临时目录", "bool",
                default_from="service.validate_keep_workdir"),
@@ -58,18 +60,20 @@ class ValidateConfigRunner(ModuleRunner):
 
     def __init__(self, context, options):
         super().__init__(context, options)
-        self.m_isolated = None
         self.m_work_dir = ""
         self.m_source_desc = ""
 
     def Run(self):
-        targets = self.PickTargets()
+        targets, _root, _blueprint = LoadTargets(self.m_settings)
+        targets = SelectTargets(
+            self.m_context, targets, self.m_options["instances"],
+            kind="可验证实例", strict=True,
+        )
         failures = []
         for index, target in enumerate(targets, 1):
             self.m_console.Step(
                 "验证服务器 %d/%d: %s" % (index, len(targets), target.name)
             )
-            self.m_isolated = None
             self.m_work_dir = ""
             try:
                 self.ValidateOne(target)
@@ -89,79 +93,52 @@ class ValidateConfigRunner(ModuleRunner):
         return 0
 
     def ValidateOne(self, target):
-        """隔离启动一次 logicserver 验证单个实例配置"""
+        """在隔离目录逐个服务执行 --validate-config 验证单个实例"""
         merged, self.m_source_desc = self.LoadSourceConfig(target)
-        ports = FindFreePorts(2)
-        self.ApplyOverrides(merged, ports)
+        self.PrepareValidationConfig(merged)
 
         self.CheckStaticFiles()
         self.PrepareWorkDir(target)
+        service_failures = []
         try:
             self.LinkResources()
             self.WriteValidationConfig(merged)
             self.m_console.Line("  配置来源: %s" % self.m_source_desc)
-            self.m_console.Line("  隔离端口: ListenPort=%d" % ports[0])
             self.m_console.Line("  临时目录: %s" % self.m_work_dir)
 
-            log_path = os.path.join(self.m_work_dir, "log", "logicserver", "server.log")
-            self.m_isolated = ValidateProcess(
-                self.m_exe_path,
-                self.m_exe_dir,
-                self.m_work_dir,
-                log_path,
-                self.m_console,
-                ports[0],
-            )
-            self.m_isolated.Start()
-            success, reason = self.m_isolated.WaitResult(self.m_options["timeout"])
-            if success:
-                self.m_console.Success(
-                    "  [OK] 配置验证通过: 配置加载完成, 监听端口已就绪, 无启动错误"
-                )
-                return
-
-            self.m_console.Error("  [FAIL] 配置验证失败: %s" % reason)
-            self.m_isolated.Stop()
-            self.PrintFailureLogs()
-            raise ModuleError(reason)
+            for service in target.services:
+                self.ValidateService(service, service_failures)
         finally:
-            if self.m_isolated is not None:
-                self.m_isolated.Stop()
             self.CleanupWorkDir()
 
-    def PickTargets(self):
-        """按名称挑选验证实例, 只允许带 logicserver 的实例"""
-        names = [
-            str(name).strip()
-            for name in (self.m_options["instances"] or [])
-            if str(name).strip()
-        ]
-        if not names:
-            raise ModuleError("请至少选择一个验证服务器")
-
-        targets, _root, _blueprint = LoadTargets(self.m_settings)
-        logic_targets = {
-            target.name: target
-            for target in targets
-            if SERVER_LOGIC in target.services
-        }
-        if not logic_targets:
-            raise ModuleError("实例清单里没有包含 logicserver 的实例")
-
-        selected = []
-        unknown = []
-        for name in names:
-            target = logic_targets.get(name)
-            if target is None:
-                unknown.append(name)
-            else:
-                selected.append(target)
-        if unknown:
+        if service_failures:
             raise ModuleError(
-                "以下实例没有 logicserver, 不能做配置验证: %s (可验证实例: %s)"
-                % (", ".join(unknown), ", ".join(logic_targets))
+                "服务配置校验失败: %s"
+                % ", ".join("%s(%s)" % item for item in service_failures)
             )
-        return selected
+
+    def ValidateService(self, service, failures):
+        """执行单个服务的配置校验"""
+        exe_path = ExecutablePath(self.m_exe_dir, service)
+        if not os.path.isfile(exe_path):
+            reason = "找不到可执行文件: %s" % exe_path
+            self.m_console.Error("  [FAIL] %s: %s" % (service, reason))
+            failures.append((service, reason))
+            return
+
+        result = RunValidateConfig(
+            exe_path,
+            self.m_exe_dir,
+            self.m_work_dir,
+            self.m_options["timeout"],
+        )
+        if result.success:
+            self.m_console.Success("  [OK] %s 配置校验通过" % service)
+            return
+
+        self.m_console.Error("  [FAIL] %s: %s" % (service, result.reason))
+        self.PrintFailureOutput(result.output)
+        failures.append((service, result.reason))
 
     def LoadSourceConfig(self, target):
         """读取实例生效配置; 实例目录不存在时按分区清单生成"""
@@ -175,7 +152,10 @@ class ValidateConfigRunner(ModuleRunner):
         # 复用部署模块的配置生成逻辑, 避免两处规则漂移
         deploy.ConfigurePaths(self.m_settings)
         topology = LoadTopology(self.m_settings)
-        base = ReadJson(self.m_settings.Path("paths.baseconfig", must_exist=True))
+        base = LoadJson(
+            self.m_settings.Path("paths.baseconfig", must_exist=True),
+            ModuleError, "公共配置",
+        )
         if not isinstance(base, dict):
             raise ModuleError("公共配置根节点必须是对象")
         overlay = deploy.build_instance_config(target.node, topology, copy.deepcopy(base))
@@ -183,23 +163,11 @@ class ValidateConfigRunner(ModuleRunner):
         merged = MergeJson(copy.deepcopy(base), overlay)
         return merged, "%s (实例未部署, 由分区清单 + 公共配置生成)" % target.name
 
-    def ApplyOverrides(self, merged, ports):
-        """替换成隔离端口并关闭集群, 避免影响现有服务"""
+    def PrepareValidationConfig(self, merged):
+        """临时目录只链接仓库 luascript, 固定 Lua 脚本目录指向该目录"""
         logic = merged.get("logicserver")
-        if not isinstance(logic, dict):
-            raise ModuleError("配置缺少 logicserver 节点")
-        logic["ListenPort"] = ports[0]
-        # UE 端口只做隔离替换, 避免与正在运行的服务抢端口, 不参与验证判定
-        logic["UeListenPort"] = ports[1]
-        logic["LuaScriptDir"] = "luascript"
-
-        cluster = merged.get("cluster")
-        if isinstance(cluster, dict):
-            rpc = cluster.get("rpc")
-            if isinstance(rpc, dict):
-                rpc["enabled"] = False
-                rpc["listen_port"] = 0
-                rpc["peers"] = []
+        if isinstance(logic, dict):
+            logic["LuaScriptDir"] = "luascript"
 
     def CheckStaticFiles(self):
         """启动前先做静态检查, 常见的 JSON 错误直接指出文件"""
@@ -212,34 +180,17 @@ class ValidateConfigRunner(ModuleRunner):
         self.m_exe_dir = self.m_settings.work_dir
         if not self.m_exe_dir:
             raise ModuleError("尚未选择工作目录, 请先运行 python auto.py 选择")
-        self.m_exe_path = self.FindExecutable(self.m_exe_dir, "logicserver")
-        if not os.path.isfile(self.m_exe_path):
-            raise ModuleError(
-                "找不到 logicserver 可执行文件: %s\n"
-                "  请先运行编译打包模块, 把可执行文件打包到工作目录"
-                % self.m_exe_path
-            )
 
         count = 0
         for root, _dirs, files in os.walk(self.m_logic_config_dir):
             for name in sorted(files):
                 if not name.lower().endswith(".json"):
                     continue
-                ReadJson(os.path.join(root, name))
+                LoadJson(os.path.join(root, name), ModuleError, "配置")
                 count += 1
         self.m_console.Line(
             "  [OK] 配置 JSON: %s (%d 个文件)" % (self.m_logic_config_dir, count)
         )
-
-    def FindExecutable(self, folder, name):
-        """按平台查找可执行文件"""
-        candidates = [os.path.join(folder, name + ".exe"), os.path.join(folder, name)]
-        if not IS_WINDOWS:
-            candidates.reverse()
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return candidate
-        return candidates[0]
 
     def PrepareWorkDir(self, target):
         """创建独立验证目录, 不占用实例目录"""
@@ -275,27 +226,17 @@ class ValidateConfigRunner(ModuleRunner):
     def WriteValidationConfig(self, merged):
         """写入展开后的验证配置"""
         config_path = os.path.join(self.m_work_dir, "config", SERVER_CONFIG_FILE_NAME)
-        write_json(config_path, merged)
+        WriteJson(config_path, merged)
 
-    def PrintFailureLogs(self):
-        """输出关键错误行和日志末尾"""
-        text = self.m_isolated.Text() if self.m_isolated is not None else ""
-        lines = [line for line in text.splitlines() if line.strip()]
+    def PrintFailureOutput(self, output):
+        """输出校验进程的诊断信息末尾"""
+        lines = [line for line in (output or "").splitlines() if line.strip()]
         if not lines:
-            self.m_console.Warn("  没有可显示的启动日志")
+            self.m_console.Warn("  校验进程没有输出诊断信息")
             return
 
-        error_lines = [
-            line for line in lines
-            if any(marker in line for marker in FAILURE_MARKERS) or "[F]" in line
-        ]
-        if error_lines:
-            self.m_console.Step("错误日志")
-            for line in error_lines[-20:]:
-                self.m_console.Line("    " + line)
-
         show_lines = max(int(self.m_options["show_lines"]), 1)
-        self.m_console.Step("日志末尾")
+        self.m_console.Step("校验输出")
         for line in lines[-show_lines:]:
             self.m_console.Line("    " + line)
 

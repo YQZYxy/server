@@ -14,6 +14,7 @@ from ...core.instances import (
     SERVER_GLOBAL,
     SERVER_LOGIC,
     LoadTargets,
+    SelectTargets,
     ServiceNameItems,
 )
 from ...core.platform_utils import (
@@ -30,7 +31,6 @@ from .constants import (
     LOG_WINDOW_READY_SUFFIX,
     LOG_WINDOW_READY_TIMEOUT,
     LOG_WINDOW_PID_SUFFIX,
-    ParseInstanceNames,
 )
 
 
@@ -177,12 +177,8 @@ def OpenFollowWindow(context, target, service, options, console):
 def OpenFollowWindows(context, options, console):
     """按勾选的服务器逐个打开日志窗口, 本进程只负责启动, 立即返回"""
     service = str(options.get("service") or "").strip()
-    names = ParseInstanceNames(options.get("instances"))
-    if not names:
-        raise ModuleError("请至少选择一个服务器")
-
     targets, _root, _blueprint = LoadTargets(context.settings)
-    selected = [target for target in targets if target.name in set(names)]
+    selected = SelectTargets(context, targets, options.get("instances"))
 
     opened = 0
     skipped = []

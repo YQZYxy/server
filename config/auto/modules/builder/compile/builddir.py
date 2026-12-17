@@ -7,6 +7,7 @@ import re
 
 from ....core.diagnostics import GccDiagnosticFilter
 from ....core.errors import ModuleError
+from ....core.file_utils import WriteTextIfChanged
 from ....core.platform_utils import (
     FindCMake,
     IS_WINDOWS,
@@ -14,7 +15,6 @@ from ....core.platform_utils import (
     RemovePath,
     RunStreaming,
 )
-from .presets import WriteFileIfChanged
 
 
 # CMake 在构建目录生成的 Visual Studio 解决方案后缀
@@ -126,9 +126,9 @@ def SyncMSBuildHook(settings, console):
     """
     build_root = settings.Path("build.build_root")
     os.makedirs(build_root, exist_ok=True)
-    WriteFileIfChanged(
-        console, os.path.join(build_root, MSBUILD_HOOK_FILE_NAME), MSBUILD_HOOK_TEXT
-    )
+    path = os.path.join(build_root, MSBUILD_HOOK_FILE_NAME)
+    if WriteTextIfChanged(path, MSBUILD_HOOK_TEXT):
+        console.Line("  已更新 %s" % os.path.basename(path))
 
 
 def SyncSolution(settings, console, build_dir, build_type):
@@ -148,9 +148,7 @@ def SyncSolution(settings, console, build_dir, build_type):
         os.path.splitext(os.path.basename(source))[0], build_type, SOLUTION_SUFFIX
     )
     console.Line("  解决方案: %s" % name)
-    WriteFileIfChanged(
-        console,
-        os.path.join(settings.project_root, name),
-        RewriteSolution(text, base_prefix),
-    )
+    target_path = os.path.join(settings.project_root, name)
+    if WriteTextIfChanged(target_path, RewriteSolution(text, base_prefix)):
+        console.Line("  已更新 %s" % name)
     SyncMSBuildHook(settings, console)

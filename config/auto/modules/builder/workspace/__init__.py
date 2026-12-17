@@ -20,7 +20,7 @@
     modules.py     Module 定义
 """
 
-from .generator import GenerateWorkspace, WriteJsonIfChanged
+from .generator import GenerateWorkspace
 from .modules import WorkspaceModule
 
-__all__ = ("GenerateWorkspace", "WorkspaceModule", "WriteJsonIfChanged")
+__all__ = ("GenerateWorkspace", "WorkspaceModule")

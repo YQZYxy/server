@@ -6,17 +6,19 @@ import copy
 
 from ....core.coredump import ReportCoreDumpStatus
 from ....core.errors import ModuleError
+from ....core.file_utils import LoadJson, MergeJson, WriteJson
+from ....core.instances import SelectTargets
 from ....core.menu import Module, Option
 from ....core.options import ConfirmOption, InstanceOption
 from ....core.runner import ModuleRunner
-from ....core.settings import SERVER_CONFIG_FILE_NAME, write_json
+from ....core.settings import SERVER_CONFIG_FILE_NAME
 from ....core.topology import LoadTopology
 from ...builder.workspace import GenerateWorkspace
 from . import runtime
-from .configgen import build_instance_config, load_json, merge_json, validate_merged
+from .configgen import build_instance_config, validate_merged
 from .consts import EXE_EXT
 from .mysql import db_nodes, prepare_databases, reset_database
-from .resources import deploy_resources, filter_nodes, remove_path, resolve_work_dir
+from .resources import deploy_resources, remove_path, resolve_work_dir
 
 
 class DeployModule(Module):
@@ -74,7 +76,7 @@ class DeployRunner(ModuleRunner):
 
     def Run(self):
         topology = LoadTopology(self.m_context.settings)
-        base = load_json(runtime.BASECONFIG_PATH)
+        base = LoadJson(runtime.BASECONFIG_PATH)
 
         work_dir, resolve_error = resolve_work_dir(self.m_context.settings)
         if work_dir is None:
@@ -85,7 +87,7 @@ class DeployRunner(ModuleRunner):
                 % (resolve_error, self.m_context.settings.project_root)
             )
 
-        selected_nodes = filter_nodes(
+        selected_nodes = SelectTargets(
             self.m_context, topology.nodes, self.m_options["instances"]
         )
 
@@ -98,7 +100,7 @@ class DeployRunner(ModuleRunner):
         plans = []
         for node in selected_nodes:
             instance_config = build_instance_config(node, topology, base)
-            merged = merge_json(copy.deepcopy(base), instance_config)
+            merged = MergeJson(copy.deepcopy(base), instance_config)
             merged.pop("extends", None)
             errors.extend(validate_merged(merged, node, topology))
             plans.append((node, instance_config))
@@ -118,7 +120,7 @@ class DeployRunner(ModuleRunner):
             instance_dir = work_dir / node.name
             if instance_dir.exists() and skip_existing:
                 if self.m_options["update_config"] and not dry_run and (instance_dir / "config").is_dir():
-                    write_json(instance_dir / "config" / SERVER_CONFIG_FILE_NAME, instance_config)
+                    WriteJson(instance_dir / "config" / SERVER_CONFIG_FILE_NAME, instance_config)
                     self.m_console.Line(
                         "  [更新配置] %s: config/%s" % (node.name, SERVER_CONFIG_FILE_NAME)
                     )
@@ -153,7 +155,7 @@ class DeployRunner(ModuleRunner):
 
             config_dir = instance_dir / "config"
             config_dir.mkdir(parents=True, exist_ok=True)
-            write_json(config_dir / SERVER_CONFIG_FILE_NAME, instance_config)
+            WriteJson(config_dir / SERVER_CONFIG_FILE_NAME, instance_config)
             self.m_console.Line("    %-24s write" % ("config/" + SERVER_CONFIG_FILE_NAME))
 
             for name, mode_text in deploy_resources(instance_dir, node, use_link):
@@ -182,14 +184,15 @@ class ResetDatabaseRunner(ModuleRunner):
 
     def Run(self):
         topology = LoadTopology(self.m_context.settings)
-        base = load_json(runtime.BASECONFIG_PATH)
+        base = LoadJson(runtime.BASECONFIG_PATH)
 
         targets = db_nodes(topology.nodes)
         if not targets:
             raise ModuleError("分区清单里没有带 dbserver 的实例")
 
-        selected = filter_nodes(
-            self.m_context, targets, self.m_options["instances"]
+        selected = SelectTargets(
+            self.m_context, targets, self.m_options["instances"],
+            kind="带数据服的实例",
         )
 
         if not self.m_options["assume_yes"]:

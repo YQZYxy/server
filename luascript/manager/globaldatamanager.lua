@@ -35,7 +35,7 @@ end
 -- 数据加载完成回调(由C++调用)
 function M.LoadRet(msg_data)
     if not msg_data then
-        LOG_ERROR("数据为空")
+        LOG_ERROR("data is empty")
         return
     end
 
@@ -66,7 +66,7 @@ function M.SaveForce()
         dirty_count = dirty_count + 1
     end
 
-    LOG_INFO("开始保存全局数据, 脏数据数量: %d", dirty_count)
+    LOG_INFO("start saving global data, dirty count: %d", dirty_count)
 
     local datas = {}
     for key, value in pairs(m_data.m_global_data) do
@@ -119,7 +119,7 @@ function M.Get(key)
 
     local m_data = M.GetOrSetData()
     if not m_data.m_is_loaded then
-        LOG_ERROR("尚未加载")
+        LOG_ERROR("not loaded yet")
         return nil
     end
     
@@ -131,12 +131,12 @@ function M.Set(key, data)
     local global_data = M.GetOrSetData()
     local dirty_keys = global_data.m_dirty_keys
     if not global_data.m_is_loaded then
-        LOG_ERROR("尚未加载")
+        LOG_ERROR("not loaded yet")
         return false
     end
     
     if key == nil or key == "" then
-        LOG_ERROR("无效key")
+        LOG_ERROR("invalid key")
         return false
     end
     
@@ -151,12 +151,12 @@ function M.Delete(key)
     local global_data = M.GetOrSetData()
     local dirty_keys = global_data.m_dirty_keys
     if not global_data.m_is_loaded then
-        LOG_ERROR("尚未加载")
+        LOG_ERROR("not loaded yet")
         return false
     end
     
     if key == nil or key == "" then
-        LOG_ERROR("无效key")
+        LOG_ERROR("invalid key")
         return false
     end
     
@@ -212,7 +212,7 @@ end
 function M.Clear()
     local m_data = M.GetOrSetData()
     if not m_data.m_is_loaded then
-        LOG_ERROR("无效key")
+        LOG_ERROR("invalid key")
         return false
     end
     

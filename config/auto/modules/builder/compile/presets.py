@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """CMakePresets.json 生成."""
 
-import json
 import os
 
 from ....core.errors import ModuleError, ScriptError
+from ....core.file_utils import JsonText, WriteTextIfChanged
 from ....core.platform_utils import DetectDefaultGenerator, FindCMake, IS_WINDOWS
 from ....core.topology import SERVER_GLOBAL, LoadTopology
 
@@ -21,19 +21,6 @@ def PresetPath(settings, path):
     if relative and not relative.startswith(".."):
         return "${sourceDir}/" + relative.replace("\\", "/")
     return path.replace("\\", "/")
-
-
-def WriteFileIfChanged(console, path, text):
-    """内容有变化才写文件, 避免每次构建都刷新时间戳"""
-    old = ""
-    if os.path.isfile(path):
-        with open(path, "r", encoding="utf-8") as handle:
-            old = handle.read()
-    if old == text:
-        return
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-    console.Line("  已更新 %s" % os.path.basename(path))
 
 
 def DebugGlobalInstance(settings, instance_name):
@@ -145,8 +132,6 @@ def SyncPresets(settings, console):
         "configurePresets": configure_presets,
         "buildPresets": build_presets,
     }
-    WriteFileIfChanged(
-        console,
-        os.path.join(settings.project_root, "CMakePresets.json"),
-        json.dumps(presets, indent=2, ensure_ascii=False) + "\n",
-    )
+    path = os.path.join(settings.project_root, "CMakePresets.json")
+    if WriteTextIfChanged(path, JsonText(presets, indent=2)):
+        console.Line("  已更新 %s" % os.path.basename(path))

@@ -56,7 +56,7 @@ function M.CreateItemByNameConfigs(name)
         end
     end
     
-    LOG_ERROR("未按名称找到道具: " .. tostring(name))
+    LOG_ERROR("item not found by name: " .. tostring(name))
     return nil
 end
 
@@ -66,7 +66,7 @@ end
 function M.CreateItem(item_id)
     local config = M.GetItemConfig(item_id)
     if not config then
-        LOG_ERROR("找不到道具配置 ID: " .. tostring(item_id))
+        LOG_ERROR("item config not found ID: " .. tostring(item_id))
         return nil
     end
     
@@ -92,7 +92,7 @@ end
 function Item:Ctor(item_id)
     local config = M.GetItemConfig(item_id)
     if not config then
-        LOG_ERROR("配置未找到道具: " .. tostring(item_id))
+        LOG_ERROR("config item not found: " .. tostring(item_id))
         return
     end
     
@@ -184,7 +184,7 @@ function ConsumableItem:Use(role)
     end
 
 
-    LOG_WARN("消耗品使用失败: Role不再直接持有ASC,hero_id:%d", role.uid)
+    LOG_WARN("consumable use failed: Role no longer holds ASC directly,hero_id:%d", role.uid)
     return false
 end
 
@@ -210,7 +210,7 @@ EventManager.RegisterListener(EventManager.lua_OnAddItem, function(event_data)
     local num = event_data.num
 
     if role and item_name then
-        LOG_INFO(role.name .. " 获取: " .. item_name .. " x" .. tostring(num))
+        LOG_INFO(role.name .. " gained: " .. item_name .. " x" .. tostring(num))
     end
 end)
 
@@ -220,7 +220,7 @@ EventManager.RegisterListener(EventManager.lua_OnRemoveItem, function(event_data
     local num = event_data.num
 
     if role then
-        LOG_INFO(role.name .. " 删除道具 (ID: " .. tostring(item_id) .. ") x" .. tostring(num))
+        LOG_INFO(role.name .. " remove item (ID: " .. tostring(item_id) .. ") x" .. tostring(num))
     end
 end)
 
@@ -229,7 +229,7 @@ EventManager.RegisterListener(EventManager.lua_OnUseItem, function(event_data)
     local item_name = event_data.item_name
 
     if role and item_name then
-        LOG_INFO(role.name .. " 使用: " .. item_name)
+        LOG_INFO(role.name .. " use: " .. item_name)
     end
 end)
 

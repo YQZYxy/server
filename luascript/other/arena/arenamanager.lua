@@ -58,7 +58,7 @@ function M.Init()
     -- 竞技场用户数据
     M.LoadArena()
 
-    LOG_INFO("已加载 %d 个竞技场用户", M.GetRegisteredCount())
+    LOG_INFO("loaded %d arena users", M.GetRegisteredCount())
 end
 
 -- 从数据库加载
@@ -75,7 +75,7 @@ end
 -- 数据库加载回调(由C++调用)
 function M.LoadRet(msg_data)
     if not msg_data then
-        LOG_ERROR("数据为空")
+        LOG_ERROR("data is empty")
         return
     end
 
@@ -83,7 +83,7 @@ function M.LoadRet(msg_data)
 
     local datas = msg_data.datas
     if not datas then
-        LOG_INFO("没有竞技场数据需要加载")
+        LOG_INFO("no arena data to load")
         m_data.m_is_loaded = true
         return
     end
@@ -97,7 +97,7 @@ function M.LoadRet(msg_data)
     end
 
     m_data.m_is_loaded = true
-    LOG_INFO("从数据库加载 %d 个竞技场用户", load_count)
+    LOG_INFO("loaded %d arena users from database", load_count)
 end
 
 -- ==================== 注册/反注册 ====================
@@ -109,7 +109,7 @@ end
 -- @return ArenaUser实例
 function M.Register(uid, name, user_name)
     if not uid or uid == 0 then
-        LOG_ERROR("无效uid")
+        LOG_ERROR("invalid uid")
         return nil
     end
 
@@ -134,7 +134,7 @@ function M.Register(uid, name, user_name)
 
     m_data.m_arena_users[uid] = user
 
-    LOG_INFO("注册新用户 uid=%d, name=%s", uid, name or "未知")
+    LOG_INFO("register new user uid=%d, name=%s", uid, name or "unknown")
     return user
 end
 
@@ -163,7 +163,7 @@ function M.MatchOpponents(uid)
     local m_data = LOC.GetOrSetData()
     local user = m_data.m_arena_users[uid]
     if not user then
-        LOG_ERROR("用户不存在 uid=%d", uid)
+        LOG_ERROR("user not exists uid=%d", uid)
         return {}
     end
 
@@ -223,13 +223,13 @@ end
 function M.RefreshOpponents(uid)
     local user = LOC.GetOrSetData().m_arena_users[uid]
     if not user then
-        LOG_ERROR("用户不存在 uid=%d", uid)
+        LOG_ERROR("user not exists uid=%d", uid)
         return nil
     end
 
     -- 检查免费刷新次数
     if not user:CanFreeRefresh() then
-        LOG_WARN("用户 %d 免费刷新次数已用完", uid)
+        LOG_WARN("user %d free refresh count used up", uid)
         return nil
     end
 
@@ -360,7 +360,7 @@ function M.EnsureArenaLineup(role)
 
     local main_hero_ids = HeroModule.GetLineupHeroIds(role, BattleDef.BattleType.MAIN_BATTLE, 0)
     if not main_hero_ids or #main_hero_ids == 0 then
-        LOG_WARN("竞技场阵容缺失且主线阵容为空 uid=%d", role.uid)
+        LOG_WARN("arena lineup missing and main lineup is empty uid=%d", role.uid)
         return false
     end
 
@@ -370,7 +370,7 @@ function M.EnsureArenaLineup(role)
     end
 
     if not HeroModule.SetLineup(role, BattleDef.BattleType.ARENA, 0, arena_hero_ids) then
-        LOG_WARN("复制主线阵容到竞技场失败 uid=%d", role.uid)
+        LOG_WARN("copy main lineup to arena failed uid=%d", role.uid)
         return false
     end
     return true
@@ -413,7 +413,7 @@ function M.OnDayChange()
     for uid, user in pairs(m_data.m_arena_users) do
         user:CheckDailyReset(day_id)
     end
-    LOG_INFO("每日重置完成, %d 个用户", M.GetRegisteredCount())
+    LOG_INFO("daily reset done, %d users", M.GetRegisteredCount())
 end
 
 -- ==================== 消息处理 ====================
@@ -421,7 +421,7 @@ end
 -- 处理竞技场请求
 MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
     if not role or not msg_data then
-        LOG_ERROR("处理请求失败,参数无效")
+        LOG_ERROR("handle request failed, invalid parameter")
         return
     end
 
@@ -443,7 +443,7 @@ MsgManager.RegisterMsg(MHT.MHT_ARENA_CS,function(netid, role, msg_data)
         -- 请求战斗日志
         M.HandleBattleLogReq(msg_data, role)
     else
-        LOG_WARN("未知请求类型 %d", req_type)
+        LOG_WARN("unknown request type %d", req_type)
     end
 end)
 
@@ -559,7 +559,7 @@ function M.OnArenaBattleEnd(attacker_uid, defender_uid, battle_result, report_ke
     local defender = m_data.m_arena_users[defender_uid]
 
     if not attacker or not defender then
-        LOG_ERROR("玩家不存在 atk=%d, def=%d",
+        LOG_ERROR("player not exists atk=%d, def=%d",
             attacker_uid, defender_uid)
         return nil
     end
@@ -638,7 +638,7 @@ function M.OnArenaBattleEnd(attacker_uid, defender_uid, battle_result, report_ke
     M.MarkDirty(attacker_uid)
     M.MarkDirty(defender_uid)
 
-    LOG_INFO("战斗结果: atk=%d(%s) vs def=%d(%s), win=%s, score_change=%d, atk_score=%d->%d",
+    LOG_INFO("battle result: atk=%d(%s) vs def=%d(%s), win=%s, score_change=%d, atk_score=%d->%d",
         attacker_uid, attacker.name or "", defender_uid, defender.name or "", tostring(is_attacker_win), score_change,
         old_attacker_score, attacker.score)
 
@@ -661,7 +661,7 @@ end
 -- 处理战斗日志请求
 function M.HandleBattleLogReq(netid, role, msg_data)
     if not role then
-        LOG_ERROR("参数无效")
+        LOG_ERROR("invalid parameter")
         return
     end
 

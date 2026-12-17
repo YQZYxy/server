@@ -24,11 +24,25 @@ from ..core.platform_utils import (
     HideOwnConsoleWindow,
     OpenPath,
 )
-from ..core.theme import ApplyTkTheme, GetTheme, ThemeListbox, ThemeText
+from ..core.theme import (
+    ApplyTkTheme,
+    GetTheme,
+    ModuleListFont,
+    ThemeListbox,
+    TitleFont,
+)
 from .log_panel import GuiConsole, TeeStream
 from .module_menu import ModuleMenuMixin, OrderModules, VisibleModules
 from .option_form import OptionFormMixin
-from .widgets import ScrollFrame
+from .splitter import CreateSplitStateStore, DraggableSplit
+from .widgets import ScrolledText, ScrollFrame
+
+# 左侧模块列表默认宽度
+MAIN_LEFT_DEFAULT_WIDTH = 200
+# 左侧模块列表默认分栏比例
+MAIN_LEFT_DEFAULT_RATIO = 0.18
+# 参数区与日志区没有保存状态时的默认分栏比例
+MAIN_VERTICAL_DEFAULT_RATIO = 0.75
 
 
 def ScreenMargin(root, layout):
@@ -96,6 +110,7 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_centered = False
         self.m_theme = GetTheme(context.settings)
         self.m_layout = self.m_theme["layout"]
+        self.m_split_store = CreateSplitStateStore(context.settings)
         # 模块自定义面板按模块 ID 缓存, 切换时保留面板状态
         self.m_panels = {}
         self.m_panel = None
@@ -122,31 +137,29 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         main = ttk.Frame(root, padding=8)
         main.pack(fill="both", expand=True)
 
-        # 左侧模块列表与右侧内容之间用分隔条, 可以拖动调整宽度
-        self.m_split_h = tk.PanedWindow(
-            main, orient="horizontal",
-            sashwidth=self.m_layout["splitter_width"], sashrelief="flat",
-            sashcursor="sb_h_double_arrow", opaqueresize=True, bd=0,
-            background=self.m_theme["border"],
+        # 左侧模块列表与右侧内容之间用统一分栏组件, 可以拖动调整宽度
+        self.m_split_h = DraggableSplit(
+            main, orient="horizontal", theme=self.m_theme,
+            layout=self.m_layout, state_store=self.m_split_store,
+            state_key="main.horizontal",
         )
         self.m_split_h.pack(fill="both", expand=True)
 
-        left = ttk.Frame(self.m_split_h, width=200)
+        left = ttk.Frame(self.m_split_h, width=MAIN_LEFT_DEFAULT_WIDTH)
         left.pack_propagate(False)
-        self.m_split_h.add(
-            left, minsize=self.m_layout["splitter_min_left"], stretch="never"
+        self.m_split_h.AddPane(
+            left, minsize=self.m_layout["splitter_min_left"], stretch=False
         )
         self.m_left_panel = left
 
         # 模块标题使用加粗字体, 主题刷新时需要同步字号
         self.m_module_label = ttk.Label(
-            left, text="模块",
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold"),
+            left, text="模块", font=TitleFont(self.m_theme, 1),
         )
         self.m_module_label.pack(anchor="w")
         self.m_listbox = tk.Listbox(
             left, exportselection=False,
-            font=(self.m_theme["font_family"], self.m_theme["module_list_font_size"]),
+            font=ModuleListFont(self.m_theme),
         )
         ThemeListbox(self.m_listbox, self.m_theme)
         self.m_listbox.pack(fill="both", expand=True, pady=(4, 0))
@@ -155,15 +168,16 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.BindModuleList()
 
         right = ttk.Frame(self.m_split_h)
-        self.m_split_h.add(
-            right, minsize=self.m_layout["splitter_min_right"], stretch="always"
+        self.m_split_h.AddPane(
+            right, minsize=self.m_layout["splitter_min_right"], stretch=True
         )
+        self.m_split_h.SetDefaultRatios((MAIN_LEFT_DEFAULT_RATIO,))
         self.m_right_panel = right
         right.columnconfigure(0, weight=1)
         right.rowconfigure(2, weight=1)
         self.m_title = ttk.Label(
             right, text="",
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 2, "bold"),
+            font=TitleFont(self.m_theme, 2),
             foreground=self.m_theme["title_fg"],
         )
         self.m_title.grid(row=0, column=0, sticky="w")
@@ -174,27 +188,29 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         )
         self.m_desc.grid(row=1, column=0, sticky="w", pady=(2, 8))
 
-        # 参数区与日志区之间同样用分隔条, 可以拖动调整日志高度
-        self.m_split_v = tk.PanedWindow(
-            right, orient="vertical",
-            sashwidth=self.m_layout["splitter_width"], sashrelief="flat",
-            sashcursor="sb_v_double_arrow", opaqueresize=True, bd=0,
-            background=self.m_theme["border"],
+        # 参数区与日志区之间同样用统一分栏组件, 可以拖动调整日志高度
+        self.m_split_v = DraggableSplit(
+            right, orient="vertical", theme=self.m_theme,
+            layout=self.m_layout, state_store=self.m_split_store,
+            state_key="main.vertical",
         )
         self.m_split_v.grid(row=2, column=0, sticky="nsew")
 
         # 右侧内容统一容器: 通用参数表单与模块自定义面板共用
         self.m_top_host = ttk.Frame(self.m_split_v)
-        self.m_split_v.add(
-            self.m_top_host, minsize=self.m_layout["splitter_min_options"], stretch="always"
+        self.m_split_v.AddPane(
+            self.m_top_host,
+            minsize=self.m_layout["splitter_min_options"],
+            stretch=True,
         )
         self.m_option_frame = ttk.Frame(self.m_top_host, padding=8)
         self.m_option_frame.pack(fill="both", expand=True)
 
         log_frame = ttk.LabelFrame(self.m_split_v, text="输出日志", padding=4)
-        self.m_split_v.add(
-            log_frame, minsize=self.m_layout["splitter_min_log"], stretch="never"
+        self.m_split_v.AddPane(
+            log_frame, minsize=self.m_layout["splitter_min_log"], stretch=False
         )
+        self.m_split_v.SetDefaultRatios((MAIN_VERTICAL_DEFAULT_RATIO,))
         self.m_log_frame = log_frame
 
         self.m_log = self.CreateLogText(log_frame)
@@ -231,16 +247,11 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         Windows 下经典 tk.Scrollbar 由系统绘制, 深色主题会露出浅色滚动条,
         所以日志和配置编辑统一使用 ttk 滚动条.
         """
-        text = self.m_tk.Text(
-            parent, height=height, state="disabled",
-            font=(self.m_theme["log_font_family"], self.m_theme["log_font_size"]),
+        self.m_log_panel = ScrolledText(
+            parent, self.m_theme, height=height, wrap="char", state="disabled",
         )
-        vbar = self.m_ttk.Scrollbar(parent, orient="vertical", command=text.yview)
-        text.configure(yscrollcommand=vbar.set)
-        ThemeText(text, self.m_theme)
-        text.pack(side="left", fill="both", expand=True)
-        vbar.pack(side="right", fill="y")
-        return text
+        self.m_log_panel.pack(fill="both", expand=True)
+        return self.m_log_panel.m_text
 
     def ApplyWindowTheme(self):
         """系统标题栏跟随主题, 只在 Windows 生效"""
@@ -254,20 +265,19 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
 
     def ApplyLayout(self):
         """把配置里的分隔条宽度与各区域最小尺寸同步到当前窗口"""
-        splitter_width = self.m_layout["splitter_width"]
-        self.m_split_h.configure(sashwidth=splitter_width)
-        self.m_split_v.configure(sashwidth=splitter_width)
-        self.m_split_h.paneconfigure(
-            self.m_left_panel, minsize=self.m_layout["splitter_min_left"]
+        self.m_split_h.ApplyLayout(self.m_layout)
+        self.m_split_v.ApplyLayout(self.m_layout)
+        self.m_split_h.SetPaneMinSize(
+            self.m_left_panel, self.m_layout["splitter_min_left"]
         )
-        self.m_split_h.paneconfigure(
-            self.m_right_panel, minsize=self.m_layout["splitter_min_right"]
+        self.m_split_h.SetPaneMinSize(
+            self.m_right_panel, self.m_layout["splitter_min_right"]
         )
-        self.m_split_v.paneconfigure(
-            self.m_top_host, minsize=self.TopPaneMinSize()
+        self.m_split_v.SetPaneMinSize(
+            self.m_top_host, self.TopPaneMinSize()
         )
-        self.m_split_v.paneconfigure(
-            self.m_log_frame, minsize=self.m_layout["splitter_min_log"]
+        self.m_split_v.SetPaneMinSize(
+            self.m_log_frame, self.m_layout["splitter_min_log"]
         )
 
     def OnWindowMapped(self, event):
@@ -323,22 +333,15 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
             self.m_theme_var.set(self.m_theme["name"])
         ApplyTkTheme(self.m_root, self.m_theme)
         ThemeListbox(self.m_listbox, self.m_theme)
-        ThemeText(self.m_log, self.m_theme)
         for split in (self.m_split_h, self.m_split_v):
-            split.configure(background=self.m_theme["border"])
-        self.m_listbox.configure(
-            font=(self.m_theme["font_family"], self.m_theme["module_list_font_size"])
-        )
-        self.m_module_label.configure(
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 1, "bold")
-        )
+            split.ApplyTheme(self.m_theme)
+        self.m_listbox.configure(font=ModuleListFont(self.m_theme))
+        self.m_module_label.configure(font=TitleFont(self.m_theme, 1))
         self.m_title.configure(
-            font=(self.m_theme["font_family"], self.m_theme["font_size"] + 2, "bold"),
+            font=TitleFont(self.m_theme, 2),
             foreground=self.m_theme["title_fg"],
         )
-        self.m_log.configure(
-            font=(self.m_theme["log_font_family"], self.m_theme["log_font_size"])
-        )
+        self.m_log_panel.SetTheme(self.m_theme)
         self.m_log.tag_configure("error", foreground=self.m_theme["error"])
         self.m_log.tag_configure("warn", foreground=self.m_theme["warning"])
         self.m_log.tag_configure("ok", foreground=self.m_theme["success"])
@@ -491,8 +494,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_option_frame.pack_forget()
         panel.m_frame.pack(fill="both", expand=True)
         self.SetRunVisible(False)
-        self.m_split_v.paneconfigure(
-            self.m_top_host, minsize=self.m_layout["splitter_min_editor"]
+        self.m_split_v.SetPaneMinSize(
+            self.m_top_host, self.m_layout["splitter_min_editor"]
         )
         self.m_root.after_idle(self.ExpandPanelPane)
         panel.OnShow()
@@ -505,8 +508,8 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
         self.m_panel = None
         panel.OnHide()
         panel.m_frame.pack_forget()
-        self.m_split_v.paneconfigure(
-            self.m_top_host, minsize=self.m_layout["splitter_min_options"]
+        self.m_split_v.SetPaneMinSize(
+            self.m_top_host, self.m_layout["splitter_min_options"]
         )
 
     def SetRunVisible(self, visible):
@@ -630,22 +633,25 @@ class ToolWindow(OptionFormMixin, ModuleMenuMixin):
     def ExpandPanelPane(self):
         """按 ui.editor_window.height 拉高面板区域, 同时给日志区留出最小高度"""
         try:
+            # 用户拖动过参数区与日志区分隔条时优先保留上次位置
+            if self.m_split_v.HasSavedState():
+                return
             self.m_split_v.update_idletasks()
-            total_height = self.m_split_v.winfo_height()
+            total_height = self.m_split_v.TrackLength()
             if total_height <= 0:
                 return
             # 日志区与分隔条必须先占位, 面板高度不能把日志区挤没
             limit = (
                 total_height
                 - self.m_layout["splitter_min_log"]
-                - self.m_layout["splitter_width"]
+                - self.m_split_v.SashWidth()
             )
             target = max(
                 self.m_layout["splitter_min_editor"],
                 int(self.m_layout["editor_height"]),
             )
             target = min(target, max(self.m_layout["splitter_min_editor"], limit))
-            self.m_split_v.sash_place(0, 0, target)
+            self.m_split_v.PlaceSash(0, target)
         except Exception:  # noqa: BLE001
             pass
 

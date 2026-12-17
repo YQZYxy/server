@@ -94,7 +94,7 @@ end
 function M.IsDirty(proxy)
     local pd = proxy_data[proxy]
     if not pd then
-        LOG_ERROR("dirtytracker: proxy 未注册")
+        LOG_ERROR("dirtytracker: proxy not registered")
         return false
     end
     return pd.dirty == true

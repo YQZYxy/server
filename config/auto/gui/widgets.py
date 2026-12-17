@@ -15,7 +15,7 @@ from tkinter import filedialog
 from tkinter import simpledialog
 from tkinter import ttk
 
-from ..core.theme import ThemeListbox
+from ..core.theme import BodyFont, HeaderFont, LogFont, ThemeListbox, ThemeText
 
 # 摘要截断时优先断开的标点
 HELP_BREAK_CHARS = ",;，。;:： 、"
@@ -60,7 +60,7 @@ class HoverTip(object):
             foreground=self.m_theme["fg"],
             highlightthickness=1,
             highlightbackground=self.m_theme["border"],
-            font=(self.m_theme["font_family"], self.m_theme["font_size"]),
+            font=BodyFont(self.m_theme),
         ).pack()
         tip.wm_geometry("+%d+%d" % (event.x_root + 14, event.y_root + 18))
         self.m_tip = tip
@@ -150,7 +150,7 @@ class ToolTip(object):
             padx=8,
             pady=6,
             wraplength=420,
-            font=(self.m_theme["font_family"], self.m_theme["font_size"]),
+            font=BodyFont(self.m_theme),
         )
         label.pack()
         window.geometry("+%d+%d" % (x, y))
@@ -164,6 +164,43 @@ class ToolTip(object):
             except tk.TclError:
                 pass
             self.m_window = None
+
+
+class ScrolledText(tk.Frame):
+    """带主题与垂直滚动条的文本区
+
+    主界面日志区, 压测日志区与配置编辑区共用同一套创建与主题刷新逻辑.
+    """
+
+    def __init__(self, parent, theme, height=None, wrap="none", undo=False,
+                 state="normal", **kwargs):
+        super().__init__(parent, background=theme["window_bg"], **kwargs)
+        self.m_theme = theme
+        options = {
+            "wrap": wrap,
+            "undo": bool(undo),
+            "state": state,
+            "font": LogFont(theme),
+        }
+        if height is not None:
+            options["height"] = int(height)
+        self.m_text = tk.Text(self, **options)
+        self.m_scroll = ttk.Scrollbar(
+            self, orient="vertical", command=self.m_text.yview
+        )
+        self.m_text.configure(yscrollcommand=self.m_scroll.set)
+        ThemeText(self.m_text, theme)
+        self.m_text.grid(row=0, column=0, sticky="nsew")
+        self.m_scroll.grid(row=0, column=1, sticky="ns")
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
+
+    def SetTheme(self, theme):
+        """主题切换后同步文本区配色与等宽字体"""
+        self.m_theme = theme
+        self.configure(background=theme["window_bg"])
+        ThemeText(self.m_text, theme)
+        self.m_text.configure(font=LogFont(theme))
 
 
 class MultiChoiceBox(tk.Frame):
@@ -213,12 +250,9 @@ class MultiChoiceBox(tk.Frame):
         self.m_layout_job = None
 
         # 紧凑模式使用小一号字体和更小的勾选框
-        font_size = theme["font_size"]
-        self.m_item_font = (
-            theme["font_family"],
-            max(8, font_size - 2) if self.m_compact else max(8, font_size - 1),
-        )
-        self.m_header_font = (theme["font_family"], max(8, font_size - 2), "bold")
+        item_delta = -2 if self.m_compact else -1
+        self.m_item_font = BodyFont(theme, delta=item_delta)
+        self.m_header_font = HeaderFont(theme)
         self.m_checkbox_size = 15 if self.m_compact else 18
         self.m_row_height = self.MeasureRowHeight()
 
@@ -799,7 +833,7 @@ class StringListBox(tk.Frame):
         self.m_command = command
         values = [str(item) for item in (values or [])]
         rows = visible_rows or min(self.MAX_ROWS, max(self.MIN_ROWS, len(values)))
-        font = (theme["font_family"], max(8, theme["font_size"] - 1))
+        font = BodyFont(theme, delta=-1)
 
         self.m_list = tk.Listbox(
             self,

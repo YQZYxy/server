@@ -49,7 +49,7 @@ do
                 if debug and debug.traceback then
                     LOG_WARN(debug.traceback())
                 end
-                LOG_WARN("访问不存在的全局变量：" .. name)
+                LOG_WARN("accessing non-existent global variable: " .. name)
             end
             return rawget(__g, name)
         end
@@ -120,6 +120,7 @@ GLO.GmArena = require("other.arena.gmarena")
 GLO.MmoWorld = require("other.mmoworld.mmoworld")
 GLO.MmoWorldRole = require("other.mmoworld.mmoworldrole")
 -- 活动
+GLO.ActivityDef = require("other.activity.activitydef")
 GLO.ActivityData = require("other.activity.activitydata")
 GLO.ActivityManager = require("other.activity.activitymanager")
 
@@ -127,7 +128,7 @@ GLO.ActivityManager = require("other.activity.activitymanager")
 
 -- 热重载前
 function OnBeforeScriptReload()
-    LOG_INFO("lua热更开始...")
+    LOG_INFO("lua hot reload start...")
 
     -- 保存全局数据
     GLO.SaveGlobal()
@@ -139,7 +140,7 @@ function OnAfterScriptReload()
 
     LoadGlobalForMysql() -- 重新向数据库获取数据
 
-    LOG_INFO("lua热更完毕")
+    LOG_INFO("lua hot reload done")
 end
 
 -- 全局初始化 只会在C++加载脚本完成后调用一次
@@ -190,7 +191,7 @@ end
 
 -- 角色数据被跨服迁回整份覆盖 清掉Lua缓存强制重新读
 function OnRoleDataReload(role_uid)
-    LOG_INFO("角色数据已切换 清理Lua缓存 uid:" .. tostring(role_uid))
+    LOG_INFO("role data switched, clear lua cache uid:" .. tostring(role_uid))
     GLO.RoleData.ClearCache(role_uid)
 end
 

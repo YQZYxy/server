@@ -2,15 +2,14 @@
 # -*- coding: utf-8 -*-
 """分区清单检查."""
 
-import json
+from ...core.file_utils import LoadJson
 
 
 def CheckBlueprint(settings, errors, console):
     """检查分区清单结构并汇总实例数量"""
     path = settings.Path("paths.server_list", must_exist=True)
     try:
-        with open(path, "r", encoding="utf-8-sig") as handle:
-            data = json.load(handle)
+        data = LoadJson(path)
     except Exception as error:
         errors.append("分区清单解析失败: %s" % error)
         return

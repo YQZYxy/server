@@ -6,21 +6,15 @@
 各子模块只读同一份对象, 避免出现多份副本。
 """
 
+from ....core.result_log import ResultLog
+
 # 运行时由 RunGeneration 注入的配置
 CONFIG = {}
 
 # 结果日志, 在脚本末尾统一打印
-RESULT_LOG = []
-
-
-def Log(msg):
-    """收集一条结果日志"""
-    RESULT_LOG.append(msg)
-
-
-def ResetResultLog():
-    """清空结果日志"""
-    RESULT_LOG.clear()
+RESULT_LOG = ResultLog()
+Log = RESULT_LOG.Append
+ResetResultLog = RESULT_LOG.Reset
 
 
 def ApplyConfig(config):

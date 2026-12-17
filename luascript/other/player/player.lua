@@ -74,7 +74,7 @@ end
 
 function Player:AddAbility(ability_id, level)
     if not level or level <= 0 then
-        LOG_ERROR("技能等级无效 ability_id=" .. tostring(ability_id))
+        LOG_ERROR("invalid skill level ability_id=" .. tostring(ability_id))
     else
         self.abilities[ability_id] = {ability_id = ability_id, level = level}
     end

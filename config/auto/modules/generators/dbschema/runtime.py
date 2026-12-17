@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """表定义生成的运行时配置与结果日志."""
 
+from ....core.result_log import ResultLog
+
 # 运行时由 RunGeneration 注入
 SOURCE_CONFIG = ""
 COUNTER_PATH = "dbserver.Counter"
@@ -11,17 +13,9 @@ NAMESPACE_NAME = "tbdef"
 DB_VERSION = ""
 
 # 结果日志收集 (在脚本末尾统一打印)
-RESULT_LOG = []
-
-
-def Log(msg):
-    """收集一条结果日志"""
-    RESULT_LOG.append(msg)
-
-
-def ResetResultLog():
-    """清空结果日志"""
-    RESULT_LOG.clear()
+RESULT_LOG = ResultLog()
+Log = RESULT_LOG.Append
+ResetResultLog = RESULT_LOG.Reset
 
 
 def Configure(settings):

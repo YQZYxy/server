@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """MySQL 连接配置读取与表结构查询."""
 
-import json
 import os
 
 from ....core.errors import ModuleError
+from ....core.file_utils import LoadJson
 from . import runtime
 
 try:
@@ -24,8 +24,7 @@ def read_db_config(database):
     if not os.path.isfile(runtime.SOURCE_CONFIG):
         raise ModuleError("配置文件不存在: %s" % runtime.SOURCE_CONFIG)
 
-    with open(runtime.SOURCE_CONFIG, "r", encoding="utf-8-sig") as f:
-        cfg = json.load(f)
+    cfg = LoadJson(runtime.SOURCE_CONFIG, ModuleError, "配置文件")
 
     counter = cfg
     for part in runtime.COUNTER_PATH.split("."):
